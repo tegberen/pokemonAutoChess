@@ -1843,6 +1843,14 @@
   transform: none;
 }
 
+.season-booster-card:not(.flipped) .season-booster-card-front {
+  visibility: hidden;
+}
+
+.season-booster-card.flipped .season-booster-card-front {
+  transition: visibility 0s linear calc(var(--flip-delay, 0ms) + 220ms);
+}
+
 .season-booster-card:not(.flipped):hover .season-booster-card-inner {
   transform: rotateY(180deg) translateY(-4px);
 }
@@ -3225,6 +3233,7 @@
 
   .season-booster-card.flipped .season-booster-card-front {
     transform: none;
+    transition: none;
   }
 
   .season-step-card,

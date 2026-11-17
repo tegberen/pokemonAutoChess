@@ -74,6 +74,12 @@
   transition: filter 120ms ease-out;
 }
 
+.smeargle-pack-cards .season-booster-card.flipped .season-booster-card-front {
+  transition:
+    filter 120ms ease-out,
+    visibility 0s linear calc(var(--flip-delay, 0ms) + 220ms);
+}
+
 .smeargle-pack-cards
   .season-booster-card:hover
   :is(.season-booster-card-front, .season-booster-card-back) {
@@ -84,7 +90,8 @@
   .smeargle-pack-cards .season-booster-card :is(
       .season-booster-card-front,
       .season-booster-card-back
-    ) {
+    ),
+  .smeargle-pack-cards .season-booster-card.flipped .season-booster-card-front {
     transition: none;
   }
 }
