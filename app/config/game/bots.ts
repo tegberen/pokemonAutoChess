@@ -5,9 +5,9 @@ export type BotEloRange = { min?: number; max?: number }
 // min inclusive, max exclusive
 export const BOT_DIFFICULTY_ELO: Partial<Record<BotDifficulty, BotEloRange>> =
   {
-    [BotDifficulty.EASY]: { max: 1150 },
-    [BotDifficulty.HARD]: { min: 1150, max: 1450 },
-    [BotDifficulty.EXTREME]: { min: 1450 }
+    [BotDifficulty.EASY]: { max: 1300 },
+    [BotDifficulty.HARD]: { min: 1300, max: 1450 },
+    [BotDifficulty.EXTREME]: { min: 1450, max: 1800 }
   }
 
 export const BOT_DIFFICULTY_CHOICES = [

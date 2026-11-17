@@ -504,6 +504,9 @@ Every balance change on this server, newest first.
 
 **Interface**
 - Double Up chat | account level required 42 → 10
+- Easy bots | ELO below 1150 → below 1300
+- Hard bots | ELO 1150–1450 → 1300–1450
+- Extreme bots | ELO above 1450 → 1450–1800. Bots at 1800 and above can only be picked by hand
 
 ### 9 November 2026
 
