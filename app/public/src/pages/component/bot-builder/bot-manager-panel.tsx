@@ -16,6 +16,7 @@ const ROW_HEIGHT = 50
 
 export function BotManagerPanel() {
   const [filterApproved, setFilterApproved] = useState<boolean | undefined>()
+  const [filterTesting, setFilterTesting] = useState(false)
   const [filteredPokemon, setFilteredPokemon] = useState<Pkm | "">("")
   const [filteredAuthor, setFilteredAuthor] = useState<string>("")
   const [authors, setAuthors] = useState<string[]>([])
@@ -39,21 +40,39 @@ export function BotManagerPanel() {
       <div className="controls">
         <button
           className="bubbly blue"
-          onClick={() => setFilterApproved(undefined)}
+          onClick={() => {
+            setFilterApproved(undefined)
+            setFilterTesting(false)
+          }}
         >
           All Bots
         </button>
         <button
           className="bubbly green"
-          onClick={() => setFilterApproved(true)}
+          onClick={() => {
+            setFilterApproved(true)
+            setFilterTesting(false)
+          }}
         >
           Approved Bots
         </button>
         <button
           className="bubbly orange"
-          onClick={() => setFilterApproved(false)}
+          onClick={() => {
+            setFilterApproved(false)
+            setFilterTesting(false)
+          }}
         >
           Bots pending approval
+        </button>
+        <button
+          className="bubbly"
+          onClick={() => {
+            setFilterApproved(undefined)
+            setFilterTesting(true)
+          }}
+        >
+          Testing Bots
         </button>
         <div className="spacer"></div>
         <div>
@@ -81,6 +100,7 @@ export function BotManagerPanel() {
       </div>
       <BotsList
         approved={filterApproved}
+        testingOnly={filterTesting}
         filteredPokemon={filteredPokemon}
         filteredAuthor={filteredAuthor}
         onBotsLoaded={(bots) =>
@@ -93,6 +113,7 @@ export function BotManagerPanel() {
 
 function BotsList(props: {
   approved?: boolean
+  testingOnly: boolean
   filteredPokemon: Pkm | ""
   filteredAuthor: string
   onBotsLoaded: (bots: IBotLight[]) => void
@@ -153,6 +174,25 @@ function BotsList(props: {
     } else alert(res.statusText)
   }
 
+  async function setBotTesting(botId: string, testing: boolean) {
+    const token = await firebase.auth().currentUser?.getIdToken()
+    const res = await fetch(`/bots/${botId}/testing`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ testing })
+    })
+    if (res.ok) {
+      setBots(
+        (bots) =>
+          bots?.map((bot) => (bot.id === botId ? { ...bot, testing } : bot)) ??
+          []
+      )
+    } else alert(await res.text())
+  }
+
   async function updateBotElo(botId: string, elo: number) {
     const token = await firebase.auth().currentUser?.getIdToken()
     const res = await fetch(`/bots/${botId}/elo`, {
@@ -186,6 +226,7 @@ function BotsList(props: {
       .filter(
         (b) => props.approved === undefined || b.approved === props.approved
       )
+      .filter((b) => !props.testingOnly || b.testing === true)
       .filter((b) => !props.filteredAuthor || b.author === props.filteredAuthor)
       .sort((a, b) => {
         if (!sortColumn) return 0
@@ -209,7 +250,14 @@ function BotsList(props: {
         if (aValue > bValue) return sortDirection === "asc" ? 1 : -1
         return 0
       })
-  }, [bots, props.approved, sortColumn, sortDirection])
+  }, [
+    bots,
+    props.approved,
+    props.testingOnly,
+    props.filteredAuthor,
+    sortColumn,
+    sortDirection
+  ])
 
   return (
     <main id="bots-list" className="my-container">
@@ -296,6 +344,7 @@ function BotsList(props: {
                       filteredBots,
                       navigate,
                       onApprove: approveBot,
+                      onTestingChange: setBotTesting,
                       onDelete: deleteBot,
                       onEloChange: updateBotElo
                     }}
@@ -314,6 +363,7 @@ type BotRowData = {
   filteredBots: IBotLight[]
   navigate: (path: string) => void
   onApprove: (botId: string, approved: boolean) => Promise<void>
+  onTestingChange: (botId: string, testing: boolean) => Promise<void>
   onDelete: (bot: IBotLight) => Promise<void>
   onEloChange: (botId: string, elo: number) => Promise<void>
 }
@@ -324,6 +374,7 @@ function BotRow({
   filteredBots,
   navigate,
   onApprove,
+  onTestingChange,
   onDelete,
   onEloChange
 }: {
@@ -387,6 +438,14 @@ function BotRow({
           style={{ fontSize: "80%" }}
         >
           {b.approved ? t("disapprove") : t("approve")}
+        </button>
+        <button
+          onClick={() => onTestingChange(b.id, !b.testing)}
+          className={cc("bubbly", { blue: b.testing === true })}
+          style={{ fontSize: "80%" }}
+          title={t("testing_bot")}
+        >
+          {t("bot_difficulty_short.TESTING")}
         </button>
         <button
           onClick={() => onDelete(b)}

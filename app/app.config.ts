@@ -72,7 +72,8 @@ import {
   deleteBotFromDatabase,
   fetchBot,
   fetchBotsList,
-  setBotElo
+  setBotElo,
+  setBotTesting
 } from "./services/bots"
 import {
   changeSelectedEmotionForUser,
@@ -926,7 +927,12 @@ export const server = defineServer({
           : req.query.approved === "false"
             ? false
             : undefined
-      const botsData = await fetchBotsList(approved, req.query.pkm?.toString())
+      const testing = req.query.testing === "true" ? true : undefined
+      const botsData = await fetchBotsList(
+        approved,
+        req.query.pkm?.toString(),
+        testing
+      )
       res.send(botsData)
     })
 
@@ -1424,6 +1430,32 @@ export const server = defineServer({
       } catch (error) {
         logger.error("Error setting bot elo", error)
         res.status(500).send("Error setting bot elo")
+      }
+    })
+
+    app.post("/bots/:id/testing", async (req, res) => {
+      const userRecord = await authUser(req, res)
+      if (!userRecord) return
+      const user = await UserMetadata.findOne({ uid: userRecord.uid })
+      if (
+        !user ||
+        (user.role !== Role.BOT_MANAGER && user.role !== Role.ADMIN)
+      ) {
+        res.status(403).send("Unauthorized")
+        return
+      }
+
+      try {
+        const testing = req.body.testing === true
+        const updateResult = await setBotTesting(req.params.id, testing, user)
+        if (updateResult.matchedCount === 0) {
+          res.status(404).send("Bot not found")
+          return
+        }
+        res.status(200).send()
+      } catch (error) {
+        logger.error("Error setting bot testing", error)
+        res.status(500).send("Error setting bot testing")
       }
     })
 

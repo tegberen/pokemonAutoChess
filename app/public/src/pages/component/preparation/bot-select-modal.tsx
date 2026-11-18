@@ -3,7 +3,6 @@ import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { AutoSizer } from "react-virtualized-auto-sizer"
 import { Grid } from "react-window"
-import { getBotEloRange, isEloInRange } from "../../../../../config/game/bots"
 import type { BotDifficulty } from "../../../../../types/enum/Game"
 import type { IBot } from "../../../models/bot-v2"
 import { addBot } from "../../../network"
@@ -11,7 +10,11 @@ import { cc } from "../../utils/jsx"
 import { Modal } from "../modal/modal"
 import { EloBadge } from "../profile/elo-badge"
 import { InlineAvatar } from "../profile/inline-avatar"
-import { BotDifficultyToggles } from "./bot-adder"
+import {
+  BotDifficultyToggles,
+  botsForDifficulty,
+  fetchTestingBots
+} from "./bot-adder"
 import "./bot-select-modal.css"
 
 const MIN_COL_WIDTH = 360
@@ -42,6 +45,7 @@ export function BotSelectModal(props: {
 
   const [loading, setLoading] = useState<boolean>(true)
   const [botsList, setBotsList] = useState<IBot[] | null>(null)
+  const [testingBots, setTestingBots] = useState<IBot[]>([])
   useEffect(() => {
     if (botsList === null) {
       fetch(`/bots?approved=true&t=${Date.now()}`)
@@ -51,19 +55,19 @@ export function BotSelectModal(props: {
           setLoading(false)
         })
     }
+    fetchTestingBots().then((bots) => setTestingBots(bots as IBot[]))
   }, [])
 
-  const botsListSorted = (botsList ?? [])
+  const botsInFilter =
+    difficultyFilter === null
+      ? (botsList ?? [])
+      : botsForDifficulty(difficultyFilter, botsList ?? [], testingBots)
+  const botsListSorted = botsInFilter
     .filter(
       (bot) =>
         !props.botsSelected || props.botsSelected.includes(bot.id) === false
     )
     .filter((bot) => bot.name.toLowerCase().includes(queryBot.toLowerCase()))
-    .filter(
-      (bot) =>
-        difficultyFilter === null ||
-        isEloInRange(bot.elo, getBotEloRange(difficultyFilter))
-    )
     .sort(
       (a, b) =>
         (a[sortBotsCriteria] < b[sortBotsCriteria] ? -1 : 1) *

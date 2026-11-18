@@ -25,6 +25,7 @@ export interface IBot {
   name: Pkm
   id: string
   approved: boolean
+  testing?: boolean
 }
 
 export type IBotLight = Omit<IBot, "steps"> & { valid: boolean }

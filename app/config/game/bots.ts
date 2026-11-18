@@ -10,10 +10,21 @@ export const BOT_DIFFICULTY_ELO: Partial<Record<BotDifficulty, BotEloRange>> =
     [BotDifficulty.EXTREME]: { min: 1450, max: 1800 }
   }
 
-export const BOT_DIFFICULTY_CHOICES = [
+// testing bots are only offered on a dev build (localhost), never in
+// production lobbies or pools
+export const TESTING_BOTS_ENABLED = process.env.NODE_ENV !== "production"
+
+export type BotDifficultyChoice =
+  | BotDifficulty.EASY
+  | BotDifficulty.HARD
+  | BotDifficulty.EXTREME
+  | BotDifficulty.TESTING
+
+export const BOT_DIFFICULTY_CHOICES: BotDifficultyChoice[] = [
   BotDifficulty.EASY,
   BotDifficulty.HARD,
-  BotDifficulty.EXTREME
+  BotDifficulty.EXTREME,
+  ...(TESTING_BOTS_ENABLED ? [BotDifficulty.TESTING as const] : [])
 ]
 
 export const DEFAULT_BOT_DIFFICULTY = BotDifficulty.HARD

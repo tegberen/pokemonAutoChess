@@ -7260,6 +7260,7 @@
 	"easy_bot": "Easy (<1300)",
 	"hard_bot": "Hard (1300 - 1450)",
 	"extreme_bot": "Extreme (1450 - 1800)",
+	"testing_bot": "Testing bots (localhost only)",
 	"unrealistic_bot": "Unrealistic (>9000)",
 	"room_leader": "Room leader",
 	"room_password": "This room is private, password",
@@ -8491,7 +8492,8 @@
 	"bot_difficulty_short": {
 		"EASY": "Easy",
 		"HARD": "Hard",
-		"EXTREME": "Extreme"
+		"EXTREME": "Extreme",
+		"TESTING": "Test"
 	},
 	"blessings_enabled_label": "Wish Festival",
 	"blessings_enabled_hint": "Jirachi grants each player 2 wishes during the game, at stage 4 and stage 12.",

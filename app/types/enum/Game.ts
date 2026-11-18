@@ -171,7 +171,8 @@ export enum BotDifficulty {
   UNREALISTIC,
   NEWBIE,
   SHINY,
-  MASTER
+  MASTER,
+  TESTING
 }
 
 export enum PokemonTint {

@@ -10,7 +10,8 @@ export type IBotListItem = Omit<IBot, "steps">
 
 export async function fetchBotsList(
   approved?: boolean,
-  usingPkm?: string
+  usingPkm?: string,
+  testing?: boolean
 ): Promise<IBotListItem[]> {
   const pageSize = 100
   const maxPages = 20 // Fail-safe: prevent infinite loops (max 2000 bots)
@@ -27,6 +28,12 @@ export async function fetchBotsList(
       const queryFilter: any = {}
       if (approved !== undefined) {
         queryFilter.approved = approved
+      }
+      if (testing !== undefined) {
+        queryFilter.testing = testing ? true : { $ne: true }
+      } else if (approved === true) {
+        // the approved pool feeds real lobbies and the leaderboard
+        queryFilter.testing = { $ne: true }
       }
       if (usingPkm) {
         queryFilter["steps.board.name"] = usingPkm
@@ -48,6 +55,7 @@ export async function fetchBotsList(
         avatar: bot.avatar,
         id: bot.id,
         approved: bot.approved,
+        testing: bot.testing === true,
         author: bot.author,
         elo: bot.elo
       }))
@@ -143,6 +151,16 @@ export async function approveBot(
   }
 
   return result
+}
+
+export async function setBotTesting(
+  botId: string,
+  testing: boolean,
+  user: IUserMetadataMongo
+): Promise<mongo.UpdateResult> {
+  const action = testing ? "marked" : "unmarked"
+  logger.info(`${user.displayName} ${action} bot ${botId} as testing`)
+  return BotV2.updateOne({ id: botId }, { $set: { testing } })
 }
 
 export async function setBotElo(

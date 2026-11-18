@@ -27,6 +27,7 @@ export interface IBot {
   name: string
   id: string
   approved: boolean
+  testing?: boolean
 }
 
 export type IBotLight = Omit<IBot, "steps"> & { valid: boolean }
@@ -82,6 +83,10 @@ const bot = new Schema(
       default: crypto.randomUUID()
     },
     approved: {
+      type: Boolean,
+      default: false
+    },
+    testing: {
       type: Boolean,
       default: false
     },

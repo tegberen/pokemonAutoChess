@@ -24,7 +24,8 @@ import { BotV2 } from "../../models/mongo-models/bot-v2"
 import {
   distanceToEloRange,
   getBotEloRange,
-  isEloInRange
+  isEloInRange,
+  TESTING_BOTS_ENABLED
 } from "../../config/game/bots"
 import UserMetadata from "../../models/mongo-models/user-metadata"
 import { Role } from "../../types"
@@ -1105,12 +1106,10 @@ export class InitializeBotsCommand extends Command<
       if (user) {
         const difficulty = { $gt: user.elo - 100, $lt: user.elo + 100 }
 
-        const bots = await BotV2.find({ elo: difficulty }, [
-          "avatar",
-          "elo",
-          "name",
-          "id"
-        ]).limit(7)
+        const bots = await BotV2.find(
+          { elo: difficulty, testing: { $ne: true } },
+          ["avatar", "elo", "name", "id"]
+        ).limit(7)
 
         if (bots) {
           bots.forEach((bot) => {
@@ -1187,9 +1186,24 @@ export class OnAddBotCommand extends Command<PreparationRoom, OnAddBotPayload> {
     this.state.users.forEach((value: GameUser, key: string) => {
       if (value.isBot) seatedBots.push(key)
     })
+    if (difficulty === BotDifficulty.TESTING) {
+      if (!TESTING_BOTS_ENABLED) return undefined
+      const testingBots = await BotV2.find(
+        { id: { $nin: seatedBots }, testing: true },
+        ["avatar", "elo", "name", "id"]
+      )
+      if (testingBots.length <= 0) {
+        this.room.state.addMessage({
+          authorId: "server",
+          payload: "Error: No testing bots found"
+        })
+        return undefined
+      }
+      return pickRandomIn(testingBots) as unknown as IBot
+    }
     const range = getBotEloRange(difficulty)
     const available = await BotV2.find(
-      { id: { $nin: seatedBots }, approved: true },
+      { id: { $nin: seatedBots }, approved: true, testing: { $ne: true } },
       ["avatar", "elo", "name", "id"]
     )
     const inRange = available.filter((bot) => isEloInRange(bot.elo, range))

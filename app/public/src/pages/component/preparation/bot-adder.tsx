@@ -4,7 +4,8 @@ import {
   BOT_DIFFICULTY_CHOICES,
   DEFAULT_BOT_DIFFICULTY,
   getBotEloRange,
-  isEloInRange
+  isEloInRange,
+  TESTING_BOTS_ENABLED
 } from "../../../../../config/game/bots"
 import { BotDifficulty } from "../../../../../types/enum/Game"
 import { addBot, fillWithBots } from "../../../network"
@@ -13,13 +14,15 @@ import { cc } from "../../utils/jsx"
 export const BOT_DIFFICULTY_LABEL_KEYS = {
   [BotDifficulty.EASY]: "easy_bot",
   [BotDifficulty.HARD]: "hard_bot",
-  [BotDifficulty.EXTREME]: "extreme_bot"
+  [BotDifficulty.EXTREME]: "extreme_bot",
+  [BotDifficulty.TESTING]: "testing_bot"
 } as const
 
 const BOT_DIFFICULTY_SHORT_KEYS = {
   [BotDifficulty.EASY]: "bot_difficulty_short.EASY",
   [BotDifficulty.HARD]: "bot_difficulty_short.HARD",
-  [BotDifficulty.EXTREME]: "bot_difficulty_short.EXTREME"
+  [BotDifficulty.EXTREME]: "bot_difficulty_short.EXTREME",
+  [BotDifficulty.TESTING]: "bot_difficulty_short.TESTING"
 } as const
 
 type ApprovedBot = { id: string; elo: number }
@@ -33,6 +36,29 @@ export function fetchApprovedBots() {
       return []
     })
   return approvedBotsRequest
+}
+
+let testingBotsRequest: Promise<ApprovedBot[]> | null = null
+export function fetchTestingBots(): Promise<ApprovedBot[]> {
+  if (!TESTING_BOTS_ENABLED) return Promise.resolve([])
+  testingBotsRequest ??= fetch(`/bots?testing=true&t=${Date.now()}`)
+    .then((response) => response.json())
+    .catch(() => {
+      testingBotsRequest = null
+      return []
+    })
+  return testingBotsRequest
+}
+
+// testing bots are picked by hand, not by Elo
+export function botsForDifficulty<T extends ApprovedBot>(
+  difficulty: BotDifficulty,
+  approvedBots: T[],
+  testingBots: T[]
+) {
+  if (difficulty === BotDifficulty.TESTING) return testingBots
+  const range = getBotEloRange(difficulty)
+  return approvedBots.filter((bot) => isEloInRange(bot.elo, range))
 }
 
 export function BotDifficultyToggles(props: {
@@ -71,23 +97,26 @@ export function BotAdder(props: {
   const { t } = useTranslation()
   const [difficulty, setDifficulty] = useState(DEFAULT_BOT_DIFFICULTY)
   const [approvedBots, setApprovedBots] = useState<ApprovedBot[]>([])
+  const [testingBots, setTestingBots] = useState<ApprovedBot[]>([])
   useEffect(() => {
     fetchApprovedBots().then(setApprovedBots)
+    fetchTestingBots().then(setTestingBots)
   }, [])
 
   // bots still free for each range, so an emptied range shows before a click
   const counts = useMemo(() => {
-    const free = approvedBots.filter(
-      (bot) => !props.seatedBotIds.includes(bot.id)
-    )
+    const isFree = (bot: ApprovedBot) => !props.seatedBotIds.includes(bot.id)
     return new Map(
       BOT_DIFFICULTY_CHOICES.map((choice) => [
         choice,
-        free.filter((bot) => isEloInRange(bot.elo, getBotEloRange(choice)))
-          .length
+        botsForDifficulty(
+          choice,
+          approvedBots.filter(isFree),
+          testingBots.filter(isFree)
+        ).length
       ])
     )
-  }, [approvedBots, props.seatedBotIds])
+  }, [approvedBots, testingBots, props.seatedBotIds])
 
   const isFull = props.seatsLeft <= 0
   return (
