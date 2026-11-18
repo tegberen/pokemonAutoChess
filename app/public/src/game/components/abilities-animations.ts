@@ -17,6 +17,8 @@ import {
   HitSprite
 } from "../../../../types/Animation"
 import {
+  AIR_CUTTER_FLIGHT_MS_PER_CELL,
+  AIR_CUTTER_WINDUP_MS,
   ANCIENT_POWER_CHARGE_MS,
   ANCIENT_POWER_LAUNCH_STAGGER_MS,
   ANCIENT_POWER_ROCK_FLIGHT_MS,
@@ -7222,6 +7224,25 @@ const onCaster: AbilityAnimationMaker = (options) => (args) => {
   return staticAnimation({ x, y, ...options })(args)
 }
 
+// drawn on the unit's sprite and moving with it: the unit can still be on
+// its way to the cell it already holds on the server
+const onHolder =
+  (scale: number): AbilityAnimation =>
+  (args) => {
+    const holder = args.pokemonsOnBoard[0]
+    if (!holder?.active) return onCaster({ scale })(args)
+    const sprite = addAbilitySprite(
+      args.scene,
+      args.ability,
+      args.ap,
+      [holder.x, holder.y],
+      { scale }
+    )
+    if (sprite) {
+      followEveryFrame(args.scene, sprite, () => ({ x: holder.x, y: holder.y }))
+    }
+  }
+
 const onTarget: AbilityAnimationMaker = (options) => (args) => {
   const [x, y] = transformEntityCoordinates(
     args.targetX,
@@ -7555,6 +7576,194 @@ const doubleShockAnimation =
       })
     })
   }
+
+const AIR_CUTTER_GLOW = 0xd6dede
+const AIR_CUTTER_VORTEX = "AIR_CUTTER_VORTEX"
+const AIR_CUTTER_FRAMES_PER_DIRECTION = 8
+const AIR_CUTTER_BLADE_FRAME_MS = 1000 / 24
+const AIR_CUTTER_GLOW_ALPHA = 0.2
+const AIR_CUTTER_VORTEX_LOOP_MS = 900
+const AIR_CUTTER_VORTEX_FADE_MS = 150
+const AIR_CUTTER_CHEST_OFFSET = 12
+const AIR_CUTTER_FEET_OFFSET = 6
+const AIR_CUTTER_BLADE_SCALE = 2.5
+
+// the PMD sheet holds one 8-frame spin per direction, in Orientation order
+function airCutterDirection(from: Point, to: Point) {
+  const angle = Math.atan2(to.y - from.y, to.x - from.x)
+  const step = Math.round((Math.PI / 2 - angle) / (Math.PI / 4))
+  return ((step % 8) + 8) % 8
+}
+
+function airCutterBladeFrame(direction: number, elapsedMs: number) {
+  const spinFrame =
+    Math.floor(elapsedMs / AIR_CUTTER_BLADE_FRAME_MS) %
+    AIR_CUTTER_FRAMES_PER_DIRECTION
+  const frame = direction * AIR_CUTTER_FRAMES_PER_DIRECTION + spinFrame
+  return `${Ability.AIR_CUTTER}/${String(frame).padStart(3, "0")}.png`
+}
+
+function throwAirCutterBlades(
+  scene: AbilityAnimationArgs["scene"],
+  from: Point,
+  to: () => Point,
+  cellsAway: number,
+  onArrive: () => void
+) {
+  if (!scene.textures.get("abilities").has(`${Ability.AIR_CUTTER}/000.png`)) {
+    onArrive()
+    return
+  }
+  const direction = airCutterDirection(from, to())
+  const flightMs = cellsAway * AIR_CUTTER_FLIGHT_MS_PER_CELL
+  const addBladeCopy = () => {
+    const copy = scene.add.sprite(
+      from.x,
+      from.y,
+      "abilities",
+      airCutterBladeFrame(direction, 0)
+    )
+    scene.abilitiesVfxGroup?.add(copy)
+    return copy
+  }
+  const blades = addBladeCopy()
+    .setScale(AIR_CUTTER_BLADE_SCALE)
+    .setDepth(DEPTH.ABILITY)
+  const glow = addBladeCopy()
+    .setScale(AIR_CUTTER_BLADE_SCALE * 1.1)
+    .setTint(AIR_CUTTER_GLOW)
+    .setAlpha(AIR_CUTTER_GLOW_ALPHA)
+    .setBlendMode(Phaser.BlendModes.ADD)
+    .setDepth(DEPTH.ABILITY - 1)
+  // a steady speed, so the blades cross each cell when the server hits it
+  scene.tweens.addCounter({
+    from: 0,
+    to: flightMs,
+    duration: flightMs,
+    onUpdate: (tween) => {
+      const elapsedMs = tween.getValue() ?? 0
+      const progress = elapsedMs / flightMs
+      const end = to()
+      const x = from.x + (end.x - from.x) * progress
+      const y = from.y + (end.y - from.y) * progress
+      const frame = airCutterBladeFrame(direction, elapsedMs)
+      blades.setPosition(x, y).setFrame(frame)
+      glow.setPosition(x, y).setFrame(frame)
+    },
+    onComplete: () => {
+      blades.destroy()
+      glow.destroy()
+      onArrive()
+    }
+  })
+}
+
+// spins around the caster until the blades land, then fades
+function playAirCutterVortex(
+  scene: AbilityAnimationArgs["scene"],
+  feet: () => Point
+) {
+  const { x, y } = feet()
+  const loop = {
+    destroyOnComplete: false,
+    animOptions: { duration: AIR_CUTTER_VORTEX_LOOP_MS, repeat: -1 }
+  }
+  const glow = addAbilitySprite(scene, AIR_CUTTER_VORTEX, 0, [x, y], {
+    ...loop,
+    scale: 1.8,
+    origin: [0.5, 1],
+    tint: AIR_CUTTER_GLOW,
+    alpha: AIR_CUTTER_GLOW_ALPHA,
+    depth: DEPTH.ABILITY - 1
+  })
+  glow?.setBlendMode(Phaser.BlendModes.ADD)
+  const vortex = addAbilitySprite(scene, AIR_CUTTER_VORTEX, 0, [x, y], {
+    ...loop,
+    scale: 1.5,
+    origin: [0.5, 1]
+  })
+  const sprites = [glow, vortex].filter(
+    (sprite): sprite is Phaser.GameObjects.Sprite => sprite !== null
+  )
+  sprites.forEach((sprite) => followEveryFrame(scene, sprite, feet))
+  return () =>
+    scene.tweens.add({
+      targets: sprites,
+      alpha: 0,
+      duration: AIR_CUTTER_VORTEX_FADE_MS,
+      onComplete: () => sprites.forEach((sprite) => sprite.destroy())
+    })
+}
+
+const airCutterAnimation: AbilityAnimation = (args) => {
+  const { scene, flip, pokemonsOnBoard } = args
+  const caster = spriteAt(pokemonsOnBoard, args.positionX, args.positionY)
+  const target = spriteAt(pokemonsOnBoard, args.targetX, args.targetY)
+  const [casterStartX, casterStartY] = transformEntityCoordinates(
+    args.positionX,
+    args.positionY,
+    flip
+  )
+  const [targetStartX, targetStartY] = transformEntityCoordinates(
+    args.targetX,
+    args.targetY,
+    flip
+  )
+  const casterChest = () =>
+    caster?.active
+      ? { x: caster.x, y: caster.y - AIR_CUTTER_CHEST_OFFSET }
+      : { x: casterStartX, y: casterStartY - AIR_CUTTER_CHEST_OFFSET }
+  const targetCenter = () =>
+    target?.active
+      ? { x: target.x, y: target.y }
+      : { x: targetStartX, y: targetStartY }
+  const targetChest = () => {
+    const { x, y } = targetCenter()
+    return { x, y: y - AIR_CUTTER_CHEST_OFFSET }
+  }
+  const casterFeet = () => {
+    const { x, y } = casterChest()
+    return { x, y: y + AIR_CUTTER_CHEST_OFFSET + AIR_CUTTER_FEET_OFFSET }
+  }
+
+  const cellsAway = Math.max(
+    1,
+    Math.abs(args.targetX - args.positionX),
+    Math.abs(args.targetY - args.positionY)
+  )
+  const fadeVortex = playAirCutterVortex(scene, casterFeet)
+  scene.time.delayedCall(AIR_CUTTER_WINDUP_MS, () =>
+    throwAirCutterBlades(
+      scene,
+      casterChest(),
+      targetChest,
+      cellsAway,
+      fadeVortex
+    )
+  )
+}
+
+// sent by the server with each hit, so the stars land with the damage number
+const airCutterHitAnimation: AbilityAnimation = (args) => {
+  const { scene, flip, pokemonsOnBoard } = args
+  const struck = spriteAt(pokemonsOnBoard, args.targetX, args.targetY)
+  const [cellX, cellY] = transformEntityCoordinates(
+    args.targetX,
+    args.targetY,
+    flip
+  )
+  const chest = () =>
+    struck?.active
+      ? { x: struck.x, y: struck.y - AIR_CUTTER_CHEST_OFFSET }
+      : { x: cellX, y: cellY - AIR_CUTTER_CHEST_OFFSET }
+  const { x, y } = chest()
+  const impact = addAbilitySprite(scene, HitSprite.FLYING_HIT, 0, [x, y], {
+    textureKey: "attacks",
+    scale: 2,
+    depth: DEPTH.HIT_FX_ABOVE_POKEMON
+  })
+  if (impact) followEveryFrame(scene, impact, chest)
+}
 
 const onCasterScale1 = onCaster({ scale: 1 })
 const onCasterScale2 = onCaster({ scale: 2 })
@@ -9096,8 +9305,8 @@ export const AbilitiesAnimations: {
     scale: 2,
     distance: 1
   }),
-  ["FIELD_DEATH"]: onCasterScale2,
-  ["FAIRY_CRIT"]: onCasterScale2,
+  ["FIELD_DEATH"]: onHolder(2),
+  ["FAIRY_CRIT"]: onHolder(2),
   ["FAIRY_HIT"]: onTarget({
     ability: "FAIRY/hit",
     textureKey: "attacks"
@@ -9110,7 +9319,7 @@ export const AbilitiesAnimations: {
     rotation: +Math.PI / 2
   }),
   ["POWER_LENS"]: onCasterScale2,
-  ["STAR_DUST"]: onCasterScale2,
+  ["STAR_DUST"]: onHolder(2),
   ["HEAL_ORDER"]: onCasterScale2,
   ["ATTACK_ORDER"]: onCasterScale2,
   ["DEFEND_ORDER"]: onCasterScale2,
@@ -9156,6 +9365,8 @@ export const AbilitiesAnimations: {
   [Ability.PSYSHIELD_BASH]: onTargetScale2,
   [Ability.LIQUIDATION]: onTargetScale2,
   [Ability.ACID_ARMOR]: onCasterScale2,
+  [Ability.AIR_CUTTER]: airCutterAnimation,
+  ["AIR_CUTTER_HIT"]: airCutterHitAnimation,
   [Ability.AIR_SLASH]: onTargetScale2,
   [Ability.DREAM_EATER]: onTargetScale2,
   [Ability.BURN_UP]: onTargetScale3,

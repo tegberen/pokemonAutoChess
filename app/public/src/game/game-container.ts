@@ -44,6 +44,7 @@ import {
   Rarity,
   Stat
 } from "../../../types/enum/Game"
+import { Pkm } from "../../../types/enum/Pokemon"
 import { Synergy } from "../../../types/enum/Synergy"
 import { Weather } from "../../../types/enum/Weather"
 import type { NonFunctionPropNames } from "../../../types/HelperTypes"
@@ -64,6 +65,8 @@ import {
 } from "./components/mega-evolution-animation"
 import { DEPTH } from "./depths"
 import GameScene from "./scenes/game-scene"
+
+const UNFEZANT_FORMS = [Pkm.UNFEZANT, Pkm.UNFEZANT_FEMALE]
 
 class GameContainer {
   room: Room<GameState>
@@ -855,6 +858,13 @@ class GameContainer {
         pokemonUI.fishingAnimation()
       } else if (pokemon.action === PokemonActionState.NEST) {
         pokemonUI.nestAnimation(false)
+      } else if (
+        removedLook &&
+        removedLook.name !== pokemon.name &&
+        UNFEZANT_FORMS.includes(removedLook.name) &&
+        UNFEZANT_FORMS.includes(pokemon.name)
+      ) {
+        pokemonUI.swapInByWalkAnimation(removedLook)
       } else if (hasMegaEvolutionAnimation(pokemon.name)) {
         pokemonUI.megaEvolutionAnimation(removedLook)
         playSound(SOUNDS.MEGA_EVOLUTION)

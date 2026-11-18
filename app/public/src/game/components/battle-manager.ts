@@ -1250,7 +1250,7 @@ export default class BattleManager {
   displayAbilityOnPokemon(ability: Ability | string, pkmSprite: PokemonSprite) {
     displayAbility({
       scene: this.scene,
-      pokemonsOnBoard: [],
+      pokemonsOnBoard: [pkmSprite],
       ability,
       ap: pkmSprite.pokemon.ap,
       orientation: pkmSprite.orientation,

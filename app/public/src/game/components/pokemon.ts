@@ -87,6 +87,13 @@ export function resetSpriteCounts() {
 const isGameScene = (scene: Phaser.Scene): scene is GameScene =>
   "lastPokemonDetail" in scene
 
+const SWAP_WALK_DISTANCE = 100
+const SWAP_WALK_OUT_MS = 1000
+const SWAP_WALK_IN_MS = 1400
+const SWAP_ARRIVAL_DELAY_MS = 400
+const REDUCED_MOTION =
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
 const BLESSED_HERO_MARK_SCALE = 1.34
 const IGNITION_COOLDOWN_ICON_SCALE = 0.42
 const IGNITION_COOLDOWN_BADGE_X = 0
@@ -937,6 +944,78 @@ export default class PokemonSprite extends DraggableObject {
   spawnAnimation() {
     this.displayAnimation("SPAWN")
     this.emoteAnimation()
+  }
+
+  // the FLYING exploring trip: the outgoing form walks off down the board
+  // while this one walks up into the cell
+  swapInByWalkAnimation(outgoingLook: OriginalLook | null) {
+    const animationManager = (this.scene as GameScene).animationManager
+    if (REDUCED_MOTION || !animationManager) {
+      this.spawnAnimation()
+      return
+    }
+    if (outgoingLook) this.walkAwayLook(outgoingLook)
+    const cellY = this.y
+    this.draggable = false
+    this.y = cellY + SWAP_WALK_DISTANCE
+    this.alpha = 0
+    this.orientation = Orientation.UP
+    animationManager.animatePokemon(
+      this,
+      PokemonActionState.EXPLORING,
+      false,
+      true
+    )
+    this.scene.tweens.add({
+      targets: this,
+      y: cellY,
+      alpha: 1,
+      delay: SWAP_ARRIVAL_DELAY_MS,
+      ease: "Sine.easeOut",
+      duration: SWAP_WALK_IN_MS,
+      onComplete: () => {
+        if (!this.scene) return
+        this.draggable = true
+        this.orientation = Orientation.DOWNLEFT
+        animationManager.animatePokemon(this, PokemonActionState.IDLE, false)
+      }
+    })
+  }
+
+  walkAwayLook(look: OriginalLook) {
+    if (!this.scene.textures.exists(look.textureKey)) return
+    const outgoing = this.scene.add
+      .sprite(this.x, this.y, look.textureKey, look.frameName)
+      .setScale(look.scaleX, look.scaleY)
+      .setFlipX(false)
+      .setDepth(DEPTH.POKEMON)
+    // her shared animations are unloaded with her sprite, so the walk is
+    // rebuilt from the frames her texture still holds
+    const [tint, , mode] = String(look.frameName).split("/")
+    const walk = AnimationType.Walk
+    const walkPrefix = `${tint}/${walk}/${mode}/${Orientation.DOWN}/`
+    const walkFrames = this.scene.textures
+      .get(look.textureKey)
+      .getFrameNames()
+      .filter((frameName) => frameName.startsWith(walkPrefix))
+      .sort()
+    if (walkFrames.length > 0) {
+      outgoing.anims.create({
+        key: "walk-away",
+        frames: walkFrames.map((frame) => ({ key: look.textureKey, frame })),
+        frameRate: 10,
+        repeat: -1
+      })
+      outgoing.play("walk-away")
+    }
+    this.scene.tweens.add({
+      targets: outgoing,
+      y: this.y + SWAP_WALK_DISTANCE,
+      alpha: 0,
+      ease: "Sine.easeIn",
+      duration: SWAP_WALK_OUT_MS,
+      onComplete: () => outgoing.destroy()
+    })
   }
 
   hatchAnimation() {

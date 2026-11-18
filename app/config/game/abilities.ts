@@ -16,6 +16,12 @@ export const WATER_SHURIKEN_GIANT_MS_PER_CELL = 70
 // the giant shuriken is thrown after the user's hop
 export const WATER_SHURIKEN_GIANT_WINDUP_MS = 300
 
+// Air Cutter is thrown once the user lands from its flight, and each enemy on
+// the line is hit as the blades pass its cell
+export const AIR_CUTTER_LANDING_MARGIN_MS = 80
+export const AIR_CUTTER_WINDUP_MS = 200
+export const AIR_CUTTER_FLIGHT_MS_PER_CELL = 80
+
 // Shadow Punch fires its fist once the user lies down into its cannon pose,
 // and hits on arrival
 export const SHADOW_PUNCH_WINDUP_MS = 330

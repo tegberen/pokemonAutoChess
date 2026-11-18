@@ -18,6 +18,7 @@ import { AcrobaticsStrategy } from "./acrobatics"
 import { AerialAceStrategy } from "./aerial-ace"
 import { AfterYouStrategy } from "./after-you"
 import { AgilityStrategy } from "./agility"
+import { AirCutterStrategy } from "./air-cutter"
 import { AirSlashStrategy } from "./air-slash"
 import { AnachronismRepulsorStrategy } from "./anachronism-repulsor"
 import { AnchorShotStrategy } from "./anchor-shot"
@@ -817,6 +818,7 @@ export const AbilityStrategies: { [key in Ability]: AbilityStrategy } = {
   [Ability.AERIAL_ACE]: new AerialAceStrategy(),
   [Ability.AFTER_YOU]: new AfterYouStrategy(),
   [Ability.AGILITY]: new AgilityStrategy(),
+  [Ability.AIR_CUTTER]: new AirCutterStrategy(),
   [Ability.AIR_SLASH]: new AirSlashStrategy(),
   [Ability.ANCHOR_SHOT]: new AnchorShotStrategy(),
   [Ability.ANCIENT_POWER]: new AncientPowerStrategy(),

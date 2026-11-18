@@ -7337,6 +7337,13 @@ export const PokemonAnimations: {
   },
   [Pkm.UNFEZANT]: {
     attack: AnimationType.Attack,
+    ability: AnimationType.Rotate,
+    emote: AnimationType.Shoot,
+    attackSprite: AttackSprite.FLYING_MELEE,
+    hitSprite: HitSprite.FLYING_HIT
+  },
+  [Pkm.UNFEZANT_FEMALE]: {
+    attack: AnimationType.Attack,
     ability: AnimationType.Hover,
     emote: AnimationType.Shoot,
     attackSprite: AttackSprite.FLYING_MELEE,

@@ -477,6 +477,10 @@ Every balance change on this server, newest first.
 
 ### 1 December 2026
 
+**Pokémon**
+- Unfezant ♀ | Tranquill now evolves into the female Unfezant. Moving her to the bench swaps her for the male, and benching him swaps her back
+- Unfezant ♂ | new form with Air Cutter: flies away, then deals 20/40/80/160 SPECIAL to all enemies in a line toward the target
+
 **Abilities**
 - Double Shock | 50/100/200/400 → 50/100/200/400% of SPEED
 

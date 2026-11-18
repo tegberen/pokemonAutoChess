@@ -1321,6 +1321,16 @@ const MegaEelektrossOnKillEffect = new OnKillEffect(
   Passive.MEGA_EELEKTROSS
 )
 
+const UnfezantBenchSwapEffect = new OnChangePositionEffect(
+  ({ oldY, newY, pokemon, player }) => {
+    if (newY !== 0 || oldY === 0) return
+    player.transformPokemon(
+      pokemon,
+      pokemon.name === Pkm.UNFEZANT ? Pkm.UNFEZANT_FEMALE : Pkm.UNFEZANT
+    )
+  }
+)
+
 export const PassiveEffects: Partial<
   Record<Passive, (Effect | (() => Effect))[]>
 > = {
@@ -1843,6 +1853,8 @@ export const PassiveEffects: Partial<
       }
     })
   ],
+  [Passive.UNFEZANT]: [UnfezantBenchSwapEffect],
+  [Passive.UNFEZANT_FEMALE]: [UnfezantBenchSwapEffect],
   [Passive.RKS_SYSTEM]: [
     new OnChangePositionEffect(({ newY, pokemon, player }) => {
       if (newY === 0) {

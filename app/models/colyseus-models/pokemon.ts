@@ -19698,7 +19698,7 @@ export class Tranquill extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.NORMAL, Synergy.FLYING])
   rarity = Rarity.COMMON
   stars = 2
-  evolution = Pkm.UNFEZANT
+  evolution = Pkm.UNFEZANT_FEMALE
   hp = 110
   atk = 9
   speed = 64
@@ -19724,7 +19724,27 @@ export class Unfezant extends Pokemon {
   speDef = 5
   maxPP = 100
   range = 1
+  skill = Ability.AIR_CUTTER
+  passive = Passive.UNFEZANT
+  regional = true
+  isInRegion(map: DungeonPMDO, state?: GameState) {
+    return Object.keys(DungeonPMDO).indexOf(map) % 3 === 2
+  }
+}
+
+export class UnfezantFemale extends Pokemon {
+  types = new SetSchema<Synergy>([Synergy.NORMAL, Synergy.FLYING])
+  rarity = Rarity.COMMON
+  stars = 3
+  hp = 200
+  atk = 19
+  speed = 64
+  def = 7
+  speDef = 5
+  maxPP = 100
+  range = 1
   skill = Ability.ROOST
+  passive = Passive.UNFEZANT_FEMALE
   regional = true
   isInRegion(map: DungeonPMDO, state?: GameState) {
     return Object.keys(DungeonPMDO).indexOf(map) % 3 === 2
@@ -23570,6 +23590,7 @@ export const PokemonClasses: Record<
   [Pkm.PIDOVE]: Pidove,
   [Pkm.TRANQUILL]: Tranquill,
   [Pkm.UNFEZANT]: Unfezant,
+  [Pkm.UNFEZANT_FEMALE]: UnfezantFemale,
   [Pkm.ZACIAN]: Zacian,
   [Pkm.ZACIAN_CROWNED]: ZacianCrowned,
   [Pkm.ZAMAZENTA]: Zamazenta,

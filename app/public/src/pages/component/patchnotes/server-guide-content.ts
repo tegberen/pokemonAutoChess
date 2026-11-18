@@ -87,7 +87,9 @@ const pokemonNameAliases: Record<string, Pkm> = {
   "CINDERACE (PIRATE)": Pkm.CINDERACE_PIRATE,
   "FERALIGATR (PIRATE)": Pkm.FERALIGATR_PIRATE,
   "URSHIFU (SINGLE STRIKE)": Pkm.URSHIFU_SINGLE,
-  "URSHIFU (RAPID STRIKE)": Pkm.URSHIFU_RAPID
+  "URSHIFU (RAPID STRIKE)": Pkm.URSHIFU_RAPID,
+  "UNFEZANT ♀": Pkm.UNFEZANT_FEMALE,
+  "UNFEZANT ♂": Pkm.UNFEZANT
 }
 
 // Match the longest form names first; compile once, not once per table row.
