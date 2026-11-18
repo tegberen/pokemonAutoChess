@@ -43,7 +43,11 @@ const IncantationTermTokens = {
   BUFF_CAUSE: { term: "CAUSE", className: "status-label positive" },
   BUFF_EFFECT: { term: "EFFECT", className: "status-label positive" },
   BUFF_BEWITCHING: { term: "BEWITCHING", className: "status-label positive" },
-  FATED_EMPOWER: { term: "EMPOWER", className: "fated-label" }
+  FATED_EMPOWER: {
+    term: "EMPOWER",
+    className: "fated-label",
+    icon: INCANTATION_UPGRADE_ICON
+  }
 } as const
 
 const IncantationKindByTechnicalTerm: { [term: string]: IncantationKind } = {
@@ -270,11 +274,22 @@ export function addIconsToDescription(
           </span>
         )
       } else if (token in IncantationTermTokens) {
-        const { term, className } =
+        const incantationTerm =
           IncantationTermTokens[token as keyof typeof IncantationTermTokens]
-        icon = (
-          <span className={className}>{t(`incantation_terms.${term}`)}</span>
+        const label = (
+          <span className={incantationTerm.className}>
+            {t(`incantation_terms.${incantationTerm.term}`)}
+          </span>
         )
+        icon =
+          "icon" in incantationTerm ? (
+            <span className="description-icon technical-term">
+              <img src={incantationTerm.icon} />
+              {label}
+            </span>
+          ) : (
+            label
+          )
       } else if (isIn(DebuffWords, token) || isIn(BuffWords, token)) {
         const word = token.toLowerCase()
         // the text between two tokens is empty, so look back to the last
@@ -495,10 +510,14 @@ export function addIconsToHtml(
             <span class="synergy-label">${t(`synergy.${token}`)}</span>
           </span>`
         } else if (token in IncantationTermTokens) {
-          const { term, className } =
+          const incantationTerm =
             IncantationTermTokens[token as keyof typeof IncantationTermTokens]
-          const label = t(`incantation_terms.${term}`)
-          iconHTML = `<span class="${className}">${label}</span>`
+          const label = t(`incantation_terms.${incantationTerm.term}`)
+          const labelHTML = `<span class="${incantationTerm.className}">${label}</span>`
+          iconHTML =
+            "icon" in incantationTerm
+              ? `<span class="description-icon technical-term"><img src="${incantationTerm.icon}" />${labelHTML}</span>`
+              : labelHTML
         } else if (isIn(DebuffWords, token) || isIn(BuffWords, token)) {
           const isBuff = isIn(BuffWords, token)
           iconHTML = `<span class="status-label${isBuff ? " positive" : ""}">${token.toLowerCase()}</span>`

@@ -4028,7 +4028,7 @@
 		"FAIRY": "FAIRY Pokémon use wands to deal additional SPECIAL and various effects with their attacks.{{additionalInfo}}",
 		"FAIRY_WANDS": "\nWands equipped: {{wands}}",
 		"ROCK": "ROCK Pokémon gain DEF, better resist to critical attacks, and can adapt to weather. When ROCK Pokémon are KO'd they explode and ARMOR_BREAK all ADJACENT enemies",
-		"GHOST": "GHOST lets you write incantations: a HEXING_INCANTATION DEBUFF at 2 and 4, a RITUAL_INCANTATION BUFF at 6 and a FATED_INCANTATION at 8. GHOST Pokémon have a [10,LK]% chance to dodge attacks and apply SILENCE for 2s ON_HIT, more against negative LUCK.{{additionalInfo}}",
+		"GHOST": "GHOST lets you write incantations: a HEXING_INCANTATION DEBUFF at (2) and (4), a RITUAL_INCANTATION BUFF at (6) and a FATED_INCANTATION at (8). GHOST Pokémon have a [10,LK]% chance to dodge attacks and apply SILENCE for 2s ON_HIT, more against negative LUCK.{{additionalInfo}}",
 		"GHOST_SPIRIT_COIN": " A SPIRIT_COIN is worth 1 GOLD, 1 free shop reroll or 1 XP, decided at the start of each game.",
 		"GHOST_SPIRIT_COIN_GOLD": " This game, a SPIRIT_COIN is worth 1 GOLD.",
 		"GHOST_SPIRIT_COIN_REROLL": " This game, a SPIRIT_COIN is worth 1 free shop reroll.",
@@ -6876,6 +6876,8 @@
 	},
 	"ghost_incantations": {
 		"write": "Write",
+		"empowered_hexing": "Hexing {{index}}",
+		"empowered_ritual": "Ritual",
 		"activations": "{{count}} times",
 		"activations_attacks": "{{count}} times ({{attacks}} attacks)",
 		"sentence": {
@@ -6966,7 +6968,7 @@
 			}
 		},
 		"summary": {
-			"HEXING": "{{target}} · {{loss}} · {{status}}",
+			"HEXING": "{{target}}: {{loss}}, {{status}}",
 			"targets": {
 				"HIGHEST_DEFENSES": "Highest DEF + SPE_DEF",
 				"HIGHEST_AP": "Highest AP",
@@ -7744,21 +7746,15 @@
 		},
 		"ghost": {
 			"title": "Incantations",
-			"intro": "Each GHOST level lets you write an incantation: pick one option in every column. It stays written for the rest of the game. At higher GHOST levels, incantations get STRONGER: they move up a Tier and use its higher values.",
+			"intro": "Each GHOST level writes an incantation for the whole game. Higher levels make them STRONGER.",
 			"writes": "Writes",
-			"hexing_tier": "Hexing values",
-			"ritual_tier": "Ritual values",
-			"tier": "Tier {{tier}}",
-			"tier_legend": "Values are listed by Tier, from your GHOST level: {{tiers}}.",
-			"tier_at": "Tier {{tier}} at {{levels}}",
-			"and": "and",
-			"level": "Lvl {{level}}",
+			"hexing_tier": "Hexing rank",
+			"ritual_tier": "Ritual rank",
 			"none": "–",
+			"notes": "Notes",
 			"negative_luck_title": "Negative LUCK",
-			"negative_luck": "When a GHOST Pokémon rolls to dodge an enemy's attack or to apply SILENCE ON_HIT, that enemy's negative LUCK is added to its own LUCK for the roll. Only these two rolls use it: crits, item procs and abilities do not.",
+			"negative_luck": "When a GHOST Pokémon rolls to dodge an enemy's attack or to apply SILENCE ON_HIT, that enemy's negative LUCK is added to its own LUCK for the roll. Only these two rolls use it.",
 			"negative_luck_example": "Example: a GHOST Pokémon with 0 LUCK against an enemy with -20 LUCK rolls with 20 LUCK, so its 15% chance becomes about 22%.",
-			"example": "Example: {{sentence}}",
-			"example_label": "Example:",
 			"slot": {
 				"0": "First HEXING_INCANTATION",
 				"1": "Second HEXING_INCANTATION",
@@ -7767,66 +7763,18 @@
 			},
 			"hexing": {
 				"title": "Hexing Incantations",
-				"intro": "Your DEBUFF at GHOST 2 and 4. At the start of each fight, the enemy chosen by the DEBUFF_CAUSE gets the DEBUFF_EFFECT and the NEGATIVE_STATUS for the whole fight. When several enemies tie on that stat, the STRONGEST one is chosen. Your second HEXING_INCANTATION cannot use the same Cause, Effect or negative status as the first."
+				"intro": "Written at GHOST (2) and (4). Ties go to the STRONGEST enemy. Your second hex can't reuse the first one's Cause, Effect or status."
 			},
 			"ritual": {
 				"title": "Ritual Incantation",
-				"intro": "Your BUFF at GHOST 6. Each time the BUFF_CAUSE happens, the BUFF_EFFECT and the BUFF_BEWITCHING trigger.",
-				"causes": {
-					"GHOST_CASTS": "GHOST ally casts",
-					"GHOST_ATTACKS": "{{count}} attacks by one GHOST ally",
-					"GHOST_KOD": "GHOST ally KO'd",
-					"ENEMY_KOD": "Enemy KO'd"
-				},
-				"ghost_gain": "Allied GHOST Pokémon GAIN",
-				"enemies": "Enemies",
-				"effects": {
-					"GHOST_LUCK": "LUCK",
-					"ENEMY_LUCK_LOSS": "All LOSE LUCK",
-					"SILENCE": "SILENCE",
-					"GHOST_SPEED": "SPEED",
-					"GHOST_PP": "PP",
-					"GHOST_MAX_HP": "max HP"
-				},
-				"bonuses": {
-					"SPIRIT_COIN_EVERY": "After enough times, you GAIN SPIRIT_COIN",
-					"PERMANENT_HP": "Highest max HP ally GAINS permanent HP",
-					"PERMANENT_PP": "Highest AP ally GAINS permanent starting PP",
-					"PERMANENT_SPEED": "Highest ATK ally GAINS permanent SPEED"
-				},
-				"silence_farthest": "{{targets}} farthest back for {{seconds}} seconds",
-				"silence_behind_target": "Enemies in a line behind the target for {{seconds}} seconds",
-				"silence_nearest": "{{targets}} nearest for {{seconds}} seconds",
-				"silence_adjacent": "{{targets}} ADJACENT for {{seconds}} seconds",
-				"spirit_coin_every": "Times needed",
-				"spirit_coin_amount": "Amount",
+				"intro": "Written at GHOST (6).",
 				"permanent_cap_note": "Each Pokémon can gain up to half its base HP, max PP and base SPEED from the \"permanent HP\", \"permanent starting PP\" and \"permanent SPEED\" Bewitchings. When several allies tie on that stat, the STRONGEST one is chosen. Once a Pokémon reaches its cap, the next best ally gains them instead. Example: a Pokémon with 200 base HP, 100 max PP and 60 base SPEED can gain at most 100 HP, 50 starting PP and 30 SPEED.",
 				"spirit_coin_example": "Example with the \"After enough times, you GAIN SPIRIT_COIN\" Bewitching: the Cause \"Every {{attacks}} attacks by one allied GHOST Pokémon\" has to happen {{every}} times before you GAIN {{coins}} SPIRIT_COIN: {{total}} GHOST attacks ({{attacks}} × {{every}}). Once it is STRONGER, it only has to happen {{strongerEvery}} times: {{strongerTotal}} GHOST attacks ({{attacks}} × {{strongerEvery}}). All your GHOST Pokémon count together. Each Pokémon's attacks restart at 0 every fight, but the times it happened carry over."
 			},
 			"fated": {
 				"title": "Fated Incantation",
-				"intro": "Written at GHOST 8 to FATED_EMPOWER your other incantations. Pick one way to FATED_EMPOWER each kind.",
-				"hexing_heading": "Empower both HEXING_INCANTATION",
-				"ritual_heading": "Empower your RITUAL_INCANTATION",
-				"rituals": {
-					"ECHO": "Chance to repeat the RITUAL_INCANTATION",
-					"DOUBLE_REWARDS": "Double SPIRIT_COIN and permanent stat GAINS",
-					"RESURRECT": "Give RESURRECTION to the STRONGEST ally after activating",
-					"SPAWN_GHOST": "Chance to put a GHOST Pokémon costing 3 GOLD or less on your bench"
-				},
-				"all_causes": "Every Cause",
-				"hexing_reap_note": "Reap example, with Tier 3 hexes at GHOST 8: a target LOSES 60 AP, your STRONGEST GHOST Pokémon GAINS 60 AP. A target's max PP INCREASED by 30% lowers your GHOST Pokémon's max PP by 30%. When a target whose team LOSES CRIT_POWER is KO'd, your whole team GAINS that CRIT_POWER.",
-				"hexing_doom_note": "If both HEXING_INCANTATION hex the same enemy, it gets CURSE twice: the second CURSE KOs it at once."
-			},
-			"hexing_effects": {
-				"STAT": "LOSES the stat of its Cause",
-				"LUCK": "LOSES LUCK",
-				"MAX_HP": "LOSES max HP",
-				"MAX_PP": "Has its max PP INCREASED",
-				"SPIRIT_COIN_ON_KO": "When KO'd, GRANTS you SPIRIT_COIN",
-				"CRIT_POWER_ON_KO": "When KO'd, its team LOSES CRIT_POWER"
-			},
-			"curse_duration": "Lasts the whole fight."
+				"intro": "Written at GHOST (8) to FATED_EMPOWER your other incantations."
+			}
 		},
 		"nav": {
 			"how_to_play": "How to play ?",
@@ -8162,7 +8110,7 @@
 		"ON_ATTACK": "on attack",
 		"SEED_BAG": "Seed Bag",
 		"STRONGEST": "strongest",
-		"STRONGER": "stronger",
+		"STRONGER": "empowered",
 		"HEXING_INCANTATION": "Hexing Incantation",
 		"RITUAL_INCANTATION": "Ritual Incantation",
 		"FATED_INCANTATION": "Fated Incantation",
@@ -8180,10 +8128,10 @@
 		"ON_ATTACK": "On Attack effects trigger when a unit makes a basic attack on another unit that is still alive, at the time the attack is supposed to hit, whether the attack actually hits or not.",
 		"SEED_BAG": "The Seed Bag stores Seeds earned from Letter deliveries. Select one active Seed to apply its effect at the start of the next fight.",
 		"STRONGEST": "Strongest is defined as, by order of priority: 1. Number of items held, 2. Unit tier, 3. Unit rarity",
-		"STRONGER": "A stronger GHOST incantation moves up a Tier and uses its higher values. Each HEXING_INCANTATION gets stronger at GHOST 6 and 8, the RITUAL_INCANTATION at GHOST 8.",
-		"HEXING_INCANTATION": "Your DEBUFF, written at GHOST 2 and 4. At the start of each fight, it hexes one enemy with a malus and a NEGATIVE_STATUS for the whole fight.",
-		"RITUAL_INCANTATION": "Your BUFF, written at GHOST 6. Every time its Cause happens during a fight, its Effect and Bewitching trigger.",
-		"FATED_INCANTATION": "Written at GHOST 8 to empower your HEXING_INCANTATION and RITUAL_INCANTATION.",
+		"STRONGER": "An empowered GHOST incantation ranks up from I to II to III and uses the matching value. Each HEXING_INCANTATION ranks up at GHOST (6) and (8), the RITUAL_INCANTATION at GHOST (8).",
+		"HEXING_INCANTATION": "Your DEBUFF, written at GHOST (2) and (4). At the start of each fight, it hexes one enemy with a malus and a NEGATIVE_STATUS for the whole fight.",
+		"RITUAL_INCANTATION": "Your BUFF, written at GHOST (6). Every time its Cause happens during a fight, its Effect and Bewitching trigger.",
+		"FATED_INCANTATION": "Written at GHOST (8) to empower your HEXING_INCANTATION and RITUAL_INCANTATION.",
 		"SPIRIT_COIN": "Worth 1 GOLD, 1 free shop reroll or 1 XP, decided at the start of each game."
 	},
 	"spirit_coin_reward_this_game": {

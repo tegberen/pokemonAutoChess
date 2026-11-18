@@ -111,24 +111,12 @@
   transition: background-color 120ms ease;
 }
 
-.game-incantation-choice.fated .game-incantation-panel {
+.game-incantation-body.fated .game-incantation-panel {
   max-width: 28em;
 }
 
-.game-incantation-choice.fated .game-incantation-option {
+.game-incantation-body.fated .game-incantation-option {
   font-size: 0.9em;
-}
-
-.game-incantation-current {
-  margin: 0;
-  padding: 0 0.3em;
-  font-size: 0.8em;
-  line-height: 1.35;
-  color: var(--color-fg-secondary);
-}
-
-.game-incantation-line {
-  display: block;
 }
 
 .game-incantation-option:hover,
@@ -136,23 +124,109 @@
   background-color: var(--color-bg-accent);
 }
 
-.game-incantation-sentence {
+.game-incantation-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
   max-width: 44em;
+  margin-top: 0.4em;
+  padding: 0.7em 1.4em 0.9em;
+  border: var(--border-thick);
+  border-radius: 12px;
+  background-color: var(--color-bg-primary);
+}
+
+.game-incantation-body .game-incantation-result-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
   margin: 0;
-  padding: 0.6em 1.1em;
-  border: var(--border-thin);
-  border-radius: 10px;
-  background-color: color-mix(
-    in srgb,
-    var(--color-bg-secondary) 60%,
-    transparent
-  );
+  font-size: 1em;
+}
+
+.game-incantation-result-title img {
+  width: 1.4em;
+  height: 1.4em;
+}
+
+.game-incantation-body.hexing .game-incantation-result-title {
+  color: var(--color-fg-negative);
+}
+
+.game-incantation-body.ritual .game-incantation-result-title {
+  color: var(--color-fg-positive);
+}
+
+.game-incantation-body.fated .game-incantation-result-title {
+  color: var(--color-rarity-epic);
+}
+
+.game-incantation-empowered-label.hexing {
+  color: var(--color-fg-negative);
+}
+
+.game-incantation-empowered-label.ritual {
+  color: var(--color-fg-positive);
+}
+
+.game-incantation-empowered-lines {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.6em 0.75em;
+  text-align: left;
+}
+
+.game-incantation-empowered-line {
+  display: contents;
+}
+
+.game-incantation-empowered-label {
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: 0.3em;
+  font-weight: bold;
+}
+
+.game-incantation-empowered-label img,
+.game-incantation-empowered-bonus > img {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.game-incantation-empowered-bonus {
+  display: block;
+  margin-top: 0.2em;
+  color: var(--color-rarity-epic);
+}
+
+.game-incantation-empowered-bonus > img {
+  margin-right: 0.3em;
+  vertical-align: -0.25em;
+}
+
+.game-incantation-sentence {
+  margin: 0;
+  font-size: 1.15em;
   line-height: 1.5;
   text-align: center;
 }
 
 .game-incantation-sentence-line {
   display: block;
+}
+
+.game-incantation-stable-text {
+  display: grid;
+}
+
+.game-incantation-stable-text > * {
+  grid-area: 1 / 1;
+}
+
+.game-incantation-reserved-text {
+  visibility: hidden;
 }
 
 .game-incantation-write {

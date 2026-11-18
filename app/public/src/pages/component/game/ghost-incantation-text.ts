@@ -116,7 +116,7 @@ function describeRitualBonus(
   return { value: multipliedTiers(values, rewardMultiplier) }
 }
 
-export function describeResurrectActivations(
+function describeResurrectActivations(
   t: Translate,
   trigger: RitualTrigger
 ) {
@@ -154,7 +154,7 @@ export function describeFatedRitualSummary(
 ) {
   if (!ritual || ritual === FatedRitual.DOUBLE_REWARDS) return ""
   const params = describeFatedRitual(t, ritual as FatedRitual, trigger)
-  return ` ${t(`ghost_incantations.summary.fated_ritual.${ritual}`, params)}`
+  return t(`ghost_incantations.summary.fated_ritual.${ritual}`, params)
 }
 
 export function describeIncantationOption(
@@ -199,7 +199,7 @@ export function describeIncantationOption(
   return t(base, describeFatedRitual(t, option as FatedRitual, context))
 }
 
-export function describeHexingSummary(
+export function describeHexingSummaryParts(
   t: Translate,
   hexing: GhostIncantation,
   strength: number,
@@ -235,32 +235,28 @@ export function describeHexingSummary(
   }
   const target = t(`ghost_incantations.summary.targets.${hexing.cause}`)
   const summary = t("ghost_incantations.summary.HEXING", {
-    target:
-      fated === FatedHexing.TWO_TARGETS
-        ? t("ghost_incantations.summary.fated.TWO_TARGETS", { target })
-        : target,
+    target,
     loss: lossText,
-    status:
-      fated === FatedHexing.PLAGUE
-        ? t("ghost_incantations.summary.fated.PLAGUE", {
-            status: hexing.bonus
-          })
-        : hexing.bonus
+    status: hexing.bonus
   })
-  if (fated === FatedHexing.DOOM) {
-    const doom = t("ghost_incantations.summary.fated.DOOM", {
+  let fatedPart = ""
+  if (fated === FatedHexing.TWO_TARGETS) {
+    fatedPart = t("ghost_incantations.summary.fated.TWO_TARGETS", { target })
+  } else if (fated === FatedHexing.PLAGUE) {
+    fatedPart = t("ghost_incantations.summary.fated.PLAGUE", {
+      status: hexing.bonus
+    })
+  } else if (fated === FatedHexing.DOOM) {
+    fatedPart = t("ghost_incantations.summary.fated.DOOM", {
       seconds: FATED_DOOM_DELAY / 1000
     })
-    return `${summary} · ${doom}`
-  }
-  if (fated === FatedHexing.REAP && reapGain) {
+  } else if (fated === FatedHexing.REAP && reapGain) {
     const reapKey = reapsWholeTeam ? "REAP_TEAM" : "REAP"
-    const reap = t(`ghost_incantations.summary.fated.${reapKey}`, {
+    fatedPart = t(`ghost_incantations.summary.fated.${reapKey}`, {
       gain: reapGain
     })
-    return `${summary} · ${reap}`
   }
-  return summary
+  return { summary, fatedPart }
 }
 
 function asContinuation(text: string) {
