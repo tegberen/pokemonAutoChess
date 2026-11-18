@@ -2285,7 +2285,7 @@
 		"FELL_STINGER": "Deal [400,400,400,800,SP]% of ATK as SPECIAL to the target. If it knocks out the target, gain 30% of base ATK.",
 		"GULP_MISSILE": "Shoot an $t(pkm.ARROKUDA) with full PP at the target, dealing [25,40,55,110,SP] SPECIAL to the target. There is a [20,LK]% chance a $t(pkm.PIKACHU) will be fired instead.",
 		"SCHOOLING": "Deal [10,SP]% of the user's max HP as SPECIAL to the target and ADJACENT enemy Pokémon. If a Wishiwashi is on the bench, it joins the school and gives 50 permanent max HP to the user.",
-		"DOUBLE_SHOCK": "Emit a powerful electric shock, dealing [50,100,200,400,SP] SPECIAL to the target and inflict the user with PARALYSIS for 3 seconds. If the user has ELECTRIC_FIELD, discharge it and execute the target.",
+		"DOUBLE_SHOCK": "Emit a powerful electric shock, dealing [50,100,200,400,SP]% of SPEED as SPECIAL to the target and inflict the user with PARALYSIS for 3 seconds. If the user has ELECTRIC_FIELD, discharge it and execute the target.",
 		"PURIFY": "Cure negative status conditions and heal the user for [15,30,60,120,SP] HP.",
 		"CHARM": "Inflict the target with CHARM for 3 seconds and reduce their ATK by [2,3,4,8,SP] (min 1).",
 		"ENTRAINMENT": "Dance to a strange rhythm, restoring [10,10,10,30,SP] PP and forcing the target to imitate them, which replaces their ability with Entrainment. If target is already entrained, pick another enemy Pokémon nearby.",

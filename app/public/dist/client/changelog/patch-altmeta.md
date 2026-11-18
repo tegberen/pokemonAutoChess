@@ -475,6 +475,11 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 1 December 2026
+
+**Abilities**
+- Double Shock | 50/100/200/400 → 50/100/200/400% of SPEED
+
 ### 16 November 2026
 
 **Synergies**
@@ -484,6 +489,8 @@ Every balance change on this server, newest first.
 
 **Pokémon**
 - Arcanine, Hisuian Arcanine | can no longer IGNITE every round
+
+**Legendaries**
 - Eternal Floette | Light of Ruin charge time 0.7s → 1.0s
 
 **Wishes**

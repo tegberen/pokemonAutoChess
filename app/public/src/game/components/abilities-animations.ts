@@ -7240,6 +7240,322 @@ const dragonTailDust: AbilityAnimation = (args) =>
     animOptions: { startFrame: DRAGON_TAIL_WIPE_LAST_FRAME }
   })({ ...args, ap: 0 })
 
+// the Circuit Cannon recipe: each sprite gets an additive glow copy, and the
+// orb leaves an afterimage trail, so one spritesheet lands like a big hit
+const DOUBLE_SHOCK_GLOW = 0xfff3a0
+const DOUBLE_SHOCK_CHARGE_TINT = 0xffef5a
+const DOUBLE_SHOCK_ORB_FRAME = `${Ability.DOUBLE_SHOCK}/003.png`
+const DOUBLE_SHOCK_CHARGES = [
+  { at: 0, scale: 1.5 },
+  { at: 120, scale: 2 }
+]
+const DOUBLE_SHOCK_RELEASE_AT_MS = 300
+const DOUBLE_SHOCK_FLIGHT_MS = 160
+const DOUBLE_SHOCK_TRAIL_INTERVAL = 18
+const DOUBLE_SHOCK_TRAIL_FADE = 160
+const DOUBLE_SHOCK_DASH_SHARE = 0.6
+const DOUBLE_SHOCK_AFTERIMAGE_INTERVAL = 40
+const DOUBLE_SHOCK_AFTERIMAGE_FADE = 220
+const DOUBLE_SHOCK_HOLD_AFTER_LAST_HIT_MS = 120
+const DOUBLE_SHOCK_HOP_MS = 200
+const DOUBLE_SHOCK_HOP_HEIGHT = 16
+const DOUBLE_SHOCK_FLASH_MS = 70
+const DOUBLE_SHOCK_CHEST_OFFSET = 12
+const DOUBLE_SHOCK_HITS = [
+  { at: 0, scale: 2.5, offset: [-8, -4], flash: true, shake: 0.004 },
+  { at: 100, scale: 2.5, offset: [8, 4], flash: false, shake: 0.004 }
+]
+const DOUBLE_SHOCK_EXECUTE_HIT = {
+  at: 220,
+  scale: 3.5,
+  offset: [0, 0],
+  flash: true,
+  shake: 0.008
+}
+
+function playGlowingDoubleShock(
+  scene: AbilityAnimationArgs["scene"],
+  position: () => Point,
+  scale: number
+) {
+  const { x, y } = position()
+  const glow = addAbilitySprite(scene, Ability.DOUBLE_SHOCK, 0, [x, y], {
+    scale: scale * 1.6,
+    tint: DOUBLE_SHOCK_GLOW,
+    alpha: 0.45,
+    depth: DEPTH.ABILITY - 1
+  })
+  glow?.setBlendMode(Phaser.BlendModes.ADD)
+  const burst = addAbilitySprite(scene, Ability.DOUBLE_SHOCK, 0, [x, y], {
+    scale
+  })
+  ;[glow, burst].forEach((sprite) => {
+    if (sprite) followEveryFrame(scene, sprite, position)
+  })
+}
+
+function flyDoubleShockOrb(
+  scene: AbilityAnimationArgs["scene"],
+  from: Point,
+  to: () => Point,
+  onArrive: () => void
+) {
+  if (!scene.textures.get("abilities").has(DOUBLE_SHOCK_ORB_FRAME)) {
+    onArrive()
+    return
+  }
+  const addOrbCopy = (position: Point) => {
+    const copy = scene.add.sprite(
+      position.x,
+      position.y,
+      "abilities",
+      DOUBLE_SHOCK_ORB_FRAME
+    )
+    scene.abilitiesVfxGroup?.add(copy)
+    return copy
+  }
+  const orb = addOrbCopy(from).setScale(1.5).setDepth(DEPTH.ABILITY)
+  const glow = addOrbCopy(from)
+    .setScale(2.4)
+    .setTint(DOUBLE_SHOCK_GLOW)
+    .setAlpha(0.45)
+    .setBlendMode(Phaser.BlendModes.ADD)
+    .setDepth(DEPTH.ABILITY - 1)
+  const trail = scene.time.addEvent({
+    delay: DOUBLE_SHOCK_TRAIL_INTERVAL,
+    loop: true,
+    callback: () => {
+      const ghost = addOrbCopy({ x: orb.x, y: orb.y })
+        .setScale(1.5)
+        .setTint(DOUBLE_SHOCK_GLOW)
+        .setAlpha(0.5)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setDepth(DEPTH.ABILITY - 1)
+      scene.tweens.add({
+        targets: ghost,
+        alpha: 0,
+        scale: 0.4,
+        duration: DOUBLE_SHOCK_TRAIL_FADE,
+        onComplete: () => ghost.destroy()
+      })
+    }
+  })
+  scene.tweens.addCounter({
+    from: 0,
+    to: 1,
+    duration: DOUBLE_SHOCK_FLIGHT_MS,
+    ease: "Quad.easeIn",
+    onUpdate: (tween) => {
+      const progress = tween.getValue() ?? 0
+      const end = to()
+      const x = from.x + (end.x - from.x) * progress
+      const y = from.y + (end.y - from.y) * progress
+      orb.setPosition(x, y)
+      glow.setPosition(x, y)
+    },
+    onComplete: () => {
+      trail.remove()
+      orb.destroy()
+      glow.destroy()
+      onArrive()
+    }
+  })
+}
+
+function addDoubleShockAfterimage(
+  scene: AbilityAnimationArgs["scene"],
+  caster: PokemonSprite
+) {
+  const body = caster.sprite
+  if (!body) return
+  const afterimage = scene.add
+    .sprite(
+      caster.x + body.x * caster.scaleX,
+      caster.y + body.y * caster.scaleY,
+      body.texture.key,
+      body.frame.name
+    )
+    .setOrigin(body.originX, body.originY)
+    .setScale(body.scaleX * caster.scaleX, body.scaleY * caster.scaleY)
+    .setFlip(body.flipX, body.flipY)
+    .setTint(DOUBLE_SHOCK_GLOW)
+    .setAlpha(0.55)
+    .setBlendMode(Phaser.BlendModes.ADD)
+    .setDepth(caster.depth)
+  scene.abilitiesVfxGroup?.add(afterimage)
+  scene.tweens.add({
+    targets: afterimage,
+    alpha: 0,
+    duration: DOUBLE_SHOCK_AFTERIMAGE_FADE,
+    onComplete: () => afterimage.destroy()
+  })
+}
+
+function dashDoubleShockCaster(
+  scene: AbilityAnimationArgs["scene"],
+  caster: PokemonSprite | undefined,
+  toward: Point,
+  home: () => Point,
+  holdMs: number
+) {
+  if (!caster?.active) return
+  const start = { x: caster.x, y: caster.y }
+  const afterimages = scene.time.addEvent({
+    delay: DOUBLE_SHOCK_AFTERIMAGE_INTERVAL,
+    loop: true,
+    callback: () => {
+      if (caster.active) addDoubleShockAfterimage(scene, caster)
+    }
+  })
+  scene.tweens.add({
+    targets: caster,
+    x: start.x + (toward.x - start.x) * DOUBLE_SHOCK_DASH_SHARE,
+    y: start.y + (toward.y - start.y) * DOUBLE_SHOCK_DASH_SHARE,
+    duration: DOUBLE_SHOCK_FLIGHT_MS,
+    ease: "Quad.easeIn",
+    onComplete: () => {
+      afterimages.remove()
+      scene.time.delayedCall(holdMs, () =>
+        hopDoubleShockCasterHome(scene, caster, home)
+      )
+    }
+  })
+}
+
+function hopDoubleShockCasterHome(
+  scene: AbilityAnimationArgs["scene"],
+  caster: PokemonSprite,
+  homeOf: () => Point
+) {
+  if (!caster.active) return
+  const from = { x: caster.x, y: caster.y }
+  const home = homeOf()
+  scene.tweens.addCounter({
+    from: 0,
+    to: 1,
+    duration: DOUBLE_SHOCK_HOP_MS,
+    ease: "Sine.easeInOut",
+    onUpdate: (tween) => {
+      if (!caster.active) return
+      const progress = tween.getValue() ?? 0
+      const hop = Math.sin(progress * Math.PI) * DOUBLE_SHOCK_HOP_HEIGHT
+      caster.setPosition(
+        from.x + (home.x - from.x) * progress,
+        from.y + (home.y - from.y) * progress - hop
+      )
+    },
+    onComplete: () => {
+      if (caster.active) caster.setPosition(home.x, home.y)
+    }
+  })
+}
+
+// a white copy laid over the unit, so the flash never touches its own tint
+function flashDoubleShockTarget(
+  scene: AbilityAnimationArgs["scene"],
+  target: PokemonSprite | undefined
+) {
+  const body = target?.sprite
+  if (!target?.active || !body) return
+  const flash = scene.add
+    .sprite(body.x, body.y, body.texture.key, body.frame.name)
+    .setOrigin(body.originX, body.originY)
+    .setScale(body.scaleX, body.scaleY)
+    .setFlip(body.flipX, body.flipY)
+    .setTint(0xffffff)
+    .setTintMode(Phaser.TintModes.FILL)
+  target.addAt(flash, target.getIndex(body) + 1)
+  scene.time.delayedCall(DOUBLE_SHOCK_FLASH_MS, () => flash.destroy())
+}
+
+function tintDoubleShockCaster(
+  scene: AbilityAnimationArgs["scene"],
+  caster: PokemonSprite | undefined,
+  duration: number
+) {
+  if (!caster?.sprite) return
+  caster.sprite.setTint(DOUBLE_SHOCK_CHARGE_TINT)
+  scene.time.delayedCall(duration, () => {
+    if (caster.sprite?.tintTopLeft === DOUBLE_SHOCK_CHARGE_TINT) {
+      caster.sprite.clearTint()
+    }
+  })
+}
+
+const doubleShockAnimation =
+  (executes: boolean): AbilityAnimation =>
+  (args) => {
+    const { scene, flip, pokemonsOnBoard } = args
+    const caster = spriteAt(pokemonsOnBoard, args.positionX, args.positionY)
+    const target = spriteAt(pokemonsOnBoard, args.targetX, args.targetY)
+    const [casterStartX, casterStartY] = transformEntityCoordinates(
+      args.positionX,
+      args.positionY,
+      flip
+    )
+    const [targetStartX, targetStartY] = transformEntityCoordinates(
+      args.targetX,
+      args.targetY,
+      flip
+    )
+    const casterChest = () =>
+      caster?.active
+        ? { x: caster.x, y: caster.y - DOUBLE_SHOCK_CHEST_OFFSET }
+        : { x: casterStartX, y: casterStartY - DOUBLE_SHOCK_CHEST_OFFSET }
+    const targetChest = () =>
+      target?.active
+        ? { x: target.x, y: target.y - DOUBLE_SHOCK_CHEST_OFFSET }
+        : { x: targetStartX, y: targetStartY - DOUBLE_SHOCK_CHEST_OFFSET }
+
+    DOUBLE_SHOCK_CHARGES.forEach(({ at, scale }) =>
+      scene.time.delayedCall(at, () =>
+        playGlowingDoubleShock(scene, casterChest, scale)
+      )
+    )
+    tintDoubleShockCaster(scene, caster, DOUBLE_SHOCK_RELEASE_AT_MS)
+
+    const hits = executes
+      ? [...DOUBLE_SHOCK_HITS, DOUBLE_SHOCK_EXECUTE_HIT]
+      : DOUBLE_SHOCK_HITS
+    const lastHitAt = Math.max(...hits.map((hit) => hit.at))
+
+    scene.time.delayedCall(DOUBLE_SHOCK_RELEASE_AT_MS, () => {
+      dashDoubleShockCaster(
+        scene,
+        caster,
+        target?.active ? { x: target.x, y: target.y } : targetChest(),
+        () => {
+          const [homeX, homeY] = transformEntityCoordinates(
+            caster?.positionX ?? args.positionX,
+            caster?.positionY ?? args.positionY,
+            flip
+          )
+          return { x: homeX, y: homeY }
+        },
+        lastHitAt + DOUBLE_SHOCK_HOLD_AFTER_LAST_HIT_MS
+      )
+      flyDoubleShockOrb(scene, casterChest(), targetChest, () => {
+        hits.forEach((hit) =>
+          scene.time.delayedCall(hit.at, () => {
+            const hitPosition = () => {
+              const { x, y } = targetChest()
+              return { x: x + hit.offset[0], y: y + hit.offset[1] }
+            }
+            playGlowingDoubleShock(scene, hitPosition, hit.scale)
+            const { x, y } = hitPosition()
+            addAbilitySprite(scene, HitSprite.ELECTRIC_HIT, 0, [x, y], {
+              textureKey: "attacks",
+              scale: 2,
+              depth: DEPTH.HIT_FX_ABOVE_POKEMON
+            })
+            if (hit.flash) flashDoubleShockTarget(scene, target)
+            scene.shakeCamera({ intensity: hit.shake, duration: 120 })
+          })
+        )
+      })
+    })
+  }
+
 const onCasterScale1 = onCaster({ scale: 1 })
 const onCasterScale2 = onCaster({ scale: 2 })
 const onCasterScale3 = onCaster({ scale: 3 })
@@ -9441,7 +9757,8 @@ export const AbilitiesAnimations: {
   [Ability.SHELL_SMASH]: onCaster({ ability: Ability.COUNTER }),
   [Ability.SONG_OF_DESIRE]: onTarget({ positionOffset: [0, -60] }),
   [Ability.CONFUSING_MIND]: [onTargetScale2, onCasterScale2],
-  [Ability.DOUBLE_SHOCK]: [onTargetScale1, onCasterScale1],
+  [Ability.DOUBLE_SHOCK]: doubleShockAnimation(false),
+  ["DOUBLE_SHOCK_EXECUTE"]: doubleShockAnimation(true),
   [Ability.FIRE_LASH]: onCaster({
     ability: Ability.FISHIOUS_REND,
     tint: 0xff6000,

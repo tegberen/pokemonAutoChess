@@ -10,11 +10,19 @@ export class DoubleShockStrategy extends AbilityStrategy {
     target: PokemonEntity,
     crit: boolean
   ) {
-    super.process(pokemon, board, target, crit)
+    super.process(pokemon, board, target, crit, true)
+    const executes = pokemon.status.electricField
+    pokemon.broadcastAbility({
+      skill: executes ? "DOUBLE_SHOCK_EXECUTE" : pokemon.skill,
+      targetX: target.positionX,
+      targetY: target.positionY,
+      ap: Math.round(pokemon.ap * (crit ? pokemon.critPower : 1))
+    })
     pokemon.status.triggerParalysis(3000, pokemon, pokemon)
-    const damage = [50, 100, 200, 400][pokemon.stars - 1] ?? 400
+    const speedFactor = [0.5, 1, 2, 4][pokemon.stars - 1] ?? 4
+    const damage = Math.round(speedFactor * pokemon.speed)
 
-    if (pokemon.status.electricField) {
+    if (executes) {
       pokemon.status.electricField = false
       target.handleSpecialDamage(9999, board, AttackType.SPECIAL, pokemon, crit)
     } else {
