@@ -87,6 +87,12 @@ export function resetSpriteCounts() {
 const isGameScene = (scene: Phaser.Scene): scene is GameScene =>
   "lastPokemonDetail" in scene
 
+// indexed by cast count % 3: Incinerate, Steam Engine, Tar Shot
+const COAL_ENGINE_BODY_ANIMATIONS = [
+  AnimationType.Charge,
+  AnimationType.Rotate,
+  AnimationType.Shoot
+]
 const SWAP_WALK_DISTANCE = 100
 const SWAP_WALK_OUT_MS = 1000
 const SWAP_WALK_IN_MS = 1400
@@ -1982,6 +1988,9 @@ export default class PokemonSprite extends DraggableObject {
       anim =
         PokemonAnimations[PkmByIndex[pokemon.index]].emote ??
         DEFAULT_POKEMON_ANIMATION_CONFIG.emote
+    }
+    if (pokemon.skill === Ability.COAL_ENGINE) {
+      anim = COAL_ENGINE_BODY_ANIMATIONS[pokemon.count.ult % 3]
     }
     if (pokemon.skill === Ability.GROWTH) {
       this.sprite.setScale(2 + 0.5 * pokemon.count.ult)

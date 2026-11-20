@@ -24,6 +24,8 @@ import {
   ANCIENT_POWER_ROCK_FLIGHT_MS,
   ANCIENT_POWER_ROCKS_BY_STAR,
   DRAGON_DARTS_DART_FLIGHT_MS,
+  INCINERATE_FLIGHT_MS,
+  INCINERATE_RELEASE_MS,
   LEAF_STORM_GROWTH_MS,
   LEAF_STORM_START_RADIUS,
   LEAF_STORM_STRIKE_FLIGHT_MS,
@@ -32,6 +34,8 @@ import {
   SHADOW_PUNCH_FLIGHT_MS,
   SHADOW_PUNCH_LAUNCH_MS,
   SHADOW_PUNCH_WINDUP_MS,
+  TAR_SHOT_FLIGHT_MS,
+  TAR_SHOT_WINDUP_MS,
   TRICK_ROOM_TILES_MS,
   WATER_SHURIKEN_FLIGHT_MS,
   WATER_SHURIKEN_GIANT_MS_PER_CELL,
@@ -8950,9 +8954,330 @@ function burstTropKickPetals(
   }
 }
 
+const COAL_ENGINE_CHEST_OFFSET = 14
+const TAR_SHOT_ARC_HEIGHT = 48
+const TAR_SHOT_BLOB_SCALE = 2
+const TAR_SHOT_BLOB_FRAME_MS = 90
+const TAR_SHOT_SPLAT_DROP = 8
+const TAR_SHOT_SPLAT_SCALE = 2
+const STEAM_ENGINE_CLOUD_LIFT = 6
+const STEAM_ENGINE_WHEEL_SPREAD = 18
+const STEAM_ENGINE_WHEEL_DROP = 4
+const INCINERATE_GLOW = 0xffa040
+const INCINERATE_ORB_FRAME = "INCINERATE/000.png"
+const INCINERATE_CHARGES = [
+  { at: 0, scale: 1 },
+  { at: 120, scale: 1.5 }
+]
+const INCINERATE_ORB_SCALE = 1.5
+const INCINERATE_SPLASH_SCALE = 2.2
+const INCINERATE_TRAIL_INTERVAL = 18
+const INCINERATE_TRAIL_FADE = 160
+
+function unitPosition(
+  args: AbilityAnimationArgs,
+  cellX: number,
+  cellY: number,
+  liftY = 0
+) {
+  const unit = spriteAt(args.pokemonsOnBoard, cellX, cellY)
+  const [startX, startY] = transformEntityCoordinates(cellX, cellY, args.flip)
+  return () =>
+    unit?.active
+      ? { x: unit.x, y: unit.y - liftY }
+      : { x: startX, y: startY - liftY }
+}
+
+function addGlowCopy(
+  args: AbilityAnimationArgs,
+  ability: string,
+  position: () => Point,
+  scale: number,
+  tint: number,
+  alpha: number
+) {
+  const { x, y } = position()
+  const glow = addAbilitySprite(args.scene, ability, 0, [x, y], {
+    scale: scale * 1.2,
+    tint,
+    alpha,
+    depth: DEPTH.ABILITY - 1
+  })
+  glow?.setBlendMode(Phaser.BlendModes.ADD)
+  if (glow) followEveryFrame(args.scene, glow, position)
+}
+
+function addIncinerateOrb(
+  args: AbilityAnimationArgs,
+  position: Point,
+  scale: number,
+  isGlow = false
+) {
+  const orb = args.scene.add
+    .sprite(position.x, position.y, "abilities", INCINERATE_ORB_FRAME)
+    .setScale(isGlow ? scale * 1.6 : scale)
+    .setDepth(isGlow ? DEPTH.ABILITY - 1 : DEPTH.ABILITY)
+  if (isGlow) {
+    orb
+      .setTint(INCINERATE_GLOW)
+      .setAlpha(0.45)
+      .setBlendMode(Phaser.BlendModes.ADD)
+  }
+  args.scene.abilitiesVfxGroup?.add(orb)
+  return orb
+}
+
+const tarShotAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  const from = unitPosition(
+    args,
+    args.positionX,
+    args.positionY,
+    COAL_ENGINE_CHEST_OFFSET
+  )()
+  const to = unitPosition(args, args.targetX, args.targetY)
+  if (!scene.textures.get("abilities").has("TAR_SHOT/000.png")) return
+  scene.time.delayedCall(Math.max(0, args.delay ?? 0), () => {
+    const blob = scene.add
+      .sprite(from.x, from.y, "abilities", "TAR_SHOT/000.png")
+      .setScale(TAR_SHOT_BLOB_SCALE)
+      .setDepth(DEPTH.ABILITY)
+    scene.abilitiesVfxGroup?.add(blob)
+    scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: TAR_SHOT_FLIGHT_MS,
+      onUpdate: (tween) => {
+        const progress = tween.getValue() ?? 0
+        const end = to()
+        const lift = 4 * TAR_SHOT_ARC_HEIGHT * progress * (1 - progress)
+        blob.setPosition(
+          snapToVfxPixel(from.x + (end.x - from.x) * progress),
+          snapToVfxPixel(from.y + (end.y - from.y) * progress - lift)
+        )
+        const frame =
+          Math.floor((progress * TAR_SHOT_FLIGHT_MS) / TAR_SHOT_BLOB_FRAME_MS) %
+          2
+        blob.setFrame(`TAR_SHOT/00${frame}.png`)
+      },
+      onComplete: () => {
+        blob.destroy()
+        splatTar(args, to)
+      }
+    })
+  })
+}
+
+function splatTar(args: AbilityAnimationArgs, at: () => Point) {
+  const scale = TAR_SHOT_SPLAT_SCALE
+  const landing = at()
+  addAbilitySprite(
+    args.scene,
+    "TAR_SHOT_SPLAT",
+    0,
+    [landing.x, landing.y + TAR_SHOT_SPLAT_DROP],
+    { scale, depth: DEPTH.ABILITY_GROUND_LEVEL }
+  )
+  const ignitePosition = () => {
+    const { x, y } = at()
+    return { x, y: y - TAR_SHOT_SPLAT_DROP }
+  }
+  const { x, y } = ignitePosition()
+  const ignite = addAbilitySprite(
+    args.scene,
+    Ability.DARKEST_LARIAT,
+    0,
+    [x, y],
+    { scale, depth: DEPTH.HIT_FX_ABOVE_POKEMON }
+  )
+  if (ignite) followEveryFrame(args.scene, ignite, ignitePosition)
+}
+
+const steamEngineAnimation: AbilityAnimation = (args) => {
+  const steamPosition = unitPosition(
+    args,
+    args.positionX,
+    args.positionY,
+    COAL_ENGINE_CHEST_OFFSET + STEAM_ENGINE_CLOUD_LIFT
+  )
+  const { x, y } = steamPosition()
+  const steam = addAbilitySprite(args.scene, "STEAM_ENGINE", args.ap, [x, y], {
+    scale: 4,
+    depth: DEPTH.ABILITY_BELOW_POKEMON
+  })
+  if (steam) followEveryFrame(args.scene, steam, steamPosition)
+
+  const groundPosition = unitPosition(args, args.positionX, args.positionY)
+  ;[-1, 1].forEach((side) => {
+    const wheelPosition = () => {
+      const ground = groundPosition()
+      return {
+        x: ground.x + side * STEAM_ENGINE_WHEEL_SPREAD,
+        y: ground.y + STEAM_ENGINE_WHEEL_DROP
+      }
+    }
+    const wheel = wheelPosition()
+    const puff = addAbilitySprite(
+      args.scene,
+      "STEAM_ENGINE_PUFF",
+      0,
+      [wheel.x, wheel.y],
+      { scale: 1.5, flipX: side < 0 }
+    )
+    if (puff) followEveryFrame(args.scene, puff, wheelPosition)
+  })
+}
+
+const steamEnginePuffAnimation: AbilityAnimation = (args) => {
+  const puffPosition = unitPosition(
+    args,
+    args.positionX,
+    args.positionY,
+    COAL_ENGINE_CHEST_OFFSET
+  )
+  args.scene.time.delayedCall(Math.max(0, args.delay ?? 0), () => {
+    const { x, y } = puffPosition()
+    const puff = addAbilitySprite(args.scene, "STEAM_ENGINE_PUFF", 0, [x, y], {
+      scale: 1.5
+    })
+    if (puff) followEveryFrame(args.scene, puff, puffPosition)
+  })
+}
+
+const incinerateChargeAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  if (!scene.textures.get("abilities").has(INCINERATE_ORB_FRAME)) return
+  const chest = unitPosition(
+    args,
+    args.positionX,
+    args.positionY,
+    COAL_ENGINE_CHEST_OFFSET
+  )
+  const glow = addIncinerateOrb(args, chest(), 0, true)
+  const orb = addIncinerateOrb(args, chest(), 0)
+  followEveryFrame(scene, glow, chest)
+  followEveryFrame(scene, orb, chest)
+  INCINERATE_CHARGES.forEach(({ at, scale }) =>
+    scene.time.delayedCall(at, () => {
+      if (!orb.active) return
+      orb.setScale(scale)
+      glow.setScale(scale * 1.6)
+    })
+  )
+  scene.time.delayedCall(INCINERATE_RELEASE_MS, () => {
+    orb.destroy()
+    glow.destroy()
+  })
+}
+
+function burstIncinerate(
+  args: AbilityAnimationArgs,
+  at: () => Point,
+  scale = 3
+) {
+  addGlowCopy(args, "INCINERATE", at, scale, INCINERATE_GLOW, 0.35)
+  const { x, y } = at()
+  const blast = addAbilitySprite(args.scene, "INCINERATE", args.ap, [x, y], {
+    scale,
+    depth: DEPTH.HIT_FX_ABOVE_POKEMON
+  })
+  if (blast) followEveryFrame(args.scene, blast, at)
+}
+
+const incinerateSplashAnimation: AbilityAnimation = (args) =>
+  burstIncinerate(
+    args,
+    unitPosition(args, args.targetX, args.targetY, COAL_ENGINE_CHEST_OFFSET),
+    INCINERATE_SPLASH_SCALE
+  )
+
+const incinerateAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  const from = unitPosition(
+    args,
+    args.positionX,
+    args.positionY,
+    COAL_ENGINE_CHEST_OFFSET
+  )
+  const to = unitPosition(
+    args,
+    args.targetX,
+    args.targetY,
+    COAL_ENGINE_CHEST_OFFSET
+  )
+  scene.time.delayedCall(Math.max(0, args.delay ?? 0), () => {
+    if (!scene.textures.get("abilities").has(INCINERATE_ORB_FRAME)) {
+      burstIncinerate(args, to)
+      return
+    }
+    const start = from()
+    const orb = addIncinerateOrb(args, start, INCINERATE_ORB_SCALE)
+    const glow = addIncinerateOrb(args, start, INCINERATE_ORB_SCALE, true)
+    const trail = scene.time.addEvent({
+      delay: INCINERATE_TRAIL_INTERVAL,
+      loop: true,
+      callback: () => {
+        const ghost = addIncinerateOrb(
+          args,
+          { x: orb.x, y: orb.y },
+          INCINERATE_ORB_SCALE,
+          true
+        ).setScale(INCINERATE_ORB_SCALE)
+        scene.tweens.add({
+          targets: ghost,
+          alpha: 0,
+          scale: 0.4,
+          duration: INCINERATE_TRAIL_FADE,
+          onComplete: () => ghost.destroy()
+        })
+      }
+    })
+    scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: INCINERATE_FLIGHT_MS,
+      ease: "Quad.easeIn",
+      onUpdate: (tween) => {
+        const progress = tween.getValue() ?? 0
+        const end = to()
+        const x = snapToVfxPixel(start.x + (end.x - start.x) * progress)
+        const y = snapToVfxPixel(start.y + (end.y - start.y) * progress)
+        orb.setPosition(x, y)
+        glow.setPosition(x, y)
+      },
+      onComplete: () => {
+        trail.remove()
+        orb.destroy()
+        glow.destroy()
+        burstIncinerate(args, to)
+      }
+    })
+  })
+}
+
+// the server never sends COAL_ENGINE itself: this steps through the cycle
+// so the sprite viewer shows one move per replay
+let coalEngineViewerStep = 0
+const coalEngineViewerAnimation: AbilityAnimation = (args) => {
+  const step = coalEngineViewerStep++ % 3
+  if (step === 0) steamEngineAnimation(args)
+  if (step === 1) tarShotAnimation({ ...args, delay: TAR_SHOT_WINDUP_MS })
+  if (step === 2) {
+    incinerateChargeAnimation(args)
+    incinerateAnimation({ ...args, delay: INCINERATE_RELEASE_MS })
+  }
+}
+
 export const AbilitiesAnimations: {
   [animKey: string]: AbilityAnimation | AbilityAnimation[]
 } = {
+  [Ability.COAL_ENGINE]: coalEngineViewerAnimation,
+  ["TAR_SHOT"]: tarShotAnimation,
+  ["STEAM_ENGINE"]: steamEngineAnimation,
+  ["STEAM_ENGINE_PUFF"]: steamEnginePuffAnimation,
+  ["INCINERATE_CHARGE"]: incinerateChargeAnimation,
+  ["INCINERATE"]: incinerateAnimation,
+  ["INCINERATE_SPLASH"]: incinerateSplashAnimation,
   /* IMPENDING_DOOM borrows the Dark Void sprite but sits at ground level, so
      the shadow reads as falling under the victim rather than over it. Its own
      key keeps Darkrai's DARK_VOID depth untouched. */

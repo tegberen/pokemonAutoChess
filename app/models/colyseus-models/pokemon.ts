@@ -18490,7 +18490,7 @@ export class Sizzlipede extends Pokemon {
   maxPP = 90
   range = 1
   skill = Ability.BURN_UP
-  regional = true
+  additional = true
 }
 
 export class Centiskorch extends Pokemon {
@@ -18505,7 +18505,7 @@ export class Centiskorch extends Pokemon {
   maxPP = 90
   range = 1
   skill = Ability.BURN_UP
-  regional = true
+  additional = true
 }
 
 export class Stufful extends Pokemon {
@@ -20982,6 +20982,53 @@ export class Drednaw extends Pokemon {
   range = 1
   skill = Ability.JAW_LOCK
   additional = true
+}
+
+export class Rolycoly extends Pokemon {
+  types = new SetSchema<Synergy>([Synergy.ROCK, Synergy.FIRE])
+  rarity = Rarity.UNCOMMON
+  stars = 1
+  evolution = Pkm.CARKOL
+  hp = 75
+  atk = 6
+  speed = 35
+  def = 6
+  speDef = 2
+  maxPP = 100
+  range = 2
+  skill = Ability.COAL_ENGINE
+  regional = true
+}
+
+export class Carkol extends Pokemon {
+  types = new SetSchema<Synergy>([Synergy.ROCK, Synergy.FIRE])
+  rarity = Rarity.UNCOMMON
+  stars = 2
+  evolution = Pkm.COALOSSAL
+  hp = 150
+  atk = 10
+  speed = 35
+  def = 7
+  speDef = 4
+  maxPP = 100
+  range = 2
+  skill = Ability.COAL_ENGINE
+  regional = true
+}
+
+export class Coalossal extends Pokemon {
+  types = new SetSchema<Synergy>([Synergy.ROCK, Synergy.FIRE])
+  rarity = Rarity.UNCOMMON
+  stars = 3
+  hp = 300
+  atk = 20
+  speed = 35
+  def = 11
+  speDef = 8
+  maxPP = 100
+  range = 2
+  skill = Ability.COAL_ENGINE
+  regional = true
 }
 
 export class Greavard extends Pokemon {
@@ -23676,6 +23723,9 @@ export const PokemonClasses: Record<
   [Pkm.RUNERIGUS]: Runerigus,
   [Pkm.CHEWTLE]: Chewtle,
   [Pkm.DREDNAW]: Drednaw,
+  [Pkm.ROLYCOLY]: Rolycoly,
+  [Pkm.CARKOL]: Carkol,
+  [Pkm.COALOSSAL]: Coalossal,
   [Pkm.GREAVARD]: Greavard,
   [Pkm.HOUNDSTONE]: Houndstone,
   [Pkm.CLOBBOPUS]: Clobbopus,

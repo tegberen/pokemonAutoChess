@@ -7892,6 +7892,30 @@ export const PokemonAnimations: {
     emote: AnimationType.Charge,
     attackSprite: AttackSprite.WATER_MELEE
   },
+  [Pkm.ROLYCOLY]: {
+    attack: AnimationType.Shoot,
+    ability: AnimationType.Shoot,
+    emote: AnimationType.Rotate,
+    shinyUnavailable: true,
+    attackSprite: AttackSprite.ROCK_RANGE,
+    hitSprite: HitSprite.FIRE_HIT
+  },
+  [Pkm.CARKOL]: {
+    attack: AnimationType.Shoot,
+    ability: AnimationType.Shoot,
+    emote: AnimationType.Rotate,
+    shinyUnavailable: true,
+    attackSprite: AttackSprite.ROCK_RANGE,
+    hitSprite: HitSprite.FIRE_HIT
+  },
+  [Pkm.COALOSSAL]: {
+    attack: AnimationType.Shoot,
+    ability: AnimationType.Shoot,
+    emote: AnimationType.Rotate,
+    shinyUnavailable: true,
+    attackSprite: AttackSprite.ROCK_RANGE,
+    hitSprite: HitSprite.FIRE_HIT
+  },
   [Pkm.GREAVARD]: {
     attack: AnimationType.Attack,
     ability: AnimationType.Shoot,

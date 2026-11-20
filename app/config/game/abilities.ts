@@ -22,6 +22,14 @@ export const AIR_CUTTER_LANDING_MARGIN_MS = 80
 export const AIR_CUTTER_WINDUP_MS = 200
 export const AIR_CUTTER_FLIGHT_MS_PER_CELL = 80
 
+// Tar Shot's balls land after their lob, and Incinerate's fireball leaves
+// once the user has charged its fire
+export const TAR_SHOT_WINDUP_MS = 200
+export const TAR_SHOT_FLIGHT_MS = 450
+export const TAR_SHOT_STAGGER_MS = 90
+export const INCINERATE_RELEASE_MS = 290
+export const INCINERATE_FLIGHT_MS = 160
+
 // Shadow Punch fires its fist once the user lies down into its cannon pose,
 // and hits on arrival
 export const SHADOW_PUNCH_WINDUP_MS = 330

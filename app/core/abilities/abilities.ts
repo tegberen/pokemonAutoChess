@@ -85,6 +85,7 @@ import { CircuitCannonStrategy } from "./circuit-cannon"
 import { CityShuttleStrategy } from "./city-shuttle"
 import { ClangorousSoulStrategy } from "./clangorous-soul"
 import { CloseCombatStrategy } from "./close-combat"
+import { CoalEngineStrategy } from "./coal-engine"
 import { CoilStrategy } from "./coil"
 import { ColumnCrushStrategy } from "./column-crush"
 import { ConfusingMindStrategy } from "./confusing-mind"
@@ -884,6 +885,7 @@ export const AbilityStrategies: { [key in Ability]: AbilityStrategy } = {
   [Ability.CITY_SHUTTLE]: new CityShuttleStrategy(),
   [Ability.CLANGOROUS_SOUL]: new ClangorousSoulStrategy(),
   [Ability.CLOSE_COMBAT]: new CloseCombatStrategy(),
+  [Ability.COAL_ENGINE]: new CoalEngineStrategy(),
   [Ability.COIL]: new CoilStrategy(),
   [Ability.COLUMN_CRUSH]: new ColumnCrushStrategy(),
   [Ability.CONFUSING_MIND]: new ConfusingMindStrategy(),
