@@ -93,13 +93,46 @@ const COAL_ENGINE_BODY_ANIMATIONS = [
   AnimationType.Rotate,
   AnimationType.Shoot
 ]
-const SWAP_WALK_DISTANCE = 100
-const SWAP_WALK_OUT_MS = 1000
-const SWAP_WALK_IN_MS = 1400
-const SWAP_ARRIVAL_DELAY_MS = 400
+const SWAP_FLIGHT_DISTANCE = 140
+const SWAP_FLIGHT_OUT_MS = 900
+const SWAP_FLIGHT_IN_MS = 1300
 const REDUCED_MOTION =
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
+
+// a bird's Walk is a ground step, its wings beat in Hover; the loop is built
+// on the sprite from its texture's frames, so it plays even after the shared
+// animations of that Pokemon were unloaded
+function playFlightLoop(
+  sprite: GameObjects.Sprite,
+  textureKey: string,
+  tintPrefix: string,
+  direction: Orientation
+) {
+  const frameNames = sprite.scene.textures.get(textureKey).getFrameNames()
+  const framesOf = (animation: AnimationType) =>
+    frameNames
+      .filter((frameName) =>
+        frameName.startsWith(
+          `${tintPrefix}${animation}/${SpriteType.ANIM}/${direction}/`
+        )
+      )
+      .sort()
+  const hoverFrames = framesOf(AnimationType.Hover)
+  const flightFrames =
+    hoverFrames.length > 0 ? hoverFrames : framesOf(AnimationType.Walk)
+  if (flightFrames.length === 0) return
+  const key = `flight-${textureKey}-${direction}`
+  sprite.anims.remove(key)
+  sprite.anims.create({
+    key,
+    frames: flightFrames.map((frame) => ({ key: textureKey, frame })),
+    frameRate: 12,
+    repeat: -1
+  })
+  sprite.play(key)
+}
+
 const BLESSED_HERO_MARK_SCALE = 1.34
 const IGNITION_COOLDOWN_ICON_SCALE = 0.42
 const IGNITION_COOLDOWN_BADGE_X = 0
@@ -952,35 +985,46 @@ export default class PokemonSprite extends DraggableObject {
     this.emoteAnimation()
   }
 
-  // the FLYING exploring trip: the outgoing form walks off down the board
-  // while this one walks up into the cell
-  swapInByWalkAnimation(outgoingLook: OriginalLook | null) {
+  // the outgoing form flies home to the top right and this one comes back
+  // from there, landing on the cell
+  swapInByFlightAnimation(outgoingLook: OriginalLook | null) {
     const animationManager = (this.scene as GameScene).animationManager
     if (REDUCED_MOTION || !animationManager) {
       this.spawnAnimation()
       return
     }
-    if (outgoingLook) this.walkAwayLook(outgoingLook)
+    if (outgoingLook) this.flyAwayLook(outgoingLook)
+    const cellX = this.x
     const cellY = this.y
     this.draggable = false
-    this.y = cellY + SWAP_WALK_DISTANCE
+    this.setPosition(cellX + SWAP_FLIGHT_DISTANCE, cellY - SWAP_FLIGHT_DISTANCE)
     this.alpha = 0
-    this.orientation = Orientation.UP
-    animationManager.animatePokemon(
-      this,
-      PokemonActionState.EXPLORING,
-      false,
-      true
-    )
+    this.orientation = Orientation.DOWNLEFT
+    const flap = () => {
+      if (this.sprite.texture.key === "loading_pokeball") return
+      const tint = this.pokemon.shiny ? PokemonTint.SHINY : PokemonTint.NORMAL
+      playFlightLoop(
+        this.sprite,
+        this.pokemon.index,
+        `${tint}/`,
+        Orientation.DOWNLEFT
+      )
+    }
+    flap()
+    // a fresh sprite loads its frames a moment later and then plays its idle
+    this.once("loaded", flap)
+    // no start delay: the board's reconciliation pass snaps any sprite that
+    // is not tweening back onto its cell 250 ms after it is added
     this.scene.tweens.add({
       targets: this,
+      x: cellX,
       y: cellY,
       alpha: 1,
-      delay: SWAP_ARRIVAL_DELAY_MS,
       ease: "Sine.easeOut",
-      duration: SWAP_WALK_IN_MS,
+      duration: SWAP_FLIGHT_IN_MS,
       onComplete: () => {
         if (!this.scene) return
+        this.off("loaded", flap)
         this.draggable = true
         this.orientation = Orientation.DOWNLEFT
         animationManager.animatePokemon(this, PokemonActionState.IDLE, false)
@@ -988,38 +1032,24 @@ export default class PokemonSprite extends DraggableObject {
     })
   }
 
-  walkAwayLook(look: OriginalLook) {
+  flyAwayLook(look: OriginalLook) {
     if (!this.scene.textures.exists(look.textureKey)) return
     const outgoing = this.scene.add
       .sprite(this.x, this.y, look.textureKey, look.frameName)
       .setScale(look.scaleX, look.scaleY)
       .setFlipX(false)
       .setDepth(DEPTH.POKEMON)
-    // her shared animations are unloaded with her sprite, so the walk is
-    // rebuilt from the frames her texture still holds
-    const [tint, , mode] = String(look.frameName).split("/")
-    const walk = AnimationType.Walk
-    const walkPrefix = `${tint}/${walk}/${mode}/${Orientation.DOWN}/`
-    const walkFrames = this.scene.textures
-      .get(look.textureKey)
-      .getFrameNames()
-      .filter((frameName) => frameName.startsWith(walkPrefix))
-      .sort()
-    if (walkFrames.length > 0) {
-      outgoing.anims.create({
-        key: "walk-away",
-        frames: walkFrames.map((frame) => ({ key: look.textureKey, frame })),
-        frameRate: 10,
-        repeat: -1
-      })
-      outgoing.play("walk-away")
-    }
+    // its shared animations are unloaded with its sprite, so the flight is
+    // rebuilt from the frames its texture still holds
+    const [tint] = String(look.frameName).split("/")
+    playFlightLoop(outgoing, look.textureKey, `${tint}/`, Orientation.UPRIGHT)
     this.scene.tweens.add({
       targets: outgoing,
-      y: this.y + SWAP_WALK_DISTANCE,
+      x: this.x + SWAP_FLIGHT_DISTANCE,
+      y: this.y - SWAP_FLIGHT_DISTANCE,
       alpha: 0,
       ease: "Sine.easeIn",
-      duration: SWAP_WALK_OUT_MS,
+      duration: SWAP_FLIGHT_OUT_MS,
       onComplete: () => outgoing.destroy()
     })
   }

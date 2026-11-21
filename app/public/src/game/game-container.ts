@@ -854,17 +854,21 @@ class GameContainer {
         pokemon.positionX,
         pokemon.positionY
       )
+      const outgoingForms = UNFEZANT_FORMS.filter(
+        (form) => form !== pokemon.name
+      )
+      const isFormSwap = UNFEZANT_FORMS.includes(pokemon.name)
+      const swappedOutLook = !isFormSwap
+        ? null
+        : removedLook && outgoingForms.includes(removedLook.name)
+          ? removedLook
+          : board.lookOfOutgoingForm(pokemon, outgoingForms)
       if (pokemon.action === PokemonActionState.FISH) {
         pokemonUI.fishingAnimation()
       } else if (pokemon.action === PokemonActionState.NEST) {
         pokemonUI.nestAnimation(false)
-      } else if (
-        removedLook &&
-        removedLook.name !== pokemon.name &&
-        UNFEZANT_FORMS.includes(removedLook.name) &&
-        UNFEZANT_FORMS.includes(pokemon.name)
-      ) {
-        pokemonUI.swapInByWalkAnimation(removedLook)
+      } else if (swappedOutLook) {
+        pokemonUI.swapInByFlightAnimation(swappedOutLook)
       } else if (hasMegaEvolutionAnimation(pokemon.name)) {
         pokemonUI.megaEvolutionAnimation(removedLook)
         playSound(SOUNDS.MEGA_EVOLUTION)

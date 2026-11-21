@@ -165,6 +165,9 @@ const GUIDE_MESSAGE_AREA = {
 
 type RemovedLook = OriginalLook & { name: Pkm; at: number }
 
+const OUTGOING_FORM_MAX_DISTANCE = 40
+const REMOVED_LOOK_MAX_AGE_MS = 500
+
 export default class BoardManager {
   pokemons: Map<string, PokemonSprite>
   uid: string
@@ -449,10 +452,54 @@ export default class BoardManager {
     this.pokemons.delete(pokemonToRemove.id)
   }
 
+  // a form swap can reach the client as "add the new form" before "remove
+  // the old one", so the old sprite may still stand where the new one lands.
+  // When the removal came first, its look was saved under the cell it held
+  // before the bench move, since that move never reached the client
+  lookOfOutgoingForm(
+    pokemon: IPokemon,
+    outgoingNames: Pkm[]
+  ): RemovedLook | null {
+    for (const [cell, look] of this.removedLooks) {
+      const isRecent = this.scene.time.now - look.at <= REMOVED_LOOK_MAX_AGE_MS
+      if (isRecent && outgoingNames.includes(look.name)) {
+        this.removedLooks.delete(cell)
+        return look
+      }
+    }
+    const [cellX, cellY] = transformBoardCoordinates(
+      pokemon.positionX,
+      pokemon.positionY
+    )
+    let closest: PokemonSprite | null = null
+    let closestDistance = OUTGOING_FORM_MAX_DISTANCE
+    this.pokemons.forEach((pokemonSprite) => {
+      if (pokemonSprite.id === pokemon.id) return
+      if (!outgoingNames.includes(pokemonSprite.name as Pkm)) return
+      const distance = Math.hypot(
+        pokemonSprite.x - cellX,
+        pokemonSprite.y - cellY
+      )
+      if (distance < closestDistance) {
+        closest = pokemonSprite
+        closestDistance = distance
+      }
+    })
+    const outgoing = closest as PokemonSprite | null
+    if (!outgoing?.sprite) return null
+    return {
+      ...lookOf(outgoing.sprite),
+      name: outgoing.name as Pkm,
+      at: this.scene.time.now
+    }
+  }
+
   takeRemovedLook(x: number, y: number): RemovedLook | null {
     const look = this.removedLooks.get(`${x},${y}`)
     this.removedLooks.delete(`${x},${y}`)
-    if (!look || this.scene.time.now - look.at > 500) return null
+    if (!look || this.scene.time.now - look.at > REMOVED_LOOK_MAX_AGE_MS) {
+      return null
+    }
     return look
   }
 

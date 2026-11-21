@@ -7339,6 +7339,7 @@ export const PokemonAnimations: {
     attack: AnimationType.Attack,
     ability: AnimationType.Rotate,
     emote: AnimationType.Shoot,
+    hop: AnimationType.Hover,
     attackSprite: AttackSprite.FLYING_MELEE,
     hitSprite: HitSprite.FLYING_HIT
   },
