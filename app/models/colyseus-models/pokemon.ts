@@ -3645,7 +3645,7 @@ export class Snorunt extends Pokemon {
   stars = 1
   evolution = Pkm.GLALIE
   hp = 50
-  atk = 5
+  atk = 4
   speed = 60
   def = 3
   speDef = 3
@@ -3660,7 +3660,7 @@ export class Glalie extends Pokemon {
   stars = 2
   evolution = Pkm.FROSLASS
   hp = 100
-  atk = 10
+  atk = 8
   speed = 60
   def = 3
   speDef = 4
@@ -3673,8 +3673,8 @@ export class Froslass extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.GHOST, Synergy.ICE, Synergy.ROCK])
   rarity = Rarity.UNCOMMON
   stars = 3
-  hp = 180
-  atk = 18
+  hp = 150
+  atk = 16
   speed = 60
   def = 3
   speDef = 5

@@ -477,7 +477,21 @@ Every balance change on this server, newest first.
 
 ### 1 December 2026
 
+**Synergies**
+- GHOST HEXING_INCANTATION | AP 10/20/40 → 10/20/30\
+  LUCK 10/20/30 → 5/10/20\
+  max PP, max HP and CRIT_POWER 10/15/20% → 5/10/20%
+- GHOST RITUAL_INCANTATION | gains about 20% lower\
+  permanent stat cap 1/2 → 1/3
+- GHOST FATED_INCANTATION | Ritual repeat 25% → 20%\
+  GHOST on bench 15% → 10%
+
+**Items**
+- ODD_KEYSTONE | LUCK under MURKY 10 → 5
+- WISE_GLASSES | now counts as a synergy item: evolves Type: Null into Silvally, gives a HUMAN_MEMORY when removed from Silvally, and can show up in Kecleon's shop and expedition rewards
+
 **Pokémon**
+- Snorunt, Glalie, Froslass | ATK 5/10/18 → 4/8/16, HP 50/100/180 → 50/100/150
 - Unfezant ♀ | Tranquill now evolves into the female Unfezant. Moving her to the bench swaps her for the male, and benching him swaps her back
 - Unfezant ♂ | new form with Air Cutter: flies away, then deals 20/40/80/160 SPECIAL to all enemies in a line toward the target
 - Rolycoly | new regional Uncommon ROCK FIRE tank with Coal Engine

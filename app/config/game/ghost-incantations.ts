@@ -76,8 +76,8 @@ export const RITUAL_ATTACKS_PER_TRIGGER = 8
 export const FATED_DOOM_DELAY = 8000
 export const INCANTATION_ANIMATION_DELAY = 500
 export const FATED_PLAGUE_SPREAD_MS = 700
-export const FATED_ECHO_CHANCE = 25
-export const RITUAL_PERMANENT_STAT_CAP = 0.5
+export const FATED_ECHO_CHANCE = 20
+export const RITUAL_PERMANENT_STAT_CAP = 1 / 3
 export const FATED_SPAWN_RARITY_WEIGHTS = { COMMON: 50, UNCOMMON: 30, RARE: 20 }
 
 export const GHOST_INCANTATION_SLOTS: {
@@ -111,7 +111,7 @@ export const HEXING_STAT_LOSS_VALUES: {
   [target in HexingTarget]: { values: number[]; isPercent: boolean }
 } = {
   [HexingTarget.HIGHEST_DEFENSES]: { values: [3, 6, 9], isPercent: false },
-  [HexingTarget.HIGHEST_AP]: { values: [10, 20, 40], isPercent: false },
+  [HexingTarget.HIGHEST_AP]: { values: [10, 20, 30], isPercent: false },
   [HexingTarget.HIGHEST_ATK]: { values: [10, 20, 30], isPercent: true },
   [HexingTarget.HIGHEST_SPEED]: { values: [10, 20, 40], isPercent: false }
 }
@@ -120,10 +120,10 @@ export const HEXING_EFFECT_VALUES: {
   [loss in Exclude<HexingEffect, HexingEffect.STAT>]: number[]
 } = {
   [HexingEffect.SPIRIT_COIN_ON_KO]: [1, 1, 1],
-  [HexingEffect.CRIT_POWER_ON_KO]: [10, 15, 20],
-  [HexingEffect.LUCK]: [10, 20, 30],
-  [HexingEffect.MAX_PP]: [10, 15, 20],
-  [HexingEffect.MAX_HP]: [10, 15, 20]
+  [HexingEffect.CRIT_POWER_ON_KO]: [5, 10, 20],
+  [HexingEffect.LUCK]: [5, 10, 20],
+  [HexingEffect.MAX_PP]: [5, 10, 20],
+  [HexingEffect.MAX_HP]: [5, 10, 20]
 }
 
 type ByRitualTrigger<T> = { [trigger in RitualTrigger]: T }
@@ -135,32 +135,32 @@ export const RITUAL_EFFECT_VALUES: {
   [RitualEffect.GHOST_LUCK]: {
     [RitualTrigger.GHOST_CASTS]: [2, 2],
     [RitualTrigger.GHOST_ATTACKS]: [2, 2],
-    [RitualTrigger.GHOST_KOD]: [3, 6],
-    [RitualTrigger.ENEMY_KOD]: [2, 4]
+    [RitualTrigger.GHOST_KOD]: [3, 5],
+    [RitualTrigger.ENEMY_KOD]: [2, 3]
   },
   [RitualEffect.ENEMY_LUCK_LOSS]: {
     [RitualTrigger.GHOST_CASTS]: [2, 2],
     [RitualTrigger.GHOST_ATTACKS]: [2, 2],
-    [RitualTrigger.GHOST_KOD]: [3, 6],
-    [RitualTrigger.ENEMY_KOD]: [2, 4]
+    [RitualTrigger.GHOST_KOD]: [3, 5],
+    [RitualTrigger.ENEMY_KOD]: [2, 3]
   },
   [RitualEffect.GHOST_SPEED]: {
-    [RitualTrigger.GHOST_CASTS]: [3, 5],
-    [RitualTrigger.GHOST_ATTACKS]: [5, 7],
-    [RitualTrigger.GHOST_KOD]: [10, 15],
-    [RitualTrigger.ENEMY_KOD]: [5, 10]
+    [RitualTrigger.GHOST_CASTS]: [3, 4],
+    [RitualTrigger.GHOST_ATTACKS]: [4, 6],
+    [RitualTrigger.GHOST_KOD]: [8, 12],
+    [RitualTrigger.ENEMY_KOD]: [4, 8]
   },
   [RitualEffect.GHOST_PP]: {
-    [RitualTrigger.GHOST_CASTS]: [3, 5],
-    [RitualTrigger.GHOST_ATTACKS]: [5, 7],
-    [RitualTrigger.GHOST_KOD]: [10, 15],
-    [RitualTrigger.ENEMY_KOD]: [5, 10]
+    [RitualTrigger.GHOST_CASTS]: [3, 4],
+    [RitualTrigger.GHOST_ATTACKS]: [4, 6],
+    [RitualTrigger.GHOST_KOD]: [8, 12],
+    [RitualTrigger.ENEMY_KOD]: [4, 8]
   },
   [RitualEffect.GHOST_MAX_HP]: {
-    [RitualTrigger.GHOST_CASTS]: [3, 5],
-    [RitualTrigger.GHOST_ATTACKS]: [6, 10],
-    [RitualTrigger.GHOST_KOD]: [12, 18],
-    [RitualTrigger.ENEMY_KOD]: [5, 10]
+    [RitualTrigger.GHOST_CASTS]: [3, 4],
+    [RitualTrigger.GHOST_ATTACKS]: [5, 8],
+    [RitualTrigger.GHOST_KOD]: [10, 15],
+    [RitualTrigger.ENEMY_KOD]: [4, 8]
   }
 }
 
@@ -190,19 +190,19 @@ export const RITUAL_BONUS_VALUES: {
   [RitualBonus.PERMANENT_HP]: {
     [RitualTrigger.GHOST_CASTS]: [1, 2],
     [RitualTrigger.GHOST_ATTACKS]: [2, 3],
-    [RitualTrigger.GHOST_KOD]: [3, 5],
-    [RitualTrigger.ENEMY_KOD]: [2, 4]
+    [RitualTrigger.GHOST_KOD]: [2, 4],
+    [RitualTrigger.ENEMY_KOD]: [2, 3]
   },
   [RitualBonus.PERMANENT_PP]: {
     [RitualTrigger.GHOST_CASTS]: [1, 2],
     [RitualTrigger.GHOST_ATTACKS]: [1, 2],
-    [RitualTrigger.GHOST_KOD]: [2, 4],
+    [RitualTrigger.GHOST_KOD]: [2, 3],
     [RitualTrigger.ENEMY_KOD]: [1, 2]
   },
   [RitualBonus.PERMANENT_SPEED]: {
     [RitualTrigger.GHOST_CASTS]: [1, 2],
     [RitualTrigger.GHOST_ATTACKS]: [1, 2],
-    [RitualTrigger.GHOST_KOD]: [2, 4],
+    [RitualTrigger.GHOST_KOD]: [2, 3],
     [RitualTrigger.ENEMY_KOD]: [1, 2]
   }
 }
@@ -218,7 +218,7 @@ export const FATED_SPAWN_GHOST_CHANCE: ByRitualTrigger<number> = {
   [RitualTrigger.GHOST_CASTS]: 8,
   [RitualTrigger.GHOST_ATTACKS]: 10,
   [RitualTrigger.GHOST_KOD]: 20,
-  [RitualTrigger.ENEMY_KOD]: 15
+  [RitualTrigger.ENEMY_KOD]: 10
 }
 
 export interface GhostIncantation {

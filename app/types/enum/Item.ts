@@ -964,7 +964,8 @@ export const SynergyItemsNoSpecial = [
   Item.SURFBOARD,
   Item.INCENSE,
   Item.FRIEND_BOW,
-  Item.WHITE_FLUTE
+  Item.WHITE_FLUTE,
+  Item.WISE_GLASSES
 ] satisfies Item[]
 
 export const SynergyItems = [
@@ -1033,7 +1034,7 @@ export const SynergyGivenByItem = {
   [Item.HUMAN_MEMORY]: Synergy.HUMAN,
   [Item.WILD_MEMORY]: Synergy.WILD,
   [Item.WHITE_FLUTE]: Synergy.WILD
-} satisfies Record<(typeof SynergyItems)[number] | Item.WISE_GLASSES, Synergy>
+} satisfies Record<(typeof SynergyItems)[number], Synergy>
 
 export const SynergyGivenByGem: Record<(typeof SynergyGems)[number], Synergy> =
   {

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   FatedHexing,
@@ -86,12 +86,6 @@ const SECOND_HEXING_EXAMPLE: Selection = [
   HexingStatus.PARALYSIS
 ]
 
-const FATED_WRITTEN_EXAMPLE = [
-  ...toWrittenIncantations(IncantationKind.HEXING, HEXING_EXAMPLE),
-  ...toWrittenIncantations(IncantationKind.HEXING, SECOND_HEXING_EXAMPLE),
-  ...toWrittenIncantations(IncantationKind.RITUAL, RITUAL_EXAMPLE)
-]
-
 function KindHeading({
   kind,
   title
@@ -127,19 +121,20 @@ function WikiIncantationPicker({
   t,
   kind,
   tierCount,
-  initialSelection,
+  selection,
+  onSelectionChange,
   writtenIncantations = NO_WRITTEN_INCANTATIONS,
   context = ""
 }: {
   t: Translate
   kind: IncantationKind
   tierCount: number
-  initialSelection: Selection
+  selection: Selection
+  onSelectionChange: (selection: Selection) => void
   writtenIncantations?: GhostIncantation[]
   context?: string
 }) {
   const [strength, setStrength] = useState(0)
-  const [selection, setSelection] = useState(initialSelection)
   return (
     <div className="wiki-ghost-picker">
       {tierCount > 1 && (
@@ -163,7 +158,7 @@ function WikiIncantationPicker({
         writtenIncantations={writtenIncantations}
         selected={selection}
         onSelect={(column, option) =>
-          setSelection(replaceSelection(selection, column, option))
+          onSelectionChange(replaceSelection(selection, column, option))
         }
         reserveSpaceForEveryChoice
       />
@@ -174,6 +169,17 @@ function WikiIncantationPicker({
 export function WikiGhostIncantations() {
   const { t: tBase } = useTranslation()
   const t = tBase as any
+  const [hexingSelection, setHexingSelection] = useState(HEXING_EXAMPLE)
+  const [ritualSelection, setRitualSelection] = useState(RITUAL_EXAMPLE)
+  const [fatedSelection, setFatedSelection] = useState(FATED_EXAMPLE)
+  const fatedWrittenIncantations = useMemo(
+    () => [
+      ...toWrittenIncantations(IncantationKind.HEXING, hexingSelection),
+      ...toWrittenIncantations(IncantationKind.HEXING, SECOND_HEXING_EXAMPLE),
+      ...toWrittenIncantations(IncantationKind.RITUAL, ritualSelection)
+    ],
+    [hexingSelection, ritualSelection]
+  )
 
   return (
     <section id="wiki-ghost-incantations">
@@ -262,7 +268,8 @@ export function WikiGhostIncantations() {
           t={t}
           kind={IncantationKind.HEXING}
           tierCount={HEXING_RANK_COUNT}
-          initialSelection={HEXING_EXAMPLE}
+          selection={hexingSelection}
+          onSelectionChange={setHexingSelection}
         />
       </div>
 
@@ -278,7 +285,8 @@ export function WikiGhostIncantations() {
           t={t}
           kind={IncantationKind.RITUAL}
           tierCount={RITUAL_RANK_COUNT}
-          initialSelection={RITUAL_EXAMPLE}
+          selection={ritualSelection}
+          onSelectionChange={setRitualSelection}
         />
         <WikiNotes
           t={t}
@@ -309,9 +317,10 @@ export function WikiGhostIncantations() {
           t={t}
           kind={IncantationKind.FATED}
           tierCount={1}
-          initialSelection={FATED_EXAMPLE}
-          writtenIncantations={FATED_WRITTEN_EXAMPLE}
-          context={RITUAL_EXAMPLE[0] ?? ""}
+          selection={fatedSelection}
+          onSelectionChange={setFatedSelection}
+          writtenIncantations={fatedWrittenIncantations}
+          context={ritualSelection[0] ?? ""}
         />
       </div>
     </section>
