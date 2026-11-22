@@ -924,7 +924,7 @@ export enum Title {
   SHINY = "SHINY",
   META = "META",
   WILD = "WILD",
-  // sent a Tidal Wave with every one of the 32 flavours, across games
+  // sent a Tidal Wave with every one of the 32 properties, across games
   BEACH_BUM = "BEACH_BUM"
 }
 

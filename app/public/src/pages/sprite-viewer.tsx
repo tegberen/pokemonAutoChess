@@ -23,14 +23,14 @@ import { cc } from "./utils/jsx"
 import "./sprite-viewer.css"
 
 const REPLAY_SPEEDS = [1, 0.5, 0.25]
-const WAVE_FLAVOUR_SLOTS = 3
+const WAVE_PROPERTY_SLOTS = 3
 
-function readWaveFlavours(param: string | null): Synergy[] {
+function readWaveProperties(param: string | null): Synergy[] {
   const synergies = values(Synergy)
   return (param ?? "")
     .split(",")
     .filter((value): value is Synergy => synergies.includes(value as Synergy))
-    .slice(0, WAVE_FLAVOUR_SLOTS)
+    .slice(0, WAVE_PROPERTY_SLOTS)
 }
 
 // animations no Pokemon casts as its own ability, like Unison follow-ups
@@ -97,8 +97,8 @@ export function SpriteDebug() {
     searchParams.get("board") !== "0"
   )
   const [surf, setSurf] = useState<boolean>(searchParams.get("surf") === "1")
-  const [waveFlavours, setWaveFlavours] = useState<Synergy[]>(
-    readWaveFlavours(searchParams.get("wave"))
+  const [waveProperties, setWaveProperties] = useState<Synergy[]>(
+    readWaveProperties(searchParams.get("wave"))
   )
   const [effect, setEffect] = useState<string>(
     readEnumParam(searchParams.get("effect"), EFFECT_ANIMATIONS, "")
@@ -127,8 +127,8 @@ export function SpriteDebug() {
     if (!showBoard) params.board = "0"
     if (surf) params.surf = "1"
     if (effect) params.effect = effect
-    if (isTidalWave && waveFlavours.length > 0) {
-      params.wave = waveFlavours.join(",")
+    if (isTidalWave && waveProperties.length > 0) {
+      params.wave = waveProperties.join(",")
     }
     setSearchParams(params, { replace: true })
   }, [
@@ -143,7 +143,7 @@ export function SpriteDebug() {
     showBoard,
     surf,
     isTidalWave,
-    waveFlavours,
+    waveProperties,
     setSearchParams
   ])
 
@@ -205,22 +205,22 @@ export function SpriteDebug() {
             </optgroup>
           </select>
           {isTidalWave &&
-            Array.from({ length: WAVE_FLAVOUR_SLOTS }, (_, slot) => (
+            Array.from({ length: WAVE_PROPERTY_SLOTS }, (_, slot) => (
               <select
                 key={slot}
-                aria-label={`Wave flavour ${slot + 1}`}
-                value={waveFlavours[slot] ?? ""}
+                aria-label={`Wave property ${slot + 1}`}
+                value={waveProperties[slot] ?? ""}
                 onChange={(e) => {
                   const picked = e.currentTarget.value as Synergy | ""
-                  const next = [...waveFlavours]
+                  const next = [...waveProperties]
                   if (picked) next[slot] = picked
                   else next.splice(slot, 1)
-                  setWaveFlavours(
-                    next.filter(Boolean).slice(0, WAVE_FLAVOUR_SLOTS)
+                  setWaveProperties(
+                    next.filter(Boolean).slice(0, WAVE_PROPERTY_SLOTS)
                   )
                 }}
               >
-                <option value="">Wave flavour {slot + 1}</option>
+                <option value="">Wave property {slot + 1}</option>
                 {values(Synergy).map((synergy) => (
                   <option value={synergy} key={synergy}>
                     {t(`synergy.${synergy}`)}
@@ -347,7 +347,7 @@ export function SpriteDebug() {
             timeScale={replaySpeed}
             showBoard={showBoard}
             surf={surf}
-            wave={isTidalWave ? waveFlavours.join(",") : ""}
+            wave={isTidalWave ? waveProperties.join(",") : ""}
             effect={animationType === "Ability" ? effect : ""}
             width={1950}
             height={1000}

@@ -1824,15 +1824,15 @@ export default class GameRoom extends Room<{ state: GameState }> {
         player.titles.add(Title.WILD)
       }
 
-      const tideWaveFlavoursSent = new Set([
-        ...(usr.tideWaveFlavoursSent ?? []),
-        ...player.tideWaveFlavoursSent
+      const tideWavePropertiesSent = new Set([
+        ...(usr.tideWavePropertiesSent ?? []),
+        ...player.tideWavePropertiesSent
       ])
-      usr.tideWaveFlavoursSent = [...tideWaveFlavoursSent]
-      const hasSentEveryFlavour = SynergyArray.every((synergy) =>
-        tideWaveFlavoursSent.has(synergy)
+      usr.tideWavePropertiesSent = [...tideWavePropertiesSent]
+      const hasSentEveryProperty = SynergyArray.every((synergy) =>
+        tideWavePropertiesSent.has(synergy)
       )
-      if (hasSentEveryFlavour) player.titles.add(Title.BEACH_BUM)
+      if (hasSentEveryProperty) player.titles.add(Title.BEACH_BUM)
 
       updatePlayerTitlesAfterGame(player, usr, rank)
 

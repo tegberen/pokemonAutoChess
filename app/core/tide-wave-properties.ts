@@ -29,7 +29,7 @@ export const PRODIGAL_WAVE_RIDERS = [
   Pkm.VIVILLON_RIVER
 ]
 
-// a team's wave carries the flavours of every guardian seated at Aquatic (8),
+// a team's wave carries the properties of every guardian seated at Aquatic (8),
 // in seat order, each synergy once
 export function getTideWaveSynergies(
   players: (Player | undefined)[]

@@ -56,13 +56,13 @@ export function TideWaveName({
   guardian: TideGuardianCandidate | undefined
 }) {
   return (
-    <FlavouredWaveName
+    <WaveNameFromSynergies
       waveSynergies={getTideGuardianCountedSynergies(guardian)}
     />
   )
 }
 
-export function FlavouredWaveName({
+export function WaveNameFromSynergies({
   waveSynergies
 }: {
   waveSynergies: Synergy[]

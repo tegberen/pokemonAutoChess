@@ -373,7 +373,7 @@ import {
   MURKY_PAID_WAVE,
   PRODIGAL_WAVE_RIDERS,
   TIDAL_RUNE_PROTECT_DURATION
-} from "./tide-wave-flavours"
+} from "./tide-wave-properties"
 import { schemaValues } from "../utils/schemas"
 import {
   onFossilUnlockFightWon,
@@ -7771,11 +7771,11 @@ export default class Simulation extends Schema implements ISimulation {
     }
     waveOwners.forEach((player) => {
       if (!player) return
-      this.payTideWaveFlavours(player, team, waveNumber)
+      this.payTideWaveProperties(player, team, waveNumber)
       // a ghost's waves belong to the battle it haunts, not its own game
       if (this.id === player.simulationId) {
         getTideWaveSynergies([player]).forEach((synergy) =>
-          player.tideWaveFlavoursSent.add(synergy)
+          player.tideWavePropertiesSent.add(synergy)
         )
       }
     })
@@ -7963,7 +7963,7 @@ export default class Simulation extends Schema implements ISimulation {
 
   // gold, life, permanent HP and bench units: never in PvE, never for a ghost
   // fighting here while its player fights their own battle
-  payTideWaveFlavours(player: Player, team: Team, waveNumber: number) {
+  payTideWaveProperties(player: Player, team: Team, waveNumber: number) {
     const isPvE = this.redPlayerId === "pve"
     const isGhostPlayer = this.id !== player.simulationId
     if (isPvE || isGhostPlayer) return

@@ -45,8 +45,8 @@ export function findTideGuardian(
 
 const TIDE_GUARDIAN_COUNTED_SYNERGIES = 3
 
-// the guardian's first three synergies each flavour the Tidal Wave, and all
-// of Goodra's do, stones included
+// each of the guardian's first three synergies adds a property to the Tidal
+// Wave, and all of Goodra's do, stones included
 export function getTideGuardianCountedSynergies(
   guardian: Pick<IPokemon, "types" | "passive"> | undefined
 ): Synergy[] {

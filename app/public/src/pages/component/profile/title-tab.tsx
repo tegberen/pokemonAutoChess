@@ -73,9 +73,9 @@ export function TitleTab() {
   const user = useAppSelector((state) => state.network.profile)
   const ultraHeroesWon = user?.ultraHeroesWon ?? []
   const scholarFinishes = user?.scholarFinishes ?? []
-  const tideWaveFlavoursSent = user?.tideWaveFlavoursSent ?? []
+  const tideWavePropertiesSent = user?.tideWavePropertiesSent ?? []
   const beachBumWavesSentCount = SynergyArray.filter((synergy) =>
-    tideWaveFlavoursSent.includes(synergy)
+    tideWavePropertiesSent.includes(synergy)
   ).length
   const beachBumProgressPercent =
     (beachBumWavesSentCount / SynergyArray.length) * 100
@@ -211,7 +211,7 @@ export function TitleTab() {
                       width="32"
                       height="32"
                       className={cc({
-                        won: tideWaveFlavoursSent.includes(synergy)
+                        won: tideWavePropertiesSent.includes(synergy)
                       })}
                     />
                   )

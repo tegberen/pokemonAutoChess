@@ -7740,7 +7740,7 @@
 			"intro": "At AQUATIC (8), a small island appears beside your bench. Drag a benched Pokémon onto it to make it your Tide Guardian.",
 			"battle": "The guardian can hold items like any other unit. After the first TIDAL_WAVE of every fight, it jumps off its chair and surfs into battle with your active synergies, then returns to the chair when the fight ends.",
 			"seat": "While seated, it counts as benched, so its own synergies don't add to your team. If AQUATIC drops below 8, the island greys out and the guardian can't be moved or sold until you're back at 8.",
-			"flavours": "Its first three synergies each add an effect to every TIDAL_WAVE your team sends and give the wave its name: a FIRE ROCK guardian sends a {example}. Click the {sign} on the island to see your current wave.",
+			"properties": "Its first three synergies each add an effect to every TIDAL_WAVE your team sends and give the wave its name: a FIRE ROCK guardian sends a {example}. Click the {sign} on the island to see your current wave.",
 			"payouts": "GOLD, player life, permanent HP and Pokémon fished with a rod are only paid in fights against other players, never in PvE rounds or ghost fights.",
 			"synergy": "Synergy",
 			"prefix": "Wave",

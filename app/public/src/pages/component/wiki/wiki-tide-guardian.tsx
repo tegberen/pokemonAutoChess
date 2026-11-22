@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Synergy } from "../../../../../types/enum/Synergy"
 import SynergyIcon from "../icons/synergy-icon"
 import {
-  FlavouredWaveName,
+  WaveNameFromSynergies,
   TideWaveEffect,
   WAVE_PREFIX_COLORS
 } from "../synergy/tide-wave-name"
@@ -12,7 +12,7 @@ import "./wiki-tide-guardian.css"
 
 const EXAMPLE_WAVE_SYNERGIES = [Synergy.FIRE, Synergy.ROCK]
 
-// the flavours paragraph places the example wave and the BEACH sign picture
+// the properties paragraph places the example wave and the BEACH sign picture
 // where its {example} and {sign} markers stand
 function renderWikiParagraph(text: string) {
   return text.split(/(\{example\}|\{sign\})/).map((part, i) => {
@@ -20,7 +20,7 @@ function renderWikiParagraph(text: string) {
       return (
         <span key={i} className="wiki-tide-guardian-example">
           <img src="assets/icons/TIDAL_WAVE.svg" alt="" />
-          <FlavouredWaveName waveSynergies={EXAMPLE_WAVE_SYNERGIES} />
+          <WaveNameFromSynergies waveSynergies={EXAMPLE_WAVE_SYNERGIES} />
         </span>
       )
     }
@@ -47,7 +47,7 @@ export function WikiTideGuardian() {
   return (
     <section className="my-box wiki-tide-guardian">
       <h2>{t("wiki.tide_guardian.title")}</h2>
-      {["intro", "battle", "seat", "flavours", "payouts"].map((paragraph) => (
+      {["intro", "battle", "seat", "properties", "payouts"].map((paragraph) => (
         <p key={paragraph}>
           {renderWikiParagraph(t(`wiki.tide_guardian.${paragraph}`))}
         </p>

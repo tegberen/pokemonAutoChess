@@ -234,10 +234,10 @@ function featherAnimation(args: AbilityAnimationArgs) {
   })
 }
 
-// each band of the wave strikes the enemies it passes with one flavour's hit
-// sprite, the flavours taking turns band after band; synergies without their
+// each band of the wave strikes the enemies it passes with one property's hit
+// sprite, the properties taking turns band after band; synergies without their
 // own hit sprite borrow the closest one
-const TIDE_WAVE_FLAVOUR_HITS: { [synergy in Synergy]: string } = {
+const TIDE_WAVE_PROPERTY_HITS: { [synergy in Synergy]: string } = {
   [Synergy.NORMAL]: "NORMAL/hit",
   [Synergy.FIRE]: "FIRE/hit",
   [Synergy.WATER]: "WATER/hit",
@@ -320,7 +320,7 @@ function tidalWaveAnimation(args: AbilityAnimationArgs) {
     .setAlpha(0)
     .setRotation(travelSign > 0 ? Math.PI : 0)
 
-  const flavours = REDUCED_MOTION ? [] : (waveSynergies ?? [])
+  const properties = REDUCED_MOTION ? [] : (waveSynergies ?? [])
   const enemyTeam = isRedWave ? Team.BLUE_TEAM : Team.RED_TEAM
   const enemies = pokemonsOnBoard.filter((pokemonSprite) =>
     // the sprite viewer's dummy has no team: anything but the caster is hit
@@ -349,7 +349,7 @@ function tidalWaveAnimation(args: AbilityAnimationArgs) {
       } else if (tween.progress > 0.8) {
         wave.setAlpha((1 - tween.progress) * 5)
       }
-      if (flavours.length === 0) return
+      if (properties.length === 0) return
       // checked every frame against where each enemy is now, so a unit the
       // wave pushed is struck by the later bands where it landed
       enemies.forEach((pokemonSprite) => {
@@ -360,7 +360,7 @@ function tidalWaveAnimation(args: AbilityAnimationArgs) {
           if ((bandY - pokemonSprite.y) * travelSign < 0) break
           playTideWaveHit(
             scene,
-            TIDE_WAVE_FLAVOUR_HITS[flavours[passed % flavours.length]],
+            TIDE_WAVE_PROPERTY_HITS[properties[passed % properties.length]],
             pokemonSprite
           )
           passed++

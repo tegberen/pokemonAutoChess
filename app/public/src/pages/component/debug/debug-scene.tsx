@@ -56,7 +56,7 @@ export default function DebugSceneContainer({
     debugScene.current?.showTownBoard(showBoard)
     if (debugScene.current) {
       debugScene.current.effectOverride = effect
-      debugScene.current.waveFlavours = wave
+      debugScene.current.waveProperties = wave
         ? (wave.split(",") as Synergy[])
         : []
     }
@@ -115,7 +115,7 @@ export default function DebugSceneContainer({
       debugScene.current?.showTownBoard(showBoard)
       if (debugScene.current) {
         debugScene.current.effectOverride = effect
-        debugScene.current.waveFlavours = wave
+        debugScene.current.waveProperties = wave
           ? (wave.split(",") as Synergy[])
           : []
       }

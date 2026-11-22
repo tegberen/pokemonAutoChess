@@ -79,7 +79,7 @@ export class DebugScene extends Phaser.Scene {
   casterCell = { x: 3, y: 3 }
   // an animation that is no Pokemon's own ability, like a Unison follow-up
   effectOverride = ""
-  waveFlavours: Synergy[] = []
+  waveProperties: Synergy[] = []
 
   constructor(
     height: number,
@@ -622,7 +622,7 @@ export class DebugScene extends Phaser.Scene {
   addAbilityAnim() {
     const showAbilityAnim = () => {
       const ability = this.effectOverride || this.pokemonSprite!.pokemon.skill
-      // a level-3 wave rising toward the dummy, with the picked flavours
+      // a level-3 wave rising toward the dummy, with the picked properties
       const isTidalWave = ability === "TIDAL_WAVE"
       displayAbility({
         scene: this,
@@ -638,7 +638,7 @@ export class DebugScene extends Phaser.Scene {
         targetY: isTidalWave ? 2 : (this.pokemonSprite!.targetY ?? -1),
         flip: this.pokemonSprite!.flip,
         ap: 0,
-        waveSynergies: isTidalWave ? this.waveFlavours : undefined
+        waveSynergies: isTidalWave ? this.waveProperties : undefined
       })
     }
     showAbilityAnim()
