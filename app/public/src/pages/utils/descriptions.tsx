@@ -35,7 +35,14 @@ const Synergies = keys(Synergy)
 const Items = keys(Item)
 // colored words that tell a GHOST hexing debuff apart from a ritual buff
 const DebuffWords = ["DEBUFF", "LOSE", "LOSES", "INCREASED"] as const
-const BuffWords = ["BUFF", "GAIN", "GAINS", "GRANTS"] as const
+const BuffWords = [
+  "BUFF",
+  "GAIN",
+  "GAINS",
+  "GRANTS",
+  "HEALING",
+  "OVERHEALING"
+] as const
 // incantation terms keep their capital and take the color of their kind
 const IncantationTermTokens = {
   DEBUFF_CAUSE: { term: "CAUSE", className: "status-label" },

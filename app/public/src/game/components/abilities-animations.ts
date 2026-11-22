@@ -80,6 +80,9 @@ import {
   OrientationVector
 } from "../../../../utils/orientation"
 import { pickRandomIn, randomBetween } from "../../../../utils/random"
+import {
+  WAVE_PREFIX_COLORS
+} from "../../pages/component/synergy/tide-wave-name"
 import { transformEntityCoordinates } from "../../pages/utils/utils"
 import { DEPTH } from "../depths"
 import type { DebugScene } from "../scenes/debug-scene"
@@ -226,18 +229,69 @@ function featherAnimation(args: AbilityAnimationArgs) {
   })
 }
 
+const TIDE_WAVE_LIGHTEST_LUMINANCE = 0.299 * 0x74 + 0.587 * 0xd9 + 0.114 * 0xd2
+
+// the wave takes its first prefix's colour, keeping its own shading and
+// see-through edges, built once per colour and level
+function getFlavouredWaveTexture(
+  scene: Phaser.Scene,
+  frameName: string,
+  colour: string
+): { key: string; frame?: string } {
+  const key = `tide-wave/${frameName}/${colour}`
+  if (scene.textures.exists(key)) return { key }
+  const frame = scene.textures.getFrame("abilities", frameName)
+  if (!frame || frame.rotated) return { key: "abilities", frame: frameName }
+  const canvas = document.createElement("canvas")
+  canvas.width = frame.realWidth
+  canvas.height = frame.realHeight
+  const context = canvas.getContext("2d")
+  if (!context) return { key: "abilities", frame: frameName }
+  context.drawImage(
+    frame.source.image as CanvasImageSource,
+    frame.cutX,
+    frame.cutY,
+    frame.cutWidth,
+    frame.cutHeight,
+    frame.x,
+    frame.y,
+    frame.cutWidth,
+    frame.cutHeight
+  )
+  const image = context.getImageData(0, 0, canvas.width, canvas.height)
+  const tint = Phaser.Display.Color.HexStringToColor(colour)
+  const pixels = image.data
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i + 3] === 0) continue
+    const shade =
+      (0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]) /
+      TIDE_WAVE_LIGHTEST_LUMINANCE
+    pixels[i] = Math.min(255, tint.red * shade)
+    pixels[i + 1] = Math.min(255, tint.green * shade)
+    pixels[i + 2] = Math.min(255, tint.blue * shade)
+  }
+  context.putImageData(image, 0, 0)
+  scene.textures.addCanvas(key, canvas)
+  return { key }
+}
+
 function tidalWaveAnimation(args: AbilityAnimationArgs) {
-  const { scene, targetY, orientation, flip } = args
+  const { scene, targetY, orientation, flip, waveSynergies } = args
   const down = orientation === Orientation.DOWN
   const startCoords = transformEntityCoordinates(3.6, -4, flip)
   const endCoords = transformEntityCoordinates(3.6, 10, flip)
+  // targetY stores the wave level
+  const frameName = `TIDAL_WAVE/00${targetY}.png`
+  const leadSynergy = waveSynergies?.[0]
+  const texture = leadSynergy
+    ? getFlavouredWaveTexture(
+        scene,
+        frameName,
+        WAVE_PREFIX_COLORS[leadSynergy]
+      )
+    : { key: "abilities", frame: frameName }
   const wave = scene.add
-    .sprite(
-      startCoords[0],
-      startCoords[1],
-      "abilities",
-      `TIDAL_WAVE/00${targetY}.png` // targetY is used to store the tidal wave level
-    )
+    .sprite(startCoords[0], startCoords[1], texture.key, texture.frame)
     .setOrigin(0.5, 0.5)
     .setDepth(DEPTH.ABILITY_MINOR)
     .setScale(3)

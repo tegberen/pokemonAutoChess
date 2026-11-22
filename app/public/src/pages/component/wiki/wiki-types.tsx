@@ -42,6 +42,7 @@ import {
 } from "./wiki-fossil-unlocks"
 import { WikiGhostIncantations } from "./wiki-ghost-incantations"
 import { WikiLetterDelivery } from "./wiki-letter-delivery"
+import { WikiTideGuardian } from "./wiki-tide-guardian"
 
 // PRODIGY is granted by the Hatchery Wish, never part of a Pokemon's own types
 const PRODIGY_POKEMONS = (Object.values(Pkm) as Pkm[]).filter((pkm) =>
@@ -191,6 +192,13 @@ export function WikiType(props: { type: Synergy; onGoToWeather?: () => void }) {
         <>
           <hr />
           <WikiFairyWands />
+        </>
+      )}
+
+      {props.type === Synergy.AQUATIC && (
+        <>
+          <hr />
+          <WikiTideGuardian />
         </>
       )}
 

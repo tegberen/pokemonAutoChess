@@ -53,8 +53,10 @@ import {
 import {
   Berries,
   CraftableItemsNoScarves,
+  FishingRods,
   Item,
   ItemComponents,
+  ItemComponentsNoFossilOrScarf,
   ItemRecipe,
   NonSpecialBerries,
   Scarves,
@@ -336,6 +338,7 @@ import { count, isIn, removeInArray } from "../utils/array"
 import { getAvatarString } from "../utils/avatar"
 import {
   getFirstAvailablePositionInBench,
+  getFreeSpaceOnBench,
   getLastAvailablePositionInBench,
   isOnBench,
   isTideGuardianSlot,
@@ -350,6 +353,22 @@ import { chance, pickRandomIn, randomBetween, shuffleArray } from "../utils/rand
 import { WandererBehavior, WandererType } from "../types/enum/Wanderer"
 import { OrientationVector } from "../utils/orientation"
 import { healPlayerLife } from "../utils/player-life"
+import { getFishedGoldValue } from "../models/shop"
+import {
+  applyTideWaveOverheal,
+  applyTideWaveToAlly,
+  applyTideWaveToEnemy,
+  DELECTABLE_PAID_WAVES,
+  DELECTABLE_PERMANENT_HP,
+  GOLDEN_GOLD,
+  getTideWaveDamageMultiplier,
+  getTideWaveHealMultiplier,
+  getTideWaveSynergies,
+  MURKY_GOLD_STOLEN,
+  MURKY_PAID_WAVES,
+  PRODIGAL_WAVE_RIDERS,
+  TIDAL_RUNE_PROTECT_DURATION
+} from "./tide-wave-flavours"
 import { schemaValues } from "../utils/schemas"
 import {
   onFossilUnlockFightWon,
@@ -521,6 +540,7 @@ export default class Simulation extends Schema implements ISimulation {
   // in sync with the on-screen meteor striking down
   meteorStrikeQueue: { x: number; y: number; delay: number }[] = []
   tidalWaveCounter = 0
+  tideWaveCountByTeam = new Map<Team, number>()
   entities: IPokemonEntity[] = []
   finishedAt: number = 0
   reinforcementsSent: boolean = false
@@ -7665,6 +7685,15 @@ export default class Simulation extends Schema implements ISimulation {
       onFossilUnlockTidalWave(this.bluePartnerPlayer)
     }
     const orientation = isRed ? Orientation.DOWN : Orientation.UP
+    const waveOwners = isRed
+      ? [this.redPlayer]
+      : [this.bluePlayer, this.bluePartnerPlayer]
+    const waveSynergies = getTideWaveSynergies(waveOwners)
+    const waveNumber = (this.tideWaveCountByTeam.get(team) ?? 0) + 1
+    this.tideWaveCountByTeam.set(team, waveNumber)
+    // only a Tidal wave washes statuses and field effects away, and Unown's
+    // Hidden Power S, whose wave heals everyone, promises the same
+    const cleanses = waveSynergies.includes(Synergy.AQUATIC) || healAll
     this.room.broadcast(Transfer.ABILITY, {
       id: this.id,
       skill: "TIDAL_WAVE",
@@ -7672,11 +7701,14 @@ export default class Simulation extends Schema implements ISimulation {
       positionY: 0,
       targetX: 0,
       targetY: tidalWaveLevel - 1,
-      orientation
+      orientation,
+      waveSynergies
     })
-    this.room.broadcast(Transfer.CLEAR_BOARD, {
-      simulationId: this.id
-    })
+    if (cleanses) {
+      this.room.broadcast(Transfer.CLEAR_BOARD, {
+        simulationId: this.id
+      })
+    }
 
     const rowRange = isRed
       ? [...Array(this.board.rows).keys()]
@@ -7685,19 +7717,39 @@ export default class Simulation extends Schema implements ISimulation {
     for (const y of rowRange) {
       for (let x = 0; x < this.board.columns; x++) {
         const pokemonHit = this.board.getEntityOnCell(x, y)
-        this.board.clearBoardEffect(x, y, this) // clear all effects
+        if (cleanses) this.board.clearBoardEffect(x, y, this)
         if (pokemonHit) {
           if (pokemonHit.team === team) {
-            pokemonHit.status.clearNegativeStatus(pokemonHit)
+            const hpRatioBeforeWave = pokemonHit.hp / pokemonHit.maxHP
+            if (cleanses) {
+              pokemonHit.status.clearNegativeStatus(pokemonHit)
+              pokemonHit.status.triggerRuneProtect(
+                TIDAL_RUNE_PROTECT_DURATION,
+                pokemonHit,
+                pokemonHit
+              )
+            }
             this.castTidalSurgeAbility(pokemonHit)
             this.applyFrozenOceanToWaveRider(pokemonHit)
             if (pokemonHit.types.has(Synergy.AQUATIC) || healAll) {
+              const waveHeal =
+                tidalWaveLevel *
+                0.1 *
+                pokemonHit.maxHP *
+                getTideWaveHealMultiplier(waveSynergies, pokemonHit)
               const { healReceived } = pokemonHit.handleHeal(
-                tidalWaveLevel * 0.1 * pokemonHit.maxHP,
+                waveHeal,
                 pokemonHit,
                 0,
                 false
               )
+              if (pokemonHit.hp >= pokemonHit.maxHP) {
+                applyTideWaveOverheal(
+                  pokemonHit,
+                  waveSynergies,
+                  waveHeal - healReceived
+                )
+              }
               if (healReceived > 0) {
                 // The game just recorded this heal as the Pokémon healing
                 // itself. Take that amount back off the Pokémon and add it to
@@ -7717,9 +7769,14 @@ export default class Simulation extends Schema implements ISimulation {
                 waveDps.heal = Math.min(65535, waveDps.heal + healReceived)
               }
             }
+            applyTideWaveToAlly(pokemonHit, waveSynergies, hpRatioBeforeWave)
           } else {
             const { takenDamage } = pokemonHit.handleDamage({
-              damage: tidalWaveLevel * 0.05 * pokemonHit.maxHP,
+              damage:
+                tidalWaveLevel *
+                0.05 *
+                pokemonHit.maxHP *
+                getTideWaveDamageMultiplier(waveSynergies, pokemonHit),
               board: this.board,
               attackType: AttackType.TRUE,
               attacker: null,
@@ -7732,6 +7789,7 @@ export default class Simulation extends Schema implements ISimulation {
               takenDamage
             )
             this.applyPollutedSeaPoison(pokemonHit)
+            applyTideWaveToEnemy(pokemonHit, waveSynergies)
             let newY = y
             if (isRed) {
               while (
@@ -7784,6 +7842,82 @@ export default class Simulation extends Schema implements ISimulation {
           }
         }
       }
+    }
+
+    if (waveNumber === 1 && waveSynergies.includes(Synergy.PRODIGY)) {
+      this.summonProdigalWaveRider(team)
+    }
+    waveOwners.forEach((player) => {
+      if (player) this.payTideWaveFlavours(player, team, waveNumber)
+    })
+  }
+
+  summonProdigalWaveRider(team: Team) {
+    const coord = this.getFirstFreeCell(team)
+    if (!coord) return
+    const player = team === Team.RED_TEAM ? this.redPlayer : this.bluePlayer
+    const rider = PokemonFactory.createPokemonFromName(
+      pickRandomIn(PRODIGAL_WAVE_RIDERS),
+      player
+    )
+    this.addPokemon(rider, coord.x, coord.y, team, true)
+  }
+
+  // gold, life, permanent HP and bench units: never in PvE, never for a ghost
+  // fighting here while its player fights their own battle
+  payTideWaveFlavours(player: Player, team: Team, waveNumber: number) {
+    const isPvE = this.redPlayerId === "pve"
+    const isGhostPlayer = this.id !== player.simulationId
+    if (isPvE || isGhostPlayer) return
+    const synergies = getTideWaveSynergies([player])
+    const state = this.room.state
+
+    if (synergies.includes(Synergy.DARK) && waveNumber <= MURKY_PAID_WAVES) {
+      const opponent =
+        team === Team.RED_TEAM ? this.bluePlayer : this.redPlayer
+      if (opponent && !this.isGhostBattle) {
+        const stolen = Math.min(MURKY_GOLD_STOLEN, opponent.money)
+        opponent.money -= stolen
+        player.addMoney(stolen, true, null)
+      }
+    }
+
+    if (synergies.includes(Synergy.HUMAN) && waveNumber === 1) {
+      healPlayerLife(player, 1, state)
+    }
+
+    if (
+      synergies.includes(Synergy.GOURMET) &&
+      waveNumber <= DELECTABLE_PAID_WAVES
+    ) {
+      const allies = team === Team.RED_TEAM ? this.redTeam : this.blueTeam
+      allies.forEach((ally) => {
+        if (ally.player === player && ally.hp > 0) {
+          ally.addMaxHP(DELECTABLE_PERMANENT_HP, ally, 0, false, true)
+        }
+      })
+    }
+
+    if (synergies.includes(Synergy.BABY) && waveNumber === 1) {
+      if (chance(0.5)) {
+        player.addMoney(GOLDEN_GOLD, true, null)
+      } else {
+        player.items.push(pickRandomIn(ItemComponentsNoFossilOrScarf))
+      }
+    }
+
+    if (
+      synergies.includes(Synergy.WATER) &&
+      waveNumber === 1 &&
+      !player.isBot
+    ) {
+      const rod =
+        FishingRods.find((item) => player.items.includes(item)) ?? Item.OLD_ROD
+      const fish = state.shop.pickFish(player, rod, state)
+      const hasBenchSpace =
+        getFreeSpaceOnBench(player.board, getBenchSize(player.blessings)) > 0
+      if (hasBenchSpace) this.room.spawnOnBench(player, fish, "fishing")
+      else player.addMoney(getFishedGoldValue(fish), true, null)
     }
   }
 }

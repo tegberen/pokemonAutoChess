@@ -4,6 +4,7 @@ import type { DebugScene } from "../public/src/game/scenes/debug-scene"
 import type GameScene from "../public/src/game/scenes/game-scene"
 import type { Ability } from "./enum/Ability"
 import type { Orientation } from "./enum/Game"
+import type { Synergy } from "./enum/Synergy"
 
 export enum AnimationType {
   Idle = "Idle",
@@ -422,6 +423,7 @@ export type AbilityAnimationArgs = {
   delay?: number
   ap: number
   casterId?: string
+  waveSynergies?: Synergy[]
 }
 
 export type AbilityAnimation = (args: AbilityAnimationArgs) => any

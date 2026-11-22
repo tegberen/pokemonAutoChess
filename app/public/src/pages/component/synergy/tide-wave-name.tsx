@@ -1,9 +1,16 @@
+import { Fragment } from "react"
 import { Trans, useTranslation } from "react-i18next"
-import { SYNERGY_COLORS } from "../../../../../config"
+import { RarityColor, SYNERGY_COLORS } from "../../../../../config"
+import { getPokemonData } from "../../../../../models/precomputed/precomputed-pokemon-data"
 import type { IPokemon } from "../../../../../types"
+import { type Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
 import { Synergy } from "../../../../../types/enum/Synergy"
+import { getPortraitSrc } from "../../../../../utils/avatar"
+import { getTideGuardianCountedSynergies } from "../../../../../utils/board"
+import { addIconsToDescription } from "../../utils/descriptions"
+import "./tide-wave-name.css"
 
-const TIDE_GUARDIAN_COUNTED_SYNERGIES = 3
+export { getTideGuardianCountedSynergies }
 
 // Steel and Artificial are both near white in SYNERGY_COLORS
 export const WAVE_PREFIX_COLORS: Record<Synergy, string> = {
@@ -13,12 +20,34 @@ export const WAVE_PREFIX_COLORS: Record<Synergy, string> = {
 
 export type TideGuardianCandidate = Pick<IPokemon, "types">
 
-export function getTideGuardianCountedSynergies(
-  guardian: TideGuardianCandidate | undefined
-): Synergy[] {
-  return guardian
-    ? [...guardian.types.values()].slice(0, TIDE_GUARDIAN_COUNTED_SYNERGIES)
-    : []
+// a {PKM} marker in a wave effect, like {SEISMITOAD}, shows that Pokémon's
+// framed portrait
+export function TideWaveEffect({ synergy }: { synergy: Synergy }) {
+  const { t } = useTranslation()
+  const text: string = t(`tide_guardian.effect.${synergy}`)
+  return (
+    <>
+      {text.split(/\{([A-Z_]+)\}/).map((part, i) => {
+        if (i % 2 === 0) {
+          return <Fragment key={i}>{addIconsToDescription(part)}</Fragment>
+        }
+        const pkm = part as Pkm
+        const rarityColor = RarityColor[getPokemonData(pkm).rarity]
+        return (
+          <img
+            key={i}
+            className="tide-wave-portrait"
+            src={getPortraitSrc(PkmIndex[pkm])}
+            alt={t(`pkm.${pkm}`)}
+            title={t(`pkm.${pkm}`)}
+            width={24}
+            height={24}
+            style={{ borderColor: rarityColor }}
+          />
+        )
+      })}
+    </>
+  )
 }
 
 export function TideWaveName({
@@ -26,8 +55,19 @@ export function TideWaveName({
 }: {
   guardian: TideGuardianCandidate | undefined
 }) {
+  return (
+    <FlavouredWaveName
+      waveSynergies={getTideGuardianCountedSynergies(guardian)}
+    />
+  )
+}
+
+export function FlavouredWaveName({
+  waveSynergies
+}: {
+  waveSynergies: Synergy[]
+}) {
   const { t } = useTranslation()
-  const waveSynergies = getTideGuardianCountedSynergies(guardian)
   if (waveSynergies.length === 0) return <>{t("tide_guardian.title")}</>
   const coloredPrefixes = waveSynergies.map((synergy, i) => (
     <span key={synergy}>

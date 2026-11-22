@@ -1,0 +1,71 @@
+.wiki-tide-guardian {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  margin: 1em 0;
+  padding: 1.25em 1.5em 1.5em;
+}
+
+.wiki-tide-guardian h2,
+.wiki-tide-guardian p {
+  margin: 0;
+}
+
+.wiki-tide-guardian table {
+  width: 100%;
+  background-color: var(--color-bg-secondary);
+}
+
+.wiki-tide-guardian thead {
+  border-bottom: 2px solid currentColor;
+}
+
+.wiki-tide-guardian th,
+.wiki-tide-guardian td {
+  padding: 0.4em 0.75em;
+  font-weight: normal;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.wiki-tide-guardian thead th {
+  font-size: 0.78em;
+  font-weight: bold;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.wiki-tide-guardian tbody tr:nth-child(odd) {
+  background-color: var(--color-bg-primary);
+}
+
+.wiki-tide-guardian tbody th[scope="row"] {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  white-space: nowrap;
+}
+
+.wiki-tide-guardian-example {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.wiki-tide-guardian-example img {
+  width: 1.4em;
+  height: 1.4em;
+  margin-right: 0.2em;
+  vertical-align: middle;
+}
+
+.wiki-tide-guardian-sign {
+  width: auto;
+  height: 1.8em;
+  vertical-align: middle;
+  image-rendering: pixelated;
+}
+
+.wiki-tide-guardian-prefix {
+  font-weight: bold;
+  white-space: nowrap;
+}

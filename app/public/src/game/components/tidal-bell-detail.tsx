@@ -7,6 +7,7 @@ import SynergyIcon from "../../pages/component/icons/synergy-icon"
 import {
   getTideGuardianCountedSynergies,
   type TideGuardianCandidate,
+  TideWaveEffect,
   TideWaveName,
   WAVE_PREFIX_COLORS
 } from "../../pages/component/synergy/tide-wave-name"
@@ -48,7 +49,7 @@ export function TidalBellDetailContent({
                 {t(`tide_guardian.prefix.${synergy}`)}
               </span>
               <p>
-                {addIconsToDescription(t(`tide_guardian.effect.${synergy}`))}
+                <TideWaveEffect synergy={synergy} />
               </p>
             </div>
           </li>

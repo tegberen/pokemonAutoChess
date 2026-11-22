@@ -33,6 +33,25 @@ export function isTideGuardianSlot(x: number, y: number): boolean {
   return x === TIDE_GUARDIAN_SLOT_X && y === 0
 }
 
+export function findTideGuardian(
+  board: MapSchema<Pokemon, string>
+): Pokemon | undefined {
+  return schemaValues(board).find((pokemon) =>
+    isTideGuardianSlot(pokemon.positionX, pokemon.positionY)
+  )
+}
+
+const TIDE_GUARDIAN_COUNTED_SYNERGIES = 3
+
+// the guardian's first three synergies each flavour the Tidal Wave
+export function getTideGuardianCountedSynergies(
+  guardian: Pick<IPokemon, "types"> | undefined
+): Synergy[] {
+  return guardian
+    ? [...guardian.types.values()].slice(0, TIDE_GUARDIAN_COUNTED_SYNERGIES)
+    : []
+}
+
 // below Aquatic (8) the guardian stays seated: it cannot be moved or sold
 export function isFrozenTideGuardian(
   pokemon: { positionX: number; positionY: number },

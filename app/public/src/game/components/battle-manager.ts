@@ -31,6 +31,7 @@ import {
 import { Item } from "../../../../types/enum/Item"
 import { Passive } from "../../../../types/enum/Passive"
 import { Pkm, PkmByIndex } from "../../../../types/enum/Pokemon"
+import type { Synergy } from "../../../../types/enum/Synergy"
 import type { NonFunctionPropNames } from "../../../../types/HelperTypes"
 import { isOnBench } from "../../../../utils/board"
 import { max } from "../../../../utils/number"
@@ -1280,6 +1281,7 @@ export default class BattleManager {
     targetY?: number
     delay?: number
     casterId?: string
+    waveSynergies?: Synergy[]
   }) {
     if (this.simulation?.id === args.id && args.skill) {
       displayAbility({
@@ -1294,7 +1296,8 @@ export default class BattleManager {
         targetY: args.targetY ?? -1,
         flip: this.flip,
         delay: args.delay ?? -1,
-        casterId: args.casterId
+        casterId: args.casterId,
+        waveSynergies: args.waveSynergies
       })
     }
   }
