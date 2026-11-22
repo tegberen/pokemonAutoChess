@@ -4139,6 +4139,7 @@
 		"VANQUISHER": "Vanquisher",
 		"OUTSIDER": "Outsider",
 		"WILD": "Wild",
+		"SWIFT": "Swift",
 		"TEACHER": "Teacher",
 		"GLUTTON": "Glutton",
 		"PICNICKER": "Picnicker",
@@ -4188,6 +4189,7 @@
 		"SHINY": "Complete all 12 Prismatic Quests in a single game",
 		"META": "Win with a Pokémon holding MUSCLE_BAND, SOUL_DEW and SHELL_BELL",
 		"WILD": "Win a Wild Card game",
+		"SWIFT": "Send a Tidal Wave of every one of the 32 flavours, across games",
 		"BOTANIST": "Complete the GRASS lesson in Slowking's School of Synergies",
 		"SCHOLAR": "With each synergy maxed out, finish Top 4 in solo or Top 2 in Double Up three times, or win once. Only counts in lobbies of 8 players without bots",
 		"NOVICE": "Play your first game",
@@ -4734,6 +4736,7 @@
 		"halloween": "Halloween",
 		"onsen": "Autumn Onsen",
 		"newjourney": "A New Journey",
+		"sunnyshores": "Sunny Shores",
 		"origin": "Origin"
 	},
 	"jukebox": {
@@ -7737,6 +7740,7 @@
 			"seat": "While seated, it counts as benched, so its own synergies don't add to your team. If AQUATIC drops below 8, the island greys out and the guardian can't be moved or sold until you're back at 8.",
 			"flavours": "Its first three synergies each add an effect to every TIDAL_WAVE your team sends and give the wave its name: a FIRE ROCK guardian sends a {example}. Click the {sign} on the island to see your current wave.",
 			"payouts": "GOLD, player life, permanent HP and Pokémon fished with a rod are only paid in fights against other players, never in PvE rounds or ghost fights.",
+			"swift": "Send a TIDAL_WAVE of every one of the 32 flavours, across any number of games, to earn the Swift title.",
 			"synergy": "Synergy",
 			"prefix": "Wave",
 			"effect": "Effect"

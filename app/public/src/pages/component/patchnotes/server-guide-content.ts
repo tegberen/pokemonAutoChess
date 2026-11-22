@@ -410,6 +410,12 @@ const PATCH_LOG_COVERS: {
     credit?: string
   }
 } = {
+  "1 December 2026": {
+    name: "Sunny Shores",
+    theme: "sunnyshores",
+    focus: "55% 72%",
+    credit: "cuzilla00 (Kura)"
+  },
   "1 November 2026": {
     name: "A New Journey",
     theme: "newjourney",

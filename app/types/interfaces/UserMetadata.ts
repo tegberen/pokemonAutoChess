@@ -36,6 +36,8 @@ interface IUserMetadata {
   guideLessonsCompleted?: Synergy[]
   // one entry per top finish with that synergy maxed, for the SCHOLAR title
   scholarFinishes?: Synergy[]
+  // every Tidal Wave flavour ever sent, for the SWIFT title
+  tideWaveFlavoursSent?: Synergy[]
   // Prismatic Ultra Hero Wishes won a game with, for the ULTRA title
   ultraHeroesWon?: Blessing[]
   dailyDuelWins?: number

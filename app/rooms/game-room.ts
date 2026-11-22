@@ -173,7 +173,7 @@ import {
   getGuideForcedProposition,
   getGuideLesson
 } from "../core/guide/guide-stage"
-import type { Synergy } from "../types/enum/Synergy"
+import { type Synergy, SynergyArray } from "../types/enum/Synergy"
 import { GameEvent } from "../types/events"
 import type { IPokemonCollectionItemMongo } from "../types/interfaces/UserMetadata"
 import type { IDetailledPokemon } from "../types/models/bot-v2"
@@ -1823,6 +1823,16 @@ export default class GameRoom extends Room<{ state: GameState }> {
       ) {
         player.titles.add(Title.WILD)
       }
+
+      const tideWaveFlavoursSent = new Set([
+        ...(usr.tideWaveFlavoursSent ?? []),
+        ...player.tideWaveFlavoursSent
+      ])
+      usr.tideWaveFlavoursSent = [...tideWaveFlavoursSent]
+      const hasSentEveryFlavour = SynergyArray.every((synergy) =>
+        tideWaveFlavoursSent.has(synergy)
+      )
+      if (hasSentEveryFlavour) player.titles.add(Title.SWIFT)
 
       updatePlayerTitlesAfterGame(player, usr, rank)
 

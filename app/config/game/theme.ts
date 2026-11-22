@@ -34,7 +34,8 @@ export const THEMES = [
   "halloween",
   "onsen",
   "newjourney",
-  "wild"
+  "wild",
+  "sunnyshores"
 ] as const
 
 export type Theme = (typeof THEMES)[number]

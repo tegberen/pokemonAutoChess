@@ -7848,7 +7848,14 @@ export default class Simulation extends Schema implements ISimulation {
       this.summonProdigalWaveRider(team)
     }
     waveOwners.forEach((player) => {
-      if (player) this.payTideWaveFlavours(player, team, waveNumber)
+      if (!player) return
+      this.payTideWaveFlavours(player, team, waveNumber)
+      // a ghost's waves belong to the battle it haunts, not its own game
+      if (this.id === player.simulationId) {
+        getTideWaveSynergies([player]).forEach((synergy) =>
+          player.tideWaveFlavoursSent.add(synergy)
+        )
+      }
     })
   }
 

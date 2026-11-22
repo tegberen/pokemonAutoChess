@@ -57,7 +57,8 @@ const JAC_TITLES = new Set<Title>([
   Title.SHINY,
   Title.META,
   Title.SHADY,
-  Title.WILD
+  Title.WILD,
+  Title.SWIFT
 ])
 
 export function TitleTab() {

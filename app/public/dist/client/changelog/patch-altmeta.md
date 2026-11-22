@@ -469,6 +469,7 @@ Smeargle Scribbles do not change your Elo.
 ### Art credits
 
 - Calendar news card art by tintinteal.
+- Sunny Shores theme and season art by cuzilla00 (Kura).
 - Entei, Raikou, Suicune and Melmetal card backgrounds are cropped from official Pokémon TCG illustrations. Entei by Shigenori Negishi, Suicune by Atsushi Furusawa.
 
 ## Patch Log
@@ -485,10 +486,7 @@ Every balance change on this server, newest first.
   permanent stat cap 1/2 → 1/3
 - GHOST FATED_INCANTATION | Ritual repeat 25% → 20%\
   GHOST on bench 15% → 10%
-- AQUATIC | Aquatic (8) unlocks the Tide Guardian chair on an island beside the bench. Seat one bench Pokémon there. Reveille, Stone Saddle and Gestalt skip it
-- AQUATIC Surge Surfer → Tide Guardian | after the first wave, your Tide Guardian surfs into battle instead of a Surfing Pikachu
-- AQUATIC | Tidal Waves no longer cleanse negative statuses and field effects on their own. A Tide Guardian with AQUATIC (the Tidal wave) does, and also gives allies 1 second of RUNE_PROTECT
-- AQUATIC | the Tide Guardian's first three synergies flavour every Tidal Wave: 32 wave effects, from Boiling (BURN) to Murky (steal GOLD). Gold, life, permanent HP and fish are paid only in fights against players. Full list in the wiki under AQUATIC
+- AQUATIC {{new}} | reworked: Aquatic (8) is now the Tide Guardian, see [AQUATIC in the Wiki](#wiki/types/AQUATIC)
 
 **Items**
 - ODD_KEYSTONE | LUCK under MURKY 10 → 5
@@ -506,6 +504,12 @@ Every balance change on this server, newest first.
 
 **Wishes**
 - Tidal Guardian → Abyssal Legend | renamed. Lugia now joins next to your Tide Guardian instead of replacing Surfing Pikachu
+
+**Titles**
+- Swift {{new}} | send a Tidal Wave of every one of the 32 flavours, across games
+
+**Themes**
+- Sunny Shores {{new}} | December theme by cuzilla00 (Kura)
 
 ### 16 November 2026
 

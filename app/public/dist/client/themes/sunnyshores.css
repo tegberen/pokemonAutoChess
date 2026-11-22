@@ -1,0 +1,43 @@
+:root {
+  --color-bg-primary: #5a7489;
+  --color-bg-secondary: #4d5c6b;
+  --color-bg-tertiary: #40505d;
+  --color-bg-accent: #2b8fa8;
+
+  --theme-button: linear-gradient(
+    180deg,
+    #ffffff 0 20%,
+    #ff9a8b 20% 58%,
+    #e8604f 58% 100%
+  );
+  --theme-button-hover: linear-gradient(
+    180deg,
+    #ffffff 0 20%,
+    #ffaea1 20% 58%,
+    #ef7564 58% 100%
+  );
+  --theme-ready: linear-gradient(
+    180deg,
+    #fffbe0 0 20%,
+    #ffd95a 20% 58%,
+    #f2b233 58% 100%
+  );
+  --theme-ready-hover: linear-gradient(
+    180deg,
+    #fffdee 0 20%,
+    #ffe27c 20% 58%,
+    #f5bf4f 58% 100%
+  );
+  --theme-button-text: #3a120c;
+  --theme-button-text-shadow: 1px 1px 0 #ffffff80;
+}
+
+.custom-bg {
+  background-image: url("/assets/theme/sunnyshores/custombg.webp");
+  background-size: cover;
+  background-position: center 55%;
+}
+
+.lobby h2 {
+  text-shadow: 0px 3px 6px black;
+}

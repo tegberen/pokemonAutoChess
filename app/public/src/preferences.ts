@@ -23,7 +23,7 @@ export type Keybindings = {
   chat: string
 }
 // changing it switches every player to it once, then they can pick again
-const FORCED_THEME = isHalloweenGhostSeason() ? "halloween" : "newjourney"
+const FORCED_THEME = isHalloweenGhostSeason() ? "halloween" : "sunnyshores"
 
 export interface IPreferencesState {
   musicVolume: number

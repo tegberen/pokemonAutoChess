@@ -361,6 +361,8 @@ export default class Player extends Schema implements IPlayer {
   fossilRestorationUpdating: boolean = false
   // server-only: synergies whose final tier the Indecision quest has banked
   indecisionSynergiesReached: Set<Synergy> = new Set<Synergy>()
+  // server-only: Tidal Wave flavours this player sent this game, for SWIFT
+  tideWaveFlavoursSent: Set<Synergy> = new Set<Synergy>()
   // server-only: wands granted by FIND_A_LOST_WAND, exempt from synergy removal
   blessingWands: Item[] = []
   // server-only: the GHOST incantations written so far
