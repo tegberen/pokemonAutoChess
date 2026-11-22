@@ -32,6 +32,7 @@ import {
   lookOf
 } from "../components/mega-evolution-animation"
 import PokemonSprite, { resetSpriteCounts } from "../components/pokemon"
+import { Surfboard } from "../components/surfboard"
 import { addTideGuardianSpot } from "../components/tide-guardian-spot"
 import {
   DEFAULT_POKEMON_ANIMATION_CONFIG,
@@ -42,69 +43,6 @@ import { DEPTH } from "../depths"
 
 const MEGA_EVOLUTION_LEAD_IN_MS = 800
 const MEGA_EVOLUTION_REPLAY_MS = 6500
-const SURFBOARD_DECK_WIDTH_IN_PIXELS = 50
-const SURFBOARD_DECK_TO_BODY_WIDTH = 1.6
-const FEET_SHARE_OF_BODY_HEIGHT = 0.2
-const SURFBOARD_EXTRA_TILT_RADIANS = 0.2
-
-// PMD frames are much larger than the Pokemon drawn in them, so the board is
-// sized and placed from the opaque pixels of the frame on screen
-function measureVisibleBody(sprite: Phaser.GameObjects.Sprite) {
-  const frame = sprite.frame
-  const canvas = document.createElement("canvas")
-  canvas.width = frame.cutWidth
-  canvas.height = frame.cutHeight
-  const context = canvas.getContext("2d", { willReadFrequently: true })
-  const fallback = { centerX: 0, bottomY: 14, width: 0 }
-  if (!context) return fallback
-  context.drawImage(
-    frame.source.image as CanvasImageSource,
-    frame.cutX,
-    frame.cutY,
-    frame.cutWidth,
-    frame.cutHeight,
-    0,
-    0,
-    frame.cutWidth,
-    frame.cutHeight
-  )
-  const alpha = context.getImageData(0, 0, canvas.width, canvas.height).data
-  const isOpaque = (x: number, y: number) =>
-    alpha[(y * canvas.width + x) * 4 + 3] !== 0
-  let minX = Infinity
-  let maxX = -Infinity
-  let minY = Infinity
-  let maxY = -Infinity
-  for (let y = 0; y < canvas.height; y++) {
-    for (let x = 0; x < canvas.width; x++) {
-      if (!isOpaque(x, y)) continue
-      minX = Math.min(minX, x)
-      maxX = Math.max(maxX, x)
-      minY = Math.min(minY, y)
-      maxY = Math.max(maxY, y)
-    }
-  }
-  if (maxY < 0) return fallback
-  // wings and tails skew the whole outline, so centre on the feet
-  const feetTopY = maxY - (maxY - minY) * FEET_SHARE_OF_BODY_HEIGHT
-  let feetMinX = Infinity
-  let feetMaxX = -Infinity
-  for (let y = Math.ceil(feetTopY); y <= maxY; y++) {
-    for (let x = minX; x <= maxX; x++) {
-      if (!isOpaque(x, y)) continue
-      feetMinX = Math.min(feetMinX, x)
-      feetMaxX = Math.max(feetMaxX, x)
-    }
-  }
-  const untrimmedCenterX =
-    frame.x + (feetMinX + feetMaxX + 1) / 2 - frame.realWidth / 2
-  return {
-    centerX: untrimmedCenterX * sprite.scaleX * (sprite.flipX ? -1 : 1),
-    bottomY:
-      sprite.y + (frame.y + maxY + 1 - frame.realHeight / 2) * sprite.scaleY,
-    width: (maxX - minX + 1) * sprite.scaleX
-  }
-}
 
 type Boost =
   | "BOOST/ATK"
@@ -135,7 +73,7 @@ export class DebugScene extends Phaser.Scene {
   landscape: Phaser.GameObjects.Sprite[] = []
   megaEvolutionLoop: Phaser.Time.TimerEvent | undefined
   replayTimeScale = 1
-  surfboardFoamLoop: Phaser.Time.TimerEvent | undefined
+  surfboard: Surfboard | undefined
   tideGuardianSpot: Phaser.GameObjects.Image[] = []
   casterCell = { x: 3, y: 3 }
   // an animation that is no Pokemon's own ability, like a Unison follow-up
@@ -157,10 +95,6 @@ export class DebugScene extends Phaser.Scene {
   preload() {
     resetSpriteCounts()
     this.loadingManager = new LoadingManager(this)
-    this.load.spritesheet("surfboard", "/assets/environment/surfboard.png", {
-      frameWidth: 62,
-      frameHeight: 30
-    })
 
     this.load.on("progress", (value: number) => {
       this.onProgress(value)
@@ -211,9 +145,9 @@ export class DebugScene extends Phaser.Scene {
     awakening: Item | "" = "",
     surf = false
   ) {
-    this.surfboardFoamLoop?.remove()
+    this.surfboard?.destroy()
+    this.surfboard = undefined
     if (this.pokemonSprite) {
-      this.tweens.killTweensOf(this.pokemonSprite.list)
       this.pokemonSprite.destroy()
     }
     clearAbilityAnimations(this)
@@ -296,72 +230,9 @@ export class DebugScene extends Phaser.Scene {
       if (awakening !== "") {
         this.pokemonSprite?.setAwakening(3, "", awakening)
       }
-      if (surf) this.rideSurfboard(orientation)
-    })
-  }
-
-  rideSurfboard(orientation: Orientation) {
-    const pokemonSprite = this.pokemonSprite
-    if (!pokemonSprite) return
-    const facesLeft = [
-      Orientation.LEFT,
-      Orientation.UPLEFT,
-      Orientation.DOWNLEFT,
-      Orientation.DOWN
-    ].includes(orientation)
-    const ridesUp = [
-      Orientation.UP,
-      Orientation.UPLEFT,
-      Orientation.UPRIGHT
-    ].includes(orientation)
-    const ridesDown = [
-      Orientation.DOWN,
-      Orientation.DOWNLEFT,
-      Orientation.DOWNRIGHT
-    ].includes(orientation)
-    const foamFrames = ridesUp ? [5, 6] : ridesDown ? [2, 4] : [0, 1]
-    const body = measureVisibleBody(pokemonSprite.sprite)
-    const surfboardScale = Math.max(
-      2,
-      (body.width * SURFBOARD_DECK_TO_BODY_WIDTH) /
-        SURFBOARD_DECK_WIDTH_IN_PIXELS
-    )
-    const surfboard = this.add
-      .sprite(body.centerX, body.bottomY, "surfboard", foamFrames[0])
-      .setScale(surfboardScale)
-      .setFlipX(facesLeft)
-    // the sheet has no nose-on view, so straight up or down rides a steeper
-    // diagonal
-    if (orientation === Orientation.DOWN || orientation === Orientation.UP) {
-      surfboard.setRotation(-SURFBOARD_EXTRA_TILT_RADIANS)
-    }
-    pokemonSprite.shadow?.setAlpha(0)
-    const riderIndex = pokemonSprite.getIndex(pokemonSprite.sprite)
-    pokemonSprite.addAt(surfboard, riderIndex)
-    // the chop jolts board and rider back by one board pixel on every foam
-    // frame, and the bob moves in whole board pixels, never smoothly
-    const boardPixel = Math.round(surfboardScale)
-    const joltBackward = facesLeft ? boardPixel : -boardPixel
-    let foamFrameIndex = 0
-    this.surfboardFoamLoop = this.time.addEvent({
-      delay: 200,
-      loop: true,
-      callback: () => {
-        foamFrameIndex = (foamFrameIndex + 1) % foamFrames.length
-        surfboard.setFrame(foamFrames[foamFrameIndex])
-        const joltX = foamFrameIndex === 0 ? 0 : joltBackward
-        surfboard.x = body.centerX + joltX
-        pokemonSprite.sprite.x = joltX
+      if (surf && this.pokemonSprite) {
+        this.surfboard = new Surfboard(this, this.pokemonSprite)
       }
-    })
-    this.tweens.add({
-      targets: [pokemonSprite.sprite, surfboard],
-      y: `-=${2 * boardPixel}`,
-      yoyo: true,
-      repeat: -1,
-      duration: 400,
-      ease: "Stepped",
-      easeParams: [2]
     })
   }
 

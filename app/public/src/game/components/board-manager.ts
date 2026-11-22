@@ -411,7 +411,9 @@ export default class BoardManager {
         false,
         true // loop the walk while away
       )
-      pokemonUI.setAlpha(0.3)
+      pokemonUI.setAlpha(
+        isTideGuardianSlot(pokemon.positionX, pokemon.positionY) ? 0 : 0.3
+      )
       pokemonUI.draggable = false
     }
     if (pokemon.action === PokemonActionState.DIGGING) {
@@ -2275,6 +2277,24 @@ export default class BoardManager {
             pokemon.positionY === 0
           ) {
             this.stopTrainingBagSwing()
+          }
+          // the guardian leaves the chair by surfing into the fight
+          if (isTideGuardianSlot(pokemon.positionX, pokemon.positionY)) {
+            if (value === PokemonActionState.EXPLORING) {
+              this.scene.tweens.killTweensOf(pokemonSprite)
+              pokemonSprite.setAlpha(0)
+              pokemonSprite.draggable = false
+            } else if (previousValue === PokemonActionState.EXPLORING) {
+              this.scene.tweens.add({
+                targets: pokemonSprite,
+                alpha: 1,
+                duration: REDUCED_MOTION ? 0 : 400,
+                onComplete: () => {
+                  if (pokemonSprite?.scene) pokemonSprite.draggable = true
+                }
+              })
+            }
+            break
           }
           if (value === PokemonActionState.EXPLORING) {
             pokemonSprite.orientation = Orientation.DOWN

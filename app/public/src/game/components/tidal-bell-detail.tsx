@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next"
 import SynergyIcon from "../../pages/component/icons/synergy-icon"
 import {
   getTideGuardianCountedSynergies,
-  hasWaveEffect,
   type TideGuardianCandidate,
   TideWaveName,
   WAVE_PREFIX_COLORS
@@ -38,24 +37,20 @@ export function TidalBellDetailContent({
         {countedSynergies.map((synergy) => (
           <li key={synergy}>
             <SynergyIcon type={synergy} size="32px" />
-            {hasWaveEffect(synergy) ? (
-              <div>
-                <span
-                  className={cc(
-                    "tidal-bell-detail-prefix",
-                    "tidal-bell-detail-colored-word"
-                  )}
-                  style={{ color: WAVE_PREFIX_COLORS[synergy] }}
-                >
-                  {t(`tide_guardian.prefix.${synergy}`)}
-                </span>
-                <p>
-                  {addIconsToDescription(t(`tide_guardian.effect.${synergy}`))}
-                </p>
-              </div>
-            ) : (
-              <p>{t("tide_guardian.no_effect")}</p>
-            )}
+            <div>
+              <span
+                className={cc(
+                  "tidal-bell-detail-prefix",
+                  "tidal-bell-detail-colored-word"
+                )}
+                style={{ color: WAVE_PREFIX_COLORS[synergy] }}
+              >
+                {t(`tide_guardian.prefix.${synergy}`)}
+              </span>
+              <p>
+                {addIconsToDescription(t(`tide_guardian.effect.${synergy}`))}
+              </p>
+            </div>
           </li>
         ))}
       </ul>

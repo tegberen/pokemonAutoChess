@@ -485,6 +485,8 @@ Every balance change on this server, newest first.
   permanent stat cap 1/2 → 1/3
 - GHOST FATED_INCANTATION | Ritual repeat 25% → 20%\
   GHOST on bench 15% → 10%
+- AQUATIC | Aquatic (8) unlocks the Tide Guardian chair on an island beside the bench. Seat one bench Pokémon there. Reveille, Stone Saddle and Gestalt skip it
+- AQUATIC Surge Surfer | after the first wave, your Tide Guardian surfs into battle instead of a Surfing Pikachu
 
 **Items**
 - ODD_KEYSTONE | LUCK under MURKY 10 → 5
@@ -499,6 +501,9 @@ Every balance change on this server, newest first.
 
 **Abilities**
 - Double Shock | 50/100/200/400 → 50/100/200/400% of SPEED
+
+**Wishes**
+- Tidal Guardian | Lugia now joins next to your Tide Guardian instead of replacing Surfing Pikachu
 
 ### 16 November 2026
 

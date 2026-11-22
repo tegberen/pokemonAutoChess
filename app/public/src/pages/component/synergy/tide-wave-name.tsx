@@ -13,10 +13,6 @@ export const WAVE_PREFIX_COLORS: Record<Synergy, string> = {
 
 export type TideGuardianCandidate = Pick<IPokemon, "types">
 
-export type WaveSynergy = Exclude<Synergy, Synergy.FOSSIL>
-export const hasWaveEffect = (synergy: Synergy): synergy is WaveSynergy =>
-  synergy !== Synergy.FOSSIL
-
 export function getTideGuardianCountedSynergies(
   guardian: TideGuardianCandidate | undefined
 ): Synergy[] {
@@ -31,8 +27,7 @@ export function TideWaveName({
   guardian: TideGuardianCandidate | undefined
 }) {
   const { t } = useTranslation()
-  const waveSynergies =
-    getTideGuardianCountedSynergies(guardian).filter(hasWaveEffect)
+  const waveSynergies = getTideGuardianCountedSynergies(guardian)
   if (waveSynergies.length === 0) return <>{t("tide_guardian.title")}</>
   const coloredPrefixes = waveSynergies.map((synergy, i) => (
     <span key={synergy}>

@@ -703,6 +703,7 @@ export interface IPokemonEntity {
   isBlessedHero: boolean
   isChosenOne: boolean
   isWildCardLeader: boolean
+  ridesSurfboard: boolean
   isOnCriticalPath: boolean
   stoneSaddleRiderIndex: string
   hasFallenBelowHalfHp: boolean

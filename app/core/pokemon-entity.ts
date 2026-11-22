@@ -207,6 +207,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   @type("string") stoneSaddleRiderIndex: string = ""
   // WILD_CARD: drawn with the leader's tattoo in fights too
   @type("boolean") isWildCardLeader = false
+  @type("boolean") ridesSurfboard = false
   cooldown = 500
   oneSecondCooldown = 1000
   state: PokemonState

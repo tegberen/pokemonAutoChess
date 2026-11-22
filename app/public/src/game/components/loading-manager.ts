@@ -16,6 +16,11 @@ import { preloadMusic } from "../../pages/utils/audio"
 import { SYNTHETIC_DPS_DISPLAY } from "../../pages/component/game/synthetic-dps"
 import GameScene from "../scenes/game-scene"
 import { loadCompressedAtlas } from "./pokemon"
+import {
+  SURFBOARD_FRAME_HEIGHT,
+  SURFBOARD_FRAME_WIDTH,
+  SURFBOARD_TEXTURE
+} from "./surfboard"
 
 export default class LoadingManager {
   scene: Phaser.Scene
@@ -57,6 +62,11 @@ export default class LoadingManager {
     scene.load.image("distort", "/assets/environment/noise.png")
     ;["lifeguard_chair", "beach_sign", "beach_tuft"].forEach((texture) =>
       scene.load.image(texture, `/assets/environment/${texture}.png`)
+    )
+    scene.load.spritesheet(
+      SURFBOARD_TEXTURE,
+      `/assets/environment/${SURFBOARD_TEXTURE}.png`,
+      { frameWidth: SURFBOARD_FRAME_WIDTH, frameHeight: SURFBOARD_FRAME_HEIGHT }
     )
     scene.load.multiatlas(
       "snowflakes",

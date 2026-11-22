@@ -3,7 +3,9 @@ import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
   CELL_WIDTH,
-  MaxTroopersPerPkm
+  MaxTroopersPerPkm,
+  TIDE_GUARDIAN_SEAT_WORLD_X,
+  TIDE_GUARDIAN_SEAT_WORLD_Y
 } from "../../../../config"
 import { getAttackTimings } from "../../../../core/attacking-state"
 import { getMoveSpeed } from "../../../../core/move-speed"
@@ -42,6 +44,7 @@ import type GameScene from "../scenes/game-scene"
 import { displayAbility, displayHit } from "./abilities-animations"
 import PokemonSprite from "./pokemon"
 import { Portal } from "./portal"
+import { Surfboard } from "./surfboard"
 import {
   DEFAULT_POKEMON_ANIMATION_CONFIG,
   PokemonAnimations
@@ -65,6 +68,10 @@ const REINFORCEMENT_ARRIVAL_PORTAL_LIFETIME = 2000
 // starts, so it must be over by then
 const REINFORCEMENT_JUMP_DURATION = 500
 const REINFORCEMENT_JUMP_HEIGHT = 40
+const TIDE_GUARDIAN_SURF_IN_DURATION = 1000
+const REDUCED_MOTION =
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
 const REINFORCEMENT_EMERGE_DELAY = 250
 
 export default class BattleManager {
@@ -113,7 +120,8 @@ export default class BattleManager {
         this.addPokemonEntitySprite(
           this.simulation.id,
           pkm,
-          this.simulation.bluePlayerId
+          this.simulation.bluePlayerId,
+          true
         )
     })
 
@@ -122,7 +130,8 @@ export default class BattleManager {
         this.addPokemonEntitySprite(
           this.simulation.id,
           pkm,
-          this.simulation.redPlayerId
+          this.simulation.redPlayerId,
+          true
         )
     })
   }
@@ -130,7 +139,8 @@ export default class BattleManager {
   addPokemonEntitySprite(
     simulationId: string,
     pokemon: IPokemonEntity,
-    playerId: string
+    playerId: string,
+    isRebuildingFight = false
   ) {
     if (
       this.simulation?.id === simulationId &&
@@ -178,7 +188,10 @@ export default class BattleManager {
       ) {
         this.addTroopers(pokemon, pokemonUI, simulationId)
       }
-      if (pokemon.action === PokemonActionState.BLOSSOM) {
+      if (pokemon.ridesSurfboard) {
+        if (isRebuildingFight) new Surfboard(this.scene, pokemonUI)
+        else this.surfIntoBattle(pokemonUI, pokemon)
+      } else if (pokemon.action === PokemonActionState.BLOSSOM) {
         pokemonUI.blossomAnimation()
       } else if (pokemon.action === PokemonActionState.NEST) {
         pokemonUI.nestAnimation(true)
@@ -328,6 +341,45 @@ export default class BattleManager {
           jump.onComplete?.()
         }
       })
+    })
+  }
+
+  // Surge Surfer: the guardian hops off its chair, the opponent's from the
+  // matching spot above the board, and lands on its surfboard
+  surfIntoBattle(pokemonUI: PokemonSprite, pokemon: IPokemonEntity) {
+    const rideSurfboard = () => {
+      if (pokemonUI.active) new Surfboard(this.scene, pokemonUI)
+    }
+    if (REDUCED_MOTION) {
+      rideSurfboard()
+      return
+    }
+    const [toX, toY] = transformEntityCoordinates(
+      pokemon.positionX,
+      pokemon.positionY,
+      this.flip
+    )
+    const [, topRowY] = transformEntityCoordinates(0, BOARD_HEIGHT - 1, false)
+    const [, bottomRowY] = transformEntityCoordinates(0, 0, false)
+    const isBottomTeam = (pokemon.team === Team.BLUE_TEAM) !== this.flip
+    const fromY = isBottomTeam
+      ? TIDE_GUARDIAN_SEAT_WORLD_Y
+      : topRowY + bottomRowY - TIDE_GUARDIAN_SEAT_WORLD_Y
+    pokemonUI.moveManager.setEnable(false)
+    pokemonUI.setPosition(TIDE_GUARDIAN_SEAT_WORLD_X, fromY)
+    this.jumpAlongArc(pokemonUI, {
+      fromX: TIDE_GUARDIAN_SEAT_WORLD_X,
+      fromY,
+      toX,
+      toY,
+      fromScale: 1,
+      toScale: 1,
+      duration: TIDE_GUARDIAN_SURF_IN_DURATION,
+      delay: 0,
+      onComplete: () => {
+        pokemonUI.moveManager.setEnable(true)
+        rideSurfboard()
+      }
     })
   }
 

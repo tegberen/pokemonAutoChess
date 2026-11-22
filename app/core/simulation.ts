@@ -338,6 +338,8 @@ import {
   getFirstAvailablePositionInBench,
   getLastAvailablePositionInBench,
   isOnBench,
+  isTideGuardianSlot,
+  isTideGuardianSlotUnlocked,
   getBenchSize
 } from "../utils/board"
 import { DEFAULT_CRIT_POWER } from "../config/game/battle"
@@ -747,6 +749,7 @@ export default class Simulation extends Schema implements ISimulation {
         .filter(
           (pokemon) =>
             isOnBench(pokemon) &&
+            !isTideGuardianSlot(pokemon.positionX, pokemon.positionY) &&
             pokemon.types.has(Synergy.PRODIGY) &&
             !pokemon.supportiveSoul &&
             !isGrudgeSubstitute(pokemon)
@@ -1128,6 +1131,7 @@ export default class Simulation extends Schema implements ISimulation {
     return schemaValues(player.board).filter(
       (pokemon) =>
         isOnBench(pokemon) &&
+        !isTideGuardianSlot(pokemon.positionX, pokemon.positionY) &&
         pokemon.positionX >=
           getBenchSize(player.blessings) - REVEILLE_BENCH_SLOTS &&
         !pokemon.supportiveSoul &&
@@ -6646,6 +6650,7 @@ export default class Simulation extends Schema implements ISimulation {
       .filter(
         (pokemon) =>
           isOnBench(pokemon) &&
+          !isTideGuardianSlot(pokemon.positionX, pokemon.positionY) &&
           pokemon.name !== Pkm.EGG &&
           pokemon.action !== PokemonActionState.EXPLORING &&
           pokemon.action !== PokemonActionState.DIGGING &&
@@ -6976,18 +6981,47 @@ export default class Simulation extends Schema implements ISimulation {
     this.room.rankPlayers()
   }
 
-  addPikachuSurferToBoard(team: Team) {
+  addTidalGuardianLugia(team: Team) {
     const player = team === Team.RED_TEAM ? this.redPlayer : this.bluePlayer
-    const summoned = player?.blessings?.includes(Blessing.TIDAL_GUARDIAN)
-      ? Pkm.LUGIA
-      : Pkm.PIKACHU_SURFER
-    const surfer = PokemonFactory.createPokemonFromName(summoned, player)
-    if (player) player.pokemonsPlayed.add(summoned)
+    if (!player?.blessings?.includes(Blessing.TIDAL_GUARDIAN)) return
+    const lugia = PokemonFactory.createPokemonFromName(Pkm.LUGIA, player)
+    player.pokemonsPlayed.add(Pkm.LUGIA)
     const coord = this.getFirstFreeCell(team)
     if (coord) {
-      const entity = this.addPokemon(surfer, coord.x, coord.y, team, true)
-      entity.isTidalGuardian = summoned === Pkm.LUGIA
+      const entity = this.addPokemon(lugia, coord.x, coord.y, team, true)
+      entity.isTidalGuardian = true
     }
+  }
+
+  // Surge Surfer: each seated Tide Guardian surfs into the fight
+  sendTideGuardiansIntoBattle(team: Team) {
+    const players =
+      team === Team.RED_TEAM
+        ? [this.redPlayer]
+        : [this.bluePlayer, this.bluePartnerPlayer]
+    // a ghost's guardian belongs to a player fighting their own battle
+    const isOwnBench = !(team === Team.RED_TEAM && this.isGhostBattle)
+    players.forEach((player) => {
+      // in Double Up the partner's Aquatic (8) can give the team Surge Surfer
+      if (!player || !isTideGuardianSlotUnlocked(player.synergies)) return
+      const guardian = schemaValues(player.board).find((pokemon) =>
+        isTideGuardianSlot(pokemon.positionX, pokemon.positionY)
+      )
+      if (!guardian) return
+      const coord = this.getFirstFreeCell(team)
+      if (!coord) return
+      if (isOwnBench) this.lockReveilleUnit(guardian)
+      const entity = this.addPokemon(
+        guardian,
+        coord.x,
+        coord.y,
+        team,
+        false,
+        false,
+        player
+      )
+      entity.ridesSurfboard = true
+    })
   }
 
   // what DEF, SPE_DEF and SHIELD soaked up since the last check, as the damage
@@ -7576,7 +7610,8 @@ export default class Simulation extends Schema implements ISimulation {
     if (shouldTrigger) {
       this.triggerTidalWave(team, tidalWaveLevel)
       if (effects.has(EffectEnum.SURGE_SURFER) && this.tidalWaveCounter === 1) {
-        this.addPikachuSurferToBoard(team)
+        this.addTidalGuardianLugia(team)
+        this.sendTideGuardiansIntoBattle(team)
       } else if (
         effects.has(EffectEnum.SURGE_SURFER) &&
         (team === Team.RED_TEAM
