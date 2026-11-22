@@ -1832,7 +1832,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
       const hasSentEveryFlavour = SynergyArray.every((synergy) =>
         tideWaveFlavoursSent.has(synergy)
       )
-      if (hasSentEveryFlavour) player.titles.add(Title.SWIFT)
+      if (hasSentEveryFlavour) player.titles.add(Title.BEACH_BUM)
 
       updatePlayerTitlesAfterGame(player, usr, rank)
 

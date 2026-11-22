@@ -1108,6 +1108,7 @@ export class OnSwitchBenchAndBoardCommand extends Command<
     if (!pokemon) return
 
     if (this.state.phase !== GamePhaseState.PICK) return // can't switch pokemons if not in pick phase
+    if (isFrozenTideGuardian(pokemon, player.synergies)) return
 
     if (pokemon.positionY === 0) {
       // pokemon is on bench, switch to board
@@ -3468,6 +3469,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
             .filter(
               (p) =>
                 isOnBench(p) &&
+                !isTideGuardianSlot(p.positionX, p.positionY) &&
                 p.canBePlaced &&
                 !isPokemonManifestationLocked(player, p.id) &&
                 !isUniqueFieldCapReached(player, p) &&

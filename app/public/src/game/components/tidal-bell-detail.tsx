@@ -11,30 +11,31 @@ import {
   TideWaveName,
   WAVE_PREFIX_COLORS
 } from "../../pages/component/synergy/tide-wave-name"
-import { addIconsToDescription } from "../../pages/utils/descriptions"
 import { cc } from "../../pages/utils/jsx"
 import "./tidal-bell-detail.css"
 
 export type { TideGuardianCandidate }
 
 export function TidalBellDetailContent({
-  guardian,
-  isLocked
+  guardian
 }: {
   guardian: TideGuardianCandidate | undefined
-  isLocked: boolean
 }) {
   const { t } = useTranslation()
   const countedSynergies = getTideGuardianCountedSynergies(guardian)
   return (
-    <div className={cc("tidal-bell-detail", { locked: isLocked })}>
+    <div className="tidal-bell-detail">
       <header className="tidal-bell-detail-heading">
         <h3>
           <TideWaveName guardian={guardian} />
         </h3>
-        {!guardian && <p>{t("tide_guardian.no_guardian")}</p>}
       </header>
       <ul className="my-box tidal-bell-detail-effects">
+        {!guardian && (
+          <li className="tidal-bell-detail-hint">
+            <p>{t("tide_guardian.no_guardian")}</p>
+          </li>
+        )}
         {countedSynergies.map((synergy) => (
           <li key={synergy}>
             <SynergyIcon type={synergy} size="32px" />
@@ -55,11 +56,6 @@ export function TidalBellDetailContent({
           </li>
         ))}
       </ul>
-      {isLocked && (
-        <p className="tidal-bell-detail-locked">
-          {addIconsToDescription(t("tide_guardian.locked"))}
-        </p>
-      )}
     </div>
   )
 }
@@ -77,15 +73,13 @@ export default class TidalBellDetail extends GameObjects.DOMElement {
     this.root = ReactDOM.createRoot(this.dom)
   }
 
-  renderContent(guardian: TideGuardianCandidate | undefined, isLocked: boolean) {
+  renderContent(guardian: TideGuardianCandidate | undefined) {
     // Phaser offsets a DOM element by its origin using the size it measured,
     // so the content must be in the page, and shown, before measuring. A
     // closed popup is display none until Phaser's next render
     this.dom.style.display = "block"
     flushSync(() =>
-      this.root.render(
-        <TidalBellDetailContent guardian={guardian} isLocked={isLocked} />
-      )
+      this.root.render(<TidalBellDetailContent guardian={guardian} />)
     )
     this.updateSize()
   }

@@ -637,6 +637,49 @@ ul.titles > li.selected .title-name {
   align-items: center;
 }
 
+.title-beach-bum-progress {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5em;
+  margin-top: 0.4em;
+}
+
+.title-beach-bum-lane {
+  position: relative;
+  flex: 1;
+  height: 56px;
+}
+
+.title-beach-bum-count {
+  line-height: 1;
+}
+
+.title-beach-bum-track {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  left: 0;
+  height: 10px;
+  border: var(--border-thin);
+  border-radius: 6px;
+  background-color: var(--color-bg-tertiary);
+  overflow: hidden;
+}
+
+.title-beach-bum-fill {
+  width: var(--beach-bum-progress);
+  height: 100%;
+  background-color: #f7d51d;
+}
+
+/* the surfer rides the front of the bar without leaving the track */
+.title-beach-bum-surfer {
+  position: absolute;
+  bottom: 4px;
+  left: clamp(0px, calc(var(--beach-bum-progress) - 47px), calc(100% - 47px));
+  image-rendering: pixelated;
+}
+
 .search-suggestions {
   display: flex;
   padding: 0;

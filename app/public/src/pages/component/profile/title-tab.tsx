@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { type CSSProperties, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   countScholarFinishes,
@@ -11,6 +11,7 @@ import {
 import { Blessings } from "../../../../../config/game/blessings"
 import { Title } from "../../../../../types"
 import { PRISMATIC_ULTRA_HEROES } from "../../../../../types/enum/Blessing"
+import { SynergyArray } from "../../../../../types/enum/Synergy"
 import { isIn } from "../../../../../utils/array"
 import { useAppDispatch, useAppSelector } from "../../../hooks"
 import {
@@ -58,7 +59,7 @@ const JAC_TITLES = new Set<Title>([
   Title.META,
   Title.SHADY,
   Title.WILD,
-  Title.SWIFT
+  Title.BEACH_BUM
 ])
 
 export function TitleTab() {
@@ -66,11 +67,18 @@ export function TitleTab() {
   const [showUltraHeroes, setShowUltraHeroes] = useState<boolean>(false)
   const [showScholarSynergies, setShowScholarSynergies] =
     useState<boolean>(false)
+  const [showBeachBumWaves, setShowBeachBumWaves] = useState<boolean>(false)
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
   const user = useAppSelector((state) => state.network.profile)
   const ultraHeroesWon = user?.ultraHeroesWon ?? []
   const scholarFinishes = user?.scholarFinishes ?? []
+  const tideWaveFlavoursSent = user?.tideWaveFlavoursSent ?? []
+  const beachBumWavesSentCount = SynergyArray.filter((synergy) =>
+    tideWaveFlavoursSent.includes(synergy)
+  ).length
+  const beachBumProgressPercent =
+    (beachBumWavesSentCount / SynergyArray.length) * 100
   const [titles, setTitles] = useState<ITitleStatistic[]>([])
   const visibleTitleNames = Object.values(Title).filter(
     (title) =>
@@ -150,7 +158,67 @@ export function TitleTab() {
                 ^
               </button>
             )}
+            {title.name === Title.BEACH_BUM && (
+              <button
+                type="button"
+                className={cc("title-ultra-toggle", {
+                  open: showBeachBumWaves
+                })}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  setShowBeachBumWaves(!showBeachBumWaves)
+                }}
+              >
+                ^
+              </button>
+            )}
           </p>
+          {title.name === Title.BEACH_BUM && showBeachBumWaves && (
+            <>
+              <div
+                className="title-beach-bum-progress"
+                style={
+                  {
+                    "--beach-bum-progress": `${beachBumProgressPercent}%`
+                  } as CSSProperties
+                }
+              >
+                <div className="title-beach-bum-lane">
+                  <div className="title-beach-bum-track">
+                    <div className="title-beach-bum-fill" />
+                  </div>
+                  <img
+                    className="title-beach-bum-surfer"
+                    src="/assets/titles/beach-bum-surfer.png"
+                    alt=""
+                    width="47"
+                    height="46"
+                  />
+                </div>
+                <span className="title-beach-bum-count">
+                  {beachBumWavesSentCount}/{SynergyArray.length}
+                </span>
+              </div>
+              <div className="title-ultra-heroes">
+                {SynergyArray.map((synergy) => {
+                  const waveName = t(`tide_guardian.prefix.${synergy}`)
+                  return (
+                    <img
+                      key={synergy}
+                      src={`/assets/types/${synergy}.svg`}
+                      alt={waveName}
+                      title={waveName}
+                      width="32"
+                      height="32"
+                      className={cc({
+                        won: tideWaveFlavoursSent.includes(synergy)
+                      })}
+                    />
+                  )
+                })}
+              </div>
+            </>
+          )}
           {title.name === Title.SCHOLAR && showScholarSynergies && (
             <div className="title-ultra-heroes">
               <span>

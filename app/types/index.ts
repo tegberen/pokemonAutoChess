@@ -925,7 +925,7 @@ export enum Title {
   META = "META",
   WILD = "WILD",
   // sent a Tidal Wave with every one of the 32 flavours, across games
-  SWIFT = "SWIFT"
+  BEACH_BUM = "BEACH_BUM"
 }
 
 export interface IBoardEvent {

@@ -17,7 +17,8 @@ export const ANCIENT_LOW_HP_THRESHOLD = 0.25
 export const ANCIENT_LOW_HP_BONUS = 0.25
 export const TIDAL_RUNE_PROTECT_DURATION = 1000
 export const MURKY_GOLD_STOLEN = 2
-export const MURKY_PAID_WAVES = 3
+// only the second wave pays, so a fight won before it steals nothing
+export const MURKY_PAID_WAVE = 2
 export const DELECTABLE_PERMANENT_HP = 2
 export const DELECTABLE_PAID_WAVES = 3
 export const GOLDEN_GOLD = 2

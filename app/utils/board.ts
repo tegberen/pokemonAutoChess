@@ -10,6 +10,8 @@ import {
 } from "../config/game/board"
 import { SynergyTiersThresholds } from "../config/game/synergies"
 import { Blessing } from "../types/enum/Blessing"
+import { Passive } from "../types/enum/Passive"
+import { Pkm } from "../types/enum/Pokemon"
 import { Synergy } from "../types/enum/Synergy"
 import { schemaValues } from "./schemas"
 
@@ -43,13 +45,32 @@ export function findTideGuardian(
 
 const TIDE_GUARDIAN_COUNTED_SYNERGIES = 3
 
-// the guardian's first three synergies each flavour the Tidal Wave
+// the guardian's first three synergies each flavour the Tidal Wave, and all
+// of Goodra's do, stones included
 export function getTideGuardianCountedSynergies(
-  guardian: Pick<IPokemon, "types"> | undefined
+  guardian: Pick<IPokemon, "types" | "passive"> | undefined
 ): Synergy[] {
-  return guardian
-    ? [...guardian.types.values()].slice(0, TIDE_GUARDIAN_COUNTED_SYNERGIES)
-    : []
+  if (!guardian) return []
+  const synergies = [...guardian.types.values()]
+  return guardian.passive === Passive.GOODRA
+    ? synergies
+    : synergies.slice(0, TIDE_GUARDIAN_COUNTED_SYNERGIES)
+}
+
+// with the Abyssal Legend Wish, a Lugia played as guardian casts Whirlpool
+export function isAbyssalLegendLugia(
+  pokemon:
+    | { name: Pkm; positionX: number; positionY: number }
+    | undefined
+    | null,
+  blessings: { includes(blessing: Blessing): boolean } | undefined
+): boolean {
+  return (
+    pokemon != null &&
+    pokemon.name === Pkm.LUGIA &&
+    isTideGuardianSlot(pokemon.positionX, pokemon.positionY) &&
+    blessings?.includes(Blessing.TIDAL_GUARDIAN) === true
+  )
 }
 
 // below Aquatic (8) the guardian stays seated: it cannot be moved or sold

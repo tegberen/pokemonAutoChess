@@ -3,7 +3,13 @@ import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
   CELL_HEIGHT,
-  CELL_WIDTH
+  CELL_WIDTH,
+  getTideWaveBandCount,
+  getTideWaveRelativeRow,
+  TIDE_WAVE_BAND_LEAD_ROWS,
+  TIDE_WAVE_DURATION,
+  TIDE_WAVE_END_ROW,
+  TIDE_WAVE_START_ROW
 } from "../../../../config"
 import PokemonFactory from "../../../../models/pokemon-factory"
 import {
@@ -65,10 +71,12 @@ import {
   PokemonActionState,
   PokemonTint,
   SpriteType,
-  Stat
+  Stat,
+  Team
 } from "../../../../types/enum/Game"
 import { Item, Sweets } from "../../../../types/enum/Item"
 import { Pillars, Pkm, PkmIndex } from "../../../../types/enum/Pokemon"
+import { Synergy } from "../../../../types/enum/Synergy"
 import { range } from "../../../../utils/array"
 import { distanceE, distanceM } from "../../../../utils/distance"
 import { logger } from "../../../../utils/logger"
@@ -80,9 +88,6 @@ import {
   OrientationVector
 } from "../../../../utils/orientation"
 import { pickRandomIn, randomBetween } from "../../../../utils/random"
-import {
-  WAVE_PREFIX_COLORS
-} from "../../pages/component/synergy/tide-wave-name"
 import { transformEntityCoordinates } from "../../pages/utils/utils"
 import { DEPTH } from "../depths"
 import type { DebugScene } from "../scenes/debug-scene"
@@ -229,80 +234,112 @@ function featherAnimation(args: AbilityAnimationArgs) {
   })
 }
 
-const TIDE_WAVE_LIGHTEST_LUMINANCE = 0.299 * 0x74 + 0.587 * 0xd9 + 0.114 * 0xd2
+// each band of the wave strikes the enemies it passes with one flavour's hit
+// sprite, the flavours taking turns band after band; synergies without their
+// own hit sprite borrow the closest one
+const TIDE_WAVE_FLAVOUR_HITS: { [synergy in Synergy]: string } = {
+  [Synergy.NORMAL]: "NORMAL/hit",
+  [Synergy.FIRE]: "FIRE/hit",
+  [Synergy.WATER]: "WATER/hit",
+  [Synergy.GRASS]: "GRASS/hit",
+  [Synergy.ELECTRIC]: "ELECTRIC/hit",
+  [Synergy.ICE]: "ICE/hit",
+  [Synergy.FIGHTING]: "FIGHTING/hit",
+  [Synergy.POISON]: "POISON/hit",
+  [Synergy.GROUND]: "GROUND/hit",
+  [Synergy.FLYING]: "FLYING/hit",
+  [Synergy.PSYCHIC]: "PSYCHIC/hit",
+  [Synergy.BUG]: "BUG/hit",
+  [Synergy.ROCK]: "ROCK/hit",
+  [Synergy.GHOST]: "GHOST/hit",
+  [Synergy.DRAGON]: "DRAGON/melee",
+  [Synergy.DARK]: "DARK/hit",
+  [Synergy.STEEL]: "STEEL/hit",
+  [Synergy.FAIRY]: "FAIRY/hit",
+  [Synergy.SOUND]: "SOUND/hit",
+  [Synergy.WILD]: "WILD/hit",
+  [Synergy.FLORA]: "GRASS/hit",
+  [Synergy.AQUATIC]: "WATER/hit",
+  [Synergy.MONSTER]: "DRAGON/melee",
+  [Synergy.AMORPHOUS]: "POISON/hit",
+  [Synergy.BABY]: "FAIRY/hit",
+  [Synergy.HUMAN]: "FIGHTING/hit",
+  [Synergy.LIGHT]: "PSYCHIC/hit",
+  [Synergy.PRODIGY]: "PSYCHIC/hit",
+  [Synergy.GOURMET]: "NORMAL/hit2",
+  [Synergy.FIELD]: "NORMAL/hit3",
+  [Synergy.ARTIFICIAL]: "STEEL/hit",
+  [Synergy.FOSSIL]: "ROCK/hit"
+}
 
-// the wave takes its first prefix's colour, keeping its own shading and
-// see-through edges, built once per colour and level
-function getFlavouredWaveTexture(
-  scene: Phaser.Scene,
-  frameName: string,
-  colour: string
-): { key: string; frame?: string } {
-  const key = `tide-wave/${frameName}/${colour}`
-  if (scene.textures.exists(key)) return { key }
-  const frame = scene.textures.getFrame("abilities", frameName)
-  if (!frame || frame.rotated) return { key: "abilities", frame: frameName }
-  const canvas = document.createElement("canvas")
-  canvas.width = frame.realWidth
-  canvas.height = frame.realHeight
-  const context = canvas.getContext("2d")
-  if (!context) return { key: "abilities", frame: frameName }
-  context.drawImage(
-    frame.source.image as CanvasImageSource,
-    frame.cutX,
-    frame.cutY,
-    frame.cutWidth,
-    frame.cutHeight,
-    frame.x,
-    frame.y,
-    frame.cutWidth,
-    frame.cutHeight
-  )
-  const image = context.getImageData(0, 0, canvas.width, canvas.height)
-  const tint = Phaser.Display.Color.HexStringToColor(colour)
-  const pixels = image.data
-  for (let i = 0; i < pixels.length; i += 4) {
-    if (pixels[i + 3] === 0) continue
-    const shade =
-      (0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]) /
-      TIDE_WAVE_LIGHTEST_LUMINANCE
-    pixels[i] = Math.min(255, tint.red * shade)
-    pixels[i + 1] = Math.min(255, tint.green * shade)
-    pixels[i + 2] = Math.min(255, tint.blue * shade)
-  }
-  context.putImageData(image, 0, 0)
-  scene.textures.addCanvas(key, canvas)
-  return { key }
+function playTideWaveHit(
+  scene: GameScene | DebugScene,
+  hitKey: string,
+  pokemonSprite: PokemonSprite
+) {
+  if (!scene.anims.exists(hitKey)) return
+  const scale = AttackSpriteScale[hitKey as AttackSprite | HitSprite] ?? [1, 1]
+  const hit = scene.add
+    .sprite(pokemonSprite.x, pokemonSprite.y, "attacks", `${hitKey}/000.png`)
+    .setDepth(DEPTH.HIT_FX_ABOVE_POKEMON)
+    .setScale(...scale)
+  hit.anims.play(hitKey)
+  hit.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => hit.destroy())
+  scene.abilitiesVfxGroup?.add(hit)
 }
 
 function tidalWaveAnimation(args: AbilityAnimationArgs) {
-  const { scene, targetY, orientation, flip, waveSynergies } = args
-  const down = orientation === Orientation.DOWN
-  const startCoords = transformEntityCoordinates(3.6, -4, flip)
-  const endCoords = transformEntityCoordinates(3.6, 10, flip)
-  // targetY stores the wave level
-  const frameName = `TIDAL_WAVE/00${targetY}.png`
-  const leadSynergy = waveSynergies?.[0]
-  const texture = leadSynergy
-    ? getFlavouredWaveTexture(
-        scene,
-        frameName,
-        WAVE_PREFIX_COLORS[leadSynergy]
-      )
-    : { key: "abilities", frame: frameName }
+  const {
+    scene,
+    targetY,
+    orientation,
+    flip,
+    waveSynergies,
+    pokemonsOnBoard,
+    casterId
+  } = args
+  // the wave runs from the sending team's back row toward its enemies, in
+  // either point of view; targetY stores the wave level minus one
+  const isRedWave = orientation === Orientation.DOWN
+  const [startX, startY] = transformEntityCoordinates(
+    3.6,
+    getTideWaveRelativeRow(TIDE_WAVE_START_ROW, isRedWave),
+    flip
+  )
+  const [endX, endY] = transformEntityCoordinates(
+    3.6,
+    getTideWaveRelativeRow(TIDE_WAVE_END_ROW, isRedWave),
+    flip
+  )
+  const travelSign = Math.sign(endY - startY)
   const wave = scene.add
-    .sprite(startCoords[0], startCoords[1], texture.key, texture.frame)
+    .sprite(startX, startY, "abilities", `TIDAL_WAVE/00${targetY}.png`)
     .setOrigin(0.5, 0.5)
     .setDepth(DEPTH.ABILITY_MINOR)
     .setScale(3)
     .setAlpha(0)
-    .setRotation(down ? Math.PI : 0)
+    .setRotation(travelSign > 0 ? Math.PI : 0)
+
+  const flavours = REDUCED_MOTION ? [] : (waveSynergies ?? [])
+  const enemyTeam = isRedWave ? Team.BLUE_TEAM : Team.RED_TEAM
+  const enemies = pokemonsOnBoard.filter((pokemonSprite) =>
+    // the sprite viewer's dummy has no team: anything but the caster is hit
+    "team" in pokemonSprite.pokemon
+      ? pokemonSprite.pokemon.team === enemyTeam
+      : pokemonSprite.id !== casterId
+  )
+  const bandLeads = TIDE_WAVE_BAND_LEAD_ROWS.slice(
+    0,
+    getTideWaveBandCount(targetY + 1)
+  )
+  const bandsPassed = new Map<PokemonSprite, number>()
+
   scene.tweens.add({
     targets: wave,
-    x: endCoords[0],
-    y: endCoords[1],
+    x: endX,
+    y: endY,
     ease: "linear",
-    duration: 1800,
+    duration: TIDE_WAVE_DURATION,
     onComplete: () => {
       wave.destroy()
     },
@@ -312,6 +349,24 @@ function tidalWaveAnimation(args: AbilityAnimationArgs) {
       } else if (tween.progress > 0.8) {
         wave.setAlpha((1 - tween.progress) * 5)
       }
+      if (flavours.length === 0) return
+      // checked every frame against where each enemy is now, so a unit the
+      // wave pushed is struck by the later bands where it landed
+      enemies.forEach((pokemonSprite) => {
+        if (!pokemonSprite.active) return
+        let passed = bandsPassed.get(pokemonSprite) ?? 0
+        while (passed < bandLeads.length) {
+          const bandY = wave.y + travelSign * bandLeads[passed] * CELL_HEIGHT
+          if ((bandY - pokemonSprite.y) * travelSign < 0) break
+          playTideWaveHit(
+            scene,
+            TIDE_WAVE_FLAVOUR_HITS[flavours[passed % flavours.length]],
+            pokemonSprite
+          )
+          passed++
+        }
+        bandsPassed.set(pokemonSprite, passed)
+      })
     }
   })
   scene.abilitiesVfxGroup?.add(wave)

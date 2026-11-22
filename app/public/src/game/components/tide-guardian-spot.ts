@@ -31,16 +31,16 @@ const TIDE_GUARDIAN_SPOT_PIECES: {
   {
     texture: TIDE_GUARDIAN_INFO_TEXTURE,
     offsetX: -86,
-    offsetY: 101,
+    offsetY: 113,
     originX: 0.5,
     originY: 1,
     scale: 2,
     depth: DEPTH.INANIMATE_OBJECTS + 0.1
   },
   ...[
-    [51, -104],
-    [-104, -36],
-    [-4, 99]
+    [51, -92],
+    [-104, -24],
+    [-4, 111]
   ].map(([offsetX, offsetY]) => ({
     texture: "beach_tuft",
     offsetX,

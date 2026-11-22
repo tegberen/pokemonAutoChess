@@ -7,7 +7,8 @@ import {
   getHighestReachableSynergyTier,
   isProdigyPokemon,
   RegionDetails,
-  SynergyTiersThresholds
+  SynergyTiersThresholds,
+  TIDE_GUARDIAN_SLOT_X
 } from "../../config"
 import type { ScribbleShapeType } from "../../config/game/scribble-shapes"
 import { getAltFormForPlayer } from "../../config/game/pokemons"
@@ -105,9 +106,11 @@ import type { IPokemonCollectionItemMongo } from "../../types/interfaces/UserMet
 import { isIn, removeInArray } from "../../utils/array"
 import { getPokemonCustomFromAvatar } from "../../utils/avatar"
 import {
+  findTideGuardian,
   getFirstAvailablePositionInBench,
   getFirstAvailablePositionOnBoard,
   isOnBench,
+  isTideGuardianSlotUnlocked,
   getBenchSize
 } from "../../utils/board"
 import { max, min } from "../../utils/number"
@@ -304,6 +307,8 @@ export default class Player extends Schema implements IPlayer {
   archeologyRowsRewarded: number[] = []
   // RAINBOW_DROPLET: the gem is only ever handed out once
   rainbowDropletGranted: boolean = false
+  // server-only: the Abyssal Legend Lugia comes once per game
+  abyssalLegendLugiaGranted: boolean = false
   // FOGBOUND_LAKE: whether the BUG 8 bonus to LIGHT is currently applied
   fogboundLakeLightGranted: boolean = false
   // MAGNETOSPHERE: even pulses attract, odd ones repel
@@ -361,7 +366,7 @@ export default class Player extends Schema implements IPlayer {
   fossilRestorationUpdating: boolean = false
   // server-only: synergies whose final tier the Indecision quest has banked
   indecisionSynergiesReached: Set<Synergy> = new Set<Synergy>()
-  // server-only: Tidal Wave flavours this player sent this game, for SWIFT
+  // server-only: Tidal Wave flavours this player sent this game, for BEACH_BUM
   tideWaveFlavoursSent: Set<Synergy> = new Set<Synergy>()
   // server-only: wands granted by FIND_A_LOST_WAND, exempt from synergy removal
   blessingWands: Item[] = []
@@ -828,6 +833,37 @@ export default class Player extends Schema implements IPlayer {
     this.fossilRestorationUpdating = false
   }
 
+  // Abyssal Legend: the first time this player reaches Aquatic (8), a Lugia
+  // takes the Tide Guardian chair, or the bench when the chair is taken
+  // the Wish passes hasWish itself: its effect runs before it is pushed to
+  // the player's blessings
+  grantAbyssalLegendLugia(
+    hasWish = this.blessings?.includes(Blessing.TIDAL_GUARDIAN) === true
+  ) {
+    if (
+      this.abyssalLegendLugiaGranted ||
+      !hasWish ||
+      !isTideGuardianSlotUnlocked(this.synergies)
+    ) {
+      return
+    }
+    const benchSlot = getFirstAvailablePositionInBench(
+      this.board,
+      getBenchSize(this.blessings)
+    )
+    const slotX =
+      findTideGuardian(this.board) === undefined
+        ? TIDE_GUARDIAN_SLOT_X
+        : benchSlot
+    if (slotX === null) return
+    this.abyssalLegendLugiaGranted = true
+    const lugia = PokemonFactory.createPokemonFromName(Pkm.LUGIA, this)
+    lugia.positionX = slotX
+    lugia.positionY = 0
+    this.board.set(lugia.id, lugia)
+    lugia.onAcquired(this)
+  }
+
   updateSynergies() {
     const pokemons: Pokemon[] = schemaValues(this.board)
     WISH_GRANTED_FAMILY_SYNERGIES.forEach(({ blessing, family, synergy }) => {
@@ -995,6 +1031,8 @@ export default class Player extends Schema implements IPlayer {
     )
 
     if (lightGained || lightLost) this.onLightChange(lightGained)
+
+    this.grantAbyssalLegendLugia()
 
     if (
       previousSynergies.get(Synergy.WATER) !==

@@ -12,6 +12,7 @@ import {
   Weather,
   WeatherAssociatedToSynergy
 } from "../types/enum/Weather"
+import { isTideGuardianSlot } from "./board"
 import { distanceC } from "./distance"
 import { hasKey } from "./map"
 import { schemaValues } from "./schemas"
@@ -165,6 +166,21 @@ export function getWeather(
       ? 2
       : 1
     board.forEach((pkm) => {
+      // Lugia's Flood also works from the Tide Guardian chair, which otherwise
+      // counts as benched
+      const floodsFromTideGuardianChair =
+        pkm.passive === Passive.FLOOD &&
+        isTideGuardianSlot(pkm.positionX, pkm.positionY)
+      if (floodsFromTideGuardianChair) {
+        boardWeatherScore.set(
+          Weather.FLOOD,
+          (boardWeatherScore.get(Weather.FLOOD) ?? 0) + 100
+        )
+        playerWeatherScore.set(
+          Weather.FLOOD,
+          (playerWeatherScore.get(Weather.FLOOD) ?? 0) + 100
+        )
+      }
       if (pkm.positionY != 0) {
 
         for (const passive of [pkm.passive, pkm.passive2]) {

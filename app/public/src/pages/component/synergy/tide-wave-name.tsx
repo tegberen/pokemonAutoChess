@@ -18,7 +18,7 @@ export const WAVE_PREFIX_COLORS: Record<Synergy, string> = {
   [Synergy.STEEL]: "#8FA9C0"
 }
 
-export type TideGuardianCandidate = Pick<IPokemon, "types">
+export type TideGuardianCandidate = Pick<IPokemon, "types" | "passive">
 
 // a {PKM} marker in a wave effect, like {SEISMITOAD}, shows that Pokémon's
 // framed portrait

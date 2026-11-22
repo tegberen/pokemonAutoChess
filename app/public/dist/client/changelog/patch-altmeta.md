@@ -487,6 +487,7 @@ Every balance change on this server, newest first.
 - GHOST FATED_INCANTATION | Ritual repeat 25% → 20%\
   GHOST on bench 15% → 10%
 - AQUATIC {{new}} | reworked: Aquatic (8) is now the Tide Guardian, see [AQUATIC in the Wiki](#wiki/types/AQUATIC)
+- TIDAL_WAVE | its effects land row by row as the wave passes, instead of all at once
 
 **Items**
 - ODD_KEYSTONE | LUCK under MURKY 10 → 5
@@ -498,15 +499,18 @@ Every balance change on this server, newest first.
 - Unfezant ♂ | new form with Air Cutter: flies away, then deals 20/40/80/160 SPECIAL to all enemies in a line toward the target
 - Rolycoly | new regional Uncommon ROCK FIRE tank with Coal Engine
 - Sizzlipede | now additional instead of regional
+- Goodra, Hisuian Goodra | new passive: as a Tide Guardian, all of its synergies add to the Tidal Wave
+- Surskit, Masquerain | new passive: a clone surfs in with it as a Tide Guardian
+- Lugia | Flood also works from the Tide Guardian chair
 
 **Abilities**
 - Double Shock | 50/100/200/400 → 50/100/200/400% of SPEED
 
 **Wishes**
-- Tidal Guardian → Abyssal Legend | renamed. Lugia now joins next to your Tide Guardian instead of replacing Surfing Pikachu
+- Tidal Guardian → Abyssal Legend | renamed. The first time you reach AQUATIC (8), Lugia joins as your Tide Guardian (or on the bench if you already have one). Played as guardian, it casts Whirlpool on every wave after the first
 
 **Titles**
-- Swift {{new}} | send a Tidal Wave of every one of the 32 flavours, across games
+- Beach Bum {{new}} | send each of the 32 named Tidal Waves, across games
 
 **Themes**
 - Sunny Shores {{new}} | December theme by cuzilla00 (Kura)

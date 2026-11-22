@@ -53,6 +53,11 @@
   gap: 0.5em;
 }
 
+.tidal-bell-detail .tidal-bell-detail-effects li.tidal-bell-detail-hint {
+  grid-template-columns: 1fr;
+  color: var(--color-fg-secondary);
+}
+
 .tidal-bell-detail .tidal-bell-detail-effects p {
   margin: 0;
 }
@@ -61,15 +66,4 @@
   display: block;
   font-size: 0.9em;
   font-weight: bold;
-}
-
-.tidal-bell-detail.locked .tidal-bell-detail-effects {
-  filter: grayscale(1);
-  opacity: 0.6;
-}
-
-.tidal-bell-detail .tidal-bell-detail-locked {
-  margin: 0 12px 12px;
-  font-size: 0.9em;
-  color: var(--color-fg-secondary);
 }

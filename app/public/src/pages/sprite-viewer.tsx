@@ -8,6 +8,7 @@ import { Orientation } from "../../../types/enum/Game"
 import type { Item } from "../../../types/enum/Item"
 import { Pkm } from "../../../types/enum/Pokemon"
 import { Status } from "../../../types/enum/Status"
+import { Synergy } from "../../../types/enum/Synergy"
 import { values } from "../../../utils/object"
 import {
   hasMegaEvolutionAnimation
@@ -22,6 +23,15 @@ import { cc } from "./utils/jsx"
 import "./sprite-viewer.css"
 
 const REPLAY_SPEEDS = [1, 0.5, 0.25]
+const WAVE_FLAVOUR_SLOTS = 3
+
+function readWaveFlavours(param: string | null): Synergy[] {
+  const synergies = values(Synergy)
+  return (param ?? "")
+    .split(",")
+    .filter((value): value is Synergy => synergies.includes(value as Synergy))
+    .slice(0, WAVE_FLAVOUR_SLOTS)
+}
 
 // animations no Pokemon casts as its own ability, like Unison follow-ups
 const EFFECT_ANIMATIONS = Object.keys(AbilitiesAnimations)
@@ -87,9 +97,13 @@ export function SpriteDebug() {
     searchParams.get("board") !== "0"
   )
   const [surf, setSurf] = useState<boolean>(searchParams.get("surf") === "1")
+  const [waveFlavours, setWaveFlavours] = useState<Synergy[]>(
+    readWaveFlavours(searchParams.get("wave"))
+  )
   const [effect, setEffect] = useState<string>(
     readEnumParam(searchParams.get("effect"), EFFECT_ANIMATIONS, "")
   )
+  const isTidalWave = effect === "TIDAL_WAVE"
   const isMegaEvolution = animationType === "MegaEvolution"
   const pokemonOptions = Object.values(Pkm)
     .filter((option) => !isMegaEvolution || hasMegaEvolutionAnimation(option))
@@ -113,6 +127,9 @@ export function SpriteDebug() {
     if (!showBoard) params.board = "0"
     if (surf) params.surf = "1"
     if (effect) params.effect = effect
+    if (isTidalWave && waveFlavours.length > 0) {
+      params.wave = waveFlavours.join(",")
+    }
     setSearchParams(params, { replace: true })
   }, [
     effect,
@@ -125,6 +142,8 @@ export function SpriteDebug() {
     replaySpeed,
     showBoard,
     surf,
+    isTidalWave,
+    waveFlavours,
     setSearchParams
   ])
 
@@ -185,6 +204,30 @@ export function SpriteDebug() {
               ))}
             </optgroup>
           </select>
+          {isTidalWave &&
+            Array.from({ length: WAVE_FLAVOUR_SLOTS }, (_, slot) => (
+              <select
+                key={slot}
+                aria-label={`Wave flavour ${slot + 1}`}
+                value={waveFlavours[slot] ?? ""}
+                onChange={(e) => {
+                  const picked = e.currentTarget.value as Synergy | ""
+                  const next = [...waveFlavours]
+                  if (picked) next[slot] = picked
+                  else next.splice(slot, 1)
+                  setWaveFlavours(
+                    next.filter(Boolean).slice(0, WAVE_FLAVOUR_SLOTS)
+                  )
+                }}
+              >
+                <option value="">Wave flavour {slot + 1}</option>
+                {values(Synergy).map((synergy) => (
+                  <option value={synergy} key={synergy}>
+                    {t(`synergy.${synergy}`)}
+                  </option>
+                ))}
+              </select>
+            ))}
           <Checkbox
             checked={shiny}
             onToggle={setShiny}
@@ -304,6 +347,7 @@ export function SpriteDebug() {
             timeScale={replaySpeed}
             showBoard={showBoard}
             surf={surf}
+            wave={isTidalWave ? waveFlavours.join(",") : ""}
             effect={animationType === "Ability" ? effect : ""}
             width={1950}
             height={1000}

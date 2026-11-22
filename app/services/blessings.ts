@@ -2757,7 +2757,10 @@ export const blessingEffectService: {
 
   [Blessing.GRUDGE]: () => true,
 
-  [Blessing.TIDAL_GUARDIAN]: () => true,
+  [Blessing.TIDAL_GUARDIAN]: (player) => {
+    player.grantAbyssalLegendLugia(true)
+    return true
+  },
 
   [Blessing.OVERLOAD]: () => true,
 

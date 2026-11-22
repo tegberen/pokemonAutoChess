@@ -3640,7 +3640,7 @@
 		"WINDY": "Change weather to WINDY",
 		"MAGNET_STORM": "Change weather to MAGNET_STORM",
 		"MURKY": "Change weather to MURKY",
-		"FLOOD": "Change weather to FLOOD",
+		"FLOOD": "Change weather to FLOOD, also from the Tide Guardian chair",
 		"ELDER_STORM": "Change weather to ELDER_STORM",
 		"DISTORTION": "Change weather to DISTORTION",
 		"METEOR_SHOWER": "Change weather to METEOR_SHOWER",
@@ -3668,6 +3668,8 @@
 		"MELOETTA": "Meloetta switches between its Pirouette Forme and Aria Forme depending on its position on the board",
 		"UNFEZANT": "When benched, he flies home to look after the kids and the female takes his place.",
 		"UNFEZANT_FEMALE": "When benched, she flies home to look after the kids and the male takes her place.",
+		"GOODRA": "As a Tide Guardian, all of its synergies add an effect to the TIDAL_WAVE, not only the first three.",
+		"SURSKIT": "When it surfs in as a Tide Guardian, a clone of it surfs in too.",
 		"UNOWN": "Unown cannot hold items and vanish after one fight or after casting their ability",
 		"GLISCOR": "First stack of POISONNED heals this Pokémon instead of taking damage",
 		"GRIM_NEIGH": "When the Pokémon knocks out an enemy, it emits a grim neigh that increases its AP by 30",
@@ -4139,7 +4141,7 @@
 		"VANQUISHER": "Vanquisher",
 		"OUTSIDER": "Outsider",
 		"WILD": "Wild",
-		"SWIFT": "Swift",
+		"BEACH_BUM": "Beach Bum",
 		"TEACHER": "Teacher",
 		"GLUTTON": "Glutton",
 		"PICNICKER": "Picnicker",
@@ -4189,7 +4191,7 @@
 		"SHINY": "Complete all 12 Prismatic Quests in a single game",
 		"META": "Win with a Pokémon holding MUSCLE_BAND, SOUL_DEW and SHELL_BELL",
 		"WILD": "Win a Wild Card game",
-		"SWIFT": "Send a Tidal Wave of every one of the 32 flavours, across games",
+		"BEACH_BUM": "Send each of the 32 named Tidal Waves, across games",
 		"BOTANIST": "Complete the GRASS lesson in Slowking's School of Synergies",
 		"SCHOLAR": "With each synergy maxed out, finish Top 4 in solo or Top 2 in Double Up three times, or win once. Only counts in lobbies of 8 players without bots",
 		"NOVICE": "Play your first game",
@@ -5968,7 +5970,7 @@
 		},
 		"TIDAL_GUARDIAN": {
 			"name": "Abyssal Legend",
-			"description": "AQUATIC 8 also summons Lugia after the first wave. On every TIDAL_WAVE, Lugia casts Whirlpool on 3 different random enemies. Gain a Quaxly."
+			"description": "The first time you reach AQUATIC (8), Lugia joins as your Tide Guardian. As the guardian, it casts Whirlpool on 3 random enemies on every TIDAL_WAVE after the first. Gain a Quaxly."
 		},
 		"GRUDGE": {
 			"name": "Grudge",
@@ -7735,12 +7737,11 @@
 		},
 		"tide_guardian": {
 			"title": "Tide Guardian",
-			"intro": "At AQUATIC (8), a small island appears beside your bench. Drag a bench Pokémon onto it to make it your Tide Guardian.",
+			"intro": "At AQUATIC (8), a small island appears beside your bench. Drag a benched Pokémon onto it to make it your Tide Guardian.",
 			"battle": "The guardian can hold items like any other unit. After the first TIDAL_WAVE of every fight, it jumps off its chair and surfs into battle with your active synergies, then returns to the chair when the fight ends.",
 			"seat": "While seated, it counts as benched, so its own synergies don't add to your team. If AQUATIC drops below 8, the island greys out and the guardian can't be moved or sold until you're back at 8.",
 			"flavours": "Its first three synergies each add an effect to every TIDAL_WAVE your team sends and give the wave its name: a FIRE ROCK guardian sends a {example}. Click the {sign} on the island to see your current wave.",
 			"payouts": "GOLD, player life, permanent HP and Pokémon fished with a rod are only paid in fights against other players, never in PvE rounds or ghost fights.",
-			"swift": "Send a TIDAL_WAVE of every one of the 32 flavours, across any number of games, to earn the Swift title.",
 			"synergy": "Synergy",
 			"prefix": "Wave",
 			"effect": "Effect"
@@ -8534,8 +8535,7 @@
 	"tide_guardian": {
 		"title": "Tidal Wave",
 		"wave_name": "<prefixes/> Wave",
-		"no_guardian": "No Tide Guardian",
-		"locked": "Needs AQUATIC (8)",
+		"no_guardian": "Drag a benched Pokémon onto the island: its first three synergies each add an effect to every wave.",
 		"prefix": {
 			"NORMAL": "Average",
 			"FLYING": "Choppy",
@@ -8574,7 +8574,7 @@
 			"NORMAL": "Allies gain 2 ATK, 5 AP and 5 SHIELD",
 			"FLYING": "Allies gain 10 SPEED",
 			"FIELD": "FIELD allies gain 30 PP",
-			"DARK": "The first 3 waves each steal 2 GOLD from the opponent",
+			"DARK": "The second wave steals 2 GOLD from the opponent",
 			"GROUND": "Inflict BLINDED on enemies for 3 seconds",
 			"PSYCHIC": "Allies gain 20 AP",
 			"GRASS": "50% of the wave's OVERHEALING becomes max HP",

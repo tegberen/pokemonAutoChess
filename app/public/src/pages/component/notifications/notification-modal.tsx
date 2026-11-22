@@ -152,6 +152,10 @@ export function NotificationModal({
         if (notification.message === Title.SCHOLAR) {
           return "/assets/ui/guide_lobby.svg"
         }
+        // BEACH_BUM has no title file either: its surfer stands in
+        if (notification.message === Title.BEACH_BUM) {
+          return "/assets/titles/beach-bum-surfer.png"
+        }
         const guideSynergy = getSynergyForGuideTitle(notification.message)
         if (guideSynergy) return `/assets/types/${guideSynergy}.svg`
         const extension =

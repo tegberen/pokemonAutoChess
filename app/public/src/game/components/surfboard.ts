@@ -98,6 +98,7 @@ export class Surfboard {
   boardRestX = 0
   boardRestY = 0
   boardPixel = 2
+  boardScale: number | null = null
   shownOrientation: Orientation | null = null
   step = 0
 
@@ -129,11 +130,14 @@ export class Surfboard {
     this.shownOrientation = orientation
     this.rider.sprite.setPosition(this.riderRestX, this.riderRestY)
     const body = measureVisibleBody(this.rider.sprite)
-    const scale = Math.max(
+    // sized once, from the first pose: each facing and animation frame
+    // measures a different width, and the board must not grow and shrink
+    this.boardScale ??= Math.max(
       2,
       (body.width * SURFBOARD_DECK_TO_BODY_WIDTH) /
         SURFBOARD_DECK_WIDTH_IN_PIXELS
     )
+    const scale = this.boardScale
     this.boardPixel = Math.round(scale)
     this.boardRestX = body.centerX
     this.boardRestY = body.bottomY

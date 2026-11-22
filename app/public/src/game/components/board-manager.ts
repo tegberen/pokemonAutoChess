@@ -169,6 +169,7 @@ const GUIDE_MESSAGE_MAX_WIDTH = 520
 const SCRIBBLE_BLOCKED_TINT = 0xff4444
 const TIDAL_BELL_DETAIL_GAP = 12
 const TIDAL_BELL_DETAIL_LIFT_TILES = 3
+const TIDAL_BELL_DETAIL_MIN_TOP = 160
 const REDUCED_MOTION =
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
@@ -1395,7 +1396,7 @@ export default class BoardManager {
   }
 
   // below Aquatic (8) the server refuses to move or sell the guardian, so it
-  // is greyed like the island and cannot be picked up
+  // is greyed like the island and ignores the pointer
   applyTideGuardianLock() {
     const guardian = this.getTideGuardian()
     const sprite = guardian ? this.pokemons.get(guardian.id) : undefined
@@ -1408,16 +1409,19 @@ export default class BoardManager {
       const { sprite: lockedSprite, grayscale, wasDraggable } =
         this.lockedTideGuardian
       if (lockedSprite.scene) {
-        if (grayscale) lockedSprite.filters?.internal.remove(grayscale)
+        if (grayscale) lockedSprite.sprite.filters?.internal.remove(grayscale)
         lockedSprite.setAlpha(1)
+        lockedSprite.setInteractive()
         lockedSprite.draggable = wasDraggable
       }
       this.lockedTideGuardian = null
     }
     if (!sprite || !shouldLock || this.lockedTideGuardian) return
+    // on the inner sprite: a filter renders inside its object's bounds, and the
+    // unit's container is smaller than its sprite, which cut the sprite off
     const grayscale =
       this.scene.game.renderer.type === Phaser.WEBGL
-        ? sprite.enableFilters().filters?.internal.addColorMatrix()
+        ? sprite.sprite.enableFilters().filters?.internal.addColorMatrix()
         : undefined
     grayscale?.colorMatrix.grayscale(1)
     this.lockedTideGuardian = {
@@ -1427,6 +1431,7 @@ export default class BoardManager {
     }
     sprite.setAlpha(0.6)
     sprite.draggable = false
+    sprite.disableInteractive()
   }
 
   renderTideGuardianSpot() {
@@ -1454,17 +1459,19 @@ export default class BoardManager {
     const tidalBell = this.tideGuardianSpot.find(
       (piece) => piece.texture.key === TIDE_GUARDIAN_INFO_TEXTURE
     )
-    if (!tidalBell) return
-    this.setupTidalBell(tidalBell, !isUnlocked)
+    // below Aquatic (8) the whole island is inert
+    if (!tidalBell || !isUnlocked) return
+    this.setupTidalBell(tidalBell)
     const hasWaveChanged =
-      previousState !== null && previousState !== shownState && isUnlocked
+      previousState !== null && previousState !== shownState
     if (hasWaveChanged) this.swingTidalBell(tidalBell)
-    if (hasWaveChanged || wasDetailOpen) {
-      this.openTidalBellDetail(guardian, !isUnlocked)
+    // it opens on its own for a new guardian, never for an emptied chair
+    if ((hasWaveChanged && guardian) || wasDetailOpen) {
+      this.openTidalBellDetail(guardian)
     }
   }
 
-  setupTidalBell(tidalBell: Phaser.GameObjects.Image, isLocked: boolean) {
+  setupTidalBell(tidalBell: Phaser.GameObjects.Image) {
     let hoverBrightness: Phaser.Filters.ColorMatrix | undefined
     tidalBell
       .setInteractive({ useHandCursor: true })
@@ -1481,7 +1488,7 @@ export default class BoardManager {
             this.closeTidalBellDetail()
           } else {
             this.swingTidalBell(tidalBell)
-            this.openTidalBellDetail(this.getTideGuardian(), isLocked)
+            this.openTidalBellDetail(this.getTideGuardian())
           }
         }
       )
@@ -1493,7 +1500,7 @@ export default class BoardManager {
           hoverBrightness?.colorMatrix.brightness(1.25, true)
         }
         if (preference("showDetailsOnHover")) {
-          this.openTidalBellDetail(this.getTideGuardian(), isLocked)
+          this.openTidalBellDetail(this.getTideGuardian())
         }
       })
       .on("pointerout", () => {
@@ -1517,10 +1524,7 @@ export default class BoardManager {
     })
   }
 
-  openTidalBellDetail(
-    guardian: TideGuardianCandidate | undefined,
-    isLocked: boolean
-  ) {
+  openTidalBellDetail(guardian: TideGuardianCandidate | undefined) {
     const isSpotShown = this.tideGuardianSpot.some(
       (piece) => piece.texture.key === TIDE_GUARDIAN_INFO_TEXTURE
     )
@@ -1530,15 +1534,20 @@ export default class BoardManager {
       this.tidalBellDetail.setDepth(DEPTH.TOOLTIP).setOrigin(1, 0)
       this.scene.add.existing(this.tidalBellDetail)
     }
-    this.tidalBellDetail.renderContent(guardian, isLocked)
+    this.tidalBellDetail.renderContent(guardian)
     // opens left of the island and above it, so it covers neither the island
-    // nor the bench, and grows only downwards
+    // nor the bench; a tall one (Goodra counts every synergy) rises until its
+    // bottom clears the bench, but never above the stage bar
     const [islandTileX, islandTileY] = TIDE_GUARDIAN_ISLAND_RECT
+    const preferredTop =
+      (islandTileY - TIDAL_BELL_DETAIL_LIFT_TILES) * MAP_TILE_SIZE
+    const lowestBottom = BOARD_Y_START - CELL_HEIGHT
+    const top = Math.max(
+      TIDAL_BELL_DETAIL_MIN_TOP,
+      Math.min(preferredTop, lowestBottom - this.tidalBellDetail.height)
+    )
     this.tidalBellDetail
-      .setPosition(
-        islandTileX * MAP_TILE_SIZE - TIDAL_BELL_DETAIL_GAP,
-        (islandTileY - TIDAL_BELL_DETAIL_LIFT_TILES) * MAP_TILE_SIZE
-      )
+      .setPosition(islandTileX * MAP_TILE_SIZE - TIDAL_BELL_DETAIL_GAP, top)
       .setVisible(true)
   }
 

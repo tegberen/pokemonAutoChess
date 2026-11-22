@@ -3227,6 +3227,7 @@ export class Goodra extends Pokemon {
   maxPP = 100
   range = 1
   skill = Ability.ACID_ARMOR
+  passive = Passive.GOODRA
 }
 
 export class HisuiSliggoo extends Pokemon {
@@ -3269,6 +3270,7 @@ export class HisuiGoodra extends Pokemon {
   maxPP = 100
   range = 1
   skill = Ability.SHELTER
+  passive = Passive.GOODRA
   regional = true
   isInRegion(map: DungeonPMDO, state: GameState) {
     const regionSynergies = RegionDetails[map]?.synergies
@@ -20289,6 +20291,7 @@ export class Surskit extends Pokemon {
   maxPP = 100
   range = 2
   skill = Ability.AQUA_JET
+  passive = Passive.SURSKIT
   additional = true
 }
 
@@ -20304,6 +20307,7 @@ export class Masquerain extends Pokemon {
   maxPP = 100
   range = 2
   skill = Ability.SILVER_WIND
+  passive = Passive.SURSKIT
   additional = true
 }
 

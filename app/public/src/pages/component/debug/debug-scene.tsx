@@ -5,6 +5,7 @@ import { Orientation } from "../../../../../types/enum/Game"
 import type { Item } from "../../../../../types/enum/Item"
 import { Pkm } from "../../../../../types/enum/Pokemon"
 import type { Status } from "../../../../../types/enum/Status"
+import type { Synergy } from "../../../../../types/enum/Synergy"
 import { DebugScene } from "../../../game/scenes/debug-scene"
 import { preference } from "../../../preferences"
 import "./debug-scene.css"
@@ -20,6 +21,7 @@ export default function DebugSceneContainer({
   showBoard = false,
   effect = "",
   surf = false,
+  wave = "",
   height = 100,
   width = 100
 }: {
@@ -33,6 +35,7 @@ export default function DebugSceneContainer({
   showBoard?: boolean
   effect?: string
   surf?: boolean
+  wave?: string
   height?: number
   width?: number
 }) {
@@ -51,7 +54,12 @@ export default function DebugSceneContainer({
     setLoaded(true)
     debugScene.current?.setReplayTimeScale(timeScale)
     debugScene.current?.showTownBoard(showBoard)
-    if (debugScene.current) debugScene.current.effectOverride = effect
+    if (debugScene.current) {
+      debugScene.current.effectOverride = effect
+      debugScene.current.waveFlavours = wave
+        ? (wave.split(",") as Synergy[])
+        : []
+    }
     debugScene.current?.updateSprite(
       pkm,
       orientation,
@@ -71,7 +79,8 @@ export default function DebugSceneContainer({
     timeScale,
     showBoard,
     effect,
-    surf
+    surf,
+    wave
   ])
 
   useEffect(() => {
@@ -104,7 +113,12 @@ export default function DebugSceneContainer({
     if (initialized.current === true && loaded === true) {
       debugScene.current?.setReplayTimeScale(timeScale)
       debugScene.current?.showTownBoard(showBoard)
-      if (debugScene.current) debugScene.current.effectOverride = effect
+      if (debugScene.current) {
+        debugScene.current.effectOverride = effect
+        debugScene.current.waveFlavours = wave
+          ? (wave.split(",") as Synergy[])
+          : []
+      }
       debugScene.current?.updateSprite(
         pkm,
         orientation,
@@ -126,7 +140,8 @@ export default function DebugSceneContainer({
     timeScale,
     showBoard,
     effect,
-    surf
+    surf,
+    wave
   ])
 
   return (

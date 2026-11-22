@@ -13,6 +13,7 @@ import { Orientation, Stat } from "../../../../types/enum/Game"
 import type { Item } from "../../../../types/enum/Item"
 import { Pkm, PkmByIndex } from "../../../../types/enum/Pokemon"
 import { Status } from "../../../../types/enum/Status"
+import type { Synergy } from "../../../../types/enum/Synergy"
 import { Weather } from "../../../../types/enum/Weather"
 import { logger } from "../../../../utils/logger"
 import { max } from "../../../../utils/number"
@@ -78,6 +79,7 @@ export class DebugScene extends Phaser.Scene {
   casterCell = { x: 3, y: 3 }
   // an animation that is no Pokemon's own ability, like a Unison follow-up
   effectOverride = ""
+  waveFlavours: Synergy[] = []
 
   constructor(
     height: number,
@@ -619,18 +621,24 @@ export class DebugScene extends Phaser.Scene {
 
   addAbilityAnim() {
     const showAbilityAnim = () => {
+      const ability = this.effectOverride || this.pokemonSprite!.pokemon.skill
+      // a level-3 wave rising toward the dummy, with the picked flavours
+      const isTidalWave = ability === "TIDAL_WAVE"
       displayAbility({
         scene: this,
         pokemonsOnBoard: [this.target!, this.pokemonSprite!],
         casterId: this.pokemonSprite!.id,
-        ability: this.effectOverride || this.pokemonSprite!.pokemon.skill,
-        orientation: this.pokemonSprite!.orientation,
+        ability,
+        orientation: isTidalWave
+          ? Orientation.UP
+          : this.pokemonSprite!.orientation,
         positionX: this.pokemonSprite!.positionX,
         positionY: this.pokemonSprite!.positionY,
         targetX: this.pokemonSprite!.targetX ?? -1,
-        targetY: this.pokemonSprite!.targetY ?? -1,
+        targetY: isTidalWave ? 2 : (this.pokemonSprite!.targetY ?? -1),
         flip: this.pokemonSprite!.flip,
-        ap: 0
+        ap: 0,
+        waveSynergies: isTidalWave ? this.waveFlavours : undefined
       })
     }
     showAbilityAnim()

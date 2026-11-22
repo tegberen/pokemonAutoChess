@@ -47,13 +47,11 @@ export function WikiTideGuardian() {
   return (
     <section className="my-box wiki-tide-guardian">
       <h2>{t("wiki.tide_guardian.title")}</h2>
-      {["intro", "battle", "seat", "flavours", "payouts", "swift"].map(
-        (paragraph) => (
-          <p key={paragraph}>
-            {renderWikiParagraph(t(`wiki.tide_guardian.${paragraph}`))}
-          </p>
-        )
-      )}
+      {["intro", "battle", "seat", "flavours", "payouts"].map((paragraph) => (
+        <p key={paragraph}>
+          {renderWikiParagraph(t(`wiki.tide_guardian.${paragraph}`))}
+        </p>
+      ))}
       <table>
         <thead>
           <tr>
