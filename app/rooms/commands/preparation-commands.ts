@@ -1108,7 +1108,7 @@ export class InitializeBotsCommand extends Command<
 
         const bots = await BotV2.find(
           { elo: difficulty, testing: { $ne: true } },
-          ["avatar", "elo", "name", "id"]
+          "avatar elo name id"
         ).limit(7)
 
         if (bots) {
@@ -1190,7 +1190,7 @@ export class OnAddBotCommand extends Command<PreparationRoom, OnAddBotPayload> {
       if (!TESTING_BOTS_ENABLED) return undefined
       const testingBots = await BotV2.find(
         { id: { $nin: seatedBots }, testing: true },
-        ["avatar", "elo", "name", "id"]
+        "avatar elo name id"
       )
       if (testingBots.length <= 0) {
         this.room.state.addMessage({
@@ -1204,7 +1204,7 @@ export class OnAddBotCommand extends Command<PreparationRoom, OnAddBotPayload> {
     const range = getBotEloRange(difficulty)
     const available = await BotV2.find(
       { id: { $nin: seatedBots }, approved: true, testing: { $ne: true } },
-      ["avatar", "elo", "name", "id"]
+      "avatar elo name id"
     )
     const inRange = available.filter((bot) => isEloInRange(bot.elo, range))
     const candidates =

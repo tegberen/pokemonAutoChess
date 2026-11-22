@@ -86,7 +86,7 @@ export async function fetchBotsList(
 
 export async function fetchBot(id: string): Promise<IBot | null> {
   try {
-    const bot: IBot | null = await BotV2.findOne({ id }, {})
+    const bot: IBot | null = await BotV2.findOne({ id })
     return bot
   } catch (e) {
     logger.error(`Error fetching bot data id ${id}: ${e}`)

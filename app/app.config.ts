@@ -637,21 +637,8 @@ export const server = defineServer({
             rank: { $lte: 3 },
             time: { $gte: Date.now() - DAILY_DUEL_RESULTS_WINDOW }
           },
-          [
-            "playerId",
-            "gameId",
-            "name",
-            "avatar",
-            "pokemons",
-            "time",
-            "rank",
-            "nbplayers",
-            "elo",
-            "gameMode",
-            "whimsy",
-            "unholdableItems",
-            "blessings"
-          ],
+          "playerId gameId name avatar pokemons time rank nbplayers elo " +
+            "gameMode whimsy unholdableItems blessings",
           { limit: DAILY_DUEL_RESULTS_RETURNED, sort: { time: -1 } }
         )
         const results: IRecentVictory[] = stats.map((record) => ({
@@ -750,7 +737,8 @@ export const server = defineServer({
 
       const stats = await DetailledStatistic.find(
         params,
-        ["pokemons", "time", "rank", "elo", "gameMode", "whimsy", "specialGameRule", "dailyDuel", "tournament", "rainbowFinale", "unholdableItems", "blessings"],
+        "pokemons time rank elo gameMode whimsy specialGameRule dailyDuel " +
+          "tournament rainbowFinale unholdableItems blessings",
         { limit: limit, skip: skip, sort: { time: -1 } }
       )
       if (stats) {
@@ -791,21 +779,8 @@ export const server = defineServer({
              Gazette would be nothing but lessons. The record still exists;
              it is the player's own history that wants it, not the front page. */
           { rank: 1, gameMode: { $ne: GameMode.GUIDE } },
-          [
-            "playerId",
-            "gameId",
-            "name",
-            "avatar",
-            "pokemons",
-            "time",
-            "rank",
-            "nbplayers",
-            "elo",
-            "gameMode",
-            "whimsy",
-            "unholdableItems",
-            "blessings"
-          ],
+          "playerId gameId name avatar pokemons time rank nbplayers elo " +
+            "gameMode whimsy unholdableItems blessings",
           { limit: NEWSPAPER_RECORDS_SCANNED, sort: { time: -1 } }
         )
 
@@ -886,14 +861,7 @@ export const server = defineServer({
             displayName: { $regex: `^${escapedTerm}` }, // ^ makes it a prefix match, enabling index use
             ...(showBanned ? {} : { banned: false })
           },
-          [
-            "uid",
-            "elo",
-            "displayName",
-            "level",
-            "avatar",
-            ...(showBanned ? ["banned"] : [])
-          ],
+          `uid elo displayName level avatar${showBanned ? " banned" : ""}`,
           {
             limit: 100,
             sort: { level: -1 },

@@ -1381,7 +1381,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
     const recentGames = await DetailledStatistic.find(
       // a guide is always a rank 1, so seeding from it would invent a streak
       { playerId, gameMode: { $ne: GameMode.GUIDE } },
-      ["rank"],
+      "rank",
       { sort: { time: -1 }, limit: 100 }
     )
     const ranks = recentGames.map((game) => game.rank) // newest first
