@@ -5,9 +5,12 @@ import type { IPokemon } from "../types"
 import {
   BENCH_MAX_WIDTH,
   BENCH_WIDTH,
-  BOARD_WIDTH
+  BOARD_WIDTH,
+  TIDE_GUARDIAN_SLOT_X
 } from "../config/game/board"
+import { SynergyTiersThresholds } from "../config/game/synergies"
 import { Blessing } from "../types/enum/Blessing"
+import { Synergy } from "../types/enum/Synergy"
 import { schemaValues } from "./schemas"
 
 export function getBenchSize(
@@ -18,8 +21,47 @@ export function getBenchSize(
     : BENCH_WIDTH
 }
 
+export function isTideGuardianSlotUnlocked(
+  synergies: { get(synergy: Synergy): number | undefined } | undefined
+): boolean {
+  const aquaticThresholds = SynergyTiersThresholds[Synergy.AQUATIC]
+  const topAquaticThreshold = aquaticThresholds[aquaticThresholds.length - 1]
+  return (synergies?.get(Synergy.AQUATIC) ?? 0) >= topAquaticThreshold
+}
+
+export function isTideGuardianSlot(x: number, y: number): boolean {
+  return x === TIDE_GUARDIAN_SLOT_X && y === 0
+}
+
+// below Aquatic (8) the guardian stays seated: it cannot be moved or sold
+export function isFrozenTideGuardian(
+  pokemon: { positionX: number; positionY: number },
+  synergies: { get(synergy: Synergy): number | undefined } | undefined
+): boolean {
+  return (
+    isTideGuardianSlot(pokemon.positionX, pokemon.positionY) &&
+    !isTideGuardianSlotUnlocked(synergies)
+  )
+}
+
 export function isOnBench(pokemon: IPokemon | PokemonSprite) {
   return pokemon.positionY === 0
+}
+
+// a board unit leaving for the seat can drop Aquatic below 8 and freeze
+// itself there, so only bench units take the seat
+export function wouldSeatBoardUnitAsTideGuardian(
+  pokemon: { positionX: number; positionY: number },
+  x: number,
+  y: number,
+  board: MapSchema<Pokemon, string>
+): boolean {
+  if (isTideGuardianSlot(x, y)) return pokemon.positionY > 0
+  return (
+    isTideGuardianSlot(pokemon.positionX, pokemon.positionY) &&
+    y > 0 &&
+    !isPositionEmpty(x, y, board)
+  )
 }
 
 export function isPositionEmpty(

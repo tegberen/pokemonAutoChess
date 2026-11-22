@@ -36,6 +36,7 @@ import {
   PortalCarouselStages,
   SHINY_UNOWN_ENCOUNTER_CHANCE,
   StageDuration,
+  TIDE_GUARDIAN_SLOT_X,
   TRAINING_BAG_ABILITY_POWER,
   TRAINING_BAG_ATTACK,
   TREASURE_BOX_LIFE_THRESHOLD,
@@ -262,8 +263,12 @@ import {
   getFirstAvailablePositionInBench,
   getFirstAvailablePositionOnBoard,
   getFreeSpaceOnBench,
+  isFrozenTideGuardian,
   isOnBench,
   isPositionEmpty,
+  isTideGuardianSlot,
+  isTideGuardianSlotUnlocked,
+  wouldSeatBoardUnitAsTideGuardian,
   getBenchSize
 } from "../../utils/board"
 import { repeat } from "../../utils/function"
@@ -858,12 +863,18 @@ export class OnDragDropPokemonCommand extends Command<
       const pokemon = player.board.get(detail.id)
       const { x, y } = detail
 
+      const isOpenTideGuardianSlot =
+        isTideGuardianSlot(x, y) &&
+        isTideGuardianSlotUnlocked(player.synergies)
       if (
         pokemon &&
+        !isFrozenTideGuardian(pokemon, player.synergies) &&
         x != null &&
-        x >= 0 &&
-        x < (y === 0 ? getBenchSize(player.blessings) : BOARD_WIDTH) &&
         y != null &&
+        !wouldSeatBoardUnitAsTideGuardian(pokemon, x, y, player.board) &&
+        x >= 0 &&
+        (x < (y === 0 ? getBenchSize(player.blessings) : BOARD_WIDTH) ||
+          isOpenTideGuardianSlot) &&
         y >= 0 &&
         y < BOARD_SIDE_HEIGHT
       ) {
@@ -1410,6 +1421,12 @@ export class OnDragDropItemCommand extends Command<
       }
       client.send(Transfer.DRAG_DROP_CANCEL, message)
       return
+    } else if (zone === "tide-guardian-zone") {
+      if (!isTideGuardianSlotUnlocked(player.synergies)) {
+        client.send(Transfer.DRAG_DROP_CANCEL, message)
+        return
+      }
+      pokemon = player.getPokemonAt(TIDE_GUARDIAN_SLOT_X, 0)
     } else if (zone === "croagunk-trade-zone") {
       if (
         this.state.gameMode === GameMode.DOUBLE_UP &&
@@ -1807,6 +1824,7 @@ export class OnSellPokemonCommand extends Command<
     if (!isOnBench(pokemon) && this.state.phase === GamePhaseState.FIGHT) {
       return // can't sell a pokemon currently fighting
     }
+    if (isFrozenTideGuardian(pokemon, player.synergies)) return
     if (
       [PokemonActionState.EXPLORING, PokemonActionState.DIGGING].includes(
         pokemon.action

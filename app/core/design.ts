@@ -3,7 +3,8 @@ import {
   AVATAR_WALL_GAP_HALF_WIDTH,
   MAP_TILE_SIZE,
   type Mask,
-  TerrainType
+  TerrainType,
+  TIDE_GUARDIAN_ISLAND_RECT
 } from "../config"
 import type { DungeonPMDO } from "../types/enum/Dungeon"
 import { logger } from "../utils/logger"
@@ -179,6 +180,20 @@ export default class Design {
 
     // smeargle slot
     this.terrain[8][31] = TerrainType.GROUND
+
+    this.drawTideGuardianIsland()
+  }
+
+  drawTideGuardianIsland() {
+    const [x, y, width, height] = TIDE_GUARDIAN_ISLAND_RECT
+    for (let i = x - 1; i <= x + width; i++) {
+      for (let j = y - 1; j <= y + height; j++) {
+        if (!(j in this.terrain && i in this.terrain[j])) continue
+        const isShore =
+          i === x - 1 || i === x + width || j === y - 1 || j === y + height
+        this.terrain[j][i] = isShore ? TerrainType.WATER : TerrainType.GROUND
+      }
+    }
   }
 
   drawGroundRect(

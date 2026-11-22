@@ -55,6 +55,9 @@ export default class LoadingManager {
     scene.load.image("sun", "/assets/environment/sun.png")
     scene.load.image("clouds", "/assets/environment/clouds.png")
     scene.load.image("distort", "/assets/environment/noise.png")
+    ;["lifeguard_chair", "beach_sign", "beach_tuft"].forEach((texture) =>
+      scene.load.image(texture, `/assets/environment/${texture}.png`)
+    )
     scene.load.multiatlas(
       "snowflakes",
       "/assets/environment/snowflakes.json",

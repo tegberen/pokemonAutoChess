@@ -3,6 +3,13 @@ import { PARK_BENCH_EXTRA_SLOTS } from "../../types/enum/Blessing"
 export const BOARD_WIDTH = 8
 export const BENCH_WIDTH = BOARD_WIDTH
 export const BENCH_MAX_WIDTH = BENCH_WIDTH + PARK_BENCH_EXTRA_SLOTS
+// one bench cell past the Park Bench slot, unlocked by Aquatic (8). It is not
+// drawn on the bench line but on its own island, mirroring the Flora garden
+export const TIDE_GUARDIAN_SLOT_X = BENCH_MAX_WIDTH
+export const TIDE_GUARDIAN_SEAT_WORLD_X = 1704
+export const TIDE_GUARDIAN_SEAT_WORLD_Y = 556
+// map tiles [x, y, width, height] of the island ground, ringed by water
+export const TIDE_GUARDIAN_ISLAND_RECT = [33, 9, 4, 5] as const
 export const BOARD_HEIGHT = 6
 export const BOARD_SIDE_HEIGHT = 4 // 0 = bench
 

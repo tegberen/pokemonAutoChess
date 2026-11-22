@@ -2,14 +2,19 @@ import {
   BOARD_X_START,
   BOARD_Y_START,
   CELL_HEIGHT,
-  CELL_WIDTH
+  CELL_WIDTH,
+  TIDE_GUARDIAN_SEAT_WORLD_X,
+  TIDE_GUARDIAN_SEAT_WORLD_Y,
+  TIDE_GUARDIAN_SLOT_X
 } from "../../../../config"
 
 export function transformBoardCoordinates(
   x: number,
   y: number
 ): [number, number] {
-  if (y === 0) {
+  if (y === 0 && x === TIDE_GUARDIAN_SLOT_X) {
+    return [TIDE_GUARDIAN_SEAT_WORLD_X, TIDE_GUARDIAN_SEAT_WORLD_Y]
+  } else if (y === 0) {
     return [BOARD_X_START + CELL_WIDTH * x, BOARD_Y_START]
   } else {
     return [

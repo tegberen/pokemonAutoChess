@@ -7,7 +7,10 @@ import {
   BOARD_WIDTH,
   getRegionTint,
   getRerollCostForBlessings,
-  RegionDetails
+  MAP_TILE_SIZE,
+  RegionDetails,
+  TIDE_GUARDIAN_ISLAND_RECT,
+  TIDE_GUARDIAN_SLOT_X
 } from "../../../../config"
 import type { DesignTiled } from "../../../../core/design"
 import {
@@ -44,6 +47,7 @@ import { type Pkm, PkmFamily } from "../../../../types/enum/Pokemon"
 import { SpecialGameRule } from "../../../../types/enum/SpecialGameRule"
 import { isIn } from "../../../../utils/array"
 import { throttle } from "../../../../utils/function"
+import { isTideGuardianSlotUnlocked } from "../../../../utils/board"
 import { logger } from "../../../../utils/logger"
 import { clamp } from "../../../../utils/number"
 import { schemaValues } from "../../../../utils/schemas"
@@ -92,6 +96,7 @@ export default class GameScene extends Scene {
   itemDragged: ItemContainer | null = null
   dropSpots: Phaser.GameObjects.Image[] = []
   sellZone: SellZone | undefined
+  tideGuardianDropArea: Phaser.GameObjects.Rectangle | undefined
   lastDragDropPokemon: PokemonSprite | undefined
   lastPokemonDetail: PokemonSprite | null = null
   minigameManager: MinigameManager | null = null
@@ -602,6 +607,19 @@ export default class GameScene extends Scene {
     this.input.setDragState(this.input.pointer1, 0)
   }
 
+  canSeatTideGuardian(pokemonSprite: PokemonSprite): boolean {
+    const pkm = pokemonSprite.name as Pkm
+    return (
+      pokemonSprite.positionY === 0 &&
+      isTideGuardianSlotUnlocked(
+        this.room?.state.players.get(this.uid!)?.synergies
+      ) &&
+      new PokemonClasses[pkm](pkm).canBeBenched &&
+      pokemonSprite.supportiveSoul !== true &&
+      pokemonSprite.wildCardLeader !== true
+    )
+  }
+
   isDropSpotUnlocked(spot: Phaser.GameObjects.Image): boolean {
     if (spot.getData("x") < BOARD_WIDTH) return true
     return (
@@ -632,6 +650,33 @@ export default class GameScene extends Scene {
         this.dropSpots.push(spotSprite)
       }
     }
+
+    // not a "board-zone": item drops pack a cell as x + y * BENCH_MAX_WIDTH,
+    // where x 9 would read as a board cell. The whole island takes the drop
+    const [islandTileX, islandTileY, islandTileWidth, islandTileHeight] =
+      TIDE_GUARDIAN_ISLAND_RECT
+    const islandWidth = islandTileWidth * MAP_TILE_SIZE
+    const islandHeight = islandTileHeight * MAP_TILE_SIZE
+    const islandCenterX = islandTileX * MAP_TILE_SIZE + islandWidth / 2
+    const islandCenterY = islandTileY * MAP_TILE_SIZE + islandHeight / 2
+    this.add
+      .zone(islandCenterX, islandCenterY, islandWidth, islandHeight)
+      .setRectangleDropZone(islandWidth, islandHeight)
+      .setName("tide-guardian-zone")
+    // no hover state: the unit is dropped as soon as it reaches the island,
+    // so a hover colour only shows as a flash
+    this.tideGuardianDropArea = this.add
+      .rectangle(
+        islandCenterX,
+        islandCenterY,
+        islandWidth,
+        islandHeight,
+        0x5b6981,
+        0.5
+      )
+      .setStrokeStyle(2, 0x48566d)
+      .setDepth(DEPTH.DROP_CELL)
+      .setVisible(false)
 
     for (let i = 0; i < FLOWER_POTS_POSITIONS_BLUE.length; i++) {
       const [x, y] = FLOWER_POTS_POSITIONS_BLUE[i]
@@ -739,6 +784,9 @@ export default class GameScene extends Scene {
               spot.setFrame(0).setVisible(true)
             }
           })
+          this.tideGuardianDropArea?.setVisible(
+            this.canSeatTideGuardian(gameObject)
+          )
 
           if (
             this.sellZone &&
@@ -806,6 +854,7 @@ export default class GameScene extends Scene {
         dropZone: Phaser.GameObjects.Zone
       ) => {
         this.dropSpots.forEach((spot) => spot.setVisible(false))
+        this.tideGuardianDropArea?.setVisible(false)
         this.sellZone?.hide()
 
         if (gameObject instanceof PokemonSprite) {
@@ -824,6 +873,19 @@ export default class GameScene extends Scene {
               // RETURN TO ORIGINAL SPOT
               gameObject.setPosition(...transformBoardCoordinates(x, y))
             }
+          }
+          // POKEMON -> TIDE GUARDIAN CHAIR = SEAT IT
+          else if (
+            dropZone.name === "tide-guardian-zone" &&
+            gameObject.positionX !== TIDE_GUARDIAN_SLOT_X &&
+            this.canSeatTideGuardian(gameObject)
+          ) {
+            this.dispatchEvent<IDragDropMessage>(Transfer.DRAG_DROP, {
+              x: TIDE_GUARDIAN_SLOT_X,
+              y: 0,
+              id: gameObject.id
+            })
+            this.lastDragDropPokemon = gameObject
           }
           // POKEMON -> SELL-ZONE = SELL POKEMON
           else if (dropZone.name == "sell-zone") {
@@ -880,6 +942,14 @@ export default class GameScene extends Scene {
               id: gameObject.name
             })
           }
+          // Item -> TIDE GUARDIAN = EQUIP
+          else if (dropZone.name === "tide-guardian-zone") {
+            this.dispatchEvent<IDragDropItemMessage>(Transfer.DRAG_DROP_ITEM, {
+              zone: dropZone.name,
+              index: 0,
+              id: gameObject.name
+            })
+          }
           // Item -> berry tree zone = MULCH
           else if (dropZone.name === "berry-tree-zone") {
             this.dispatchEvent<IDragDropItemMessage>(Transfer.DRAG_DROP_ITEM, {
@@ -910,7 +980,8 @@ export default class GameScene extends Scene {
 
     this.input.on("dragend", (pointer, gameObject, dropped) => {
       this.sellZone?.hide()
-      this.dropSpots.forEach((spot) => spot.setVisible(false))
+      this.dropSpots.forEach((spot) => spot.setVisible(false).setFrame(0))
+      this.tideGuardianDropArea?.setVisible(false)
       if (!dropped && gameObject?.input) {
         gameObject.x = gameObject.input.dragStartX
         gameObject.y = gameObject.input.dragStartY

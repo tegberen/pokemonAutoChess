@@ -9,7 +9,7 @@ import MoveToPlugin from "phaser4-rex-plugins/plugins/moveto-plugin"
 import OutlinePlugin from "phaser4-rex-plugins/plugins/outlinefilter-plugin"
 import React from "react"
 import { toast } from "react-toastify"
-import { ItemStats } from "../../../config"
+import { ItemStats, TIDE_GUARDIAN_SLOT_X } from "../../../config"
 import { FLOWER_POTS_POSITIONS_BLUE } from "../../../core/flower-pots"
 import type { PokemonEntity } from "../../../core/pokemon-entity"
 import type Simulation from "../../../core/simulation"
@@ -49,6 +49,7 @@ import { Synergy } from "../../../types/enum/Synergy"
 import { Weather } from "../../../types/enum/Weather"
 import type { NonFunctionPropNames } from "../../../types/HelperTypes"
 import type { DisplayText } from "../../../types/strings/DisplayText"
+import { isTideGuardianSlotUnlocked } from "../../../utils/board"
 import { logger } from "../../../utils/logger"
 import { clamp, max } from "../../../utils/number"
 import { schemaValues } from "../../../utils/schemas"
@@ -77,6 +78,8 @@ class GameContainer {
   simulation: Simulation | undefined
   uid: string
   spectate: boolean
+  // the guardian chair stays hidden until a player first reaches Aquatic (8)
+  playersWhoReachedTideGuardian = new Set<string>()
   constructor(div: HTMLDivElement, uid: string, room: Room<GameState>) {
     this.room = room
     this.$ = getStateCallbacks(room)
@@ -543,6 +546,19 @@ class GameContainer {
               value as IPokemon[typeof field],
               previousValue as IPokemon[typeof field]
             )
+            const seatsOrLeavesTideGuardianSlot =
+              (field === "positionX" &&
+                (value === TIDE_GUARDIAN_SLOT_X ||
+                  previousValue === TIDE_GUARDIAN_SLOT_X)) ||
+              (field === "positionY" &&
+                pokemon.positionX === TIDE_GUARDIAN_SLOT_X)
+            const boardMode = this.gameScene?.board?.mode
+            if (
+              seatsOrLeavesTideGuardianSlot &&
+              (boardMode === BoardMode.PICK || boardMode === BoardMode.BATTLE)
+            ) {
+              this.gameScene?.board?.renderTideGuardianSpot()
+            }
           }
         })
       })
@@ -665,6 +681,12 @@ class GameContainer {
     })
     $player.synergies.onChange((level, synergy) => {
       if (
+        synergy === Synergy.AQUATIC &&
+        isTideGuardianSlotUnlocked(player.synergies)
+      ) {
+        this.playersWhoReachedTideGuardian.add(player.id)
+      }
+      if (
         player.id === this.playerIdSpectated &&
         this.gameScene?.board?.mode === BoardMode.PICK
       ) {
@@ -673,6 +695,8 @@ class GameContainer {
         if (synergy === Synergy.FLORA) this.gameScene?.board?.renderFlowerPots()
         if (synergy === Synergy.FIGHTING)
           this.gameScene?.board?.renderTrainingBag()
+        if (synergy === Synergy.AQUATIC)
+          this.gameScene?.board?.renderTideGuardianSpot()
       }
     })
 

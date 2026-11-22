@@ -19,6 +19,7 @@ export default function DebugSceneContainer({
   timeScale = 1,
   showBoard = false,
   effect = "",
+  surf = false,
   height = 100,
   width = 100
 }: {
@@ -31,6 +32,7 @@ export default function DebugSceneContainer({
   timeScale?: number
   showBoard?: boolean
   effect?: string
+  surf?: boolean
   height?: number
   width?: number
 }) {
@@ -56,7 +58,8 @@ export default function DebugSceneContainer({
       animationType,
       status,
       shiny,
-      awakening
+      awakening,
+      surf
     )
   }, [
     animationType,
@@ -67,7 +70,8 @@ export default function DebugSceneContainer({
     awakening,
     timeScale,
     showBoard,
-    effect
+    effect,
+    surf
   ])
 
   useEffect(() => {
@@ -107,7 +111,8 @@ export default function DebugSceneContainer({
         animationType,
         status,
         shiny,
-        awakening
+        awakening,
+        surf
       )
     }
   }, [
@@ -120,7 +125,8 @@ export default function DebugSceneContainer({
     awakening,
     timeScale,
     showBoard,
-    effect
+    effect,
+    surf
   ])
 
   return (

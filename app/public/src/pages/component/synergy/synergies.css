@@ -128,6 +128,19 @@
   color: var(--color-fg-gold);
 }
 
+.synergy-tide-wave {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: 0.35em;
+  font-weight: bold;
+}
+
+.synergy-tide-wave img {
+  display: block;
+  image-rendering: pixelated;
+}
+
 /* Fossil (8): which Galar fossils this player holds and what they restored */
 .synergy-fossil-restoration {
   display: flex;

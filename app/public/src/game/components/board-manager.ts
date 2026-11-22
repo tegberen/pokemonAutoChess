@@ -14,9 +14,11 @@ import {
   CELL_WIDTH,
   getRegionTint,
   ItemStats,
+  MAP_TILE_SIZE,
   packBoardCell,
   PortalCarouselStages,
   RegionDetails,
+  TIDE_GUARDIAN_ISLAND_RECT,
   unpackBoardCell
 } from "../../../../config"
 import { getMusicAlt } from "../../../../config/game/music"
@@ -78,7 +80,12 @@ import { Synergy } from "../../../../types/enum/Synergy"
 import { TownEncounters } from "../../../../types/enum/TownEncounter"
 import { Weather } from "../../../../types/enum/Weather"
 import type { NonFunctionPropNames } from "../../../../types/HelperTypes"
-import { getBenchSize, isOnBench } from "../../../../utils/board"
+import {
+  getBenchSize,
+  isOnBench,
+  isTideGuardianSlot,
+  isTideGuardianSlotUnlocked
+} from "../../../../utils/board"
 import { logger } from "../../../../utils/logger"
 import { clamp } from "../../../../utils/number"
 import {
@@ -123,6 +130,13 @@ import PokemonSprite, { getAwakeningSegments } from "./pokemon"
 import PokemonAvatar from "./pokemon-avatar"
 import PokemonSpecial from "./pokemon-special"
 import { Portal } from "./portal"
+import TidalBellDetail, {
+  type TideGuardianCandidate
+} from "./tidal-bell-detail"
+import {
+  addTideGuardianSpot,
+  TIDE_GUARDIAN_INFO_TEXTURE
+} from "./tide-guardian-spot"
 
 export enum BoardMode {
   PICK = "pick",
@@ -153,6 +167,8 @@ export type VictoryScene = {
    bar, and of the shop along the bottom. */
 const GUIDE_MESSAGE_MAX_WIDTH = 520
 const SCRIBBLE_BLOCKED_TINT = 0xff4444
+const TIDAL_BELL_DETAIL_GAP = 12
+const TIDAL_BELL_DETAIL_LIFT_TILES = 3
 const REDUCED_MOTION =
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
@@ -216,6 +232,14 @@ export default class BoardManager {
   trainingRack: Phaser.GameObjects.Sprite | null = null
   isTrainingBagSwinging = false
   trainingBagShown: { playerId: string; stat: Stat } | null = null
+  tideGuardianSpot: Phaser.GameObjects.Image[] = []
+  tidalBellDetail: TidalBellDetail | null = null
+  tideGuardianStateShown: { playerId: string; state: string } | null = null
+  lockedTideGuardian: {
+    sprite: PokemonSprite
+    grayscale: Phaser.Filters.ColorMatrix | undefined
+    wasDraggable: boolean
+  } | null = null
   portal: Portal | undefined
   removeVictoryScene: (() => void) | null = null
   smeargle: PokemonSprite | null = null
@@ -397,6 +421,9 @@ export default class BoardManager {
     this.pokemons.get(pokemonUI.id)?.destroy()
     this.pokemons.set(pokemonUI.id, pokemonUI)
     this.refreshShinySafeguardMarks()
+    if (isTideGuardianSlot(pokemon.positionX, pokemon.positionY)) {
+      this.applyTideGuardianLock()
+    }
 
     return pokemonUI
   }
@@ -578,6 +605,7 @@ export default class BoardManager {
       this.renderFlowerPots()
       this.renderGroundHoles()
       this.renderTrainingBag()
+      this.renderTideGuardianSpot()
     }
 
     if (this.mode === BoardMode.PICK) {
@@ -1351,6 +1379,171 @@ export default class BoardManager {
     }
   }
 
+  hideTideGuardianSpot() {
+    this.tideGuardianSpot.forEach((piece) => piece.destroy())
+    this.tideGuardianSpot = []
+    this.tidalBellDetail?.destroy()
+    this.tidalBellDetail = null
+  }
+
+  getTideGuardian() {
+    return schemaValues(this.player.board).find((pokemon) =>
+      isTideGuardianSlot(pokemon.positionX, pokemon.positionY)
+    )
+  }
+
+  // below Aquatic (8) the server refuses to move or sell the guardian, so it
+  // is greyed like the island and cannot be picked up
+  applyTideGuardianLock() {
+    const guardian = this.getTideGuardian()
+    const sprite = guardian ? this.pokemons.get(guardian.id) : undefined
+    const shouldLock =
+      sprite !== undefined && !isTideGuardianSlotUnlocked(this.player.synergies)
+    if (
+      this.lockedTideGuardian &&
+      (this.lockedTideGuardian.sprite !== sprite || !shouldLock)
+    ) {
+      const { sprite: lockedSprite, grayscale, wasDraggable } =
+        this.lockedTideGuardian
+      if (lockedSprite.scene) {
+        if (grayscale) lockedSprite.filters?.internal.remove(grayscale)
+        lockedSprite.setAlpha(1)
+        lockedSprite.draggable = wasDraggable
+      }
+      this.lockedTideGuardian = null
+    }
+    if (!sprite || !shouldLock || this.lockedTideGuardian) return
+    const grayscale =
+      this.scene.game.renderer.type === Phaser.WEBGL
+        ? sprite.enableFilters().filters?.internal.addColorMatrix()
+        : undefined
+    grayscale?.colorMatrix.grayscale(1)
+    this.lockedTideGuardian = {
+      sprite,
+      grayscale,
+      wasDraggable: sprite.draggable
+    }
+    sprite.setAlpha(0.6)
+    sprite.draggable = false
+  }
+
+  renderTideGuardianSpot() {
+    const wasDetailOpen = this.tidalBellDetail?.visible === true
+    this.hideTideGuardianSpot()
+    this.applyTideGuardianLock()
+    const isUnlocked = isTideGuardianSlotUnlocked(this.player.synergies)
+    const reachedBefore = getGameContainer()
+      .playersWhoReachedTideGuardian.has(this.player.id)
+    // a reload forgets who reached Aquatic (8), but a guardian still sitting
+    // in the slot proves it
+    const guardian = this.getTideGuardian()
+    const shownState = `${isUnlocked}:${guardian?.id ?? ""}`
+    const previousState =
+      this.tideGuardianStateShown?.playerId === this.player.id
+        ? this.tideGuardianStateShown.state
+        : null
+    this.tideGuardianStateShown = { playerId: this.player.id, state: shownState }
+    if (!isUnlocked && !reachedBefore && !guardian) return
+    this.tideGuardianSpot = addTideGuardianSpot(
+      this.scene,
+      !isUnlocked,
+      getRegionTint(this.scene.mapName, preference("colorblindMode"))
+    )
+    const tidalBell = this.tideGuardianSpot.find(
+      (piece) => piece.texture.key === TIDE_GUARDIAN_INFO_TEXTURE
+    )
+    if (!tidalBell) return
+    this.setupTidalBell(tidalBell, !isUnlocked)
+    const hasWaveChanged =
+      previousState !== null && previousState !== shownState && isUnlocked
+    if (hasWaveChanged) this.swingTidalBell(tidalBell)
+    if (hasWaveChanged || wasDetailOpen) {
+      this.openTidalBellDetail(guardian, !isUnlocked)
+    }
+  }
+
+  setupTidalBell(tidalBell: Phaser.GameObjects.Image, isLocked: boolean) {
+    let hoverBrightness: Phaser.Filters.ColorMatrix | undefined
+    tidalBell
+      .setInteractive({ useHandCursor: true })
+      .on(
+        "pointerdown",
+        (
+          _pointer: Phaser.Input.Pointer,
+          _x: number,
+          _y: number,
+          event: Phaser.Types.Input.EventData
+        ) => {
+          event.stopPropagation()
+          if (this.tidalBellDetail?.visible) {
+            this.closeTidalBellDetail()
+          } else {
+            this.swingTidalBell(tidalBell)
+            this.openTidalBellDetail(this.getTideGuardian(), isLocked)
+          }
+        }
+      )
+      .on("pointerover", () => {
+        if (this.scene.game.renderer.type === Phaser.WEBGL) {
+          hoverBrightness = tidalBell
+            .enableFilters()
+            .filters?.internal.addColorMatrix()
+          hoverBrightness?.colorMatrix.brightness(1.25, true)
+        }
+        if (preference("showDetailsOnHover")) {
+          this.openTidalBellDetail(this.getTideGuardian(), isLocked)
+        }
+      })
+      .on("pointerout", () => {
+        if (hoverBrightness) tidalBell.filters?.internal.remove(hoverBrightness)
+        hoverBrightness = undefined
+        if (preference("showDetailsOnHover")) this.closeTidalBellDetail()
+      })
+  }
+
+  swingTidalBell(tidalBell: Phaser.GameObjects.Image) {
+    if (REDUCED_MOTION) return
+    this.scene.tweens.killTweensOf(tidalBell)
+    tidalBell.setAngle(0)
+    this.scene.tweens.chain({
+      targets: tidalBell,
+      tweens: [10, -8, 5, -2, 0].map((angle, swing) => ({
+        angle,
+        duration: 140 + swing * 20,
+        ease: "Sine.easeInOut"
+      }))
+    })
+  }
+
+  openTidalBellDetail(
+    guardian: TideGuardianCandidate | undefined,
+    isLocked: boolean
+  ) {
+    const isSpotShown = this.tideGuardianSpot.some(
+      (piece) => piece.texture.key === TIDE_GUARDIAN_INFO_TEXTURE
+    )
+    if (!isSpotShown) return
+    if (!this.tidalBellDetail) {
+      this.tidalBellDetail = new TidalBellDetail(this.scene, 0, 0)
+      this.tidalBellDetail.setDepth(DEPTH.TOOLTIP).setOrigin(1, 0)
+      this.scene.add.existing(this.tidalBellDetail)
+    }
+    this.tidalBellDetail.renderContent(guardian, isLocked)
+    // opens left of the island and above it, so it covers neither the island
+    // nor the bench, and grows only downwards
+    const [islandTileX, islandTileY] = TIDE_GUARDIAN_ISLAND_RECT
+    this.tidalBellDetail
+      .setPosition(
+        islandTileX * MAP_TILE_SIZE - TIDAL_BELL_DETAIL_GAP,
+        (islandTileY - TIDAL_BELL_DETAIL_LIFT_TILES) * MAP_TILE_SIZE
+      )
+      .setVisible(true)
+  }
+
+  closeTidalBellDetail() {
+    this.tidalBellDetail?.setVisible(false)
+  }
+
   popTrainingBagStat(stat: Stat) {
     const icon = this.scene.add
       .image(548, 790, `stat-${stat}`)
@@ -1827,6 +2020,7 @@ export default class BoardManager {
     this.hideFlowerPots()
     this.hideGroundHoles()
     this.hideTrainingBag()
+    this.hideTideGuardianSpot()
     this.clearBoard()
     this.scene.closeTooltips()
     this.scene.itemsContainer?.setVisible(false)
@@ -1902,6 +2096,7 @@ export default class BoardManager {
     this.hideFlowerPots()
     this.hideGroundHoles()
     this.hideTrainingBag()
+    this.hideTideGuardianSpot()
     this.removePokemonsOnBoard()
     this.scene.board?.pokemons.forEach((p) => {
       if (p.pokemon.action !== PokemonActionState.EXPLORING) {
@@ -2337,13 +2532,17 @@ export default class BoardManager {
         pokemon.closeDetail()
       }
     })
+    this.closeTidalBellDetail()
   }
 
   getBenchOccupancy(): number {
     let benchSize = 0
 
     this.pokemons.forEach((pokemon) => {
-      if (isOnBench(pokemon)) {
+      if (
+        isOnBench(pokemon) &&
+        !isTideGuardianSlot(pokemon.positionX, pokemon.positionY)
+      ) {
         benchSize++
       }
     })

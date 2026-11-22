@@ -29,7 +29,7 @@ import { GameMode } from "../../../../../types/enum/Game"
 import { RulesWithAllPokemonsAvailable } from "../../../../../types/enum/SpecialGameRule"
 import { Synergy } from "../../../../../types/enum/Synergy"
 import type { IPokemonData } from "../../../../../types/interfaces/PokemonData"
-import { isOnBench } from "../../../../../utils/board"
+import { isOnBench, isTideGuardianSlot } from "../../../../../utils/board"
 import { roundToNDigits } from "../../../../../utils/number"
 import { schemaValues } from "../../../../../utils/schemas"
 import { EffectEnum } from "../../../../../types/enum/Effect"
@@ -56,6 +56,7 @@ import {
   FossilRestorationList,
   SynergyTierDescription
 } from "./synergy-tier-description"
+import { TideWaveName } from "./tide-wave-name"
 
 function WrittenIncantation(props: {
   encoded: string
@@ -355,6 +356,9 @@ export default function SynergyDetailComponent(props: {
                 <FossilRestorationState unlocks={fossilUnlocks} />
               </>
             )}
+            {tier === EffectEnum.SURGE_SURFER && spectatedPlayer && (
+              <TideGuardianWave player={spectatedPlayer} />
+            )}
           </div>
         )
       })}
@@ -437,6 +441,26 @@ function FossilRestorationState(props: { unlocks: IFossilUnlocksState }) {
           title={t(`galar_fossil.${fossil}`)}
         />
       ))}
+    </div>
+  )
+}
+
+function TideGuardianWave(props: { player: IPlayer }) {
+  const guardian = getBoardPokemons(props.player).find((pokemon) =>
+    isTideGuardianSlot(pokemon.positionX, pokemon.positionY)
+  )
+  if (!guardian) return null
+  return (
+    <div className="synergy-tide-wave">
+      <img
+        src="assets/environment/beach_sign.png"
+        alt=""
+        width={26}
+        height={41}
+      />
+      <span>
+        <TideWaveName guardian={guardian} />
+      </span>
     </div>
   )
 }

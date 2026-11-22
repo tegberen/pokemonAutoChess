@@ -86,6 +86,7 @@ export function SpriteDebug() {
   const [showBoard, setShowBoard] = useState<boolean>(
     searchParams.get("board") !== "0"
   )
+  const [surf, setSurf] = useState<boolean>(searchParams.get("surf") === "1")
   const [effect, setEffect] = useState<string>(
     readEnumParam(searchParams.get("effect"), EFFECT_ANIMATIONS, "")
   )
@@ -110,6 +111,7 @@ export function SpriteDebug() {
     if (awakening) params.awakening = awakening
     if (replaySpeed !== 1) params.speed = String(replaySpeed)
     if (!showBoard) params.board = "0"
+    if (surf) params.surf = "1"
     if (effect) params.effect = effect
     setSearchParams(params, { replace: true })
   }, [
@@ -122,6 +124,7 @@ export function SpriteDebug() {
     awakening,
     replaySpeed,
     showBoard,
+    surf,
     setSearchParams
   ])
 
@@ -275,6 +278,7 @@ export function SpriteDebug() {
             label="Board"
             isDark
           />
+          <Checkbox checked={surf} onToggle={setSurf} label="Surf" isDark />
 
           <span className="sprite-viewer-speeds">
             {REPLAY_SPEEDS.map((speed) => (
@@ -299,6 +303,7 @@ export function SpriteDebug() {
             awakening={awakening}
             timeScale={replaySpeed}
             showBoard={showBoard}
+            surf={surf}
             effect={animationType === "Ability" ? effect : ""}
             width={1950}
             height={1000}
