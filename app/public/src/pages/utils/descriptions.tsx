@@ -40,6 +40,7 @@ const BuffWords = [
   "GAIN",
   "GAINS",
   "GRANTS",
+  "HEALS",
   "HEALING",
   "OVERHEALING"
 ] as const

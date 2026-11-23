@@ -7,7 +7,7 @@ import {
   getSeasonDailyLearnGoal,
   getSeasonWeeklyWinGoal,
   getSeasonById,
-  getSeasonPortrait,
+  getSeasonShopOffers,
   getSeasonStepsReached,
   getSeasonWeeklyChallenge,
   getUtcDayKey,
@@ -15,7 +15,6 @@ import {
   SEASON_DAILY_CHALLENGES,
   SEASON_DUO_TOP_RANK,
   SEASON_MILESTONE_STEPS,
-  SEASON_SHOP_OFFERS,
   SEASON_SOLO_TOP_RANK,
   SEASON_TICKETS_PER_LOGIN_AFTER_LAST_STEP,
   type GymLeadersPair,
@@ -23,7 +22,6 @@ import {
   type SeasonChallengePeriod,
   type SeasonCroagunkTradeOffer,
   type SeasonLearnGoal,
-  type SeasonPortrait,
   type SeasonReward,
   type SeasonRewardKind,
   type SeasonShopOffer
@@ -33,7 +31,6 @@ import {
   SHINY_WONDER_PICK_LEVEL_STEP
 } from "../../../../../config/game/experience"
 import { SynergyTiersThresholds } from "../../../../../config/game/synergies"
-import type { Theme } from "../../../../../config/game/theme"
 import type { Pkm } from "../../../../../types/enum/Pokemon"
 import type { Synergy } from "../../../../../types/enum/Synergy"
 import type {
@@ -84,8 +81,6 @@ export interface SeasonState {
   level: number
   nextShinyPickLevel: number
   shinyPickMilestoneProgress: number
-  mysteryGiftPortraits: SeasonPortrait[]
-  mysteryTheme: Theme
   steps: SeasonStep[]
   challenges: SeasonChallenge[]
 }
@@ -214,7 +209,7 @@ export function getSeasonView(
     extraWonderPicks: profile.wonderPicks ?? 0,
     isWonderPickGiftClaimed: progress.wonderPickGiftClaimed,
     pokePerLoginAfterLastStep: SEASON_TICKETS_PER_LOGIN_AFTER_LAST_STEP,
-    shopOffers: SEASON_SHOP_OFFERS,
+    shopOffers: getSeasonShopOffers(season),
     purchasedOfferIds: progress.purchasedOfferIds,
     croagunkTrade: profile.croagunkTrade,
     croagunkOffer: getCroagunkTradeOffer(profile.croagunkTrade?.offerId),
@@ -223,10 +218,6 @@ export function getSeasonView(
       (shinyPickMilestones + 1) * SHINY_WONDER_PICK_LEVEL_STEP,
     shinyPickMilestoneProgress:
       (level % SHINY_WONDER_PICK_LEVEL_STEP) / SHINY_WONDER_PICK_LEVEL_STEP,
-    mysteryGiftPortraits: season.mysteryGiftPortraitIds.flatMap(
-      (portraitId) => getSeasonPortrait(portraitId) ?? []
-    ),
-    mysteryTheme: season.mysteryTheme,
     steps: season.stepRewards.map((reward, i) => ({
       index: i + 1,
       reward: { ...reward, label: getRewardLabel(reward) },

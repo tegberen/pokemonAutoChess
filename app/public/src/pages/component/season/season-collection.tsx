@@ -510,9 +510,15 @@ export default function SeasonCollection(props: { onOpenGuild?: () => void }) {
         entry.totalOwnedEmotions / entry.totalEmotions
       return [...entries].sort((a, b) => progress(b) - progress(a))
     }
+    // a season portrait stays a surprise until it is owned
     if (sort === "season") {
+      const ownedSeasonPortraitIds = profile?.seasonPortraits ?? []
       return entries.filter((entry) =>
-        entry.forms.some((form) => getSeasonPortraits(form.pokemon).length > 0)
+        entry.forms.some((form) =>
+          getSeasonPortraits(form.pokemon).some((portrait) =>
+            ownedSeasonPortraitIds.includes(portrait.id)
+          )
+        )
       )
     }
     if (sort === "played") {
@@ -524,7 +530,7 @@ export default function SeasonCollection(props: { onOpenGuild?: () => void }) {
       return [...entries].sort((a, b) => isFavorite(b) - isFavorite(a))
     }
     return entries
-  }, [collection, synergy, sort, favorites])
+  }, [collection, synergy, sort, favorites, profile?.seasonPortraits])
 
   return (
     <div className="season-page season-collection">
@@ -532,18 +538,21 @@ export default function SeasonCollection(props: { onOpenGuild?: () => void }) {
         <div className="season-tabs">
           <button
             className={cc("season-tab", { active: tab === "collection" })}
+            data-no-hover-sound
             onClick={() => setTab("collection")}
           >
             Pokémon
           </button>
           <button
             className={cc("season-tab", { active: tab === "shiny" })}
+            data-no-hover-sound
             onClick={() => setTab("shiny")}
           >
             Shiny Pokémon
           </button>
           <button
             className={cc("season-tab", { active: tab === "holo" })}
+            data-no-hover-sound
             onClick={() => setTab("holo")}
           >
             Holo Pokémon
@@ -552,6 +561,7 @@ export default function SeasonCollection(props: { onOpenGuild?: () => void }) {
             // a shortcut back, the mirror of the Guild's Storage tab
             <button
               className="season-tab"
+              data-no-hover-sound
               title="Wigglytuff's Guild"
               onClick={props.onOpenGuild}
             >
@@ -912,8 +922,11 @@ function SeasonCollectionModal(props: {
   const selectedEmotion = chosenSeasonPortraitId
     ? `${SEASON_PORTRAIT_PREFIX}${chosenSeasonPortraitId}`
     : (props.chosenEmotion ?? Emotion.NORMAL)
-  const seasonPortraits = shiny ? [] : getSeasonPortraits(entry.pokemon)
-  const ownedSeasonPortraitIds = props.ownedSeasonPortraitIds
+  const seasonPortraits = shiny
+    ? []
+    : getSeasonPortraits(entry.pokemon).filter((portrait) =>
+        props.ownedSeasonPortraitIds.includes(portrait.id)
+      )
 
   const progress = (ownedEmotions.length / emotions.length) * 100
 
@@ -1022,17 +1035,12 @@ function SeasonCollectionModal(props: {
                 <ul className="season-collection-emotions">
                   {seasonPortraits.map((portrait) => {
                     const choice = `${SEASON_PORTRAIT_PREFIX}${portrait.id}`
-                    const isOwned = ownedSeasonPortraitIds.includes(
-                      portrait.id
-                    )
                     return (
                       <li key={portrait.id}>
                         <button
-                          className={cc({
-                            owned: isOwned,
-                            selected: isOwned && choice === selectedEmotion
+                          className={cc("owned", {
+                            selected: choice === selectedEmotion
                           })}
-                          disabled={!isOwned}
                           title={portrait.label}
                           onClick={() =>
                             setChosenSeasonPortraitId(portrait.id)

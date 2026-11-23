@@ -1,3 +1,4 @@
+import { Emotion } from "../../types/enum/Emotion"
 import { GameModification } from "../../types/enum/Game"
 import {
   CraftableItems,
@@ -28,6 +29,54 @@ export interface SeasonPortrait {
   src: string
 }
 
+const SUNGLASSES_EEVEELUTIONS: { pokemon: Pkm; name: string }[] = [
+  { pokemon: Pkm.VAPOREON, name: "Vaporeon" },
+  { pokemon: Pkm.JOLTEON, name: "Jolteon" },
+  { pokemon: Pkm.FLAREON, name: "Flareon" },
+  { pokemon: Pkm.ESPEON, name: "Espeon" },
+  { pokemon: Pkm.UMBREON, name: "Umbreon" },
+  { pokemon: Pkm.LEAFEON, name: "Leafeon" },
+  { pokemon: Pkm.GLACEON, name: "Glaceon" },
+  { pokemon: Pkm.SYLVEON, name: "Sylveon" }
+]
+
+const WASHED_SPINDA_EMOTIONS: Emotion[] = [
+  Emotion.NORMAL,
+  Emotion.HAPPY,
+  Emotion.PAIN,
+  Emotion.ANGRY,
+  Emotion.WORRIED,
+  Emotion.SAD,
+  Emotion.CRYING,
+  Emotion.SHOUTING,
+  Emotion.TEARY_EYED,
+  Emotion.DETERMINED,
+  Emotion.JOYOUS,
+  Emotion.INSPIRED,
+  Emotion.SURPRISED,
+  Emotion.DIZZY,
+  Emotion.SIGH,
+  Emotion.STUNNED
+]
+
+const SUNGLASSES_PORTRAITS: SeasonPortrait[] = SUNGLASSES_EEVEELUTIONS.map(
+  ({ pokemon, name }) => ({
+    id: `sunglasses-${name.toLowerCase()}`,
+    pokemon,
+    label: `Sunglasses ${name}`,
+    src: `assets/season/sunglasses-${name.toLowerCase()}.png`
+  })
+)
+
+const WASHED_SPINDA_PORTRAITS: SeasonPortrait[] = WASHED_SPINDA_EMOTIONS.map(
+  (emotion) => ({
+    id: `washed-spinda-${emotion.toLowerCase()}`,
+    pokemon: Pkm.SPINDA,
+    label: `Washed Spinda ${emotion}`,
+    src: `assets/season/washed-spinda-${emotion.toLowerCase()}.png`
+  })
+)
+
 export const SEASON_PORTRAITS: SeasonPortrait[] = [
   {
     id: "ancient-mew",
@@ -40,7 +89,9 @@ export const SEASON_PORTRAITS: SeasonPortrait[] = [
     pokemon: Pkm.MEW,
     label: "Ancient Mew",
     src: "assets/season/ancient-mew-special.png"
-  }
+  },
+  ...SUNGLASSES_PORTRAITS,
+  ...WASHED_SPINDA_PORTRAITS
 ]
 
 export function getSeasonPortrait(id: string) {
@@ -62,6 +113,8 @@ export interface SeasonShopOffer {
   price: { currency: SeasonCurrency; amount: number }
   oneTime: boolean
   seasonExclusive?: boolean
+  portraitIds?: string[]
+  theme?: Theme
 }
 
 const SEASON_EVERGREEN_OFFERS: SeasonShopOffer[] = [
@@ -151,33 +204,31 @@ export interface SeasonDefinition {
   startsAt: number
   endsAt: number
   stepRewards: SeasonReward[]
-  mysteryGiftPortraitIds: string[]
-  mysteryTheme: Theme
+  exclusiveOffers: SeasonShopOffer[]
 }
 
-const SEASON_MYSTERY_GIFT_OFFER_ID = "season-portrait"
-const SEASON_MYSTERY_THEME_OFFER_ID = "season-theme"
+export function getSeasonShopOffers(
+  season: SeasonDefinition | null
+): SeasonShopOffer[] {
+  return [...(season?.exclusiveOffers ?? []), ...SEASON_EVERGREEN_OFFERS]
+}
 
-// the exclusive offers sell the current season's mysteryGift and mysteryTheme
-export const SEASON_SHOP_OFFERS: SeasonShopOffer[] = [
-  {
-    id: SEASON_MYSTERY_GIFT_OFFER_ID,
+function createPortraitSetOffer(
+  id: string,
+  label: string,
+  portraits: SeasonPortrait[],
+  ticketPrice: number
+): SeasonShopOffer {
+  return {
+    id,
     item: "portrait",
-    label: "Mystery Gift",
-    price: { currency: "ticket", amount: 5 },
+    label,
+    price: { currency: "ticket", amount: ticketPrice },
     oneTime: true,
-    seasonExclusive: true
-  },
-  {
-    id: SEASON_MYSTERY_THEME_OFFER_ID,
-    item: "theme",
-    label: "Mystery Theme",
-    price: { currency: "ticket", amount: 5 },
-    oneTime: true,
-    seasonExclusive: true
-  },
-  ...SEASON_EVERGREEN_OFFERS
-]
+    seasonExclusive: true,
+    portraitIds: portraits.map((portrait) => portrait.id)
+  }
+}
 
 export const SEASON_BOOSTER_CARD_COUNT = 10
 export const SEASON_BOOSTER_SHINY_CHANCE = 1 / 1000
@@ -355,8 +406,23 @@ export const SEASONS: SeasonDefinition[] = [
     // REVIEW ONLY: back to Date.UTC(2026, 11, 1) before release
     endsAt: Date.UTC(2026, 10, 22),
     stepRewards: DEFAULT_STEP_REWARDS,
-    mysteryGiftPortraitIds: ["ancient-mew", "ancient-mew-special"],
-    mysteryTheme: "onsen"
+    exclusiveOffers: [
+      createPortraitSetOffer(
+        "season-portrait",
+        "Mystery Gift",
+        SEASON_PORTRAITS.filter((portrait) => portrait.pokemon === Pkm.MEW),
+        5
+      ),
+      {
+        id: "season-theme",
+        item: "theme",
+        label: "Mystery Theme",
+        price: { currency: "ticket", amount: 5 },
+        oneTime: true,
+        seasonExclusive: true,
+        theme: "onsen"
+      }
+    ]
   },
   {
     id: "2026-12",
@@ -367,8 +433,20 @@ export const SEASONS: SeasonDefinition[] = [
     startsAt: Date.UTC(2026, 10, 22),
     endsAt: Date.UTC(2027, 0, 1),
     stepRewards: DEFAULT_STEP_REWARDS,
-    mysteryGiftPortraitIds: ["ancient-mew", "ancient-mew-special"],
-    mysteryTheme: "onsen"
+    exclusiveOffers: [
+      createPortraitSetOffer(
+        "sunglasses-set",
+        "Mystery Gift",
+        SUNGLASSES_PORTRAITS,
+        5
+      ),
+      createPortraitSetOffer(
+        "washed-spinda-set",
+        "Mystery Gift",
+        WASHED_SPINDA_PORTRAITS,
+        5
+      )
+    ]
   }
 ]
 

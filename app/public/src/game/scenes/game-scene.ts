@@ -47,7 +47,10 @@ import { type Pkm, PkmFamily } from "../../../../types/enum/Pokemon"
 import { SpecialGameRule } from "../../../../types/enum/SpecialGameRule"
 import { isIn } from "../../../../utils/array"
 import { throttle } from "../../../../utils/function"
-import { isTideGuardianSlotUnlocked } from "../../../../utils/board"
+import {
+  isTideGuardianSlot,
+  isTideGuardianSlotUnlocked
+} from "../../../../utils/board"
 import { logger } from "../../../../utils/logger"
 import { clamp } from "../../../../utils/number"
 import { schemaValues } from "../../../../utils/schemas"
@@ -443,6 +446,18 @@ export default class GameScene extends Scene {
   sellPokemon(pokemon: PokemonSprite) {
     if (!pokemon) return
     if (!this.canSellPokemon(pokemon.name as Pkm)) return
+    if (
+      this.room?.state.phase === GamePhaseState.FIGHT &&
+      isTideGuardianSlot(pokemon.positionX, pokemon.positionY)
+    ) {
+      const [x, y] = transformBoardCoordinates(
+        pokemon.positionX,
+        pokemon.positionY
+      )
+      pokemon.setPosition(x, y)
+      this.board?.displayText(x, y, t("preparation_phase_only"), true)
+      return
+    }
     this.room?.send(Transfer.SELL_POKEMON, pokemon.id)
     playSound(SOUNDS.SELL_UNIT)
   }
@@ -879,6 +894,18 @@ export default class GameScene extends Scene {
             dropZone.name === "tide-guardian-zone" &&
             gameObject.positionX !== TIDE_GUARDIAN_SLOT_X &&
             this.canSeatTideGuardian(gameObject)
+          ) {
+            this.dispatchEvent<IDragDropMessage>(Transfer.DRAG_DROP, {
+              x: TIDE_GUARDIAN_SLOT_X,
+              y: 0,
+              id: gameObject.id
+            })
+            this.lastDragDropPokemon = gameObject
+          }
+          // the server refuses a board unit and answers "from bench only"
+          else if (
+            dropZone.name === "tide-guardian-zone" &&
+            gameObject.positionY > 0
           ) {
             this.dispatchEvent<IDragDropMessage>(Transfer.DRAG_DROP, {
               x: TIDE_GUARDIAN_SLOT_X,

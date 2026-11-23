@@ -979,6 +979,25 @@ export default function Game() {
         dispatch(blessingRefused(choiceId))
       )
 
+      room.onMessage(
+        Transfer.TIDE_WAVE_TREASURE,
+        (treasure: {
+          simulationId: string
+          x: number
+          y: number
+          item: Item
+        }) => {
+          const g = getGameScene()
+          if (g?.battle?.simulation?.id === treasure.simulationId) {
+            g.battle.displayTideWaveTreasure(
+              treasure.x,
+              treasure.y,
+              treasure.item
+            )
+          }
+        }
+      )
+
       room.onMessage(Transfer.BOARD_EVENT, (event: IBoardEvent) => {
         if (gameContainer.game) {
           const g = getGameScene()

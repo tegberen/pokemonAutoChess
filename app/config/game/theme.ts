@@ -73,8 +73,8 @@ export const THEME_BY_TITLE = invertKeysValues(TITLE_BY_THEME)
 export const TITLES_UNLOCKING_THEMES = values(TITLE_BY_THEME)
 export type TitleUnlockingTheme = (typeof TITLES_UNLOCKING_THEMES)[number]
 
-const PURCHASABLE_THEMES: Theme[] = SEASONS.map(
-  (season) => season.mysteryTheme
+const PURCHASABLE_THEMES: Theme[] = SEASONS.flatMap((season) =>
+  season.exclusiveOffers.flatMap((offer) => offer.theme ?? [])
 )
 
 export function isThemeUnlocked(

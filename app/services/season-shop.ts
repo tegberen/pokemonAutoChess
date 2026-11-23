@@ -15,7 +15,7 @@ import {
   SEASON_CASUAL_PICK_HOLO_CARDS,
   SEASON_CASUAL_PICK_INTERVAL_MS,
   SEASON_DUPLICATE_CARD_TICKETS,
-  SEASON_SHOP_OFFERS,
+  getSeasonShopOffers,
   SEASON_WONDER_PICK_CARD_COUNT,
   SEASON_WONDER_PICK_FREE_REROLLS,
   getCasualPickCharges,
@@ -365,7 +365,10 @@ async function checkTitlesAfterUnlocks(
 }
 
 export async function buySeasonOffer(uid: string, offerId: unknown) {
-  const offer = SEASON_SHOP_OFFERS.find((offer) => offer.id === offerId)
+  const season = getCurrentSeasonForServer()
+  const offer = getSeasonShopOffers(season).find(
+    (offer) => offer.id === offerId
+  )
   if (!offer) return null
 
   const balanceField = PROFILE_FIELD_BY_CURRENCY[offer.price.currency]
@@ -382,18 +385,18 @@ export async function buySeasonOffer(uid: string, offerId: unknown) {
   }
 
   if (offer.seasonExclusive) {
-    const season = getCurrentSeasonForServer()
     if (!season) return null
     await ensureCurrentSeasonProgress(uid, season)
     filter["season.id"] = season.id
     filter["season.purchasedOfferIds"] = { $ne: offer.id }
     addToSet["season.purchasedOfferIds"] = offer.id
-    if (offer.item === "portrait") {
-      filter.seasonPortraits = { $nin: season.mysteryGiftPortraitIds }
-      addToSet.seasonPortraits = { $each: season.mysteryGiftPortraitIds }
-    } else if (offer.item === "theme") {
-      filter.unlockedThemes = { $ne: season.mysteryTheme }
-      addToSet.unlockedThemes = season.mysteryTheme
+    if (offer.portraitIds) {
+      filter.seasonPortraits = { $not: { $all: offer.portraitIds } }
+      addToSet.seasonPortraits = { $each: offer.portraitIds }
+    }
+    if (offer.theme) {
+      filter.unlockedThemes = { $ne: offer.theme }
+      addToSet.unlockedThemes = offer.theme
     }
   }
 

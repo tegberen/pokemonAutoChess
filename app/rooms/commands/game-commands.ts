@@ -866,6 +866,35 @@ export class OnDragDropPokemonCommand extends Command<
       const isOpenTideGuardianSlot =
         isTideGuardianSlot(x, y) &&
         isTideGuardianSlotUnlocked(player.synergies)
+      // from fight start the chair is fixed, so the guardian cannot be picked
+      // after seeing the opponent's board
+      const touchesChairDuringFight =
+        this.state.phase === GamePhaseState.FIGHT &&
+        (isTideGuardianSlot(x, y) ||
+          (pokemon !== undefined &&
+            isTideGuardianSlot(pokemon.positionX, pokemon.positionY)))
+      if (pokemon && touchesChairDuringFight) {
+        client.send(Transfer.DRAG_DROP_CANCEL, {
+          ...message,
+          text: "preparation_phase_only" satisfies DisplayText,
+          pokemonId: pokemon.id
+        })
+        return
+      }
+      if (
+        pokemon &&
+        x != null &&
+        y != null &&
+        isTideGuardianSlotUnlocked(player.synergies) &&
+        wouldSeatBoardUnitAsTideGuardian(pokemon, x, y, player.board)
+      ) {
+        client.send(Transfer.DRAG_DROP_CANCEL, {
+          ...message,
+          text: "from_bench_only" satisfies DisplayText,
+          pokemonId: pokemon.id
+        })
+        return
+      }
       if (
         pokemon &&
         !isFrozenTideGuardian(pokemon, player.synergies) &&
@@ -1428,6 +1457,14 @@ export class OnDragDropItemCommand extends Command<
         return
       }
       pokemon = player.getPokemonAt(TIDE_GUARDIAN_SLOT_X, 0)
+      if (pokemon && this.state.phase === GamePhaseState.FIGHT) {
+        client.send(Transfer.DRAG_DROP_CANCEL, {
+          ...message,
+          text: "preparation_phase_only" satisfies DisplayText,
+          pokemonId: pokemon.id
+        })
+        return
+      }
     } else if (zone === "croagunk-trade-zone") {
       if (
         this.state.gameMode === GameMode.DOUBLE_UP &&
@@ -1826,6 +1863,12 @@ export class OnSellPokemonCommand extends Command<
       return // can't sell a pokemon currently fighting
     }
     if (isFrozenTideGuardian(pokemon, player.synergies)) return
+    if (
+      this.state.phase === GamePhaseState.FIGHT &&
+      isTideGuardianSlot(pokemon.positionX, pokemon.positionY)
+    ) {
+      return
+    }
     if (
       [PokemonActionState.EXPLORING, PokemonActionState.DIGGING].includes(
         pokemon.action

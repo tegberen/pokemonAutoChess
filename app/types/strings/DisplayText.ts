@@ -14,3 +14,5 @@ export type DisplayText =
   | "request_sent"
   | "send_from_bench"
   | "send_during_preparation"
+  | "preparation_phase_only"
+  | "from_bench_only"

@@ -365,14 +365,16 @@ import {
   applyTideWaveToEnemy,
   DELECTABLE_PAID_WAVES,
   DELECTABLE_PERMANENT_HP,
-  GOLDEN_GOLD,
+  GOLDEN_COMPONENT_CHANCE,
+  GOLDEN_NUGGET_CHANCE,
   getTideWaveDamageMultiplier,
   getTideWaveHealMultiplier,
   getTideWaveSynergies,
   MURKY_GOLD_STOLEN,
   MURKY_PAID_WAVE,
   PRODIGAL_WAVE_RIDERS,
-  TIDAL_RUNE_PROTECT_DURATION
+  TIDAL_RUNE_PROTECT_DURATION,
+  TIDE_WAVE_TREASURE_GOLD
 } from "./tide-wave-properties"
 import { schemaValues } from "../utils/schemas"
 import {
@@ -7961,6 +7963,18 @@ export default class Simulation extends Schema implements ISimulation {
     this.tideWaveSweepByTeam.get(team)?.struckIds.add(entity.id)
   }
 
+  getTideWaveTreasureCell(team: Team): { x: number; y: number } {
+    const ownRows = BOARD_HEIGHT / 2
+    const freeCells = this.getFreeCells(team, BOARD_WIDTH * ownRows).filter(
+      (cell) =>
+        team === Team.BLUE_TEAM ? cell.y < ownRows : cell.y >= ownRows
+    )
+    if (freeCells.length > 0) return pickRandomIn(freeCells)
+    const x = Math.floor(Math.random() * BOARD_WIDTH)
+    const y = Math.floor(Math.random() * ownRows)
+    return { x, y: team === Team.BLUE_TEAM ? y : BOARD_HEIGHT - 1 - y }
+  }
+
   // gold, life, permanent HP and bench units: never in PvE, never for a ghost
   // fighting here while its player fights their own battle
   payTideWaveProperties(player: Player, team: Team, waveNumber: number) {
@@ -7997,12 +8011,29 @@ export default class Simulation extends Schema implements ISimulation {
       })
     }
 
+    let moneyShownOnBoard = 0
     if (synergies.includes(Synergy.BABY) && waveNumber === 1) {
-      if (chance(0.5)) {
-        player.addMoney(GOLDEN_GOLD, true, null)
+      const roll = Math.random()
+      const treasure =
+        roll < GOLDEN_COMPONENT_CHANCE
+          ? pickRandomIn(ItemComponentsNoFossilOrScarf)
+          : roll < GOLDEN_COMPONENT_CHANCE + GOLDEN_NUGGET_CHANCE
+            ? Item.NUGGET
+            : Item.COIN
+      const treasureGold = TIDE_WAVE_TREASURE_GOLD[treasure]
+      if (treasureGold) {
+        player.addMoney(treasureGold, true, null)
+        moneyShownOnBoard += treasureGold
       } else {
-        player.items.push(pickRandomIn(ItemComponentsNoFossilOrScarf))
+        player.items.push(treasure)
       }
+      const cell = this.getTideWaveTreasureCell(team)
+      this.room.broadcast(Transfer.TIDE_WAVE_TREASURE, {
+        simulationId: this.id,
+        x: cell.x,
+        y: cell.y,
+        item: treasure
+      })
     }
 
     if (
@@ -8020,7 +8051,7 @@ export default class Simulation extends Schema implements ISimulation {
     }
 
     // Murky, Golden and a sold fish show the usual gold popup, once per wave
-    const moneyGained = player.money - moneyBeforeWave
+    const moneyGained = player.money - moneyBeforeWave - moneyShownOnBoard
     if (moneyGained > 0) {
       this.room.clients
         .find((client) => client.auth.uid === player.id)

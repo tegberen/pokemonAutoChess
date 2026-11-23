@@ -1095,7 +1095,7 @@
   padding: 0;
   border: none;
   background: none;
-  perspective: 600px;
+  perspective: 1000px;
   cursor: var(--cursor-hover);
   -webkit-user-select: none;
   user-select: none;
@@ -1835,7 +1835,7 @@
   height: 100%;
   transform: rotateY(180deg);
   transform-style: preserve-3d;
-  transition: transform 440ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  transition: transform 220ms cubic-bezier(0.45, 0, 0.55, 1);
   will-change: transform;
 }
 
@@ -1848,11 +1848,7 @@
 }
 
 .season-booster-card.flipped .season-booster-card-front {
-  transition: visibility 0s linear calc(var(--flip-delay, 0ms) + 220ms);
-}
-
-.season-booster-card:not(.flipped):hover .season-booster-card-inner {
-  transform: rotateY(180deg) translateY(-4px);
+  transition: visibility 0s linear calc(var(--flip-delay, 0ms) + 110ms);
 }
 
 .season-booster-card-back,
@@ -1871,6 +1867,12 @@
   transform: rotateY(180deg);
   background-color: #08060b;
   object-fit: cover;
+  transition: filter 150ms ease-out;
+}
+
+/* on the face, not the flipping layer: a filter there flattens the flip */
+.season-booster-card:not(.flipped):hover .season-booster-card-back {
+  filter: brightness(1.1);
 }
 
 .season-booster-card-front {

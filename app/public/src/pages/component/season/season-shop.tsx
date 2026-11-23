@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
+  getSeasonPortrait,
   SEASON_DUPLICATE_CARD_TICKETS,
   type SeasonCurrency,
+  type SeasonPortrait,
   type SeasonShopOffer
 } from "../../../../../config/game/season"
+import type { Theme } from "../../../../../config/game/theme"
 import type { SeasonBoosterCard } from "../../../../../types/Booster"
 import { PkmIndex } from "../../../../../types/enum/Pokemon"
 import { getPortraitSrc } from "../../../../../utils/avatar"
@@ -50,12 +53,21 @@ export default function SeasonShop(props: { season: SeasonState }) {
   const [openedCards, setOpenedCards] = useState<SeasonBoosterCard[]>([])
   const [openedBoosterCount, setOpenedBoosterCount] = useState(0)
   const [flippedCards, setFlippedCards] = useState<boolean[]>([])
-  const [isMysteryGiftOpen, setIsMysteryGiftOpen] = useState(false)
+  const [cardFlipDelays, setCardFlipDelays] = useState<number[]>([])
+  const [revealedPortraits, setRevealedPortraits] = useState<
+    SeasonPortrait[]
+  >([])
   const [isMysteryGiftFlipped, setIsMysteryGiftFlipped] = useState(false)
-  const [isMysteryThemeOpen, setIsMysteryThemeOpen] = useState(false)
+  const [revealedTheme, setRevealedTheme] = useState<Theme>()
+  const isMysteryGiftOpen = revealedPortraits.length > 0
+  const isMysteryThemeOpen = revealedTheme !== undefined
   const isRevealing =
     openedCards.length > 0 || isMysteryGiftOpen || isMysteryThemeOpen
   const areAllCardsFlipped = flippedCards.every((flipped) => flipped)
+  // Open turns these over at once; a shiny or holo keeps its own reveal
+  const faceDownPlainCardIndexes = openedCards.flatMap((card, i) =>
+    !flippedCards[i] && !card.shiny && !card.holo ? [i] : []
+  )
   const [confirmingOfferId, setConfirmingOfferId] = useState<string>()
 
   useEffect(() => {
@@ -99,11 +111,27 @@ export default function SeasonShop(props: { season: SeasonState }) {
     if (season.boosterBalance === 0) return
     const result = await runServerAction(openSeasonBooster)
     if (!result) return
-    setIsMysteryGiftOpen(false)
-    setIsMysteryThemeOpen(false)
+    setRevealedPortraits([])
+    setRevealedTheme(undefined)
     setOpenedCards(result.cards)
     setOpenedBoosterCount((previous) => previous + 1)
     setFlippedCards(new Array(result.cards.length).fill(false))
+    setCardFlipDelays([])
+  }
+
+  function flipFaceDownPlainCards() {
+    setCardFlipDelays((previous) => {
+      const delays = [...previous]
+      faceDownPlainCardIndexes.forEach((cardIndex, order) => {
+        delays[cardIndex] = order * DEAL_STAGGER_MS
+      })
+      return delays
+    })
+    setFlippedCards((previous) =>
+      previous.map(
+        (flipped, i) => flipped || faceDownPlainCardIndexes.includes(i)
+      )
+    )
   }
 
   const shinyCardIndex = openedCards.findIndex((card) => card.shiny)
@@ -121,29 +149,33 @@ export default function SeasonShop(props: { season: SeasonState }) {
     setConfirmingOfferId(undefined)
     const result = await runServerAction(() => buySeasonOffer(offer.id))
     if (!result) return
-    if (offer.item === "portrait") {
+    if (offer.portraitIds) {
       setOpenedCards([])
-      setIsMysteryThemeOpen(false)
+      setRevealedTheme(undefined)
       setIsMysteryGiftFlipped(false)
-      setIsMysteryGiftOpen(true)
+      setRevealedPortraits(
+        offer.portraitIds.flatMap((id) => getSeasonPortrait(id) ?? [])
+      )
     }
-    if (offer.item === "theme") {
+    if (offer.theme) {
       setOpenedCards([])
-      setIsMysteryGiftOpen(false)
-      setIsMysteryThemeOpen(true)
+      setRevealedPortraits([])
+      setRevealedTheme(offer.theme)
     }
   }
 
   function closeReveal() {
     setOpenedCards([])
     setFlippedCards([])
-    setIsMysteryGiftOpen(false)
-    setIsMysteryThemeOpen(false)
+    setRevealedPortraits([])
+    setRevealedTheme(undefined)
   }
 
   function onClickOpen() {
     if (isMysteryGiftOpen && !isMysteryGiftFlipped) {
       setIsMysteryGiftFlipped(true)
+    } else if (faceDownPlainCardIndexes.length > 0) {
+      flipFaceDownPlainCards()
     } else {
       openBooster()
     }
@@ -151,20 +183,20 @@ export default function SeasonShop(props: { season: SeasonState }) {
 
   return (
     <div className="season-shop">
-      {isMysteryThemeOpen ? (
+      {revealedTheme !== undefined ? (
         <div className="season-booster-stage">
           <div className="season-theme-reveal">
             <img
-              src={`assets/theme/${season.mysteryTheme}/custombg.jpg`}
+              src={`assets/theme/${revealedTheme}/custombg.jpg`}
               alt=""
             />
             <SeasonSparkles delayMs={SPARKLE_AFTER_FLIP_MS} />
           </div>
           <div className="season-theme-reveal-footer">
-            <span>{t(`theme.${season.mysteryTheme}`)}</span>
+            <span>{t(`theme.${revealedTheme}`)}</span>
             <button
               className="season-shop-open"
-              onClick={() => savePreferences({ theme: season.mysteryTheme })}
+              onClick={() => savePreferences({ theme: revealedTheme })}
             >
               Apply
             </button>
@@ -174,8 +206,8 @@ export default function SeasonShop(props: { season: SeasonState }) {
         <div className="season-booster-stage">
           <div className="season-mystery-reveal">
             <SeasonCard
-              pokemon={season.mysteryGiftPortraits[0].pokemon}
-              portraitSrc={season.mysteryGiftPortraits[0].src}
+              pokemon={revealedPortraits[0].pokemon}
+              portraitSrc={revealedPortraits[0].src}
               isFaceUp={isMysteryGiftFlipped}
               synergyIconSize="20px"
               onClick={() => setIsMysteryGiftFlipped(true)}
@@ -190,12 +222,12 @@ export default function SeasonShop(props: { season: SeasonState }) {
               <ul
                 className="season-booster-shiny-emotes"
                 style={{
-                  gridTemplateColumns: `repeat(${
-                    season.mysteryGiftPortraits.length
-                  }, auto)`
+                  gridTemplateColumns: `repeat(${getBalancedColumnCount(
+                    revealedPortraits.length
+                  )}, auto)`
                 }}
               >
-                {season.mysteryGiftPortraits.map((portrait, i) => (
+                {revealedPortraits.map((portrait, i) => (
                   <li
                     key={portrait.id}
                     style={{
@@ -230,6 +262,7 @@ export default function SeasonShop(props: { season: SeasonState }) {
                 sheenDelayMs={SHINY_LANDING_MS + SHINY_SHEEN_AFTER_LANDING_MS}
                 emotion={card.emotion}
                 isFaceUp={flippedCards[i]}
+                flipDelayMs={cardFlipDelays[i]}
                 synergyIconSize="20px"
                 style={{ animationDelay: `${i * DEAL_STAGGER_MS}ms` }}
                 onClick={() =>
@@ -326,6 +359,7 @@ export default function SeasonShop(props: { season: SeasonState }) {
             return (
               <li key={offer.id}>
                 <button
+                  data-no-hover-sound
                   className={cc("season-shop-offer", {
                     owned: isOwned,
                     confirming: confirmingOfferId === offer.id
@@ -386,11 +420,12 @@ export default function SeasonShop(props: { season: SeasonState }) {
         </span>
         <button
           className="season-shop-open"
-          // every card is turned by hand: the next booster waits for the last
+          // turns the plain cards over, then opens the next booster once a
+          // shiny or holo left face down has been turned by hand
           disabled={
             isWaitingForServer ||
-            !areAllCardsFlipped ||
-            season.boosterBalance === 0
+            (faceDownPlainCardIndexes.length === 0 &&
+              (!areAllCardsFlipped || season.boosterBalance === 0))
           }
           onClick={onClickOpen}
         >

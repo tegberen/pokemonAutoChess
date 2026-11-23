@@ -470,6 +470,7 @@ Smeargle Scribbles do not change your Elo.
 
 - Calendar news card art by tintinteal.
 - Sunny Shores theme and season art by cuzilla00 (Kura).
+- Sunglasses Eeveelution portraits by Cuadrupl, Washed Spinda portraits by BobTheBobCatt and Gust, from NotSpriteCollab.
 - Entei, Raikou, Suicune and Melmetal card backgrounds are cropped from official Pokémon TCG illustrations. Entei by Shigenori Negishi, Suicune by Atsushi Furusawa.
 
 ## Patch Log
@@ -514,6 +515,10 @@ Every balance change on this server, newest first.
 
 **Themes**
 - Sunny Shores {{new}} | December theme by cuzilla00 (Kura)
+
+**Collection**
+- Mystery Gift {{new}} | two this season, 5 Shiny Tickets each
+- Mystery Theme | not sold this season
 
 ### 16 November 2026
 

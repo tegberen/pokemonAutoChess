@@ -443,6 +443,8 @@ export default function SeasonCard(props: {
         } as CSSProperties
       }
       disabled={props.disabled}
+      data-no-hover-sound
+      data-no-click-sound
       onClick={(event) => {
         if (consumeHeldPress(event.currentTarget)) return
         props.onClick?.()

@@ -9,6 +9,7 @@ import {
 } from "../../../../config"
 import { getAttackTimings } from "../../../../core/attacking-state"
 import { getMoveSpeed } from "../../../../core/move-speed"
+import { TIDE_WAVE_TREASURE_GOLD } from "../../../../core/tide-wave-properties"
 import type Simulation from "../../../../core/simulation"
 import type Count from "../../../../models/colyseus-models/count"
 import type Player from "../../../../models/colyseus-models/player"
@@ -1336,6 +1337,40 @@ export default class BattleManager {
         }
       })
     }
+  }
+
+  displayTideWaveTreasure(x: number, y: number, item: Item) {
+    const [treasureX, treasureY] = transformEntityCoordinates(x, y, this.flip)
+    const shine = this.scene.add.sprite(treasureX, treasureY, "shine")
+    shine.setScale(2).setDepth(DEPTH.ITEM_FOUND)
+    shine.play("shine")
+    const itemSprite = this.scene.add.sprite(
+      treasureX,
+      treasureY,
+      "item",
+      item + ".png"
+    )
+    itemSprite.setScale(0.75).setDepth(DEPTH.ITEM_FOUND)
+    this.scene.tweens.add({
+      targets: [itemSprite, shine],
+      ease: Phaser.Math.Easing.Quadratic.Out,
+      duration: 1000,
+      y: treasureY - 70,
+      onComplete: () => {
+        this.scene.time.delayedCall(2000, () => {
+          itemSprite.destroy()
+          shine.destroy()
+          const treasureGold = TIDE_WAVE_TREASURE_GOLD[item]
+          if (treasureGold) {
+            this.scene.displayMoneyGain(
+              treasureX,
+              treasureY - 70,
+              treasureGold
+            )
+          }
+        })
+      }
+    })
   }
 
   displayBoardEvent(event: IBoardEvent) {

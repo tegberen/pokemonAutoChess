@@ -312,6 +312,7 @@ function SeasonGuild(props: {
         <div className="season-tabs">
           <button
             className={cc("season-tab", { active: trackTab === "pass" })}
+            data-no-hover-sound
             title="Wigglytuff's Guild"
             onClick={() => setTrackTab("pass")}
           >
@@ -320,6 +321,7 @@ function SeasonGuild(props: {
           </button>
           <button
             className={cc("season-tab", { active: trackTab === "wonder-pick" })}
+            data-no-hover-sound
             title="Chimecho Assembly"
             onClick={() => setTrackTab("wonder-pick")}
           >
@@ -328,6 +330,7 @@ function SeasonGuild(props: {
           </button>
           <button
             className={cc("season-tab", { active: trackTab === "croagunk" })}
+            data-no-hover-sound
             title="Croagunk Swap"
             onClick={() => setTrackTab("croagunk")}
           >
@@ -336,6 +339,7 @@ function SeasonGuild(props: {
           </button>
           <button
             className={cc("season-tab", { active: trackTab === "spinda" })}
+            data-no-hover-sound
             title="Spinda Café"
             onClick={() => setTrackTab("spinda")}
           >
@@ -353,6 +357,7 @@ function SeasonGuild(props: {
           </button>
           <button
             className={cc("season-tab", { active: trackTab === "shop" })}
+            data-no-hover-sound
             title="Kecleon Shop"
             onClick={() => setTrackTab("shop")}
           >
@@ -363,6 +368,7 @@ function SeasonGuild(props: {
             // a shortcut, not a panel: it opens the storage window
             <button
               className="season-tab"
+              data-no-hover-sound
               title="Kangaskhan Storage"
               onClick={props.onOpenStorage}
             >
@@ -374,6 +380,7 @@ function SeasonGuild(props: {
           {isPelipperShown && (
             <button
               className={cc("season-tab", { active: trackTab === "pelipper" })}
+              data-no-hover-sound
               title="Pelipper Post"
               onClick={() => setTrackTab("pelipper")}
             >
@@ -526,6 +533,7 @@ function SeasonGuild(props: {
                 >
                   <button
                     className="season-step-card"
+                    data-no-hover-sound
                     onClick={claimWonderPickGift}
                   >
                     <img
@@ -555,6 +563,7 @@ function SeasonGuild(props: {
                 >
                   <button
                     className="season-step-card"
+                    data-no-hover-sound
                     title={bonusStep.reward.label}
                     onClick={() => setSelectedStepIndex(bonusStepIndex)}
                   >
@@ -875,6 +884,7 @@ function SeasonStepTile(props: {
     >
       <button
         className="season-step-card"
+        data-no-hover-sound
         title={
           status === "claimable"
             ? `Claim ${step.reward.label}`

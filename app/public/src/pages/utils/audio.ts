@@ -58,7 +58,11 @@ export function preloadMusic(
 
 function setupSounds() {
   document.body.addEventListener("mouseover", (e) => {
-    if (e.target instanceof HTMLButtonElement) {
+    // data-no-hover-sound opts out a row of buttons swept by the pointer
+    if (
+      e.target instanceof HTMLButtonElement &&
+      e.target.dataset.noHoverSound == null
+    ) {
       playSound(SOUNDS.BUTTON_HOVER)
     }
   })

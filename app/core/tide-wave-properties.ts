@@ -1,4 +1,5 @@
 import type Player from "../models/colyseus-models/player"
+import { Item } from "../types/enum/Item"
 import { Pkm } from "../types/enum/Pokemon"
 import { Synergy } from "../types/enum/Synergy"
 import {
@@ -21,7 +22,12 @@ export const MURKY_GOLD_STOLEN = 2
 export const MURKY_PAID_WAVE = 2
 export const DELECTABLE_PERMANENT_HP = 2
 export const DELECTABLE_PAID_WAVES = 3
-export const GOLDEN_GOLD = 2
+export const GOLDEN_COMPONENT_CHANCE = 0.1
+export const GOLDEN_NUGGET_CHANCE = 0.3
+export const TIDE_WAVE_TREASURE_GOLD: Partial<Record<Item, number>> = {
+  [Item.COIN]: 1,
+  [Item.NUGGET]: 3
+}
 // the Aquatic Vivillon is the River pattern
 export const PRODIGAL_WAVE_RIDERS = [
   Pkm.SEISMITOAD,
