@@ -488,6 +488,7 @@ Every balance change on this server, newest first.
 - GHOST FATED_INCANTATION | Ritual repeat 25% → 20%\
   GHOST on bench 15% → 10%
 - AQUATIC {{new}} | reworked: Aquatic (8) is now the Tide Guardian, see [AQUATIC in the Wiki](#wiki/types/AQUATIC)
+- AQUATIC | waves every 7 → 8 seconds, so the second wave hits at 16 seconds
 - TIDAL_WAVE | its effects land row by row as the wave passes, instead of all at once
 
 **Items**

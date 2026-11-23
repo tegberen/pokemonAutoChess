@@ -372,6 +372,7 @@ import {
   MURKY_GOLD_STOLEN,
   MURKY_PAID_WAVE,
   PRODIGAL_WAVE_RIDERS,
+  TIDAL_WAVE_INTERVAL_MS,
   TIDE_WAVE_TREASURE_GOLD
 } from "./tide-wave-properties"
 import { schemaValues } from "../utils/schemas"
@@ -711,7 +712,7 @@ export default class Simulation extends Schema implements ISimulation {
           this.bluePartnerEffects.has(e)
       )
     ) {
-      this.tidalWaveTimer = 7000
+      this.tidalWaveTimer = TIDAL_WAVE_INTERVAL_MS
     }
     if (this.weather === Weather.FLOOD) {
       this.floodWaveTimer = 3000
@@ -6501,7 +6502,7 @@ export default class Simulation extends Schema implements ISimulation {
           this.blueEffects.has(EffectEnum.SURGE_SURFER) ||
           this.tidalWaveCounter < 2
         ) {
-          this.tidalWaveTimer = 7000
+          this.tidalWaveTimer = TIDAL_WAVE_INTERVAL_MS
         }
       }
     }
