@@ -34,7 +34,7 @@ import { Passive } from "../../../../types/enum/Passive"
 import { Pkm, PkmByIndex } from "../../../../types/enum/Pokemon"
 import type { Synergy } from "../../../../types/enum/Synergy"
 import type { NonFunctionPropNames } from "../../../../types/HelperTypes"
-import { isOnBench } from "../../../../utils/board"
+import { isOnBenchOutsideTideGuardianSlot } from "../../../../utils/board"
 import { max } from "../../../../utils/number"
 import { OrientationVector } from "../../../../utils/orientation"
 import { pickRandomIn } from "../../../../utils/random"
@@ -1920,7 +1920,9 @@ export default class BattleManager {
     if (trooperName === null) return
 
     const troopersBenchSprites = [...this.scene.board!.pokemons.values()]
-      .filter((p) => p.name === trooperName && isOnBench(p))
+      .filter(
+        (p) => p.name === trooperName && isOnBenchOutsideTideGuardianSlot(p)
+      )
       .slice(0, MaxTroopersPerPkm[trooperChief.name])
 
     if (trooperChiefSprite.troopers) {

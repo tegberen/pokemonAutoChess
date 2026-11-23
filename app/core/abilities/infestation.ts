@@ -1,6 +1,6 @@
 import { AttackType, Team } from "../../types/enum/Game"
 import { Synergy } from "../../types/enum/Synergy"
-import { isOnBench } from "../../utils/board"
+import { isOnBenchOutsideTideGuardianSlot } from "../../utils/board"
 import { distanceM } from "../../utils/distance"
 import { schemaValues } from "../../utils/schemas"
 import type { Board } from "../board"
@@ -26,7 +26,10 @@ export class InfestationStrategy extends AbilityStrategy {
 
     if (pokemon.player && pokemon.count.ult === 1) {
       const bugsOnBench = schemaValues(pokemon.player?.board).filter(
-        (p) => p && p.types.has(Synergy.BUG) && isOnBench(p)
+        (p) =>
+          p &&
+          p.types.has(Synergy.BUG) &&
+          isOnBenchOutsideTideGuardianSlot(p)
       )
       const mostPowerfulBug = getStrongestUnit(bugsOnBench)
       if (mostPowerfulBug) {

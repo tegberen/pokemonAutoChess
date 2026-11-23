@@ -86,8 +86,11 @@ import { Pillars, Pkm, PkmFamily } from "../../types/enum/Pokemon"
 import { SpecialGameRule } from "../../types/enum/SpecialGameRule"
 import { Synergy } from "../../types/enum/Synergy"
 import { isIn } from "../../utils/array"
-import { getFreeSpaceOnBench, isOnBench,
-  getBenchSize
+import {
+  getBenchSize,
+  getFreeSpaceOnBench,
+  isOnBench,
+  isTideGuardianSlot
 } from "../../utils/board"
 import { distanceC } from "../../utils/distance"
 import { max, min } from "../../utils/number"
@@ -1711,6 +1714,8 @@ export const groundDigEffect = new OnStageStartEffect(({ player, room }) => {
     const holesClaimedThisStage = new Set<number>()
     const holesDugThisStage = new Map<number, number>()
     player.board.forEach((pokemon, pokemonId) => {
+      // the chair has no ground hole: its index would run past the bench's
+      if (isTideGuardianSlot(pokemon.positionX, pokemon.positionY)) return
       const diggingOnBench = isOnBench(pokemon)
       if (
         ((hasGroundSynergy && pokemon.types.has(Synergy.GROUND)) ||

@@ -253,7 +253,7 @@ import {
   TOXIC_RESONANCE_HARMONIC_BEAT,
   TOXIC_RESONANCE_HARMONIC_ALLY_PP,
   isGrudgeSubstitute,
-  TIDAL_GUARDIAN_WHIRLPOOL_TARGETS,
+  ABYSSAL_LEGEND_WHIRLPOOL_TARGETS,
   FOGBOUND_LAKE_FIREFLIES,
   OVERLOAD_CAST_INTERVAL,
   VICTORIOUS_CAST_DELAY,
@@ -345,6 +345,7 @@ import {
   getLastAvailablePositionInBench,
   isAbyssalLegendLugia,
   isOnBench,
+  isOnBenchOutsideTideGuardianSlot,
   isTideGuardianSlot,
   isTideGuardianSlotUnlocked,
   getBenchSize
@@ -668,7 +669,7 @@ export default class Simulation extends Schema implements ISimulation {
             teamEffects,
             opponentEffects
           })
-          if (isOnBench(pokemon)) {
+          if (isOnBenchOutsideTideGuardianSlot(pokemon)) {
             // OnBenchedDuringFightEffect should be applied here
             // the blessing unlocks the bag on its own, so a MUSCLE_BAND holder
             // can train without the team ever reaching FIGHTING 8
@@ -787,8 +788,7 @@ export default class Simulation extends Schema implements ISimulation {
       schemaValues(player.board)
         .filter(
           (pokemon) =>
-            isOnBench(pokemon) &&
-            !isTideGuardianSlot(pokemon.positionX, pokemon.positionY) &&
+            isOnBenchOutsideTideGuardianSlot(pokemon) &&
             pokemon.types.has(Synergy.PRODIGY) &&
             !pokemon.supportiveSoul &&
             !isGrudgeSubstitute(pokemon)
@@ -1169,8 +1169,7 @@ export default class Simulation extends Schema implements ISimulation {
   getReveilleBenchUnits(player: Player): Pokemon[] {
     return schemaValues(player.board).filter(
       (pokemon) =>
-        isOnBench(pokemon) &&
-        !isTideGuardianSlot(pokemon.positionX, pokemon.positionY) &&
+        isOnBenchOutsideTideGuardianSlot(pokemon) &&
         pokemon.positionX >=
           getBenchSize(player.blessings) - REVEILLE_BENCH_SLOTS &&
         !pokemon.supportiveSoul &&
@@ -4568,7 +4567,9 @@ export default class Simulation extends Schema implements ISimulation {
     if (valorChampion) {
       const wildStarsOnBench = schemaValues(player.board)
         .filter(
-          (pokemon) => isOnBench(pokemon) && pokemon.types.has(Synergy.WILD)
+          (pokemon) =>
+            isOnBenchOutsideTideGuardianSlot(pokemon) &&
+            pokemon.types.has(Synergy.WILD)
         )
         .reduce((total, pokemon) => total + pokemon.stars, 0)
       if (wildStarsOnBench > 0) {
@@ -6707,8 +6708,7 @@ export default class Simulation extends Schema implements ISimulation {
     const rider = schemaValues(player.board)
       .filter(
         (pokemon) =>
-          isOnBench(pokemon) &&
-          !isTideGuardianSlot(pokemon.positionX, pokemon.positionY) &&
+          isOnBenchOutsideTideGuardianSlot(pokemon) &&
           pokemon.name !== Pkm.EGG &&
           pokemon.action !== PokemonActionState.EXPLORING &&
           pokemon.action !== PokemonActionState.DIGGING &&
@@ -7069,7 +7069,10 @@ export default class Simulation extends Schema implements ISimulation {
       entity.ridesSurfboard = true
       this.spareFromCurrentTideWave(team, entity)
       // the Abyssal Legend Lugia casts Whirlpool on every later wave
-      entity.isTidalGuardian = isAbyssalLegendLugia(guardian, player.blessings)
+      entity.castsAbyssalLegendWhirlpool = isAbyssalLegendLugia(
+        guardian,
+        player.blessings
+      )
       if (guardian.passive === Passive.SURSKIT) {
         const cloneCoord = this.getFirstFreeCell(team)
         if (cloneCoord) {
@@ -7490,12 +7493,12 @@ export default class Simulation extends Schema implements ISimulation {
     nextCaster.pp = ppBeforeEmpowerment
   }
 
-  /* Lugia rides each wave after the one that brought it in, striking 3 different
-     enemies rather than Whirlpool's usual single unit at the head of a line */
-  castTidalGuardianWhirlpools(team: Team) {
+  // Lugia rides each wave after the one that brought it in, striking several
+  // enemies rather than Whirlpool's usual single unit at the head of a line
+  castAbyssalLegendWhirlpools(team: Team) {
     const teamEntities = team === Team.RED_TEAM ? this.redTeam : this.blueTeam
     const lugia = schemaValues(teamEntities).find(
-      (entity) => entity.isTidalGuardian && entity.hp > 0
+      (entity) => entity.castsAbyssalLegendWhirlpool && entity.hp > 0
     )
     if (!lugia) return
     const enemies = schemaValues(
@@ -7504,7 +7507,7 @@ export default class Simulation extends Schema implements ISimulation {
     if (enemies.length === 0) return
     const targets = shuffleArray([...enemies]).slice(
       0,
-      TIDAL_GUARDIAN_WHIRLPOOL_TARGETS
+      ABYSSAL_LEGEND_WHIRLPOOL_TARGETS
     )
     targets.forEach((enemy) => {
       lugia.broadcastAbility({
@@ -7669,7 +7672,7 @@ export default class Simulation extends Schema implements ISimulation {
           : this.bluePlayer
         )?.blessings?.includes(Blessing.TIDAL_GUARDIAN)
       ) {
-        this.castTidalGuardianWhirlpools(team)
+        this.castAbyssalLegendWhirlpools(team)
       }
     }
   }

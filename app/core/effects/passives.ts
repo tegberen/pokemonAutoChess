@@ -34,7 +34,10 @@ import { Weather } from "../../types/enum/Weather"
 import { isUnderZenith } from "../../utils/weather"
 import { isIn, removeInArray } from "../../utils/array"
 import { getAvatarString } from "../../utils/avatar"
-import { isOnBench } from "../../utils/board"
+import {
+  isOnBench,
+  isOnBenchOutsideTideGuardianSlot
+} from "../../utils/board"
 import { distanceC } from "../../utils/distance"
 import { max, min } from "../../utils/number"
 import { chance, pickRandomIn } from "../../utils/random"
@@ -545,7 +548,7 @@ const ToxicSpikesEffect = new OnDamageReceivedEffect(({ pokemon, board }) => {
 
 const FurCoatEffect = new OnStageStartEffect(({ pokemon, player }) => {
   if (!pokemon) return
-  if (isOnBench(pokemon)) {
+  if (isOnBenchOutsideTideGuardianSlot(pokemon)) {
     const { speed: initialSpeed, def: initialDef } = new PokemonClasses[
       pokemon.name
     ](pokemon.name)

@@ -265,6 +265,7 @@ import {
   getFreeSpaceOnBench,
   isFrozenTideGuardian,
   isOnBench,
+  isOnBenchOutsideTideGuardianSlot,
   isPositionEmpty,
   isTideGuardianSlot,
   isTideGuardianSlotUnlocked,
@@ -1549,7 +1550,7 @@ export class OnDragDropItemCommand extends Command<
 
     if (
       item === Item.LETTER &&
-      isOnBench(pokemon) &&
+      isOnBenchOutsideTideGuardianSlot(pokemon) &&
       pokemon.types.has(Synergy.FLYING)
     ) {
       if (
@@ -3511,8 +3512,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
           const pokemon = schemaValues(player.board)
             .filter(
               (p) =>
-                isOnBench(p) &&
-                !isTideGuardianSlot(p.positionX, p.positionY) &&
+                isOnBenchOutsideTideGuardianSlot(p) &&
                 p.canBePlaced &&
                 !isPokemonManifestationLocked(player, p.id) &&
                 !isUniqueFieldCapReached(player, p) &&

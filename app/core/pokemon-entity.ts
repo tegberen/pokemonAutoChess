@@ -290,7 +290,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   hexes: Hex[] = []
   plagueHexStatuses = new Set<HexingStatus>()
   ghostAttacksSinceRitual = 0
-  isTidalGuardian: boolean = false
+  castsAbyssalLegendWhirlpool: boolean = false
   overloadVoltSurged: boolean = false
   magnetosphereRangeBonus: number = 0
   icyReflectionStored: number = 0

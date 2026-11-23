@@ -1,6 +1,7 @@
 import { Title } from "../../../types"
 import { Passive } from "../../../types/enum/Passive"
 import { Pkm } from "../../../types/enum/Pokemon"
+import { isOnBenchOutsideTideGuardianSlot } from "../../../utils/board"
 import { schemaValues } from "../../../utils/schemas"
 import { OnSpawnEffect } from "../effect"
 
@@ -12,7 +13,9 @@ export class FalinksFormationEffect extends OnSpawnEffect {
       if (!pkm.player) return
       const troopers = schemaValues(pkm.player.board).filter(
         (p) =>
-          p.name === Pkm.FALINKS_TROOPER && p.positionY === 0 && p.id !== pkm.id
+          p.name === Pkm.FALINKS_TROOPER &&
+          isOnBenchOutsideTideGuardianSlot(p) &&
+          p.id !== pkm.id
       )
       this.stacks = troopers.length
       troopers.forEach(trooper => {

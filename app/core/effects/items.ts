@@ -112,8 +112,11 @@ import {
 } from "../../types/enum/Blessing"
 import { isIn, removeInArray } from "../../utils/array"
 import { grantRegionalTreasuresOnRegionChange } from "../../services/blessings"
-import { getFreeSpaceOnBench, isOnBench,
-  getBenchSize
+import {
+  getBenchSize,
+  getFreeSpaceOnBench,
+  isOnBench,
+  isOnBenchOutsideTideGuardianSlot
 } from "../../utils/board"
 import {
   canEatMoreDishes,
@@ -763,7 +766,8 @@ const chefCookEffect = new OnStageStartEffect(({ pokemon, player, room }) => {
               (p) =>
                 canEatMoreDishes(p, player.blessings) &&
                 !p.dishes.has(dish) &&
-                isOnBench(chef) === isOnBench(p) &&
+                isOnBenchOutsideTideGuardianSlot(chef) ===
+                  isOnBenchOutsideTideGuardianSlot(p) &&
                 distanceC(
                   chef.positionX,
                   chef.positionY,

@@ -83,6 +83,7 @@ import type { NonFunctionPropNames } from "../../../../types/HelperTypes"
 import {
   getBenchSize,
   isOnBench,
+  isOnBenchOutsideTideGuardianSlot,
   isTideGuardianSlot,
   isTideGuardianSlotUnlocked
 } from "../../../../utils/board"
@@ -130,9 +131,9 @@ import PokemonSprite, { getAwakeningSegments } from "./pokemon"
 import PokemonAvatar from "./pokemon-avatar"
 import PokemonSpecial from "./pokemon-special"
 import { Portal } from "./portal"
-import TidalBellDetail, {
+import TideGuardianSignPopup, {
   type TideGuardianCandidate
-} from "./tidal-bell-detail"
+} from "./tide-guardian-sign-popup"
 import {
   addTideGuardianSpot,
   TIDE_GUARDIAN_INFO_TEXTURE
@@ -167,9 +168,9 @@ export type VictoryScene = {
    bar, and of the shop along the bottom. */
 const GUIDE_MESSAGE_MAX_WIDTH = 520
 const SCRIBBLE_BLOCKED_TINT = 0xff4444
-const TIDAL_BELL_DETAIL_GAP = 12
-const TIDAL_BELL_DETAIL_LIFT_TILES = 3
-const TIDAL_BELL_DETAIL_MIN_TOP = 160
+const TIDE_GUARDIAN_SIGN_POPUP_GAP = 12
+const TIDE_GUARDIAN_SIGN_POPUP_LIFT_TILES = 3
+const TIDE_GUARDIAN_SIGN_POPUP_MIN_TOP = 160
 const REDUCED_MOTION =
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
@@ -234,7 +235,7 @@ export default class BoardManager {
   isTrainingBagSwinging = false
   trainingBagShown: { playerId: string; stat: Stat } | null = null
   tideGuardianSpot: Phaser.GameObjects.Image[] = []
-  tidalBellDetail: TidalBellDetail | null = null
+  tideGuardianSignPopup: TideGuardianSignPopup | null = null
   tideGuardianStateShown: { playerId: string; state: string } | null = null
   lockedTideGuardian: {
     sprite: PokemonSprite
@@ -1385,8 +1386,8 @@ export default class BoardManager {
   hideTideGuardianSpot() {
     this.tideGuardianSpot.forEach((piece) => piece.destroy())
     this.tideGuardianSpot = []
-    this.tidalBellDetail?.destroy()
-    this.tidalBellDetail = null
+    this.tideGuardianSignPopup?.destroy()
+    this.tideGuardianSignPopup = null
   }
 
   getTideGuardian() {
@@ -1435,7 +1436,7 @@ export default class BoardManager {
   }
 
   renderTideGuardianSpot() {
-    const wasDetailOpen = this.tidalBellDetail?.visible === true
+    const wasPopupOpen = this.tideGuardianSignPopup?.visible === true
     this.hideTideGuardianSpot()
     this.applyTideGuardianLock()
     const isUnlocked = isTideGuardianSlotUnlocked(this.player.synergies)
@@ -1456,24 +1457,24 @@ export default class BoardManager {
       !isUnlocked,
       getRegionTint(this.scene.mapName, preference("colorblindMode"))
     )
-    const tidalBell = this.tideGuardianSpot.find(
+    const sign = this.tideGuardianSpot.find(
       (piece) => piece.texture.key === TIDE_GUARDIAN_INFO_TEXTURE
     )
     // below Aquatic (8) the whole island is inert
-    if (!tidalBell || !isUnlocked) return
-    this.setupTidalBell(tidalBell)
-    const hasWaveChanged =
+    if (!sign || !isUnlocked) return
+    this.setupTideGuardianSign(sign)
+    const hasGuardianChanged =
       previousState !== null && previousState !== shownState
-    if (hasWaveChanged) this.swingTidalBell(tidalBell)
+    if (hasGuardianChanged) this.swingTideGuardianSign(sign)
     // it opens on its own for a new guardian, never for an emptied chair
-    if ((hasWaveChanged && guardian) || wasDetailOpen) {
-      this.openTidalBellDetail(guardian)
+    if ((hasGuardianChanged && guardian) || wasPopupOpen) {
+      this.openTideGuardianSignPopup(guardian)
     }
   }
 
-  setupTidalBell(tidalBell: Phaser.GameObjects.Image) {
+  setupTideGuardianSign(sign: Phaser.GameObjects.Image) {
     let hoverBrightness: Phaser.Filters.ColorMatrix | undefined
-    tidalBell
+    sign
       .setInteractive({ useHandCursor: true })
       .on(
         "pointerdown",
@@ -1484,38 +1485,38 @@ export default class BoardManager {
           event: Phaser.Types.Input.EventData
         ) => {
           event.stopPropagation()
-          if (this.tidalBellDetail?.visible) {
-            this.closeTidalBellDetail()
+          if (this.tideGuardianSignPopup?.visible) {
+            this.closeTideGuardianSignPopup()
           } else {
-            this.swingTidalBell(tidalBell)
-            this.openTidalBellDetail(this.getTideGuardian())
+            this.swingTideGuardianSign(sign)
+            this.openTideGuardianSignPopup(this.getTideGuardian())
           }
         }
       )
       .on("pointerover", () => {
         if (this.scene.game.renderer.type === Phaser.WEBGL) {
-          hoverBrightness = tidalBell
+          hoverBrightness = sign
             .enableFilters()
             .filters?.internal.addColorMatrix()
           hoverBrightness?.colorMatrix.brightness(1.25, true)
         }
         if (preference("showDetailsOnHover")) {
-          this.openTidalBellDetail(this.getTideGuardian())
+          this.openTideGuardianSignPopup(this.getTideGuardian())
         }
       })
       .on("pointerout", () => {
-        if (hoverBrightness) tidalBell.filters?.internal.remove(hoverBrightness)
+        if (hoverBrightness) sign.filters?.internal.remove(hoverBrightness)
         hoverBrightness = undefined
-        if (preference("showDetailsOnHover")) this.closeTidalBellDetail()
+        if (preference("showDetailsOnHover")) this.closeTideGuardianSignPopup()
       })
   }
 
-  swingTidalBell(tidalBell: Phaser.GameObjects.Image) {
+  swingTideGuardianSign(sign: Phaser.GameObjects.Image) {
     if (REDUCED_MOTION) return
-    this.scene.tweens.killTweensOf(tidalBell)
-    tidalBell.setAngle(0)
+    this.scene.tweens.killTweensOf(sign)
+    sign.setAngle(0)
     this.scene.tweens.chain({
-      targets: tidalBell,
+      targets: sign,
       tweens: [10, -8, 5, -2, 0].map((angle, swing) => ({
         angle,
         duration: 140 + swing * 20,
@@ -1524,35 +1525,35 @@ export default class BoardManager {
     })
   }
 
-  openTidalBellDetail(guardian: TideGuardianCandidate | undefined) {
+  openTideGuardianSignPopup(guardian: TideGuardianCandidate | undefined) {
     const isSpotShown = this.tideGuardianSpot.some(
       (piece) => piece.texture.key === TIDE_GUARDIAN_INFO_TEXTURE
     )
     if (!isSpotShown) return
-    if (!this.tidalBellDetail) {
-      this.tidalBellDetail = new TidalBellDetail(this.scene, 0, 0)
-      this.tidalBellDetail.setDepth(DEPTH.TOOLTIP).setOrigin(1, 0)
-      this.scene.add.existing(this.tidalBellDetail)
+    if (!this.tideGuardianSignPopup) {
+      this.tideGuardianSignPopup = new TideGuardianSignPopup(this.scene, 0, 0)
+      this.tideGuardianSignPopup.setDepth(DEPTH.TOOLTIP).setOrigin(1, 0)
+      this.scene.add.existing(this.tideGuardianSignPopup)
     }
-    this.tidalBellDetail.renderContent(guardian)
+    this.tideGuardianSignPopup.renderContent(guardian)
     // opens left of the island and above it, so it covers neither the island
     // nor the bench; a tall one (Goodra counts every synergy) rises until its
     // bottom clears the bench, but never above the stage bar
     const [islandTileX, islandTileY] = TIDE_GUARDIAN_ISLAND_RECT
+    const popupRight =
+      islandTileX * MAP_TILE_SIZE - TIDE_GUARDIAN_SIGN_POPUP_GAP
     const preferredTop =
-      (islandTileY - TIDAL_BELL_DETAIL_LIFT_TILES) * MAP_TILE_SIZE
+      (islandTileY - TIDE_GUARDIAN_SIGN_POPUP_LIFT_TILES) * MAP_TILE_SIZE
     const lowestBottom = BOARD_Y_START - CELL_HEIGHT
     const top = Math.max(
-      TIDAL_BELL_DETAIL_MIN_TOP,
-      Math.min(preferredTop, lowestBottom - this.tidalBellDetail.height)
+      TIDE_GUARDIAN_SIGN_POPUP_MIN_TOP,
+      Math.min(preferredTop, lowestBottom - this.tideGuardianSignPopup.height)
     )
-    this.tidalBellDetail
-      .setPosition(islandTileX * MAP_TILE_SIZE - TIDAL_BELL_DETAIL_GAP, top)
-      .setVisible(true)
+    this.tideGuardianSignPopup.setPosition(popupRight, top).setVisible(true)
   }
 
-  closeTidalBellDetail() {
-    this.tidalBellDetail?.setVisible(false)
+  closeTideGuardianSignPopup() {
+    this.tideGuardianSignPopup?.setVisible(false)
   }
 
   popTrainingBagStat(stat: Stat) {
@@ -2561,17 +2562,14 @@ export default class BoardManager {
         pokemon.closeDetail()
       }
     })
-    this.closeTidalBellDetail()
+    this.closeTideGuardianSignPopup()
   }
 
   getBenchOccupancy(): number {
     let benchSize = 0
 
     this.pokemons.forEach((pokemon) => {
-      if (
-        isOnBench(pokemon) &&
-        !isTideGuardianSlot(pokemon.positionX, pokemon.positionY)
-      ) {
+      if (isOnBenchOutsideTideGuardianSlot(pokemon)) {
         benchSize++
       }
     })

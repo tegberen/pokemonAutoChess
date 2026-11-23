@@ -197,6 +197,7 @@ import {
   getFreeSpaceOnBench,
   getLastAvailablePositionInBench,
   isOnBench,
+  isOnBenchOutsideTideGuardianSlot,
   getBenchSize
 } from "../utils/board"
 import { healPlayerLife, sacrificePlayerLife } from "../utils/player-life"
@@ -1143,7 +1144,12 @@ export function weaveMotherYarn(player: Player, room: GameRoom) {
 export function sendTeddiursasExploring(player: Player, stageLevel: number) {
   if (player.blessings?.includes(Blessing.HONEY_EXPLORATION) !== true) return
   schemaValues(player.board).forEach((pokemon) => {
-    if (!isOnBench(pokemon) || PkmFamily[pokemon.name] !== Pkm.TEDDIURSA) return
+    if (
+      !isOnBenchOutsideTideGuardianSlot(pokemon) ||
+      PkmFamily[pokemon.name] !== Pkm.TEDDIURSA
+    ) {
+      return
+    }
     if (
       pokemon.action === PokemonActionState.EXPLORING ||
       pokemon.action === PokemonActionState.DIGGING

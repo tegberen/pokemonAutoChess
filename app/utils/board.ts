@@ -88,6 +88,17 @@ export function isOnBench(pokemon: IPokemon | PokemonSprite) {
   return pokemon.positionY === 0
 }
 
+// the Tide Guardian chair is bench x 9 for placement, but its unit surfs
+// into the fight, so it never counts for an effect on benched units
+export function isOnBenchOutsideTideGuardianSlot(
+  pokemon: Pick<IPokemon, "positionX" | "positionY">
+) {
+  return (
+    pokemon.positionY === 0 &&
+    !isTideGuardianSlot(pokemon.positionX, pokemon.positionY)
+  )
+}
+
 // a board unit leaving for the seat can drop Aquatic below 8 and freeze
 // itself there, so only bench units take the seat
 export function wouldSeatBoardUnitAsTideGuardian(

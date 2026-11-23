@@ -12,11 +12,11 @@ import {
   WAVE_PREFIX_COLORS
 } from "../../pages/component/synergy/tide-wave-name"
 import { cc } from "../../pages/utils/jsx"
-import "./tidal-bell-detail.css"
+import "./tide-guardian-sign-popup.css"
 
 export type { TideGuardianCandidate }
 
-export function TidalBellDetailContent({
+export function TideGuardianSignPopupContent({
   guardian
 }: {
   guardian: TideGuardianCandidate | undefined
@@ -24,15 +24,15 @@ export function TidalBellDetailContent({
   const { t } = useTranslation()
   const countedSynergies = getTideGuardianCountedSynergies(guardian)
   return (
-    <div className="tidal-bell-detail">
-      <header className="tidal-bell-detail-heading">
+    <div className="tide-guardian-sign-popup">
+      <header className="tide-guardian-sign-popup-heading">
         <h3>
           <TideWaveName guardian={guardian} />
         </h3>
       </header>
-      <ul className="my-box tidal-bell-detail-effects">
+      <ul className="my-box tide-guardian-sign-popup-effects">
         {!guardian && (
-          <li className="tidal-bell-detail-hint">
+          <li className="tide-guardian-sign-popup-hint">
             <p>{t("tide_guardian.no_guardian")}</p>
           </li>
         )}
@@ -42,8 +42,8 @@ export function TidalBellDetailContent({
             <div>
               <span
                 className={cc(
-                  "tidal-bell-detail-prefix",
-                  "tidal-bell-detail-colored-word"
+                  "tide-guardian-sign-popup-prefix",
+                  "tide-guardian-sign-popup-colored-word"
                 )}
                 style={{ color: WAVE_PREFIX_COLORS[synergy] }}
               >
@@ -60,7 +60,7 @@ export function TidalBellDetailContent({
   )
 }
 
-export default class TidalBellDetail extends GameObjects.DOMElement {
+export default class TideGuardianSignPopup extends GameObjects.DOMElement {
   dom: HTMLDivElement
   root: ReactDOM.Root
   constructor(scene: Phaser.Scene, x: number, y: number) {
@@ -68,7 +68,7 @@ export default class TidalBellDetail extends GameObjects.DOMElement {
     this.dom = document.createElement("div")
     // draggable-window picks up each theme's see-through window tint
     this.dom.className =
-      "my-container draggable-window tidal-bell-detail-tooltip"
+      "my-container draggable-window tide-guardian-sign-popup-tooltip"
     this.setElement(this.dom)
     this.root = ReactDOM.createRoot(this.dom)
   }
@@ -79,7 +79,7 @@ export default class TidalBellDetail extends GameObjects.DOMElement {
     // closed popup is display none until Phaser's next render
     this.dom.style.display = "block"
     flushSync(() =>
-      this.root.render(<TidalBellDetailContent guardian={guardian} />)
+      this.root.render(<TideGuardianSignPopupContent guardian={guardian} />)
     )
     this.updateSize()
   }
