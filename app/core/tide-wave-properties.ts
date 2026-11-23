@@ -9,15 +9,14 @@ import {
 } from "../utils/board"
 import type { PokemonEntity } from "./pokemon-entity"
 
-export const CRASHING_DAMAGE_BONUS = 0.5
+export const CRASHING_DAMAGE_BONUS = 0.3
 export const GOLDEN_DAMAGE_MALUS = 0.5
 export const TROPICAL_HEAL_BONUS = 0.3
 export const SERPENTINE_THREE_STAR_BONUS = 0.3
 export const VERDANT_OVERHEAL_TO_MAX_HP = 0.5
 export const ANCIENT_LOW_HP_THRESHOLD = 0.25
 export const ANCIENT_LOW_HP_BONUS = 0.25
-export const TIDAL_RUNE_PROTECT_DURATION = 1000
-export const MURKY_GOLD_STOLEN = 2
+export const MURKY_GOLD_STOLEN = 1
 // only the second wave pays, so a fight won before it steals nothing
 export const MURKY_PAID_WAVE = 2
 export const DELECTABLE_PERMANENT_HP = 2
@@ -111,13 +110,13 @@ export function applyTideWaveToAlly(
         ally.addAbilityPower(20, ally, 0, false)
         break
       case Synergy.STEEL:
-        ally.addAttack(3, ally, 0, false)
+        ally.addAttack(4, ally, 0, false)
         break
       case Synergy.LIGHT:
         ally.addPP(10, ally, 0, false)
         break
       case Synergy.ARTIFICIAL:
-        ally.addShield(15, ally, 0, false)
+        ally.addShield(20, ally, 0, false)
         break
       case Synergy.FOSSIL:
         if (hpRatioBeforeWave < ANCIENT_LOW_HP_THRESHOLD) {
@@ -165,13 +164,13 @@ export function applyTideWaveToEnemy(
         status.triggerWound(3000, enemy, undefined)
         break
       case Synergy.SOUND:
-        status.triggerSleep(2000, enemy)
+        status.triggerSleep(1000, enemy)
         break
       case Synergy.ELECTRIC:
         status.triggerParalysis(3000, enemy, null)
         break
       case Synergy.ICE:
-        status.triggerFreeze(2000, enemy, undefined)
+        status.triggerFreeze(1000, enemy, undefined)
         break
       case Synergy.AMORPHOUS:
         enemy.addSpeed(-10, enemy, 0, false)

@@ -76,6 +76,11 @@ const REDUCED_MOTION =
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
 const REINFORCEMENT_EMERGE_DELAY = 250
 
+// Surfing Pikachu's sprite already stands on a surfboard
+function hasOwnSurfboard(pokemon: IPokemonEntity) {
+  return pokemon.name === Pkm.PIKACHU_SURFER
+}
+
 export default class BattleManager {
   group: GameObjects.Group
   scene: GameScene
@@ -191,8 +196,9 @@ export default class BattleManager {
         this.addTroopers(pokemon, pokemonUI, simulationId)
       }
       if (pokemon.ridesSurfboard) {
-        if (isRebuildingFight) new Surfboard(this.scene, pokemonUI)
-        else this.surfIntoBattle(pokemonUI, pokemon)
+        if (isRebuildingFight) {
+          if (!hasOwnSurfboard(pokemon)) new Surfboard(this.scene, pokemonUI)
+        } else this.surfIntoBattle(pokemonUI, pokemon)
       } else if (pokemon.action === PokemonActionState.BLOSSOM) {
         pokemonUI.blossomAnimation()
       } else if (pokemon.action === PokemonActionState.NEST) {
@@ -350,7 +356,9 @@ export default class BattleManager {
   // matching spot above the board, and lands on its surfboard
   surfIntoBattle(pokemonUI: PokemonSprite, pokemon: IPokemonEntity) {
     const rideSurfboard = () => {
-      if (pokemonUI.active) new Surfboard(this.scene, pokemonUI)
+      if (pokemonUI.active && !hasOwnSurfboard(pokemon)) {
+        new Surfboard(this.scene, pokemonUI)
+      }
     }
     if (REDUCED_MOTION) {
       rideSurfboard()

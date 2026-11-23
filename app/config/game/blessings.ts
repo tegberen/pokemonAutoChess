@@ -1160,13 +1160,6 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     grantsPokemonImmediately: true,
     synergy: Synergy.FOSSIL
   },
-  [Blessing.POLLUTED_SEA]: {
-    tier: BlessingTier.SILVER,
-    availableAtStages: BLESSING_SELECTION_STAGES,
-    icon: "polluted_sea",
-    grantsPokemonImmediately: false,
-    synergy: Synergy.AQUATIC
-  },
   [Blessing.TIDAL_SURGE]: {
     tier: BlessingTier.GOLD,
     availableAtStages: BLESSING_SELECTION_STAGES,

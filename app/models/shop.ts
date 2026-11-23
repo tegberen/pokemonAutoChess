@@ -203,6 +203,9 @@ export function getSellPrice(
     price = hasRareCandy ? SellPrices.WISHIWASHI : SellPrices.WISHIWASHI_SCHOOL
   } else if (Unowns.includes(name)) {
     price = SellPrices.UNOWN
+  } else if (name === Pkm.PIKACHU_SURFER) {
+    // the Pikachu it was: Special units have no sell price of their own
+    price = RarityCost[Rarity.COMMON] * 2
   } else if (pokemon.rarity === Rarity.HATCH) {
     price = SellPrices.HATCH[stars - 1] ?? SellPrices.HATCH.at(-1)
   } else if (pokemon.rarity === Rarity.UNIQUE) {

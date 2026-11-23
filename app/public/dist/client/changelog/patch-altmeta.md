@@ -503,11 +503,13 @@ Every balance change on this server, newest first.
 - Goodra, Hisuian Goodra | new passive: as a Tide Guardian, all of its synergies add to the Tidal Wave
 - Surskit, Masquerain | new passive: a clone surfs in with it as a Tide Guardian
 - Lugia | Flood also works from the Tide Guardian chair
+- Pikachu | turns into Surfing Pikachu while seated as Tide Guardian
 
 **Abilities**
 - Double Shock | 50/100/200/400 → 50/100/200/400% of SPEED
 
 **Wishes**
+- Polluted Sea | removed: a POISON Tide Guardian's wave does the same
 - Tidal Guardian → Abyssal Legend | renamed. The first time you reach AQUATIC (8), Lugia joins as your Tide Guardian (or on the bench if you already have one). Played as guardian, it casts Whirlpool on every wave after the first
 
 **Titles**

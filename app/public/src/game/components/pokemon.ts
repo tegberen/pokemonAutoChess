@@ -4,9 +4,11 @@ import type MoveTo from "phaser4-rex-plugins/plugins/moveto"
 import type MoveToPlugin from "phaser4-rex-plugins/plugins/moveto-plugin"
 import pkg from "../../../../../package.json"
 import {
+  CELL_HEIGHT,
   CELL_VISUAL_HEIGHT,
   CELL_VISUAL_WIDTH,
   FIGHTING_BLOCKS_PER_THROW,
+  TIDE_GUARDIAN_SLOT_X,
   getRegionTint,
   ItemStats
 } from "../../../../config"
@@ -840,6 +842,10 @@ export default class PokemonSprite extends DraggableObject {
   displayAnimation(anim: string, args: Partial<AbilityAnimationArgs> = {}) {
     const scene = this.scene as GameScene | undefined
     if (!scene?.textures) return null
+    const isOnTideGuardianChair =
+      !this.inBattle &&
+      this.positionY === 0 &&
+      this.positionX === TIDE_GUARDIAN_SLOT_X
 
     return displayAbility({
       scene,
@@ -856,6 +862,10 @@ export default class PokemonSprite extends DraggableObject {
       targetY: this.targetY ?? -1,
       flip: this.flip,
       ap: this.pokemon.ap,
+      // a bench effect sits half a cell above the unit, as on any bench slot
+      casterWorldPosition: isOnTideGuardianChair
+        ? [this.x, this.y - CELL_HEIGHT / 2]
+        : undefined,
       ...args
     })
   }

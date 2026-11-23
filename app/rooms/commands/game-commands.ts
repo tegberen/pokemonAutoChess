@@ -4555,6 +4555,23 @@ export function onPokemonChangePosition({
     })
   }
 
+  const entersTideGuardianChair =
+    isTideGuardianSlot(newX, newY) && !isTideGuardianSlot(oldX, oldY)
+  const leavesTideGuardianChair =
+    isTideGuardianSlot(oldX, oldY) && !isTideGuardianSlot(newX, newY)
+  if (entersTideGuardianChair && pokemon.name === Pkm.PIKACHU) {
+    player.transformPokemon(pokemon, Pkm.PIKACHU_SURFER)
+    return
+  }
+  if (
+    leavesTideGuardianChair &&
+    pokemon.name === Pkm.PIKACHU_SURFER &&
+    !pokemon.items.has(Item.SURFBOARD)
+  ) {
+    player.transformPokemon(pokemon, Pkm.PIKACHU)
+    return
+  }
+
   if (pokemon.name === Pkm.MANTYKE || pokemon.name === Pkm.REMORAID) {
     // can't be done as an OnChangePositionEffect because of circular dependency with evolution manager, so we do it here manually
     for (const pokemon of player.board.values()) {

@@ -7329,11 +7329,9 @@ const staticAnimation: AbilityAnimationMaker<{ x: number; y: number }> =
   }
 
 const onCaster: AbilityAnimationMaker = (options) => (args) => {
-  const [x, y] = transformEntityCoordinates(
-    args.positionX,
-    args.positionY,
-    args.flip
-  )
+  const [x, y] =
+    args.casterWorldPosition ??
+    transformEntityCoordinates(args.positionX, args.positionY, args.flip)
   return staticAnimation({ x, y, ...options })(args)
 }
 

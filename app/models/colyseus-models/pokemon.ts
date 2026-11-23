@@ -70,7 +70,8 @@ import { Synergy } from "../../types/enum/Synergy"
 import { Weather } from "../../types/enum/Weather"
 import { isIn, removeInArray } from "../../utils/array"
 import { getFirstAvailablePositionInBench, isOnBench,
-  getBenchSize
+  getBenchSize,
+  isTideGuardianSlot
 } from "../../utils/board"
 import { distanceC } from "../../utils/distance"
 import { clamp, min } from "../../utils/number"
@@ -5965,7 +5966,11 @@ export class PikachuSurfer extends Pokemon {
   skill = Ability.SURF
   passive = Passive.PIKACHU_SURFER
   onItemRemoved(item: Item, player: Player): void {
-    if (item === Item.SURFBOARD) {
+    // on the Tide Guardian chair it surfs without a board
+    if (
+      item === Item.SURFBOARD &&
+      !isTideGuardianSlot(this.positionX, this.positionY)
+    ) {
       player.transformPokemon(this, Pkm.PIKACHU)
     }
   }

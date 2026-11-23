@@ -83,7 +83,6 @@ import {
   Blessing,
   BLOSSOM_FESTIVAL_CASTS_PER_RANGE_GAIN,
   NOT_THE_BEES_MAX_COMBEES,
-  POLLUTED_SEA_POISON_DURATION,
   STAR_CROSSED_SEAS_ABILITY_POWER,
   STAR_CROSSED_SEAS_MAX_HP,
   FAST_DELIVERY_ATTACK_PER_SEED,
@@ -373,7 +372,6 @@ import {
   MURKY_GOLD_STOLEN,
   MURKY_PAID_WAVE,
   PRODIGAL_WAVE_RIDERS,
-  TIDAL_RUNE_PROTECT_DURATION,
   TIDE_WAVE_TREASURE_GOLD
 } from "./tide-wave-properties"
 import { schemaValues } from "../utils/schemas"
@@ -7598,7 +7596,6 @@ export default class Simulation extends Schema implements ISimulation {
           AttackType.TRUE,
           takenDamage
         )
-        this.applyPollutedSeaPoison(pkm)
       }
 
       const nbPearlStones = pkm.player
@@ -7622,19 +7619,6 @@ export default class Simulation extends Schema implements ISimulation {
         pkm.moveTo(dest.x, dest.y, this.board, true)
       }
     }
-  }
-
-  /* both wave types damage a unit without an attacker, so the blessing owner is
-     whichever player is opposing the unit that just got hit */
-  applyPollutedSeaPoison(pokemonHit: PokemonEntity) {
-    const foePlayer =
-      pokemonHit.team === Team.BLUE_TEAM ? this.redPlayer : this.bluePlayer
-    if (!foePlayer?.blessings?.includes(Blessing.POLLUTED_SEA)) return
-    pokemonHit.status.triggerPoison(
-      POLLUTED_SEA_POISON_DURATION,
-      pokemonHit,
-      undefined
-    )
   }
 
   castTidalSurgeAbility(pokemon: PokemonEntity) {
@@ -7794,14 +7778,7 @@ export default class Simulation extends Schema implements ISimulation {
       sweep.struckIds.add(pokemonHit.id)
       if (pokemonHit.team === team) {
         const hpRatioBeforeWave = pokemonHit.hp / pokemonHit.maxHP
-        if (cleanses) {
-          pokemonHit.status.clearNegativeStatus(pokemonHit)
-          pokemonHit.status.triggerRuneProtect(
-            TIDAL_RUNE_PROTECT_DURATION,
-            pokemonHit,
-            pokemonHit
-          )
-        }
+        if (cleanses) pokemonHit.status.clearNegativeStatus(pokemonHit)
         this.castTidalSurgeAbility(pokemonHit)
         this.applyFrozenOceanToWaveRider(pokemonHit)
         if (pokemonHit.types.has(Synergy.AQUATIC) || healAll) {
@@ -7861,7 +7838,6 @@ export default class Simulation extends Schema implements ISimulation {
           AttackType.TRUE,
           takenDamage
         )
-        this.applyPollutedSeaPoison(pokemonHit)
         applyTideWaveToEnemy(pokemonHit, waveSynergies)
         // pearl stones grant 10 shield per stone when hit
         const nbPearlStones = pokemonHit.player
