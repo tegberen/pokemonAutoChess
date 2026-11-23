@@ -14,6 +14,13 @@
   object-fit: contain;
 }
 
+/* a whole-number scale keeps every source pixel the same size */
+.notification-modal img.notification-pixel-art {
+  width: 282px;
+  height: 276px;
+  image-rendering: pixelated;
+}
+
 .notification-modal p {
   font-size: 2rem;
   white-space: pre-wrap;

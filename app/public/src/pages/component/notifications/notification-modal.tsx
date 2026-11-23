@@ -199,7 +199,17 @@ export function NotificationModal({
       header={getNotificationTitle(currentNotification)}
       body={
         <>
-          {illustration != null && <img src={illustration} alt="" />}
+          {illustration != null && (
+            <img
+              src={illustration}
+              alt=""
+              className={cc({
+                "notification-pixel-art": illustration.endsWith(
+                  "beach-bum-surfer.png"
+                )
+              })}
+            />
+          )}
           <p>{getNotificationMessage(currentNotification)}</p>
         </>
       }

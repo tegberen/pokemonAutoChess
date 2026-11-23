@@ -488,8 +488,7 @@ Every balance change on this server, newest first.
 - GHOST FATED_INCANTATION | Ritual repeat 25% → 20%\
   GHOST on bench 15% → 10%
 - AQUATIC {{new}} | reworked: Aquatic (8) is now the Tide Guardian, see [AQUATIC in the Wiki](#wiki/types/AQUATIC)
-- AQUATIC | waves every 7 → 8 seconds, so the second wave hits at 16 seconds
-- TIDAL_WAVE | its effects land row by row as the wave passes, instead of all at once
+- AQUATIC | waves at 7/14/21… → 8/16/24… seconds
 
 **Items**
 - ODD_KEYSTONE | LUCK under MURKY 10 → 5
@@ -504,7 +503,6 @@ Every balance change on this server, newest first.
 - Goodra, Hisuian Goodra | new passive: as a Tide Guardian, all of its synergies add to the Tidal Wave
 - Surskit, Masquerain | new passive: a clone surfs in with it as a Tide Guardian
 - Lugia | Flood also works from the Tide Guardian chair
-- Pikachu | turns into Surfing Pikachu while seated as Tide Guardian
 
 **Abilities**
 - Double Shock | 50/100/200/400 → 50/100/200/400% of SPEED
@@ -518,10 +516,6 @@ Every balance change on this server, newest first.
 
 **Themes**
 - Sunny Shores {{new}} | December theme by cuzilla00 (Kura)
-
-**Collection**
-- Mystery Gift {{new}} | two this season, 5 Shiny Tickets each
-- Mystery Theme | not sold this season
 
 ### 16 November 2026
 

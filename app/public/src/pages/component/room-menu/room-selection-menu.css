@@ -22,6 +22,7 @@
   padding: 0;
   overflow: hidden;
   user-select: none;
+  box-shadow: var(--shadow-clickable);
 }
 
 /* brightens rather than recolours, so the caption text keeps its contrast */
@@ -60,5 +61,5 @@
 .room-selection-menu .room-choice-caption p {
   margin: 0.2em 0 0;
   font-size: 0.9em;
-  color: var(--color-fg-secondary);
+  color: var(--color-fg-primary);
 }
