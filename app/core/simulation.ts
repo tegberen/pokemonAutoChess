@@ -7497,26 +7497,24 @@ export default class Simulation extends Schema implements ISimulation {
   // enemies rather than Whirlpool's usual single unit at the head of a line
   castAbyssalLegendWhirlpools(team: Team) {
     const teamEntities = team === Team.RED_TEAM ? this.redTeam : this.blueTeam
-    const lugia = schemaValues(teamEntities).find(
-      (entity) => entity.castsAbyssalLegendWhirlpool && entity.hp > 0
-    )
-    if (!lugia) return
-    const enemies = schemaValues(
-      team === Team.RED_TEAM ? this.blueTeam : this.redTeam
-    ).filter((entity) => entity.hp > 0)
-    if (enemies.length === 0) return
-    const targets = shuffleArray([...enemies]).slice(
-      0,
-      ABYSSAL_LEGEND_WHIRLPOOL_TARGETS
-    )
-    targets.forEach((enemy) => {
-      lugia.broadcastAbility({
-        skill: Ability.WHIRLPOOL,
-        targetX: enemy.positionX,
-        targetY: enemy.positionY
+    const enemyEntities = team === Team.RED_TEAM ? this.blueTeam : this.redTeam
+    schemaValues(teamEntities)
+      .filter((entity) => entity.castsAbyssalLegendWhirlpool && entity.hp > 0)
+      .forEach((lugia) => {
+        const enemies = schemaValues(enemyEntities).filter(
+          (entity) => entity.hp > 0
+        )
+        shuffleArray(enemies)
+          .slice(0, ABYSSAL_LEGEND_WHIRLPOOL_TARGETS)
+          .forEach((enemy) => {
+            lugia.broadcastAbility({
+              skill: Ability.WHIRLPOOL,
+              targetX: enemy.positionX,
+              targetY: enemy.positionY
+            })
+            applyWhirlpoolDamage(lugia, this.board, enemy, false)
+          })
       })
-      applyWhirlpoolDamage(lugia, this.board, enemy, false)
-    })
   }
 
   handleFloodWave() {
@@ -7665,13 +7663,7 @@ export default class Simulation extends Schema implements ISimulation {
       this.triggerTidalWave(team, tidalWaveLevel)
       if (effects.has(EffectEnum.SURGE_SURFER) && this.tidalWaveCounter === 1) {
         this.sendTideGuardiansIntoBattle(team)
-      } else if (
-        effects.has(EffectEnum.SURGE_SURFER) &&
-        (team === Team.RED_TEAM
-          ? this.redPlayer
-          : this.bluePlayer
-        )?.blessings?.includes(Blessing.TIDAL_GUARDIAN)
-      ) {
+      } else if (effects.has(EffectEnum.SURGE_SURFER)) {
         this.castAbyssalLegendWhirlpools(team)
       }
     }

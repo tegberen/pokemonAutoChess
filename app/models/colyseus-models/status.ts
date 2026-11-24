@@ -14,6 +14,7 @@ import {
   DPS_CURSE_ID,
   DPS_EMBER_ID,
   DPS_POISON_GAS_ID,
+  DPS_TIDAL_WAVE_ID,
   DPS_TOXIC_SPIKES_ID,
   type IPokemonEntity,
   type ISimulation,
@@ -92,6 +93,8 @@ export default class Status extends Schema implements IStatus {
   charmOrigin: PokemonEntity | undefined = undefined
   fearOrigin: PokemonEntity | undefined = undefined
   possessedOrigin: PokemonEntity | undefined = undefined
+  burnedByTidalWave = false
+  poisonedByTidalWave = false
   burnCooldown = 0
   burnDamageCooldown = 1000
   silenceCooldown = 0
@@ -509,9 +512,13 @@ export default class Status extends Schema implements IStatus {
 
   updateBurn(dt: number, pkm: PokemonEntity, board: Board) {
     if (this.burnDamageCooldown - dt <= 0) {
-      // Ember-tile burn has a null origin; still let it deal its DoT so it isn't
-      // a damageless debuff (see the Ember credit below).
-      if (this.burnOrigin || pkm.effects.has(EffectEnum.EMBER)) {
+      // Ember-tile and Tidal Wave burns have a null origin; still let them
+      // deal their DoT so they aren't a damageless debuff
+      if (
+        this.burnOrigin ||
+        this.burnedByTidalWave ||
+        pkm.effects.has(EffectEnum.EMBER)
+      ) {
         let burnDamage = pkm.maxHP * 0.05
         if (pkm.simulation.weather === Weather.DROUGHT) {
           burnDamage *= 1.3
@@ -561,10 +568,9 @@ export default class Status extends Schema implements IStatus {
             shouldTargetGainMana: true
           })
           if (this.burnOrigin === undefined) {
-            // No caster (ember tile): credit the burn DoT to the Ember row.
             pkm.simulation.creditSyntheticDamage(
               pkm,
-              DPS_EMBER_ID,
+              this.burnedByTidalWave ? DPS_TIDAL_WAVE_ID : DPS_EMBER_ID,
               AttackType.TRUE,
               takenDamage
             )
@@ -587,6 +593,7 @@ export default class Status extends Schema implements IStatus {
     if (!this.burn) return
     this.burn = false
     this.burnOrigin = undefined
+    this.burnedByTidalWave = false
     this.burnDamageCooldown = 1000
     if (pkm.passive === Passive.GUTS && this.poisonStacks === 0) {
       pkm.effects.delete(EffectEnum.GUTS_PASSIVE)
@@ -772,7 +779,14 @@ export default class Status extends Schema implements IStatus {
         if (this.poisonOrigin === undefined) {
           // Poison Gas / Toxic Spikes apply poison with no origin, so this tick
           // would go unattributed. Credit it to that effect's Battle-Stats row.
-          if (pkm.effects.has(EffectEnum.POISON_GAS)) {
+          if (this.poisonedByTidalWave) {
+            pkm.simulation.creditSyntheticDamage(
+              pkm,
+              DPS_TIDAL_WAVE_ID,
+              AttackType.TRUE,
+              takenDamage
+            )
+          } else if (pkm.effects.has(EffectEnum.POISON_GAS)) {
             pkm.simulation.creditSyntheticDamage(
               pkm,
               DPS_POISON_GAS_ID,
@@ -803,6 +817,7 @@ export default class Status extends Schema implements IStatus {
     if (this.poisonCooldown - dt <= 0) {
       this.poisonStacks = 0
       this.poisonOrigin = undefined
+      this.poisonedByTidalWave = false
       this.poisonDamageCooldown = 1000
       if (pkm.passive === Passive.GUTS && !this.burn) {
         pkm.effects.delete(EffectEnum.GUTS_PASSIVE)

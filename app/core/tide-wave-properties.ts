@@ -10,7 +10,7 @@ import {
 import type { PokemonEntity } from "./pokemon-entity"
 
 export const TIDAL_WAVE_INTERVAL_MS = 8000
-export const CRASHING_DAMAGE_BONUS = 0.3
+export const CRASHING_DAMAGE_BONUS = 0.5
 export const GOLDEN_DAMAGE_MALUS = 0.5
 export const TROPICAL_HEAL_BONUS = 0.3
 export const SERPENTINE_THREE_STAR_BONUS = 0.3
@@ -111,7 +111,7 @@ export function applyTideWaveToAlly(
         ally.addAbilityPower(20, ally, 0, false)
         break
       case Synergy.STEEL:
-        ally.addAttack(4, ally, 0, false)
+        ally.addAttack(3, ally, 0, false)
         break
       case Synergy.LIGHT:
         ally.addPP(10, ally, 0, false)
@@ -138,37 +138,39 @@ export function applyTideWaveToEnemy(
   synergies.forEach((synergy) => {
     switch (synergy) {
       case Synergy.GROUND:
-        status.triggerBlinded(3000, enemy, null)
+        status.triggerBlinded(2000, enemy, null)
         break
       case Synergy.BUG:
-        status.triggerLocked(2000, enemy)
+        status.triggerLocked(1000, enemy)
         break
       case Synergy.POISON:
-        status.triggerPoison(3000, enemy, undefined)
+        status.triggerPoison(2000, enemy, undefined)
+        if (status.poisonStacks > 0) status.poisonedByTidalWave = true
         break
       case Synergy.FAIRY:
-        status.triggerConfusion(2000, enemy, enemy)
+        status.triggerConfusion(1000, enemy, enemy)
         break
       case Synergy.FIRE:
-        status.triggerBurn(5000, enemy, null)
+        status.triggerBurn(2000, enemy, null)
+        if (status.burn) status.burnedByTidalWave = true
         break
       case Synergy.GHOST:
-        status.triggerSilence(2000, enemy)
+        status.triggerSilence(1000, enemy)
         break
       case Synergy.ROCK:
-        status.triggerArmorReduction(3000, enemy)
+        status.triggerArmorReduction(2000, enemy)
         break
       case Synergy.MONSTER:
-        status.triggerFlinch(3000, enemy)
+        status.triggerFlinch(2000, enemy)
         break
       case Synergy.WILD:
-        status.triggerWound(3000, enemy, undefined)
+        status.triggerWound(2000, enemy, undefined)
         break
       case Synergy.SOUND:
         status.triggerSleep(1000, enemy)
         break
       case Synergy.ELECTRIC:
-        status.triggerParalysis(3000, enemy, null)
+        status.triggerParalysis(2000, enemy, null)
         break
       case Synergy.ICE:
         status.triggerFreeze(1000, enemy, undefined)
