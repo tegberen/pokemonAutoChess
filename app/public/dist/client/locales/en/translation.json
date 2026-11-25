@@ -6922,7 +6922,7 @@
 		},
 		"FULL_STEAM": {
 			"name": "Full Steam",
-			"description": "For the first 5 seconds of combat, allies gain 30 SPEED."
+			"description": "For the first 5 seconds of combat, allies gain 40 SPEED."
 		},
 		"STATIC_CHARGE_I": {
 			"name": "Static Charge I",
@@ -6942,15 +6942,15 @@
 		},
 		"SWORD_SUPPLY": {
 			"name": "Sword Supply",
-			"description": "Gain a random CHARCOAL, BLACK_GLASSES or MAGNET. After you deal 80 player damage (40 in Double Up), gain 2 more."
+			"description": "Gain a random CHARCOAL, BLACK_GLASSES or MAGNET. After you deal 70 player damage (40 in Double Up), gain 2 more."
 		},
 		"SHIELD_SUPPLY": {
 			"name": "Shield Supply",
-			"description": "Gain a random HEART_SCALE, NEVER_MELT_ICE or MIRACLE_SEED. After you lose 80 player HP, gain 2 more."
+			"description": "Gain a random HEART_SCALE, NEVER_MELT_ICE or MIRACLE_SEED. After you lose 70 player HP, gain 2 more."
 		},
 		"SPELL_SUPPLY": {
 			"name": "Spell Supply",
-			"description": "Gain a random MYSTIC_WATER, TWISTED_SPOON or BINDING_BAND. After you deal 80 player damage (40 in Double Up), gain 2 more."
+			"description": "Gain a random MYSTIC_WATER, TWISTED_SPOON or BINDING_BAND. After you deal 70 player damage (40 in Double Up), gain 2 more."
 		},
 		"STAR_SHOWER": {
 			"name": "Star Shower",

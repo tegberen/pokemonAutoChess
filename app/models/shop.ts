@@ -726,9 +726,16 @@ export default class Shop {
       )
     }
     if (state.hasBlessing(player.id, Blessing.STEADY_COURSE)) {
-      const [topSynergy] = player.synergies.getTopSynergies(1)
-      if (topSynergy && player.synergies.hasSynergyActive(topSynergy)) {
-        this.guaranteeSynergyInShop(player, state, guaranteedSlots, topSynergy)
+      const topActiveSynergy = player.synergies
+        .getTopSynergies(Object.keys(Synergy).length)
+        .find((synergy) => player.synergies.hasSynergyActive(synergy))
+      if (topActiveSynergy) {
+        this.guaranteeSynergyInShop(
+          player,
+          state,
+          guaranteedSlots,
+          topActiveSynergy
+        )
       }
     }
   }

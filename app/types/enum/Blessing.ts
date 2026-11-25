@@ -986,13 +986,13 @@ export const TIME_PRESSURE_DAMAGE_AMP_PER_STEP = 0.02
 export const MOMENTUM_SPEED = 10
 export const MOMENTUM_SPEED_PER_STEP = 5
 export const COMBAT_RAMP_STEP_MS = 5000
-export const FULL_STEAM_SPEED = 30
+export const FULL_STEAM_SPEED = 40
 export const FULL_STEAM_DURATION_MS = 5000
 export const STATIC_CHARGE_ATTACKS_PER_DISCHARGE = 10
 export const STATIC_CHARGE_DAMAGE_PER_STAGE = { I: 2, II: 3 }
 export const GOLDEN_CANOPY_GOLD_PER_SHIELD = 2
 export const GOLDEN_CANOPY_PVE_GOLD = 1
-export const SUPPLY_PLAYER_HP_REQUIRED = 80
+export const SUPPLY_PLAYER_HP_REQUIRED = 70
 // duos deal less player damage, but they lose player HP like anyone else
 export const SUPPLY_DOUBLE_UP_PLAYER_DAMAGE_REQUIRED = 40
 export const SUPPLY_EXTRA_ITEMS = 2

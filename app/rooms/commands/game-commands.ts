@@ -3642,8 +3642,20 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       })
     }
     if (this.state.gameMode === GameMode.DOUBLE_UP) {
+      const lifeBeforeDoubleUpDamage = new Map<string, number>()
+      this.state.players.forEach((player) =>
+        lifeBeforeDoubleUpDamage.set(player.id, player.life)
+      )
       this.applyDoubleUpDamage()
       this.syncTeamLife()
+      // partners share one life total, so each Shield Supply counts the
+      // team's loss, not only the fight its owner lost
+      this.state.players.forEach((player) => {
+        const lifeLost =
+          (lifeBeforeDoubleUpDamage.get(player.id) ?? player.life) -
+          player.life
+        player.advanceSupply(Blessing.SHIELD_SUPPLY, lifeLost)
+      })
       this.room.rankPlayers()
     }
 
@@ -3828,7 +3840,6 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       this.state.stageLevel
     )
     losingPlayer.life -= damage
-    losingPlayer.advanceSupply(Blessing.SHIELD_SUPPLY, damage)
     if (damage > 0) {
       const client = this.room.clients.find(
         (c) => c.auth.uid === losingPlayer.id
