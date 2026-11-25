@@ -84,6 +84,7 @@
   font-size: 0.8em;
   font-style: normal;
   font-weight: 700;
+  text-shadow: none;
 }
 
 /* an unlock only reachable while holding a blessing. Shaped like the LEVEL gate

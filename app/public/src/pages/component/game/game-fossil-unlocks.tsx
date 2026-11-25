@@ -1,4 +1,4 @@
-import { type CSSProperties, Fragment, useMemo, useState } from "react"
+import { type CSSProperties, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { RarityColor } from "../../../../../config"
 import { getPokemonData } from "../../../../../models/precomputed/precomputed-pokemon-data"
@@ -6,7 +6,7 @@ import {
   FossilUnlocks,
   type FossilUnlockDefinition
 } from "../../../../../types/enum/FossilUnlock"
-import type { Pkm } from "../../../../../types/enum/Pokemon"
+import { Synergy } from "../../../../../types/enum/Synergy"
 import {
   selectConnectedPlayer,
   selectFossilUnlocks,
@@ -33,13 +33,6 @@ export function GameFossilUnlocksIcon() {
         aria-label="Open Fossil Unlocks"
         title="Fossil Unlocks"
       >
-        <img
-          className="fossil-unlocks-button-icon"
-          src="/assets/icons/FOSSIL_OPEN_ICON.svg"
-          alt=""
-          aria-hidden="true"
-          draggable="false"
-        />
         <span className="fossil-unlocks-button-label">Unlocks</span>
       </button>
       <FossilUnlocksModal show={show} onClose={() => setShow(false)} />
@@ -50,7 +43,6 @@ export function GameFossilUnlocksIcon() {
 function FossilUnlocksModal(props: { show: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const [search, setSearch] = useState("")
-  const [trackedPokemon, setTrackedPokemon] = useState<Set<Pkm>>(new Set())
   const connectedPlayer = useAppSelector(selectConnectedPlayer)
   const unlockState = useAppSelector(selectFossilUnlocks)
   const blessings = useAppSelector(
@@ -80,22 +72,6 @@ function FossilUnlocksModal(props: { show: boolean; onClose: () => void }) {
       return t(`pkm.${a.pokemon}`).localeCompare(t(`pkm.${b.pokemon}`))
     })
   }, [search, unlockState, blessings, t])
-  const sortedUnlocks = useMemo(
-    () => [
-      ...visibleUnlocks.filter((unlock) => trackedPokemon.has(unlock.pokemon)),
-      ...visibleUnlocks.filter((unlock) => !trackedPokemon.has(unlock.pokemon))
-    ],
-    [trackedPokemon, visibleUnlocks]
-  )
-
-  function toggleTracked(pokemon: Pkm) {
-    setTrackedPokemon((current) => {
-      const next = new Set(current)
-      if (next.has(pokemon)) next.delete(pokemon)
-      else next.add(pokemon)
-      return next
-    })
-  }
 
   return (
     <Modal
@@ -104,15 +80,9 @@ function FossilUnlocksModal(props: { show: boolean; onClose: () => void }) {
       className="fossil-unlocks-modal"
       header={
         <div className="fossil-unlocks-heading">
-          <img
-            src="/assets/icons/FOSSIL_UNLOCK_BUTTON.svg"
-            alt=""
-            aria-hidden="true"
-            draggable="false"
-          />
+          <SynergyIcon type={Synergy.FOSSIL} size="2.75em" />
           <div>
             <h2>{t("fossil_unlocks.title")}</h2>
-            <p>{t("fossil_unlocks.subtitle")}</p>
           </div>
         </div>
       }
@@ -134,118 +104,75 @@ function FossilUnlocksModal(props: { show: boolean; onClose: () => void }) {
 
           {visibleUnlocks.length > 0 ? (
             <div className="fossil-unlocks-grid">
-              {sortedUnlocks.map((unlock, index) => {
+              {visibleUnlocks.map((unlock) => {
                 const cardPokemon = getPokemonData(unlock.pokemon)
                 const progress = progressOf(unlock)
                 const unlocked = isUnlocked(unlock)
-                const tracked = trackedPokemon.has(unlock.pokemon)
-                const firstUntrackedIndex = sortedUnlocks.findIndex(
-                  (item) => !trackedPokemon.has(item.pokemon)
-                )
                 return (
-                  <Fragment key={unlock.pokemon}>
-                    {index === 0 && tracked && (
-                      <h3 className="fossil-unlocks-section-title">
-                        {t("fossil_unlocks.tracked")}
-                      </h3>
-                    )}
-                    {index === firstUntrackedIndex &&
-                      firstUntrackedIndex > 0 && (
-                        <h3 className="fossil-unlocks-section-title">
-                          {t("fossil_unlocks.all_unlocks")}
-                        </h3>
-                      )}
-                    <article
-                      className={`fossil-unlock-card ${unlocked ? "is-unlocked" : ""} ${tracked ? "is-tracked" : ""}`}
-                      style={
-                        {
-                          "--rarity-color": RarityColor[cardPokemon.rarity]
-                        } as CSSProperties
-                      }
+                  <article
+                    key={unlock.pokemon}
+                    className={`fossil-unlock-card ${unlocked ? "is-unlocked" : ""}`}
+                    style={
+                      {
+                        "--rarity-color": RarityColor[cardPokemon.rarity]
+                      } as CSSProperties
+                    }
+                  >
+                    <div
+                      className="fossil-unlock-portrait"
+                      style={{
+                        backgroundImage: `url("${getCachedPortrait(cardPokemon.index, connectedPlayer?.pokemonCustoms)}")`
+                      }}
                     >
-                      <div
-                        className="fossil-unlock-portrait"
-                        style={{
-                          backgroundImage: `url("${getCachedPortrait(cardPokemon.index, connectedPlayer?.pokemonCustoms)}")`
-                        }}
-                      >
-                        {/* one row so the badge and the pin share a baseline
-                            whatever their own font sizes are */}
-                        <div className="fossil-unlock-portrait-footer">
-                          <span className="fossil-unlock-state">
-                            <img
-                              src={`/assets/icons/${unlocked ? "FOSSIL_OPEN_ICON" : "FOSSIL_CLOSE_ICON"}.svg`}
-                              alt=""
-                              aria-hidden="true"
-                              draggable="false"
-                            />
-                            {t(
-                              unlocked
-                                ? "fossil_unlocks.unlocked"
-                                : "fossil_unlocks.locked"
-                            )}
-                          </span>
-                          {/* shown even once unlocked, so a card pinned before
-                              the unlock can still be unpinned */}
-                          <button
-                            type="button"
-                            className="fossil-unlock-track"
-                            aria-pressed={tracked}
-                            aria-label={t(
-                              tracked
-                                ? "fossil_unlocks.untrack"
-                                : "fossil_unlocks.track"
-                            )}
-                            title={t(
-                              tracked
-                                ? "fossil_unlocks.untrack"
-                                : "fossil_unlocks.track"
-                            )}
-                            onClick={() => toggleTracked(unlock.pokemon)}
-                          >
-                            <img
-                              src="/assets/icons/FOSSIL_PIN_ICON.svg"
-                              alt=""
-                              aria-hidden="true"
-                              draggable="false"
-                            />
-                          </button>
-                        </div>
-                      </div>
-                      <div className="fossil-unlock-details">
-                        <div className="fossil-unlock-title-row">
-                          <div>
-                            <h3>{t(`pkm.${unlock.pokemon}`)}</h3>
-                          </div>
-                          <ul>
-                            {Array.from(cardPokemon.types).map((type) => (
-                              <li key={type}>
-                                <SynergyIcon type={type} />
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                        <p className="fossil-unlock-condition">
-                          <FossilUnlockCondition
-                            conditionKey={unlock.conditionKey}
-                          />
-                        </p>
-                        <div className="fossil-unlock-progress-label">
-                          <span>{t("fossil_unlocks.progress")}</span>
-                          <strong>
-                            {progress} / {unlock.target}
-                          </strong>
-                        </div>
-                        <div className="fossil-unlock-progress">
-                          <i
+                      <div className="fossil-unlock-portrait-footer">
+                        <span className="fossil-unlock-state">
+                          <span
+                            className="fossil-unlock-state-icon"
+                            aria-hidden="true"
                             style={{
-                              width: `${Math.min(100, (progress / unlock.target) * 100)}%`
+                              maskImage: `url("/assets/icons/${unlocked ? "FOSSIL_OPEN_ICON" : "FOSSIL_CLOSE_ICON"}.svg")`
                             }}
                           />
-                        </div>
+                          {t(
+                            unlocked
+                              ? "fossil_unlocks.unlocked"
+                              : "fossil_unlocks.locked"
+                          )}
+                        </span>
                       </div>
-                    </article>
-                  </Fragment>
+                    </div>
+                    <div className="fossil-unlock-details">
+                      <div className="fossil-unlock-title-row">
+                        <div>
+                          <h3>{t(`pkm.${unlock.pokemon}`)}</h3>
+                        </div>
+                        <ul>
+                          {Array.from(cardPokemon.types).map((type) => (
+                            <li key={type}>
+                              <SynergyIcon type={type} />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <p className="fossil-unlock-condition">
+                        <FossilUnlockCondition
+                          conditionKey={unlock.conditionKey}
+                        />
+                      </p>
+                      <div className="fossil-unlock-progress-label">
+                        <strong>
+                          {progress} / {unlock.target}
+                        </strong>
+                      </div>
+                      <div className="fossil-unlock-progress">
+                        <i
+                          style={{
+                            width: `${Math.min(100, (progress / unlock.target) * 100)}%`
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </article>
                 )
               })}
             </div>

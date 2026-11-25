@@ -152,19 +152,16 @@
 .game-fossil-unlocks-anchor {
   display: flex;
   align-items: end;
-  background-color: #777523;
-  background-image: url("assets/icons/FOSSIL_UNLOCK_BUTTON.svg");
-  background-position: 5px center;
-  background-repeat: no-repeat;
-  background-size: 27px 27px;
+  background-color: #61738a;
+  background-image: url("assets/ui/fossil-lock-bg.svg");
+  background-size: 22px 38px;
+  image-rendering: pixelated;
   pointer-events: initial;
   border-radius: 12px 12px 0 0;
 }
 
 .game-shop .game-fossil-unlocks-anchor.information {
   padding-left: 44px;
-  background-position: 7px center;
-  background-size: 29px 29px;
 }
 
 .game-pokemons-store {

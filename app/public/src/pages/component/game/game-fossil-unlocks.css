@@ -4,13 +4,17 @@
   --fossil-action: #f7d51d;
   --fossil-action-hover: #e7c819;
   --fossil-action-shadow: #c9ae17;
-  --fossil-accent-muted: color-mix(
-    in srgb,
-    var(--fossil-accent) 35%,
-    var(--color-bg-secondary)
-  );
   --fossil-accent-hover: color-mix(in srgb, var(--fossil-accent) 85%, #fff);
   --fossil-accent-shadow: color-mix(in srgb, var(--fossil-accent) 72%, #000);
+  /* one pixel above --border-thin at every screen size */
+  --fossil-line: 3px solid black;
+}
+
+@media (width <= 1024px) {
+  .fossil-unlocks-button,
+  .fossil-unlocks-modal {
+    --fossil-line: 2px solid black;
+  }
 }
 
 .fossil-unlocks-button {
@@ -50,17 +54,6 @@
   transform: translateY(1px);
 }
 
-.fossil-unlocks-button-icon {
-  display: block;
-  order: 2;
-  width: 1em;
-  height: 1em;
-  margin: 0;
-  object-fit: contain;
-  filter: brightness(0);
-  transition: transform 100ms ease;
-}
-
 .fossil-unlocks-button-label {
   color: var(--color-fg-invert);
   font-size: inherit;
@@ -69,18 +62,10 @@
   text-shadow: none;
 }
 
-.fossil-unlocks-button:hover .fossil-unlocks-button-icon,
-.fossil-unlocks-button:focus-visible .fossil-unlocks-button-icon {
-  transform: scale(1.1);
-}
-
 .fossil-unlocks-modal {
-  /* the whole panel reads 10% smaller: em-based sizing inside follows this, and
-     the few fixed px layout values below are scaled to match */
-  font-size: 0.9em;
-  width: min(936px, 96vw);
+  width: min(1040px, 96vw);
   overflow: hidden;
-  border: var(--border-thin);
+  border: var(--fossil-line);
   border-radius: 12px;
   color: var(--color-fg-primary);
   background: var(--color-bg-primary);
@@ -91,7 +76,7 @@
   position: relative;
   padding: 0.65em 1em;
   padding-right: 3.25em;
-  border-bottom: var(--border-thin);
+  border-bottom: var(--fossil-line);
   background: var(--color-bg-secondary);
   text-align: left;
 }
@@ -110,27 +95,13 @@
   align-items: center;
   gap: 0.75em;
 }
-.fossil-unlocks-heading > img {
-  width: 2.75em;
-  height: 2.75em;
-  padding: 0.3em;
-  border: var(--border-thin);
-  border-radius: 8px;
-  background: var(--fossil-accent-muted);
-  filter: drop-shadow(1px 1px 0 #000);
-}
 .fossil-unlocks-heading h2 {
   margin: 0;
   color: var(--color-fg-primary);
   font-size: 1.35em;
 }
-.fossil-unlocks-heading p {
-  margin: 0.1em 0 0;
-  color: var(--color-fg-secondary);
-  font-size: 0.8em;
-}
 .fossil-unlocks-modal .modal-body {
-  max-height: min(621px, 74vh);
+  max-height: min(690px, 82vh);
   padding: 0;
 }
 
@@ -140,11 +111,8 @@
 
 .fossil-unlock-title-row span {
   color: var(--fossil-accent);
-  font-size: 0.7em;
+  font-size: 0.9em;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-shadow: 1px 1px 0 #000;
 }
 .fossil-unlock-card.is-unlocked .fossil-unlock-progress,
 .fossil-unlock-card.is-unlocked .fossil-unlock-progress-label {
@@ -155,7 +123,7 @@
   height: 12px;
   margin-top: 0.45em;
   overflow: hidden;
-  border: var(--border-thin);
+  border: var(--fossil-line);
   border-radius: 8px;
   background: var(--color-bg-input);
 }
@@ -164,14 +132,7 @@
   display: block;
   height: 100%;
   border-radius: 8px 0 0 8px;
-  /* a lit top edge so the fill reads as a filled tube rather than a flat block */
-  background:
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--fossil-accent) 100%, #fff 35%),
-      var(--fossil-accent) 55%,
-      color-mix(in srgb, var(--fossil-accent) 80%, #000)
-    );
+  background: var(--fossil-accent);
   transition: width 250ms ease;
 }
 
@@ -196,14 +157,13 @@
   align-items: center;
   gap: 0.5em;
   padding: 0 0.75em;
-  border: var(--border-thin);
+  border: var(--fossil-line);
   border-radius: 8px;
   color: var(--color-fg-secondary);
   background: var(--color-bg-input);
 }
 .fossil-unlocks-toolbar label:focus-within {
-  outline: 2px solid var(--color-fg-primary);
-  outline-offset: 1px;
+  border-color: var(--color-fg-primary);
 }
 .fossil-unlocks-toolbar input {
   width: 100%;
@@ -220,141 +180,70 @@
 }
 .fossil-unlock-card {
   display: grid;
-  grid-template-columns: 117px 1fr;
+  --fossil-portrait-size: 130px;
+  grid-template-columns: var(--fossil-portrait-size) 1fr;
   overflow: hidden;
-  border: var(--border-thin);
+  border: var(--fossil-line);
   border-radius: 12px;
   background: var(--color-bg-secondary);
   box-shadow: var(--shadow-clickable);
 }
-.fossil-unlocks-section-title {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-  margin: 0.15em 0 -0.25em;
-  color: var(--color-fg-primary);
-  font-size: 0.9em;
-  text-transform: uppercase;
-}
-.fossil-unlock-card.is-unlocked {
-  border-color: #000;
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--fossil-accent) 60%, transparent),
-    var(--shadow-clickable);
-}
-.fossil-unlock-card.is-tracked {
-  box-shadow:
-    0 0 0 2px var(--fossil-action),
-    var(--shadow-clickable);
-}
-.fossil-unlock-card.is-unlocked .fossil-unlock-details {
-  background: color-mix(
-    in srgb,
-    var(--fossil-accent) 8%,
-    var(--color-bg-secondary)
-  );
-}
 /* a locked portrait sits behind a scrim, so earning the card visibly lights it
    up. An overlay rather than a filter on the portrait itself, which would drag
-   the badge and the pin down with it. */
+   the badge down with it. */
 .fossil-unlock-card:not(.is-unlocked) .fossil-unlock-portrait::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto 0;
+  aspect-ratio: 1 / 1;
   background: rgba(0, 0, 0, 0.4);
 }
 .fossil-unlock-portrait {
   position: relative;
-  min-height: 171px;
-  border-right: var(--border-thin);
-  background-color: var(--color-bg-tertiary);
+  min-height: 190px;
+  border-right: var(--fossil-line);
+  /* the art is as tall as the column is wide inside its border: 100cqw */
+  container-type: inline-size;
+  background-color: var(--rarity-color, var(--color-bg-tertiary));
   background-position: center top;
   background-repeat: no-repeat;
   background-size: contain;
   image-rendering: pixelated;
 }
-/* rarity band behind the lock chip and the pin button, reusing RarityColor */
-.fossil-unlock-portrait::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 2.7em;
-  border-top: var(--border-thin);
-  background: var(--rarity-color, var(--color-bg-tertiary));
-}
-/* the badge and the pin used to be positioned independently, and their bottom
-   offsets resolved against different font sizes, so they never lined up */
+/* the band starts where the square art ends and fills the rest of the column,
+   however tall the card grows */
 .fossil-unlock-portrait-footer {
   position: absolute;
   z-index: 1;
-  inset: auto 0.5em 0.5em;
-  display: flex;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 0.35em;
+  inset: 100cqw 0 0 0;
+  display: grid;
+  align-content: center;
+  padding: 0.5em;
+  border-top: var(--fossil-line);
 }
 
 .fossil-unlock-state {
+  justify-self: start;
   display: flex;
   min-width: 0;
   align-items: center;
   gap: 0.35em;
-  padding: 0 0.5em;
-  border: var(--border-thin);
+  padding: 0.1em 0.6em;
+  border: var(--fossil-line);
   border-radius: 6px;
   color: var(--color-fg-invert);
   background: var(--fossil-accent);
-  box-shadow: none;
-  /* small enough that the label and the pin fit the narrow portrait column
-     without the badge wrapping onto a second line */
-  font-size: 0.62em;
+  font-size: 0.95em;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
   white-space: nowrap;
 }
-.fossil-unlock-card.is-unlocked .fossil-unlock-state {
-  background: var(--fossil-accent);
-  box-shadow: none;
-}
-.fossil-unlock-state img {
+.fossil-unlock-state-icon {
   flex: none;
   width: 1.05em;
   height: 1.05em;
-  filter: brightness(0);
-}
-.fossil-unlock-track {
-  display: grid;
-  flex: none;
-  width: 1.6em;
-  height: 1.6em;
-  padding: 0;
-  place-content: center;
-  border: var(--border-thin);
-  border-radius: 6px;
-  color: var(--color-fg-primary);
-  background: var(--color-bg-secondary);
-  box-shadow: var(--shadow-clickable);
-  font: inherit;
-  cursor: var(--cursor-hover);
-}
-.fossil-unlock-track img {
-  width: 1.1em;
-  height: 1.1em;
-  opacity: 0.45;
-}
-.fossil-unlock-track[aria-pressed="true"] img {
-  opacity: 1;
-}
-.fossil-unlock-track:hover img,
-.fossil-unlock-track:focus-visible img {
-  opacity: 1;
-}
-.fossil-unlock-track:hover,
-.fossil-unlock-track:focus-visible {
-  outline: 2px solid var(--color-fg-primary);
-  outline-offset: 1px;
+  background: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
 }
 .fossil-unlock-details {
   display: grid;
@@ -371,12 +260,6 @@
   color: var(--color-fg-primary);
   font-size: 1.35em;
   line-height: 1.1;
-  letter-spacing: 0.01em;
-  text-shadow: 2px 2px 0 #000;
-}
-.fossil-unlock-title-row {
-  padding-bottom: 0.45em;
-  border-bottom: var(--border-thin);
 }
 .fossil-unlock-title-row ul {
   display: flex;
@@ -404,19 +287,18 @@
 }
 .fossil-unlock-progress-label {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   color: var(--color-fg-secondary);
   font-size: 0.75em;
 }
 .fossil-unlock-progress-label strong {
-  color: var(--fossil-accent);
-  text-shadow: 1px 1px 0 #000;
+  color: var(--color-fg-primary);
 }
 .fossil-unlocks-empty {
   display: grid;
-  min-height: 297px;
+  min-height: 330px;
   place-content: center;
-  border: var(--border-thin);
+  border: var(--fossil-line);
   border-radius: 12px;
   color: var(--color-fg-secondary);
   background: var(--color-bg-secondary);
@@ -426,9 +308,9 @@
     grid-template-columns: 1fr;
   }
   .fossil-unlock-card {
-    grid-template-columns: 108px 1fr;
+    --fossil-portrait-size: 120px;
   }
   .fossil-unlock-portrait {
-    min-height: 198px;
+    min-height: 220px;
   }
 }
