@@ -6922,7 +6922,7 @@
 		},
 		"FULL_STEAM": {
 			"name": "Full Steam",
-			"description": "For the first 5 seconds of combat, allies gain 40 SPEED."
+			"description": "For the first 4 seconds of combat, allies gain 40 SPEED."
 		},
 		"STATIC_CHARGE_I": {
 			"name": "Static Charge I",
