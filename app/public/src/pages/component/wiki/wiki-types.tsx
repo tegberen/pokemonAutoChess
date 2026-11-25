@@ -64,7 +64,7 @@ export default function WikiTypes({
   const t = tBase as any
   return (
     <Tabs
-      className="wiki-types"
+      className="wiki-types wiki-synergy-tabs"
       defaultIndex={Math.max(
         0,
         Object.keys(Synergy).indexOf(initialSynergy ?? "")

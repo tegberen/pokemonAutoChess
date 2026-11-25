@@ -7923,6 +7923,7 @@
 			"how_to_play": "How to play ?",
 			"pokemons_label": "Pokémon",
 			"abilities_label": "Abilities",
+			"passives_label": "Passives",
 			"awakening_label": "Awakening",
 			"items_label": "Items",
 			"synergies_label": "Synergies",
@@ -7993,6 +7994,9 @@
 			"sprite_credit": "Sprite Credit",
 			"ability_label": "Ability",
 			"passive": "Passive"
+		},
+		"passives": {
+			"shared": "Shared"
 		},
 		"items": {
 			"item_recipes": "Item Recipes",

@@ -8,6 +8,7 @@ import WikiBlessings from "./wiki-blessings"
 import WikiData from "./wiki-data"
 import WikiDoubleUp from "./wiki-double-up"
 import WikiMegaEvolutions from "./wiki-mega-evolutions"
+import WikiPassives from "./wiki-passives"
 import WikiFaq from "./wiki-faq"
 import WikiGlossary from "./wiki-glossary"
 import WikiItems from "./wiki-items"
@@ -45,6 +46,7 @@ export default function Wiki({
         { key: "items", label: t("wiki.nav.items_label") },
         { key: "pokemon", label: t("wiki.nav.pokemons_label") },
         { key: "ability", label: t("wiki.nav.abilities_label") },
+        { key: "passives", label: t("wiki.nav.passives_label") },
         { key: "status", label: t("status_label") },
         { key: "weather", label: t("wiki.nav.weather_label") }
       ]
@@ -183,6 +185,9 @@ export default function Wiki({
         </TabPanel>
         <TabPanel key="ability">
           <WikiAbility />
+        </TabPanel>
+        <TabPanel key="passives">
+          <WikiPassives />
         </TabPanel>
         <TabPanel key="status">
           <WikiStatus />

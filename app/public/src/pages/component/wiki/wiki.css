@@ -157,14 +157,14 @@
   margin: -6px -12px;
 }
 
-#wiki-page .wiki-types li[role="tab"] {
+#wiki-page .wiki-synergy-tabs li[role="tab"] {
   padding: 2px 3px;
   line-height: 38px;
   min-width: 44px;
   text-align: center;
 }
 
-#wiki-page :is(.wiki-types, .wiki-pokemons) > .react-tabs__tab-list {
+#wiki-page :is(.wiki-synergy-tabs, .wiki-pokemons) > .react-tabs__tab-list {
   display: flex;
   flex-wrap: nowrap;
   gap: 2px;
@@ -175,7 +175,7 @@
   border: 0;
 }
 
-#wiki-page .wiki-types > .react-tabs__tab-list > .react-tabs__tab {
+#wiki-page .wiki-synergy-tabs > .react-tabs__tab-list > .react-tabs__tab {
   flex: 0 0 auto;
   margin: 0;
   background: transparent;
@@ -184,18 +184,24 @@
   border-radius: 10px;
 }
 
-#wiki-page .wiki-types > .react-tabs__tab-list > .react-tabs__tab:hover {
+#wiki-page
+  .wiki-synergy-tabs
+  > .react-tabs__tab-list
+  > .react-tabs__tab:hover {
   background: color-mix(in srgb, var(--color-bg-secondary) 60%, transparent);
 }
 
-#wiki-page .wiki-types > .react-tabs__tab-list > .react-tabs__tab--selected {
+#wiki-page
+  .wiki-synergy-tabs
+  > .react-tabs__tab-list
+  > .react-tabs__tab--selected {
   background: var(--color-bg-secondary);
   border: var(--border-thin);
   box-shadow: 0 3px 0 #00000050;
 }
 
 #wiki-page
-  .wiki-types
+  .wiki-synergy-tabs
   > .react-tabs__tab-list
   > .react-tabs__tab--selected::after {
   content: none;
@@ -238,6 +244,7 @@
   > :is(
     #wiki-items,
     #wiki-ability,
+    #wiki-passives,
     .wiki-status,
     #wiki-weather,
     .wiki-blessings,
@@ -644,6 +651,92 @@
 
 .weather-awakening-tooltip-card {
   width: 320px;
+}
+
+#wiki-passives > .wiki-synergy-tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1em;
+  align-items: center;
+}
+
+#wiki-passives > .wiki-synergy-tabs > .react-tabs__tab-list {
+  grid-area: 1 / 1;
+}
+
+#wiki-passives > .wiki-synergy-tabs > .search-input {
+  grid-area: 1 / 2;
+  width: 14em;
+  margin: 0 0.5em 0.5em;
+}
+
+#wiki-passives > .wiki-synergy-tabs > .react-tabs__tab-panel {
+  grid-column: 1 / -1;
+}
+
+#wiki-passives section + section {
+  margin-top: 1.5em;
+}
+
+#wiki-passives section > h2 {
+  margin: 0 0 0.5em;
+  font-size: 1.5em;
+}
+
+#wiki-passives section > h2 .synergy-icon {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+#wiki-passives .wiki-passives-count {
+  margin-left: 0.25em;
+  font-size: 0.6em;
+  font-weight: normal;
+  color: var(--color-fg-secondary);
+}
+
+#wiki-passives .wiki-passives-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20em, 1fr));
+  align-items: start;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0;
+}
+
+#wiki-passives .wiki-passives-list > .my-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+}
+
+#wiki-passives .wiki-passives-list h3 {
+  margin: 0;
+  font-size: 1em;
+}
+
+#wiki-passives .wiki-passives-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+#wiki-passives .wiki-passives-entry + .wiki-passives-entry {
+  padding-top: 0.75em;
+  border-top: var(--divider);
+}
+
+#wiki-passives .wiki-passives-pokemons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em;
+  margin: 0;
+  padding: 0;
+}
+
+#wiki-passives .wiki-passives-entry p {
+  margin: 0;
+  white-space: pre-wrap;
 }
 
 #wiki-ability .my-box ul {
@@ -1126,7 +1219,7 @@
     display: none;
   }
 
-  #wiki-page .wiki-types li[role="tab"] {
+  #wiki-page .wiki-synergy-tabs li[role="tab"] {
     padding: 4px;
   }
 }
