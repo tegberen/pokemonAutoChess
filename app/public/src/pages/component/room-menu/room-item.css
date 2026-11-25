@@ -259,6 +259,20 @@
   background-image: var(--scribble-tournament-stripes);
 }
 
+.room-folder.solo-wishes-folder {
+  filter: none;
+}
+
+.room-folder.solo-wishes-folder .room-mode {
+  background-color: var(--solo-wishes-bg);
+}
+
+.room-folder.solo-wishes-folder .room-folder-tab,
+.room-folder.solo-wishes-folder > .room-item.daily-duel {
+  background-color: var(--solo-wishes-bg);
+  background-image: var(--solo-wishes-stripes);
+}
+
 .room-folder.tournament-folder .game-event-tag {
   background-color: color-mix(
     in srgb,

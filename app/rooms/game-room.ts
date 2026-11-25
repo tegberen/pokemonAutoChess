@@ -22,6 +22,7 @@ import {
   getScholarMaxRank,
   hasCompletedScholar,
   MAX_LOADING_TIME,
+  MAX_PLAYERS_PER_GAME,
   MAX_SIMULATION_DELTA_TIME,
   MinStageForGameToCount,
   PARTNER_CHAT_HISTORY_SIZE,
@@ -256,6 +257,10 @@ export default class GameRoom extends Room<{ state: GameState }> {
   // games started in the window pay their Rainbow Hours Tickets even if they
   // end after midnight
   startedInRainbowHours = false
+  // set at creation: a player who quits during loading is removed from the
+  // players, which must not cost everyone else their Victory Road points
+  startedWithEightHumans = false
+  startedFromHourlyWishesLobby = false
   private dailyDuelPodiumUids: string[] = []
   private dailyDuelPodiumSave: Promise<void> = Promise.resolve()
   private matchAvatarCosmetics = new Map<string, AvatarCosmeticId>()
@@ -292,7 +297,8 @@ export default class GameRoom extends Room<{ state: GameState }> {
     bracketId,
     guideSynergy,
     dailyDuel,
-    rainbowFinale
+    rainbowFinale,
+    soloWishes
   }: {
     users: Record<string, IGameUser>
     preparationId: string
@@ -312,10 +318,12 @@ export default class GameRoom extends Room<{ state: GameState }> {
     guideSynergy?: Synergy | null
     dailyDuel?: boolean
     rainbowFinale?: boolean
+    soloWishes?: boolean
   }) {
     logger.info("Create Game ", this.roomId)
     this.dailyDuel = dailyDuel ?? false
     this.rainbowFinale = rainbowFinale ?? false
+    this.startedFromHourlyWishesLobby = soloWishes ?? false
     this.startedInRainbowHours = isRainbowHours()
 
     this.onRoomDeleted = this.onRoomDeleted.bind(this)
@@ -502,6 +510,9 @@ export default class GameRoom extends Room<{ state: GameState }> {
         }
       })
     )
+    this.startedWithEightHumans =
+      schemaValues(this.state.players).filter((player) => !player.isBot)
+        .length === MAX_PLAYERS_PER_GAME
 
     this.clock.setTimeout(() => {
       if (this.state.gameLoaded) return // already started
@@ -1624,7 +1635,9 @@ export default class GameRoom extends Room<{ state: GameState }> {
 
         if (
           usr.eventFinishTime == null &&
-          getCurrentGameEvent() === GameEvent.VICTORY_ROAD
+          getCurrentGameEvent() === GameEvent.VICTORY_ROAD &&
+          this.startedFromHourlyWishesLobby &&
+          this.startedWithEightHumans
         ) {
           try {
             const eventPointsGained =

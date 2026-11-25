@@ -21,6 +21,7 @@ export const WILD_CARD_ICON = "/assets/ui/wild_card_cards.svg"
 // the mascot is kept for the preparation lobby
 export const WILD_CARD_MASCOT = "/assets/ui/game_modes/wild_card.png"
 export const DAILY_DUEL_ICON = "/assets/ui/daily_duel.svg"
+export const HOURLY_WISHES_ICON = "/assets/ui/star_flag.svg"
 export const RAINBOW_HOURS_ICON = "/assets/ui/rainbow_hours.svg"
 export const SMEARGLE_PACK_ICON = "/assets/ui/smeargle_packs.svg"
 
@@ -28,11 +29,13 @@ export const SMEARGLE_PACK_ICON = "/assets/ui/smeargle_packs.svg"
 export function getEventRoomIcon(room: {
   dailyDuel?: boolean
   rainbowFinale?: boolean
+  soloWishes?: boolean
   specialGameRule?: SpecialGameRule | null
 }) {
   if (room.rainbowFinale) return SMEARGLE_PACK_ICON
   if (room.specialGameRule === SpecialGameRule.WILD_CARD) return WILD_CARD_ICON
   if (room.dailyDuel) return DAILY_DUEL_ICON
+  if (room.soloWishes) return HOURLY_WISHES_ICON
   return "/assets/icons/fire_week_streak.svg"
 }
 // 4 January 2026 is a Sunday, so a UTC day number is a day offset from it

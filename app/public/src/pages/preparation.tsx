@@ -49,6 +49,7 @@ import {
   setWhimsy,
   setDailyDuel,
   setRainbowFinale,
+  setSoloWishes,
   setTournamentTeams,
   setUser,
   setWhiteList
@@ -80,6 +81,7 @@ export default function Preparation() {
     (state) =>
       state.preparation.specialGameRule === SpecialGameRule.WILD_CARD
   )
+  const soloWishes = useAppSelector((state) => state.preparation.soloWishes)
   const initialized = useRef<boolean>(false)
   const connectingToGame = useRef<boolean>(false)
 
@@ -219,6 +221,10 @@ export default function Preparation() {
 
       $state.listen("rainbowFinale", (value) => {
         dispatch(setRainbowFinale(value))
+      })
+
+      $state.listen("soloWishes", (value) => {
+        dispatch(setSoloWishes(value))
       })
 
       $state.users.onAdd((user) => {
@@ -400,12 +406,15 @@ export default function Preparation() {
               </Tab>
               <Tab
                 disabled={
-                  isTournamentLobby || rainbowFinale || isWildCardLobby
+                  isTournamentLobby ||
+                  rainbowFinale ||
+                  isWildCardLobby ||
+                  soloWishes
                 }
                 title={
                   isTournamentLobby
                     ? t("tournament.lobby_settings_locked")
-                    : rainbowFinale || isWildCardLobby
+                    : rainbowFinale || isWildCardLobby || soloWishes
                       ? t("rainbow_hours.settings_locked")
                       : undefined
                 }

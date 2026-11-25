@@ -535,8 +535,10 @@ Every balance change on this server, newest first.
 **Titles**
 - Beach Bum {{new}} | [Profile > Title](#profile/titles)
 
-**Fixes**
-- Wild Subscription | a Fossil unlock in the same shop no longer replaces its WILD Pokémon
+**Events**
+- Hourly Solo Wishes Lobby {{new}} | the place to practice for the Daily Duel and the planned Solo tournaments, and the only way to earn Victory Road points
+- Victory Road | now runs every month instead of every other month
+- Expeditions | paused
 
 ### 22 November 2026
 

@@ -5,3 +5,5 @@ export const DAILY_DUEL_ROOM_NAME = "Daily Duel"
 // every day 00:00 and 06:00 UTC: the end of each Rainbow Hours window
 export const RAINBOW_FINALE_LOBBY_CRON = "0 0 0,6 * * *"
 export const WILD_CARD_LOBBY_CRON = "0 0 8,12,16 * * *" // every day, UTC
+export const SOLO_WISHES_LOBBY_CRON = "0 0 * * * *" // every full hour, UTC
+export const SOLO_WISHES_ROOM_NAME = "Wishes"

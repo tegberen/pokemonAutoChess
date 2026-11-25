@@ -118,10 +118,12 @@ export class OnJoinCommand extends Command<
       //   return
       // }
 
-      // a tournament lobby has no owner: its settings and start are not a player's
+      // a tournament or hourly lobby has no owner: its settings and start are
+      // not a player's
       if (
         this.state.ownerId == "" &&
         !this.room.isTournamentLobby &&
+        !this.room.isSoloWishesLobby &&
         (this.state.gameMode === GameMode.CUSTOM_LOBBY || this.state.gameMode === GameMode.DOUBLE_UP)
       ) {
         this.state.ownerId = auth.uid
@@ -255,6 +257,17 @@ export class OnJoinCommand extends Command<
           )
         }
       }
+
+      if (
+        this.room.isSoloWishesLobby &&
+        this.state.users.size === MAX_PLAYERS_PER_GAME
+      ) {
+        this.state.addMessage({
+          authorId: "server",
+          payload: "Lobby is full, starting match in 5 seconds..."
+        })
+        this.room.dispatcher.dispatch(new CheckAutoStartRoom())
+      }
     } catch (error) {
       logger.error(error)
     }
@@ -273,6 +286,7 @@ export class OnGameStartRequestCommand extends Command<
         return // game already started
       }
       if (client && this.room.isTournamentLobby) return
+      if (client && this.room.isSoloWishesLobby) return
       let allUsersReady = true
       let nbHumanPlayers = 0
 
@@ -329,7 +343,7 @@ export class OnGameStartRequestCommand extends Command<
         }
       }
 
-      if (!allUsersReady && (this.state.gameMode === GameMode.CUSTOM_LOBBY || this.state.gameMode === GameMode.DOUBLE_UP)) {
+      if (!allUsersReady && !this.room.isSoloWishesLobby && (this.state.gameMode === GameMode.CUSTOM_LOBBY || this.state.gameMode === GameMode.DOUBLE_UP)) {
         this.state.addMessage({
           authorId: "Server",
           payload: `Not all players are ready.`,
@@ -437,7 +451,8 @@ export class OnGameStartRequestCommand extends Command<
           minRank: this.state.minRank,
           guideSynergy: this.state.guideSynergy,
           dailyDuel: this.room.metadata?.dailyDuel ?? false,
-          rainbowFinale: this.room.metadata?.rainbowFinale ?? false
+          rainbowFinale: this.room.metadata?.rainbowFinale ?? false,
+          soloWishes: this.room.isSoloWishesLobby
         })
 
         this.state.users.forEach((user) => {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { formatTimeUntil, useMinuteClock } from "./daily-duel-countdown"
-import { getDailyEvents } from "./daily-events"
+import { getDailyEvents, HOURLY_WISHES_ICON } from "./daily-events"
 
 // every recurring event with its time and rewards, one click away from the
 // banner that only names the next one
@@ -89,6 +89,31 @@ export function EventsSchedule() {
                 </li>
               )
             })}
+            <li key="training">
+              <img
+                className="events-schedule-icon"
+                src={HOURLY_WISHES_ICON}
+                width={36}
+                height={36}
+                alt=""
+              />
+              <b>{t("victory_road.title")}</b>
+              <span className="events-schedule-countdown">
+                <span className="events-schedule-live">
+                  {t("daily_events.live")}
+                </span>
+              </span>
+              <p>
+                <img src="/assets/ui/calendar.svg" alt="" />
+                {t("daily_events.every_hour")}
+              </p>
+              <p>
+                <img src="/assets/ui/reward.svg" alt="" />
+                <span className="events-schedule-reward">
+                  {t("daily_events.points")}
+                </span>
+              </p>
+            </li>
           </ul>
         </div>
       )}

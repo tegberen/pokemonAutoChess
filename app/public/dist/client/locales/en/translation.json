@@ -4530,6 +4530,7 @@
 	"players": "Players",
 	"daily_duel": "Daily Duel",
 	"daily_duel_hint": "A single ranked match. The top 3 take the town podium.",
+	"solo_wishes_hint": "Eligible for Victory Road. Starts when 8 players join.",
 	"daily_duel_no_results": "No Daily Duel has been played in the last 2 days.",
 	"daily_duel_in": "in {{time}}",
 	"rainbow_hours": {
@@ -4545,6 +4546,8 @@
 	"daily_events": {
 		"live": "Live",
 		"every_day": "Every day",
+		"every_hour": "Every hour",
+		"points": "Points",
 		"podium": "Podium",
 		"win": "Win",
 		"wild_card_reward": "Everyone gets {{wonderPicks}} Wonder Pick.",
@@ -8322,7 +8325,7 @@
 		"points": "{{points}} points",
 		"your_points": "Your points: {{points}}",
 		"instructions": "Race to the finish of Victory Road !",
-		"help1": "Playing Ranked games grants you points based on your final rank.",
+		"help1": "Games in the hourly Wishes lobby grant you points based on your final rank.",
 		"help2": "Be the first to reach 500 points to win the race and get an exclusive title !",
 		"runners": "Runners",
 		"finishers": "Finishers"

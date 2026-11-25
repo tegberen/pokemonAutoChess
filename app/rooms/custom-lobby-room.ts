@@ -12,6 +12,8 @@ import {
   DAILY_DUEL_LOBBY_CRON,
   DAILY_DUEL_ROOM_NAME,
   RAINBOW_FINALE_LOBBY_CRON,
+  SOLO_WISHES_LOBBY_CRON,
+  SOLO_WISHES_ROOM_NAME,
   WILD_CARD_LOBBY_CRON,
   INACTIVITY_TIMEOUT,
   MAX_CONCURRENT_PLAYERS_ON_LOBBY,
@@ -900,6 +902,33 @@ export default class CustomLobbyRoom extends Room {
       start: true
     })
     this.cleanUpCronJobs.push(wildCardJob)
+
+    const soloWishesJob = CronJob.from({
+      cronTime: SOLO_WISHES_LOBBY_CRON,
+      timeZone: "UTC",
+      onTick: () => this.openSoloWishesLobby(),
+      start: true
+    })
+    this.cleanUpCronJobs.push(soloWishesJob)
+    this.openSoloWishesLobby()
+  }
+
+  async openSoloWishesLobby() {
+    // a lobby that did not fill is still the one to join
+    const alreadyWaiting = this.rooms?.some(
+      (room) =>
+        room.metadata?.type === "preparation" &&
+        room.metadata?.soloWishes === true &&
+        room.metadata?.gameStartedAt == null
+    )
+    if (alreadyWaiting) return
+    await matchMaker.createRoom("preparation", {
+      gameMode: GameMode.CUSTOM_LOBBY,
+      noElo: true,
+      roomName: SOLO_WISHES_ROOM_NAME,
+      blessingsEnabled: true,
+      soloWishes: true
+    })
   }
 
   async openDailyDuelLobby() {

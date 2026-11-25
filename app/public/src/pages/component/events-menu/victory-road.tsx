@@ -11,6 +11,7 @@ import { setEventLeaderboard } from "../../../stores/LobbyStore"
 import { formatDate, formatDuration } from "../../utils/date"
 import { cc } from "../../utils/jsx"
 import PokemonPortrait from "../pokemon-portrait"
+import { HOURLY_WISHES_ICON } from "../room-menu/daily-events"
 import "./victory-road.css"
 
 export function VictoryRoad() {
@@ -89,6 +90,13 @@ export function VictoryRoad() {
           />
         </div>
         <h2>
+          <img
+            className="victory-road-flag"
+            src={HOURLY_WISHES_ICON}
+            width={24}
+            height={24}
+            alt=""
+          />
           {t("victory_road.title")}
           <br />
           {t("victory_road.your_points", { points: profile?.eventPoints ?? 0 })}

@@ -70,6 +70,10 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
     return this.state.tournamentTeams.length > 0
   }
 
+  get isSoloWishesLobby(): boolean {
+    return this.state.soloWishes
+  }
+
   get doubleUpPairs(): string[][] {
     return this.state.tournamentTeams.map((team) => [...team.playersId])
   }
@@ -141,6 +145,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
     guideSynergy?: Synergy
     dailyDuel?: boolean
     rainbowFinale?: boolean
+    soloWishes?: boolean
   }) {
     logger.info("create Preparation ", this.roomId)
     // logger.debug(options);
@@ -178,6 +183,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
       specialGameRule: this.state.specialGameRule,
       dailyDuel: options.dailyDuel ?? false,
       rainbowFinale: options.rainbowFinale ?? false,
+      soloWishes: options.soloWishes ?? false,
       autoStartAt: options.autoStartDelayInSeconds
         ? new Date(
             Date.now() + options.autoStartDelayInSeconds * 1000
@@ -190,6 +196,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
       options.tournamentId ||
       options.dailyDuel ||
       options.rainbowFinale ||
+      options.soloWishes ||
       options.specialGameRule === SpecialGameRule.WILD_CARD
     ) {
       this.autoDispose = false
@@ -268,6 +275,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
     this.onMessage(Transfer.CHANGE_ROOM_NAME, (client, message) => {
       logger.info(Transfer.CHANGE_ROOM_NAME, this.roomName)
       try {
+        if (this.isSoloWishesLobby) return
         this.dispatcher.dispatch(new OnRoomNameCommand(), { client, message })
       } catch (error) {
         logger.error(error)
@@ -277,6 +285,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
     this.onMessage(Transfer.CHANGE_ROOM_PASSWORD, (client, message) => {
       logger.info(Transfer.CHANGE_ROOM_PASSWORD, this.roomName)
       try {
+        if (this.isSoloWishesLobby) return
         this.dispatcher.dispatch(new OnRoomPasswordCommand(), {
           client,
           message
@@ -291,6 +300,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
       (client, { minRank, maxRank }) => {
         logger.info(Transfer.CHANGE_ROOM_RANKS, this.roomName, minRank, maxRank)
         try {
+          if (this.isSoloWishesLobby) return
           this.dispatcher.dispatch(new OnRoomChangeRankCommand(), {
             client,
             minRank,
@@ -305,6 +315,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
     this.onMessage(Transfer.CHANGE_SPECIAL_RULE, (client, specialRule) => {
       logger.info(Transfer.CHANGE_SPECIAL_RULE, this.roomName, specialRule)
       try {
+        if (this.isSoloWishesLobby) return
         this.dispatcher.dispatch(new OnRoomChangeSpecialRule(), {
           client,
           specialRule
@@ -317,6 +328,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
     this.onMessage(Transfer.CHANGE_NO_ELO, (client, message) => {
       logger.info(Transfer.CHANGE_NO_ELO, this.roomName)
       try {
+        if (this.isSoloWishesLobby) return
         this.dispatcher.dispatch(new OnChangeNoEloCommand(), {
           client,
           message
@@ -329,6 +341,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
     this.onMessage(Transfer.CHANGE_SCRIBBLE_EXTENDED, (client, extended) => {
       logger.info(Transfer.CHANGE_SCRIBBLE_EXTENDED, this.roomName, extended)
       try {
+        if (this.isSoloWishesLobby) return
         this.dispatcher.dispatch(new OnChangeScribbleExtendedCommand(), {
           client,
           extended
@@ -342,6 +355,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
       Transfer.CHANGE_BLESSINGS_UNDER_TEST,
       (client, blessings) => {
         try {
+          if (this.isSoloWishesLobby) return
           this.dispatcher.dispatch(new OnChangeBlessingsUnderTestCommand(), {
             client,
             blessings
@@ -355,6 +369,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
     this.onMessage(Transfer.CHANGE_BLESSINGS_ENABLED, (client, enabled) => {
       logger.info(Transfer.CHANGE_BLESSINGS_ENABLED, this.roomName, enabled)
       try {
+        if (this.isSoloWishesLobby) return
         this.dispatcher.dispatch(new OnChangeBlessingsEnabledCommand(), {
           client,
           enabled
@@ -373,6 +388,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
           modification
         )
         try {
+          if (this.isSoloWishesLobby) return
           this.dispatcher.dispatch(new OnChangeGameModificationCommand(), {
             client,
             modification
@@ -386,6 +402,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
     this.onMessage(Transfer.CHANGE_WHIMSY, (client, whimsy) => {
       logger.info(Transfer.CHANGE_WHIMSY, this.roomName, whimsy)
       try {
+        if (this.isSoloWishesLobby) return
         this.dispatcher.dispatch(new OnChangeWhimsyCommand(), {
           client,
           whimsy
@@ -458,6 +475,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
         try {
           const user = this.state.users.get(client.auth.uid)
           if (user) {
+            if (this.isSoloWishesLobby) return
             this.dispatcher.dispatch(new OnAddBotCommand(), {
               type: botType,
               user: user
@@ -473,6 +491,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
       try {
         const user = this.state.users.get(client.auth.uid)
         if (user) {
+          if (this.isSoloWishesLobby) return
           this.dispatcher.dispatch(new OnRemoveBotCommand(), {
             target: t,
             user: user

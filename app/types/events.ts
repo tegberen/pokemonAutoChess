@@ -3,7 +3,4 @@ export enum GameEvent {
   EXPEDITIONS = "EXPEDITIONS"
 }
 
-export const GameEvents: GameEvent[] = [
-  GameEvent.VICTORY_ROAD,
-  GameEvent.EXPEDITIONS
-]
+export const GameEvents: GameEvent[] = [GameEvent.VICTORY_ROAD]
