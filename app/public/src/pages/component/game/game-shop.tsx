@@ -19,6 +19,7 @@ import { GameSeedBagIcon } from "./game-seed-bag"
 import GameStore from "./game-store"
 import { GameStreakInfo } from "./game-streak-info"
 import { GameTeamInfo } from "./game-team-info"
+import { GameWonderMailInfo } from "./game-wonder-mail"
 import "./game-shop.css"
 import { DEPTH } from "../../../game/depths"
 
@@ -33,6 +34,7 @@ export default function GameShop() {
           <GameLifeInfo />
           <GameMoneyInfo />
           <GameStreakInfo variant="shop" />
+          <GameWonderMailInfo />
           <div className="spacer"></div>
           <GameLightShowTab />
           <div className="spacer"></div>

@@ -2162,7 +2162,7 @@
 		"SUPER_FANG": "Deal [20,30,50,70,SP=0.5]% of target's max HP as TRUE.",
 		"TEETER_DANCE": "Gain [20,SP] SPEED. All Pokémon, allies and enemies alike, get CONFUSION for [3,3,3,6,SP] seconds.",
 		"CLOSE_COMBAT": "Deal [30,65,130,260,SP] SPECIAL to the target and **reduce the user's** DEF and SPE_DEF by 2.",
-		"COAL_ENGINE": "Cycles through:\n1. Steam Engine: Gains [10,20,40,80] SPEED. Allies gain 20% less per tile away.\n2. Tar Shot: Throws tar at the [1,2,3,4] closest enemies and ADJACENT ones: BURN and ARMOR_BREAK for 5 seconds, and remove [5,10,20,40,SP] SPEED.\n3. Incinerate: Deals [20,40,80,160,SP] SPECIAL to the target and ADJACENT enemies, doubled if BURN.",
+		"COAL_ENGINE": "Cycles through:\n1. Steam Engine: Gains [10,20,40,80] SPEED. Allies gain 10% less per tile away.\n2. Tar Shot: Throws tar at the [1,2,3,4] closest enemies and ADJACENT ones: BURN and ARMOR_BREAK for 5 seconds, and remove [5,10,20,40,SP] SPEED.\n3. Incinerate: Deals [20,40,80,160,SP] SPECIAL to the target and ADJACENT enemies, doubled if BURN.",
 		"AQUA_RING": "Dive into the middle of the allied team, creating an aquatic ring that cures negative status conditions and heals for [20,40,80,160,SP] HP.",
 		"CAVERNOUS_CHOMP": "Deals [40,80,160,320,SP] SPECIAL to the target. If the user is able to KO the target with its ability, it becomes RAGE for [1,2,3] seconds.",
 		"POISON_GAS": "A cloud of stinky gas is thrown in the face of all ADJACENT enemy Pokémon, dealing [15,30,60,120,SP] SPECIAL.",
@@ -2293,7 +2293,7 @@
 		"FELL_STINGER": "Deal [400,400,400,800,SP]% of ATK as SPECIAL to the target. If it knocks out the target, gain 30% of base ATK.",
 		"GULP_MISSILE": "Shoot an $t(pkm.ARROKUDA) with full PP at the target, dealing [25,40,55,110,SP] SPECIAL to the target. There is a [20,LK]% chance a $t(pkm.PIKACHU) will be fired instead.",
 		"SCHOOLING": "Deal [10,SP]% of the user's max HP as SPECIAL to the target and ADJACENT enemy Pokémon. If a Wishiwashi is on the bench, it joins the school and gives 50 permanent max HP to the user.",
-		"DOUBLE_SHOCK": "Emit a powerful electric shock, dealing [50,100,200,400,SP]% of SPEED as SPECIAL to the target and inflict the user with PARALYSIS for 3 seconds. If the user has ELECTRIC_FIELD, discharge it and execute the target.",
+		"DOUBLE_SHOCK": "Emit a powerful electric shock, dealing [100,200,300,600,SP]% of SPEED as SPECIAL to the target and inflict the user with PARALYSIS for 3 seconds. If the user has ELECTRIC_FIELD, discharge it and execute the target.",
 		"PURIFY": "Cure negative status conditions and heal the user for [15,30,60,120,SP] HP.",
 		"CHARM": "Inflict the target with CHARM for 3 seconds and reduce their ATK by [2,3,4,8,SP] (min 1).",
 		"ENTRAINMENT": "Dance to a strange rhythm, restoring [10,10,10,30,SP] PP and forcing the target to imitate them, which replaces their ability with Entrainment. If target is already entrained, pick another enemy Pokémon nearby.",
@@ -3531,7 +3531,7 @@
 		"HUMAN_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get HUMAN type.",
 		"WILD_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get WILD type.",
 		"MISSION_ORDER_PINK": "Complete this mission to earn 30 GOLD:\n get 4 STAR STAR STAR Pokémon on board",
-		"MISSION_ORDER_RED": "Complete this mission to earn 30 GOLD:\n inflict 100 damage to other players",
+		"MISSION_ORDER_RED": "Complete this mission to earn 30 GOLD:\n inflict 100 damage to other players (50 in Double Up)",
 		"MISSION_ORDER_BLUE": "Complete this mission to earn 30 GOLD:\n reach level 9",
 		"MISSION_ORDER_GREEN": "Complete this mission to earn 30 GOLD:\n reach 8 different active synergies",
 		"MISSION_ORDER_GOLD": "Complete this mission to earn 30 GOLD:\n earn 200 GOLD in total during the game",
@@ -3669,7 +3669,7 @@
 		"UNFEZANT": "When benched, he flies home to look after the kids and the female takes his place.",
 		"UNFEZANT_FEMALE": "When benched, she flies home to look after the kids and the male takes her place.",
 		"GOODRA": "As a Tide Guardian, all of its synergies add an effect to the TIDAL_WAVE, not only the first three.",
-		"SURSKIT": "When it surfs in as a Tide Guardian, a clone of it surfs in too.",
+		"SURSKIT": "Spawns a clone of itself as the Tide Guardian.",
 		"UNOWN": "Unown cannot hold items and vanish after one fight or after casting their ability",
 		"GLISCOR": "First stack of POISONNED heals this Pokémon instead of taking damage",
 		"GRIM_NEIGH": "When the Pokémon knocks out an enemy, it emits a grim neigh that increases its AP by 30",
@@ -6855,7 +6855,135 @@
 		"SHOW_OFF": {
 			"name": "Show Off",
 			"description": "Does nothing. Win a game with this Wish to unlock the Show Off title."
+		},
+		"ADVENTURE_BAG_I": {
+			"name": "Adventure Bag I",
+			"description": "Gain 3 GOLD, 3 free rerolls and heal 3 player HP. In 3 rounds, gain a Rare Pokémon of your top synergy."
+		},
+		"ADVENTURE_BAG_II": {
+			"name": "Adventure Bag II",
+			"description": "Gain 5 GOLD, 5 free rerolls and heal 5 player HP. In 5 rounds, gain an Ultra Pokémon of your top synergy."
+		},
+		"LOAN_SHARK": {
+			"name": "Loan Shark",
+			"description": "Gain 20 GOLD. Your next Wish selection is one tier lower. If it is Silver, you get no Wish."
+		},
+		"FAST_LEARNER": {
+			"name": "Fast Learner",
+			"description": "Now and at the start of the next 3 rounds, gain 5 XP."
+		},
+		"DIVIDENDS": {
+			"name": "Dividends",
+			"description": "Gain 5 GOLD now and every 5 stages."
+		},
+		"CATCH_OF_THE_DAY": {
+			"name": "Catch of the Day",
+			"description": "After each PvE round, gain a random Pokémon: Common on stage 9, Uncommon on 14, Rare on 19, Epic on 24+. It has a 20% chance to be 2 STAR."
+		},
+		"TIDY_UP": {
+			"name": "Tidy Up",
+			"description": "If your bench is empty after a PvP round, gain 2 XP."
+		},
+		"CONQUEST": {
+			"name": "Conquest",
+			"description": "After winning a PvP round, gain 1 GOLD, or 4 GOLD if your opponent had more player HP than you."
+		},
+		"WINDOW_SHOPPING": {
+			"name": "Window Shopping",
+			"description": "Gain 5 free rerolls. After each round in which you bought no Pokémon, gain 2 free rerolls."
+		},
+		"ON_WATCH": {
+			"name": "On Watch",
+			"description": "You cannot move on item carousels. At each one, gain 6 GOLD and heal 2 player HP."
+		},
+		"HEAL_PULSE_I": {
+			"name": "Heal Pulse I",
+			"description": "When an enemy is KO'd, the closest ally heals 25% of its max HP."
+		},
+		"HEAL_PULSE_II": {
+			"name": "Heal Pulse II",
+			"description": "When an enemy is KO'd, the closest ally heals 35% of its max HP."
+		},
+		"DEEP_FOCUS_I": {
+			"name": "Deep Focus I",
+			"description": "Allies starting combat in the back row start at 80% HP but deal 20% more damage."
+		},
+		"DEEP_FOCUS_II": {
+			"name": "Deep Focus II",
+			"description": "Allies starting combat in the back row start at 80% HP but deal 30% more damage."
+		},
+		"TIME_PRESSURE": {
+			"name": "Time Pressure",
+			"description": "Allies deal 10% more damage, plus 2% more every 5 seconds."
+		},
+		"MOMENTUM": {
+			"name": "Momentum",
+			"description": "Allies gain 10 SPEED, plus 5 more every 5 seconds."
+		},
+		"FULL_STEAM": {
+			"name": "Full Steam",
+			"description": "For the first 5 seconds of combat, allies gain 30 SPEED."
+		},
+		"STATIC_CHARGE_I": {
+			"name": "Static Charge I",
+			"description": "Every 10 attacks an ally takes, it deals 2x the stage as SPECIAL to ADJACENT enemies."
+		},
+		"STATIC_CHARGE_II": {
+			"name": "Static Charge II",
+			"description": "Every 10 attacks an ally takes, it deals 3x the stage as SPECIAL to ADJACENT enemies."
+		},
+		"SAFE_HARBOR": {
+			"name": "Safe Harbor",
+			"description": "Allies gain DEF and SPE_DEF equal to your player level."
+		},
+		"GOLDEN_CANOPY": {
+			"name": "Golden Canopy",
+			"description": "At the start of combat, allies gain 1 SHIELD per 2 GOLD you have. After each PvE round, gain 1 GOLD."
+		},
+		"SWORD_SUPPLY": {
+			"name": "Sword Supply",
+			"description": "Gain a random CHARCOAL, BLACK_GLASSES or MAGNET. After you deal 80 player damage (40 in Double Up), gain 2 more."
+		},
+		"SHIELD_SUPPLY": {
+			"name": "Shield Supply",
+			"description": "Gain a random HEART_SCALE, NEVER_MELT_ICE or MIRACLE_SEED. After you lose 80 player HP, gain 2 more."
+		},
+		"SPELL_SUPPLY": {
+			"name": "Spell Supply",
+			"description": "Gain a random MYSTIC_WATER, TWISTED_SPOON or BINDING_BAND. After you deal 80 player damage (40 in Double Up), gain 2 more."
+		},
+		"STAR_SHOWER": {
+			"name": "Star Shower",
+			"description": "The next time you get a 3 STAR Pokémon, gain a 1 STAR copy of it every round. Each copy on the board contributes its synergies."
+		},
+		"RECRUIT": {
+			"name": "Recruit",
+			"description": "After each PvP round you win, gain a 1 STAR copy of the first enemy you KO'd, skipping Uniques and Legendaries."
+		},
+		"STEADY_COURSE": {
+			"name": "Steady Course",
+			"description": "Your first shop each round always includes a Pokémon of your top active synergy."
+		},
+		"WONDER_MAIL_I": {
+			"name": "Silver Wonder Mail",
+			"description": "Now and at stage 10, get a Wonder Mail code of 3, then 4 shop actions. Do the whole code in order to gain 6, then 8 GOLD."
+		},
+		"WONDER_MAIL_II": {
+			"name": "Gold Wonder Mail",
+			"description": "Now and at stages 10 and 15, get a Wonder Mail code of 3, 4, then 5 shop actions. Do the whole code in order to gain 6, 8, then 10 GOLD."
+		},
+		"WONDER_MAIL_III": {
+			"name": "Prismatic Wonder Mail",
+			"description": "Now and at stages 10, 15, 20 and 25, get a Wonder Mail code of 3 to 7 shop actions. Do the whole code in order to gain 6, 8, 10, 12, then 14 GOLD."
 		}
+	},
+	"wonder_mail": {
+		"hint": "Do these shop actions in this order, one right after another. A reroll, buy, buy XP or sell out of order starts the code over.",
+		"claimed": "Code delivered. A new one arrives at the next Wonder Mail stage.",
+		"REROLL": "Reroll",
+		"BUY": "Buy a Pokémon",
+		"LEVEL_UP": "Buy XP",
+		"SELL": "Sell a Pokémon"
 	},
 	"hide": "Hide",
 	"show": "Show",

@@ -1,0 +1,33 @@
+.game-shop #game-wonder-mail-info.information {
+  padding-left: 40px;
+  background-image: url("assets/blessings/wonder_mail.svg");
+  background-position: 8px center;
+  background-repeat: no-repeat;
+  background-size: 24px 24px;
+}
+
+#game-wonder-mail-info.claimed {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.wonder-mail-steps {
+  display: flex;
+  gap: 4px;
+  margin-right: 0.5em;
+}
+
+.wonder-mail-step {
+  width: 24px;
+  height: 24px;
+  background-color: var(--color-fg-primary);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  opacity: 0.45;
+}
+
+.wonder-mail-step.reached {
+  background-color: #f7d51d;
+  opacity: 1;
+}

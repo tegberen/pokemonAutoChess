@@ -1,5 +1,5 @@
 import { Ability } from "./Ability"
-import { Rarity } from "./Game"
+import { GameMode, Rarity } from "./Game"
 import { Item, SynergyGivenByItem } from "./Item"
 import { Passive } from "./Passive"
 import { Pkm, Unowns } from "./Pokemon"
@@ -358,6 +358,36 @@ export enum Blessing {
   LASTING_EFFECTS = "LASTING_EFFECTS",
   PULSE_SHIELD_I = "PULSE_SHIELD_I",
   PULSE_SHIELD_II = "PULSE_SHIELD_II",
+  ADVENTURE_BAG_I = "ADVENTURE_BAG_I",
+  ADVENTURE_BAG_II = "ADVENTURE_BAG_II",
+  LOAN_SHARK = "LOAN_SHARK",
+  FAST_LEARNER = "FAST_LEARNER",
+  DIVIDENDS = "DIVIDENDS",
+  CATCH_OF_THE_DAY = "CATCH_OF_THE_DAY",
+  TIDY_UP = "TIDY_UP",
+  CONQUEST = "CONQUEST",
+  WINDOW_SHOPPING = "WINDOW_SHOPPING",
+  ON_WATCH = "ON_WATCH",
+  HEAL_PULSE_I = "HEAL_PULSE_I",
+  HEAL_PULSE_II = "HEAL_PULSE_II",
+  DEEP_FOCUS_I = "DEEP_FOCUS_I",
+  DEEP_FOCUS_II = "DEEP_FOCUS_II",
+  TIME_PRESSURE = "TIME_PRESSURE",
+  MOMENTUM = "MOMENTUM",
+  FULL_STEAM = "FULL_STEAM",
+  STATIC_CHARGE_I = "STATIC_CHARGE_I",
+  STATIC_CHARGE_II = "STATIC_CHARGE_II",
+  SAFE_HARBOR = "SAFE_HARBOR",
+  GOLDEN_CANOPY = "GOLDEN_CANOPY",
+  SWORD_SUPPLY = "SWORD_SUPPLY",
+  SHIELD_SUPPLY = "SHIELD_SUPPLY",
+  SPELL_SUPPLY = "SPELL_SUPPLY",
+  STAR_SHOWER = "STAR_SHOWER",
+  RECRUIT = "RECRUIT",
+  STEADY_COURSE = "STEADY_COURSE",
+  WONDER_MAIL_I = "WONDER_MAIL_I",
+  WONDER_MAIL_II = "WONDER_MAIL_II",
+  WONDER_MAIL_III = "WONDER_MAIL_III",
   MINIMALIST_I = "MINIMALIST_I",
   MINIMALIST_II = "MINIMALIST_II",
   CRITICAL_RUSH_I = "CRITICAL_RUSH_I",
@@ -931,6 +961,88 @@ export const ROLLOUT_RALLY_SPEED_PER_BOUNCE = 50
 export const ROLLOUT_RALLY_BOUNCE_DELAY = 400
 export const ROLLOUT_RALLY_BOUNCE_DAMAGE_RATIO = 0.5
 export const ROLLOUT_RALLY_ALLY_SPEED = 5
+export const ADVENTURE_BAG_I_REWARD = 3
+export const ADVENTURE_BAG_II_REWARD = 5
+export const ADVENTURE_BAG_I_DELAY_ROUNDS = 3
+export const ADVENTURE_BAG_II_DELAY_ROUNDS = 5
+export const LOAN_SHARK_GOLD = 20
+export const FAST_LEARNER_EXPERIENCE = 5
+export const FAST_LEARNER_EXTRA_ROUNDS = 3
+export const DIVIDENDS_GOLD = 5
+export const DIVIDENDS_STAGES = [10, 15, 20, 25, 30]
+export const CATCH_OF_THE_DAY_TWO_STAR_CHANCE = 0.2
+export const TIDY_UP_EXPERIENCE = 2
+export const CONQUEST_GOLD = 1
+export const CONQUEST_UNDERDOG_GOLD = 4
+export const WINDOW_SHOPPING_FREE_ROLLS = 5
+export const WINDOW_SHOPPING_ROUND_FREE_ROLLS = 2
+export const ON_WATCH_GOLD = 6
+export const ON_WATCH_LIFE = 2
+export const HEAL_PULSE_MAX_HP_RATIO = { I: 0.25, II: 0.35 }
+export const DEEP_FOCUS_STARTING_HP_RATIO = 0.8
+export const DEEP_FOCUS_DAMAGE_AMP = { I: 0.2, II: 0.3 }
+export const TIME_PRESSURE_DAMAGE_AMP = 0.1
+export const TIME_PRESSURE_DAMAGE_AMP_PER_STEP = 0.02
+export const MOMENTUM_SPEED = 10
+export const MOMENTUM_SPEED_PER_STEP = 5
+export const COMBAT_RAMP_STEP_MS = 5000
+export const FULL_STEAM_SPEED = 30
+export const FULL_STEAM_DURATION_MS = 5000
+export const STATIC_CHARGE_ATTACKS_PER_DISCHARGE = 10
+export const STATIC_CHARGE_DAMAGE_PER_STAGE = { I: 2, II: 3 }
+export const GOLDEN_CANOPY_GOLD_PER_SHIELD = 2
+export const GOLDEN_CANOPY_PVE_GOLD = 1
+export const SUPPLY_PLAYER_HP_REQUIRED = 80
+// duos deal less player damage, but they lose player HP like anyone else
+export const SUPPLY_DOUBLE_UP_PLAYER_DAMAGE_REQUIRED = 40
+export const SUPPLY_EXTRA_ITEMS = 2
+export const SupplyItems: Partial<Record<Blessing, Item[]>> = {
+  [Blessing.SWORD_SUPPLY]: [Item.CHARCOAL, Item.BLACK_GLASSES, Item.MAGNET],
+  [Blessing.SHIELD_SUPPLY]: [
+    Item.HEART_SCALE,
+    Item.NEVER_MELT_ICE,
+    Item.MIRACLE_SEED
+  ],
+  [Blessing.SPELL_SUPPLY]: [
+    Item.MYSTIC_WATER,
+    Item.TWISTED_SPOON,
+    Item.BINDING_BAND
+  ]
+}
+export function getSupplyPlayerHpRequired(
+  blessing: Blessing,
+  gameMode: GameMode
+): number {
+  return gameMode === GameMode.DOUBLE_UP && blessing !== Blessing.SHIELD_SUPPLY
+    ? SUPPLY_DOUBLE_UP_PLAYER_DAMAGE_REQUIRED
+    : SUPPLY_PLAYER_HP_REQUIRED
+}
+export enum WonderMailAction {
+  REROLL = "REROLL",
+  BUY = "BUY",
+  LEVEL_UP = "LEVEL_UP",
+  SELL = "SELL"
+}
+export const WONDER_MAIL_FIRST_CODE_LENGTH = 3
+export const WonderMailStages: Partial<Record<Blessing, number[]>> = {
+  [Blessing.WONDER_MAIL_I]: [10],
+  [Blessing.WONDER_MAIL_II]: [10, 15],
+  [Blessing.WONDER_MAIL_III]: [10, 15, 20, 25]
+}
+export function getWonderMailBlessing(
+  blessings: Blessing[] | undefined
+): Blessing | undefined {
+  return blessings?.find(
+    (blessing) => WonderMailStages[blessing] !== undefined
+  )
+}
+export const WONDER_MAIL_GOLD_PER_ACTION = 2
+export const WISH_COPY_EXCLUDED_RARITIES = [
+  Rarity.UNIQUE,
+  Rarity.LEGENDARY,
+  Rarity.HATCH,
+  Rarity.SPECIAL
+]
 
 export const BLESSINGS_WITH_PICK_SONG = [
   Blessing.SHOW_OFF,

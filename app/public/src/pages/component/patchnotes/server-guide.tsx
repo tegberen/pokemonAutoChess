@@ -80,6 +80,14 @@ function resolveGuideTokens(markdown: string) {
             .replace(/\|/g, "&#124;")
         : token
     })
+    .replace(/\{\{wish:([A-Z_]+)\}\}/g, (token, name) => {
+      const blessing = Object.values(Blessing).find((value) => value === name)
+      return blessing
+        ? t(`blessing.${blessing}.description`)
+            .replace(/\r?\n/g, "<br>")
+            .replace(/\|/g, "&#124;")
+        : token
+    })
     .replace(/\{\{synergy:([A-Z_]+)\}\}/g, (token, name) => {
       const synergy = Object.values(Synergy).find((value) => value === name)
       if (!synergy) return token
@@ -149,6 +157,7 @@ function listPatchLogWishes(): PatchLogWish[] {
     { name: "Gold Bar", icon: "gold_bar" },
     { name: "Nugget", icon: "gold_bar" },
     { name: "Starter Pack", icon: "gift_box" },
+    { name: "Polluted Sea", icon: "polluted_sea" },
     ...[
       { name: "Quest: Crit", icon: "crit_quest" },
       { name: "Quest: Grow", icon: "grow_quest" },
@@ -226,11 +235,13 @@ export function prepareServerGuide() {
 export default function ServerGuide({
   onArchive,
   onOpenInterface,
-  onOpenBookmarks
+  onOpenBookmarks,
+  onOpenProfileTitles
 }: {
   onArchive: () => void
   onOpenInterface: () => void
   onOpenBookmarks: (tab: string) => void
+  onOpenProfileTitles: () => void
 }) {
   const { t } = useTranslation()
   const [selected, setSelected] = useState<GuidePageId>("patchlog")
@@ -599,6 +610,11 @@ export default function ServerGuide({
                         if (href === "#options/interface") {
                           event.preventDefault()
                           onOpenInterface()
+                          return
+                        }
+                        if (href === "#profile/titles") {
+                          event.preventDefault()
+                          onOpenProfileTitles()
                           return
                         }
                         if (href?.startsWith("#meta/")) {

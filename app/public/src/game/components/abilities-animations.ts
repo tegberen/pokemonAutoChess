@@ -10253,6 +10253,15 @@ export const AbilitiesAnimations: {
     scale: 3,
     depth: DEPTH.ABILITY_MINOR
   }),
+  ["HEAL_PULSE"]: projectile({
+    ability: Ability.HEAL_ORDER,
+    duration: 500
+  }),
+  ["STATIC_CHARGE"]: onCaster({
+    ability: Ability.DISCHARGE,
+    scale: 2,
+    depth: DEPTH.ABILITY_MINOR
+  }),
   ["TOXIC_BURST_SPREAD"]: onCaster({
     ability: Ability.SMOG,
     scale: 2,

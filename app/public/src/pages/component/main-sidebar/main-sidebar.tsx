@@ -554,10 +554,12 @@ function Modals({
   const searchedUser = useAppSelector((state) => state.lobby.searchedUser)
   const [optionsTab, setOptionsTab] = useState<"sound" | "interface">("sound")
   const [metaTab, setMetaTab] = useState<string>()
+  const [profileOnTitles, setProfileOnTitles] = useState(false)
 
   useEffect(() => {
     if (modal !== "options") setOptionsTab("sound")
     if (modal !== "meta") setMetaTab(undefined)
+    if (modal !== "profile") setProfileOnTitles(false)
   }, [modal])
 
   const dispatch = useAppDispatch()
@@ -587,6 +589,10 @@ function Modals({
             setMetaTab(tab)
             setModal("meta")
           }}
+          onOpenProfileTitles={() => {
+            setProfileOnTitles(true)
+            setModal("profile")
+          }}
         />
       </Modal>
       <Modal
@@ -597,7 +603,10 @@ function Modals({
         show={modal === "profile"}
         header={t("profile.title")}
       >
-        <Profile />
+        <Profile
+          key={profileOnTitles ? "titles" : "default"}
+          openOnTitles={profileOnTitles}
+        />
       </Modal>
       <Modal
         onClose={closeModal}

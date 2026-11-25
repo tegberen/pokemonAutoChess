@@ -1247,7 +1247,11 @@ export default function Game() {
                 playerBlessings.questProgress.entries()
               ),
               thinkFastActive: playerBlessings.thinkFastActive,
-              mystoganWands: schemaValues(playerBlessings.mystoganWands)
+              mystoganWands: schemaValues(playerBlessings.mystoganWands),
+              wonderMail: {
+                code: schemaValues(playerBlessings.wonderMailCode),
+                progress: playerBlessings.wonderMailProgress
+              }
             })
           )
         dispatchBlessings()
@@ -1270,6 +1274,8 @@ export default function Game() {
         })
         $(playerBlessings).listen("mystoganWands", dispatchBlessings)
         $(playerBlessings).mystoganWands.onChange(dispatchBlessings)
+        $(playerBlessings).wonderMailCode.onChange(dispatchBlessings)
+        $(playerBlessings).listen("wonderMailProgress", dispatchBlessings)
         $(playerBlessings).waterPonds.onChange(() => {
           if (playerId === store.getState().game.playerIdSpectated) {
             getGameScene()?.board?.refreshScribbleShapes()

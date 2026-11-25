@@ -50,6 +50,9 @@ import {
   EPIC_COMMITMENT_LEVEL,
   LUNCH_MONEY_DAMAGE_REQUIRED,
   LUNCH_MONEY_GOLD,
+  SUPPLY_EXTRA_ITEMS,
+  getSupplyPlayerHpRequired,
+  SupplyItems,
   getSynergiesGivenByItem,
   HERO_BLESSING_EXTRA_REGION_SYNERGY,
   HERO_BLESSING_FAMILY,
@@ -347,6 +350,10 @@ export default class Player extends Schema implements IPlayer {
   aNewFriendPokemon: Pkm | null = null
   bpRewardsNextStage = 0
   greedyWishPending = false
+  loanSharkPending = false
+  boughtPokemonThisRound = false
+  starShowerFamily: Pkm | null = null
+  owedRecruits: Pkm[] = []
   calledShotPending = false
   epicCommitmentPaid = false
   sturdyTriggered = false
@@ -693,6 +700,21 @@ export default class Player extends Schema implements IPlayer {
     this.addBlessingGold(payouts * LUNCH_MONEY_GOLD)
   }
 
+  advanceSupply(blessing: Blessing, playerHp: number) {
+    const supplyItems = SupplyItems[blessing]
+    if (!supplyItems || !this.blessings.includes(blessing)) return
+    if (playerHp <= 0 || !this.blessingsRef) return
+    const required = getSupplyPlayerHpRequired(blessing, this.gameMode)
+    const progress = this.blessingsRef.questProgress.get(blessing) ?? 0
+    if (progress >= required) return
+    this.advanceBlessingQuest(blessing, Math.min(playerHp, required - progress))
+    if (progress + playerHp >= required) {
+      for (let i = 0; i < SUPPLY_EXTRA_ITEMS; i++) {
+        this.items.push(pickRandomIn(supplyItems))
+      }
+    }
+  }
+
   addBlessingGold(amount: number) {
     this.addMoney(amount, true, null)
     if (this.blessingsRef) this.blessingsRef.goldEarned += amount
@@ -891,6 +913,10 @@ export default class Player extends Schema implements IPlayer {
         ...(this.blessings?.includes(Blessing.RAINBOW_HOUR) ? [Pkm.EEVEE] : []),
         ...(this.blessings?.includes(Blessing.BEAUTY_CONTEST)
           ? [Pkm.FEEBAS]
+          : []),
+        ...(this.blessings?.includes(Blessing.STAR_SHOWER) &&
+        this.starShowerFamily
+          ? [this.starShowerFamily]
           : []),
         ...(this.blessings?.includes(Blessing.GYARODOS_TRES_QUATRO)
           ? [Pkm.MAGIKARP]

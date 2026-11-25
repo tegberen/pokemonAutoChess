@@ -188,6 +188,21 @@ import {
   LASTING_EFFECTS_LUCK,
   PULSE_SHIELD_SPEED_RATIO,
   PULSE_SHIELD_ALLY_SPEED,
+  WISH_COPY_EXCLUDED_RARITIES,
+  CONQUEST_GOLD,
+  CONQUEST_UNDERDOG_GOLD,
+  DEEP_FOCUS_STARTING_HP_RATIO,
+  DEEP_FOCUS_DAMAGE_AMP,
+  TIME_PRESSURE_DAMAGE_AMP,
+  TIME_PRESSURE_DAMAGE_AMP_PER_STEP,
+  MOMENTUM_SPEED,
+  MOMENTUM_SPEED_PER_STEP,
+  COMBAT_RAMP_STEP_MS,
+  FULL_STEAM_SPEED,
+  FULL_STEAM_DURATION_MS,
+  STATIC_CHARGE_ATTACKS_PER_DISCHARGE,
+  STATIC_CHARGE_DAMAGE_PER_STAGE,
+  GOLDEN_CANOPY_GOLD_PER_SHIELD,
   MINIMALIST_PP_PER_EMPTY_SLOT,
   MINIMALIST_NO_ITEM_AP,
   FULL_KIT_ITEM_COUNT,
@@ -402,7 +417,8 @@ import {
   OnShieldDepletedEffect,
   OnAbilityCastEffect,
   OnKillEffect,
-  OnDeathEffect
+  OnDeathEffect,
+  OnResurrectEffect
 } from "./effects/effect"
 import { WaterSpringEffect } from "./effects/passives"
 import {
@@ -459,6 +475,8 @@ const FIELD_STATUS_BY_SYNERGY: [Synergy, (entity: PokemonEntity) => void][] = [
 ]
 
 const XERNEAS_SPOTLIGHT_RANGE = 2
+const MISSION_DESTROY_PLAYER_DAMAGE = 100
+const MISSION_DESTROY_DOUBLE_UP_PLAYER_DAMAGE = 50
 
 const GRAND_IGNITION_CORNER_CELLS = [
   { x: 0, y: 0 },
@@ -565,6 +583,9 @@ export default class Simulation extends Schema implements ISimulation {
   finishedAt: number = 0
   reinforcementsSent: boolean = false
   decelerateActive: boolean = false
+  recruitCandidateByTeam = new Map<Team, Pkm>()
+  // CONQUEST compares player HP before this fight's damage lands
+  playerLifeAtStartById = new Map<string, number>()
   reinforcementPortalOpened = false
   robinGemsRewardProcessed = false
   snifferDogPulledPokemonIds = new Set<string>()
@@ -634,6 +655,10 @@ export default class Simulation extends Schema implements ISimulation {
     this.stageLevel = stageLevel
     this.weather = weather
     this.isGhostBattle = isGhostBattle
+    this.playerLifeAtStartById.set(bluePlayer.id, bluePlayer.life)
+    if (this.redPlayer) {
+      this.playerLifeAtStartById.set(this.redPlayer.id, this.redPlayer.life)
+    }
     this.board = new Board(BOARD_HEIGHT, BOARD_WIDTH)
     this.started = false
 
@@ -2420,6 +2445,16 @@ export default class Simulation extends Schema implements ISimulation {
     }
   }
 
+  recordRecruitCandidate(fallen: PokemonEntity) {
+    if (fallen.isSpawn || isIn(WISH_COPY_EXCLUDED_RARITIES, fallen.rarity)) {
+      return
+    }
+    const victorTeam =
+      fallen.team === Team.BLUE_TEAM ? Team.RED_TEAM : Team.BLUE_TEAM
+    if (this.recruitCandidateByTeam.has(victorTeam)) return
+    this.recruitCandidateByTeam.set(victorTeam, PkmFamily[fallen.name])
+  }
+
   applyDecelerateBaseSpeed(unit: PokemonEntity) {
     unit.rebaseSpeed(DECELERATE_BASE_SPEED)
   }
@@ -2999,6 +3034,163 @@ export default class Simulation extends Schema implements ISimulation {
             false
           )
         })
+      }
+
+      const deepFocusTier = blessings.includes(Blessing.DEEP_FOCUS_II)
+        ? "II"
+        : blessings.includes(Blessing.DEEP_FOCUS_I)
+          ? "I"
+          : undefined
+      if (deepFocusTier) {
+        const backRow = teamIndex === Team.BLUE_TEAM ? 0 : BOARD_HEIGHT - 1
+        ownUnits
+          .filter((ally) => ally.positionY === backRow)
+          .forEach((ally) => {
+            ally.hp = Math.round(ally.maxHP * DEEP_FOCUS_STARTING_HP_RATIO)
+            ally.blessingDamageAmp += DEEP_FOCUS_DAMAGE_AMP[deepFocusTier]
+          })
+      }
+
+      if (blessings.includes(Blessing.TIME_PRESSURE)) {
+        ownUnits.forEach((ally) => {
+          ally.blessingDamageAmp += TIME_PRESSURE_DAMAGE_AMP
+          ally.effectsSet.add(
+            new PeriodicEffect(
+              (entity) => {
+                entity.blessingDamageAmp += TIME_PRESSURE_DAMAGE_AMP_PER_STEP
+              },
+              Passive.NONE,
+              COMBAT_RAMP_STEP_MS
+            )
+          )
+        })
+      }
+
+      if (blessings.includes(Blessing.MOMENTUM)) {
+        ownUnits.forEach((ally) => {
+          ally.addSpeed(MOMENTUM_SPEED, ally, 0, false)
+          ally.effectsSet.add(
+            new PeriodicEffect(
+              (entity) =>
+                entity.addSpeed(MOMENTUM_SPEED_PER_STEP, entity, 0, false),
+              Passive.NONE,
+              COMBAT_RAMP_STEP_MS
+            )
+          )
+        })
+      }
+
+      const timerBarTakenByEarlierWish =
+        activeThresholdAttackBlessings.length > 0 ||
+        criticalRushTier !== undefined ||
+        blessings.includes(Blessing.LONE_WOLF)
+      const alliesUnderFullSteam = new Set<PokemonEntity>()
+      if (blessings.includes(Blessing.FULL_STEAM)) {
+        const controlsTimerBar = !timerBarTakenByEarlierWish
+        ownUnits.forEach((ally) => {
+          let fullSteamRemainingMs = FULL_STEAM_DURATION_MS
+          alliesUnderFullSteam.add(ally)
+          ally.addSpeed(FULL_STEAM_SPEED, ally, 0, false)
+          if (controlsTimerBar) ally.combatBlessingTimer = 100
+          const endFullSteam = (
+            entity: PokemonEntity,
+            removeSpeed: boolean
+          ) => {
+            fullSteamRemainingMs = 0
+            alliesUnderFullSteam.delete(entity)
+            if (controlsTimerBar) entity.combatBlessingTimer = 0
+            if (removeSpeed) {
+              entity.addSpeed(-FULL_STEAM_SPEED, entity, 0, false)
+            }
+          }
+          // a revive rebuilds SPEED without the boost, so it must not be
+          // taken off a second time
+          ally.effectsSet.add(
+            new OnResurrectEffect(({ pokemon }) => {
+              if (fullSteamRemainingMs > 0) endFullSteam(pokemon, false)
+            })
+          )
+          ally.effectsSet.add(
+            new PeriodicEffect(
+              (entity) => {
+                if (fullSteamRemainingMs <= 0) return
+                fullSteamRemainingMs = Math.max(0, fullSteamRemainingMs - 100)
+                if (fullSteamRemainingMs === 0) {
+                  endFullSteam(entity, true)
+                } else if (controlsTimerBar) {
+                  entity.combatBlessingTimer = Math.round(
+                    (fullSteamRemainingMs / FULL_STEAM_DURATION_MS) * 100
+                  )
+                }
+              },
+              Passive.NONE,
+              100
+            )
+          )
+        })
+      }
+
+      const staticChargeTier = blessings.includes(Blessing.STATIC_CHARGE_II)
+        ? "II"
+        : blessings.includes(Blessing.STATIC_CHARGE_I)
+          ? "I"
+          : undefined
+      if (staticChargeTier) {
+        const dischargeDamage =
+          STATIC_CHARGE_DAMAGE_PER_STAGE[staticChargeTier] * this.stageLevel
+        ownUnits.forEach((ally) => {
+          let attacksTaken = 0
+          const showCharge = (pokemon: PokemonEntity) => {
+            if (timerBarTakenByEarlierWish) return
+            if (alliesUnderFullSteam.has(pokemon)) return
+            pokemon.combatBlessingTimer = Math.round(
+              (attacksTaken / STATIC_CHARGE_ATTACKS_PER_DISCHARGE) * 100
+            )
+          }
+          ally.effectsSet.add(
+            new OnAttackReceivedEffect(
+              ({ pokemon, board, isAttackSuccessful }) => {
+                if (!isAttackSuccessful) return
+                attacksTaken++
+                if (attacksTaken < STATIC_CHARGE_ATTACKS_PER_DISCHARGE) {
+                  showCharge(pokemon)
+                  return
+                }
+                attacksTaken = 0
+                showCharge(pokemon)
+                pokemon.broadcastAbility({ skill: "STATIC_CHARGE" })
+                board
+                  .getAdjacentCells(pokemon.positionX, pokemon.positionY)
+                  .forEach((cell) => {
+                    if (!cell.value || cell.value.team === pokemon.team) return
+                    cell.value.handleSpecialDamage(
+                      dischargeDamage,
+                      board,
+                      AttackType.SPECIAL,
+                      pokemon,
+                      false,
+                      false
+                    )
+                  })
+              }
+            )
+          )
+        })
+      }
+
+      if (blessings.includes(Blessing.SAFE_HARBOR)) {
+        const level = player.experienceManager.level
+        ownUnits.forEach((ally) => {
+          ally.addDefense(level, ally, 0, false)
+          ally.addSpecialDefense(level, ally, 0, false)
+        })
+      }
+
+      if (blessings.includes(Blessing.GOLDEN_CANOPY)) {
+        const shield = Math.floor(player.money / GOLDEN_CANOPY_GOLD_PER_SHIELD)
+        if (shield > 0) {
+          ownUnits.forEach((ally) => ally.addShield(shield, ally, 0, false))
+        }
       }
 
       const minimalistTier = blessings.includes(Blessing.MINIMALIST_II)
@@ -6903,6 +7095,20 @@ export default class Simulation extends Schema implements ISimulation {
 
       if (!isGhostPlayer && !isPvE && battleResult === BattleResult.WIN) {
         this.keepInfiniteConversionSynergy(player, opponentPlayerId)
+        const recruit = this.recruitCandidateByTeam.get(
+          player === this.redPlayer ? Team.RED_TEAM : Team.BLUE_TEAM
+        )
+        if (recruit && player.blessings?.includes(Blessing.RECRUIT)) {
+          player.owedRecruits.push(recruit)
+        }
+        if (player.blessings?.includes(Blessing.CONQUEST)) {
+          const beatAHealthierPlayer =
+            (this.playerLifeAtStartById.get(opponentPlayerId) ?? 0) >
+            (this.playerLifeAtStartById.get(playerId) ?? 0)
+          player.addBlessingGold(
+            beatAHealthierPlayer ? CONQUEST_UNDERDOG_GOLD : CONQUEST_GOLD
+          )
+        }
         if (player.gloriousBattleReward) {
           player.gloriousBattleWins++
           if (player.gloriousBattleWins >= GLORIOUS_BATTLE_WINS_REQUIRED) {
@@ -6990,6 +7196,7 @@ export default class Simulation extends Schema implements ISimulation {
         const isPVE = this.redPlayerId === "pve"
         if (!isGhostPlayer && (isPVE || this.room.state.gameMode !== GameMode.DOUBLE_UP)) {
           player.life -= playerDamage
+          player.advanceSupply(Blessing.SHIELD_SUPPLY, playerDamage)
           if (playerDamage > 0) {
             client?.send(Transfer.PLAYER_DAMAGE, playerDamage)
           }
@@ -7009,9 +7216,14 @@ export default class Simulation extends Schema implements ISimulation {
             )
           }
           opponentPlayer.checkLunchMoneyReward(previousPlayerDamageDealt)
+          opponentPlayer.advanceSupply(Blessing.SWORD_SUPPLY, playerDamage)
+          opponentPlayer.advanceSupply(Blessing.SPELL_SUPPLY, playerDamage)
           if (
             opponentPlayer.items.includes(Item.MISSION_ORDER_RED) &&
-            opponentPlayer.gameStats.totalPlayerDamageDealt >= 100
+            opponentPlayer.gameStats.totalPlayerDamageDealt >=
+              (this.room.state.gameMode === GameMode.DOUBLE_UP
+                ? MISSION_DESTROY_DOUBLE_UP_PLAYER_DAMAGE
+                : MISSION_DESTROY_PLAYER_DAMAGE)
           ) {
             opponentPlayer.completeMissionOrder(Item.MISSION_ORDER_RED)
           }

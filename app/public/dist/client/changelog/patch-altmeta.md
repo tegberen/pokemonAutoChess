@@ -464,6 +464,7 @@ Smeargle Scribbles do not change your Elo.
 
 - Pokémon emotes are unlocked by opening boosters from Wigglytuff's Guild.
 - There is no Elo decay.
+- Sunny Shores is the December theme.
 - Shop-upgrade outlines and Walking Avatar are under [Options > Interface](#options/interface).
 
 ### Art credits
@@ -480,6 +481,66 @@ Every balance change on this server, newest first.
 ### 1 December 2026
 
 **Synergies**
+- AQUATIC {{new}} | reworked: Aquatic (8) is now the Tide Guardian, see [AQUATIC in the Wiki](#wiki/types/AQUATIC)
+- AQUATIC | waves at 7/14/21… → 8/16/24… seconds
+
+**Pokémon**
+- Pawmi, Pawmo, Pawmot | max PP 100 → 120
+- Unfezant ♀ | Tranquill now evolves into the female Unfezant. Moving her to the bench swaps her for the male, and benching him swaps her back
+- Unfezant ♂ | new form with Air Cutter: flies away, then deals 20/40/80/160 SPECIAL to all enemies in a line toward the target
+- Rolycoly, Carkol, Coalossal | new regional Uncommon ROCK FIRE tank with Coal Engine
+- Sizzlipede, Centiskorch | now additional instead of regional
+- Goodra, Hisuian Goodra | new passive: as a Tide Guardian, all of its synergies add to the Tidal Wave
+- Surskit, Masquerain | new passive: spawns a clone as the Tide Guardian
+- Lugia | Flood is also set from the Tide Guardian (Lifeguard) chair
+
+**Abilities**
+- Double Shock | 50/100/200/400 → 100/200/300/600% of SPEED
+
+**Wishes**
+- Adventure Bag I {{new}} | {{wish:ADVENTURE_BAG_I}}
+- Adventure Bag II {{new}} | {{wish:ADVENTURE_BAG_II}}
+- Loan Shark {{new}} | {{wish:LOAN_SHARK}}
+- Fast Learner {{new}} | {{wish:FAST_LEARNER}}
+- Dividends {{new}} | {{wish:DIVIDENDS}}
+- Catch of the Day {{new}} | {{wish:CATCH_OF_THE_DAY}}
+- Tidy Up {{new}} | {{wish:TIDY_UP}}
+- Conquest {{new}} | {{wish:CONQUEST}}
+- Window Shopping {{new}} | {{wish:WINDOW_SHOPPING}}
+- On Watch {{new}} | {{wish:ON_WATCH}}
+- Heal Pulse I {{new}} | {{wish:HEAL_PULSE_I}}
+- Heal Pulse II {{new}} | {{wish:HEAL_PULSE_II}}
+- Deep Focus I {{new}} | {{wish:DEEP_FOCUS_I}}
+- Deep Focus II {{new}} | {{wish:DEEP_FOCUS_II}}
+- Time Pressure {{new}} | {{wish:TIME_PRESSURE}}
+- Momentum {{new}} | {{wish:MOMENTUM}}
+- Full Steam {{new}} | {{wish:FULL_STEAM}}
+- Static Charge I {{new}} | {{wish:STATIC_CHARGE_I}}
+- Static Charge II {{new}} | {{wish:STATIC_CHARGE_II}}
+- Safe Harbor {{new}} | {{wish:SAFE_HARBOR}}
+- Golden Canopy {{new}} | {{wish:GOLDEN_CANOPY}}
+- Sword Supply {{new}} | {{wish:SWORD_SUPPLY}}
+- Shield Supply {{new}} | {{wish:SHIELD_SUPPLY}}
+- Spell Supply {{new}} | {{wish:SPELL_SUPPLY}}
+- Star Shower {{new}} | {{wish:STAR_SHOWER}}
+- Recruit {{new}} | {{wish:RECRUIT}}
+- Steady Course {{new}} | {{wish:STEADY_COURSE}}
+- Silver Wonder Mail {{new}} | {{wish:WONDER_MAIL_I}}
+- Gold Wonder Mail {{new}} | {{wish:WONDER_MAIL_II}}
+- Prismatic Wonder Mail {{new}} | {{wish:WONDER_MAIL_III}}
+- Polluted Sea | removed
+- Tidal Guardian → Abyssal Legend | adjusted
+- Mission: Destroy | player damage needed in Double Up 100 → 50
+
+**Titles**
+- Beach Bum {{new}} | [Profile > Title](#profile/titles)
+
+**Fixes**
+- Wild Subscription | a Fossil unlock in the same shop no longer replaces its WILD Pokémon
+
+### 22 November 2026
+
+**Synergies**
 - GHOST HEXING_INCANTATION | AP 10/20/40 → 10/20/30\
   LUCK 10/20/30 → 5/10/20\
   max PP, max HP and CRIT_POWER 10/15/20% → 5/10/20%
@@ -487,8 +548,6 @@ Every balance change on this server, newest first.
   permanent stat cap 1/2 → 1/3
 - GHOST FATED_INCANTATION | Ritual repeat 25% → 20%\
   GHOST on bench 15% → 10%
-- AQUATIC {{new}} | reworked: Aquatic (8) is now the Tide Guardian, see [AQUATIC in the Wiki](#wiki/types/AQUATIC)
-- AQUATIC | waves at 7/14/21… → 8/16/24… seconds
 
 **Items**
 - ODD_KEYSTONE | LUCK under MURKY 10 → 5
@@ -496,26 +555,6 @@ Every balance change on this server, newest first.
 
 **Pokémon**
 - Snorunt, Glalie, Froslass | ATK 5/10/18 → 4/8/16, HP 50/100/180 → 50/100/150
-- Unfezant ♀ | Tranquill now evolves into the female Unfezant. Moving her to the bench swaps her for the male, and benching him swaps her back
-- Unfezant ♂ | new form with Air Cutter: flies away, then deals 20/40/80/160 SPECIAL to all enemies in a line toward the target
-- Rolycoly | new regional Uncommon ROCK FIRE tank with Coal Engine
-- Sizzlipede | now additional instead of regional
-- Goodra, Hisuian Goodra | new passive: as a Tide Guardian, all of its synergies add to the Tidal Wave
-- Surskit, Masquerain | new passive: a clone surfs in with it as a Tide Guardian
-- Lugia | Flood also works from the Tide Guardian chair
-
-**Abilities**
-- Double Shock | 50/100/200/400 → 50/100/200/400% of SPEED
-
-**Wishes**
-- Polluted Sea | removed: a POISON Tide Guardian's wave does the same
-- Tidal Guardian → Abyssal Legend | renamed. The first time you reach AQUATIC (8), Lugia joins as your Tide Guardian (or on the bench if you already have one). Played as guardian, it casts Whirlpool on every wave after the first
-
-**Titles**
-- Beach Bum {{new}} | send each of the 32 named Tidal Waves, across games
-
-**Themes**
-- Sunny Shores {{new}} | December theme by cuzilla00 (Kura)
 
 ### 16 November 2026
 

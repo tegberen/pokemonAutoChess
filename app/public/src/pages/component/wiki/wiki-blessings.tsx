@@ -201,7 +201,20 @@ const ECONOMY_BLESSINGS = new Set<Blessing>([
   Blessing.BABY_OPENER,
   Blessing.SAFARI_ENCOUNTER,
   Blessing.POCKET_DAYCARE,
-  Blessing.TRANSFORM
+  Blessing.TRANSFORM,
+  Blessing.ADVENTURE_BAG_I,
+  Blessing.ADVENTURE_BAG_II,
+  Blessing.LOAN_SHARK,
+  Blessing.FAST_LEARNER,
+  Blessing.DIVIDENDS,
+  Blessing.CATCH_OF_THE_DAY,
+  Blessing.TIDY_UP,
+  Blessing.CONQUEST,
+  Blessing.WINDOW_SHOPPING,
+  Blessing.ON_WATCH,
+  Blessing.WONDER_MAIL_I,
+  Blessing.WONDER_MAIL_II,
+  Blessing.WONDER_MAIL_III
 ])
 
 const TEAM_BUILDING_BLESSINGS = new Set<Blessing>([
@@ -217,7 +230,10 @@ const TEAM_BUILDING_BLESSINGS = new Set<Blessing>([
   Blessing.REGIONAL_TREASURES_II,
   Blessing.GYM_LEADER,
   Blessing.GOTTA_CATCH_EM_ALL,
-  Blessing.REGIONAL_SPECIALTIES
+  Blessing.REGIONAL_SPECIALTIES,
+  Blessing.STAR_SHOWER,
+  Blessing.RECRUIT,
+  Blessing.STEADY_COURSE
 ])
 
 // blessings that hand out loot, as opposed to the Item Blessings category
@@ -241,7 +257,10 @@ const LOOT_BLESSINGS = new Set<Blessing>([
   Blessing.SWEET_TREATS,
   Blessing.BIRTHDAY_PRESENT,
   Blessing.DROP_RATES,
-  Blessing.GLORIOUS_BATTLE
+  Blessing.GLORIOUS_BATTLE,
+  Blessing.SWORD_SUPPLY,
+  Blessing.SHIELD_SUPPLY,
+  Blessing.SPELL_SUPPLY
 ])
 
 const PREPARATION_BLESSINGS = new Set<Blessing>([
@@ -336,7 +355,11 @@ const DEFENSIVE_COMBAT_BLESSINGS = new Set<Blessing>([
   Blessing.REQUIEM,
   Blessing.REVEILLE,
   Blessing.FROZEN_CHRYSALIS,
-  Blessing.SHARK_BAIT
+  Blessing.SHARK_BAIT,
+  Blessing.HEAL_PULSE_I,
+  Blessing.HEAL_PULSE_II,
+  Blessing.SAFE_HARBOR,
+  Blessing.GOLDEN_CANOPY
 ])
 
 const OFFENSIVE_COMBAT_BLESSINGS = new Set<Blessing>([
@@ -373,7 +396,14 @@ const OFFENSIVE_COMBAT_BLESSINGS = new Set<Blessing>([
   Blessing.CORE_REACTOR,
   Blessing.MOXIE,
   Blessing.VICTORIOUS,
-  Blessing.FURTHER_BEYOND
+  Blessing.FURTHER_BEYOND,
+  Blessing.DEEP_FOCUS_I,
+  Blessing.DEEP_FOCUS_II,
+  Blessing.TIME_PRESSURE,
+  Blessing.MOMENTUM,
+  Blessing.FULL_STEAM,
+  Blessing.STATIC_CHARGE_I,
+  Blessing.STATIC_CHARGE_II
 ])
 
 function compareCombatBlessings(a: Blessing, b: Blessing): number {

@@ -13,8 +13,8 @@ import { DelayedCommand } from "../simulation-command"
 import { AbilityStrategy } from "./ability-strategy"
 
 const TAR_SHOT_DEBUFF_MS = 5000
-// each tile away gives 20% less, so allies 5 tiles away get nothing
-const STEAM_ENGINE_REACH_TILES = 5
+// each tile away gives 10% less; the far corner of the board still gets 30%
+const STEAM_ENGINE_REACH_TILES = 10
 const STEAM_ENGINE_PUFF_MS_PER_TILE = 60
 
 export class CoalEngineStrategy extends AbilityStrategy {

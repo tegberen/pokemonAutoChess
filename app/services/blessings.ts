@@ -139,6 +139,28 @@ import {
   TRASH_TO_TREASURE_TRASH_GRANTED_MAX,
   TRASH_TO_TREASURE_TRASH_GRANTED_MIN,
   WAITING_GAME_FREE_ROLLS,
+  ADVENTURE_BAG_I_DELAY_ROUNDS,
+  ADVENTURE_BAG_II_DELAY_ROUNDS,
+  ADVENTURE_BAG_I_REWARD,
+  ADVENTURE_BAG_II_REWARD,
+  CATCH_OF_THE_DAY_TWO_STAR_CHANCE,
+  DIVIDENDS_GOLD,
+  DIVIDENDS_STAGES,
+  FAST_LEARNER_EXPERIENCE,
+  FAST_LEARNER_EXTRA_ROUNDS,
+  LOAN_SHARK_GOLD,
+  ON_WATCH_GOLD,
+  ON_WATCH_LIFE,
+  GOLDEN_CANOPY_PVE_GOLD,
+  SupplyItems,
+  WONDER_MAIL_FIRST_CODE_LENGTH,
+  WONDER_MAIL_GOLD_PER_ACTION,
+  WonderMailStages,
+  getWonderMailBlessing,
+  WonderMailAction,
+  TIDY_UP_EXPERIENCE,
+  WINDOW_SHOPPING_FREE_ROLLS,
+  WINDOW_SHOPPING_ROUND_FREE_ROLLS,
   MOUNTAIN_EGG_FREE_ROLLS,
   WOBBUFFETS_GOLD_PRIZE_RECYCLE_TICKETS,
   getGymTrainerRoster
@@ -1805,6 +1827,17 @@ export function applyRecurringBlessingGrants(player: Player, state: GameState) {
   if (player.blessings?.includes(Blessing.TRASH_TO_TREASURE)) {
     recycleTrashToTreasure(player)
   }
+  // a full bench skips this round's copy: queued copies would pile up
+  if (
+    player.blessings?.includes(Blessing.STAR_SHOWER) &&
+    player.starShowerFamily
+  ) {
+    giftPokemonIfBenchHasRoom(player, player.starShowerFamily)
+  }
+  grantOwedRecruits(player)
+  if (getWonderMailBlessing(player.blessings)) {
+    replaceUnreachableWonderMailSteps(player)
+  }
 }
 
 export function grantSweetTreat(player: Player) {
@@ -1931,6 +1964,196 @@ function giftRandomUniques(player: Player, amount: number): boolean {
 
 function grantWaitingGameRerolls(player: Player) {
   player.shopFreeRolls += WAITING_GAME_FREE_ROLLS
+}
+
+function grantWindowShoppingRerolls(player: Player) {
+  if (!player.boughtPokemonThisRound) {
+    player.shopFreeRolls += WINDOW_SHOPPING_ROUND_FREE_ROLLS
+  }
+  player.boughtPokemonThisRound = false
+}
+
+function rewardTidyBench(player: Player) {
+  const benchSize = getBenchSize(player.blessings)
+  if (getFreeSpaceOnBench(player.board, benchSize) === benchSize) {
+    player.addExperience(TIDY_UP_EXPERIENCE)
+  }
+}
+
+const CATCH_OF_THE_DAY_RARITIES = [
+  Rarity.COMMON,
+  Rarity.UNCOMMON,
+  Rarity.RARE,
+  Rarity.EPIC
+]
+
+// PvE rounds fall on stages 9, 14, 19 and 24
+function catchOfTheDayRarityIndex(stage: number): number {
+  if (stage <= 10) return 0
+  if (stage <= 15) return 1
+  if (stage <= 20) return 2
+  return 3
+}
+
+// the catch is rolled now and queued, so a full bench only delays it
+function scheduleCatchOfTheDay(player: Player, state: GameState) {
+  const stars = chance(CATCH_OF_THE_DAY_TWO_STAR_CHANCE) ? 2 : 1
+  const encodedCatch = catchOfTheDayRarityIndex(state.stageLevel) * 10 + stars
+  scheduleBlessingGrant(
+    player,
+    state,
+    Blessing.CATCH_OF_THE_DAY,
+    [state.stageLevel],
+    encodedCatch
+  )
+}
+
+function wishGiftCandidates(
+  player: Player,
+  rarity: Rarity,
+  stars: number
+): Pkm[] {
+  return PRECOMPUTED_POKEMONS_PER_RARITY[rarity].filter(
+    (pkm: Pkm) =>
+      getPokemonData(pkm).stars === stars &&
+      !isMegaEvolutionLocked(pkm) &&
+      player.canFindRegionalPokemon(pkm)
+  )
+}
+
+// an additional Pokémon joins the shop pool, listed under Added by Wishes
+function giftWishPokemon(player: Player, state: GameState, pkm: Pkm) {
+  if (getPokemonData(pkm).additional) {
+    state.shop.addAdditionalPokemon(PkmFamily[pkm], state, true)
+  }
+  return giftPokemonIfBenchHasRoom(player, pkm)
+}
+
+function giftPokemonOfTopSynergy(
+  player: Player,
+  state: GameState,
+  rarity: Rarity
+): boolean {
+  const [topSynergy] = player.synergies.getTopSynergies(1)
+  const familiesOnBoard = new Set(
+    schemaValues(player.board).map((pokemon) => PkmFamily[pokemon.name])
+  )
+  const candidates = wishGiftCandidates(player, rarity, 1)
+  const tailored = candidates.filter(
+    (pkm) =>
+      getPokemonData(pkm).types.includes(topSynergy) &&
+      !familiesOnBoard.has(PkmFamily[pkm])
+  )
+  const pool = tailored.length > 0 ? tailored : candidates
+  if (pool.length === 0) return true
+  return giftWishPokemon(player, state, pickRandomIn(pool))
+}
+
+function openSupply(player: Player, blessing: Blessing): boolean {
+  const item = pickRandomIn(SupplyItems[blessing] ?? [])
+  if (item) grantSynergyAwareItem(player, item)
+  return true
+}
+
+function openWonderMail(
+  player: Player,
+  state: GameState,
+  blessing: Blessing
+): boolean {
+  dealWonderMailCode(player, WONDER_MAIL_FIRST_CODE_LENGTH)
+  WonderMailStages[blessing]?.forEach((stage, index) => {
+    if (stage <= state.stageLevel) return
+    scheduleBlessingGrant(
+      player,
+      state,
+      blessing,
+      [stage],
+      WONDER_MAIL_FIRST_CODE_LENGTH + index + 1
+    )
+  })
+  return true
+}
+
+function dealWonderMailCode(player: Player, length: number) {
+  const ref = player.blessingsRef
+  if (!ref) return
+  const canBuyExperience = player.experienceManager.canLevelUp()
+  let unitsOwned = player.board.size
+  const code: WonderMailAction[] = []
+  for (let step = 0; step < length; step++) {
+    const action = pickRandomIn(
+      Object.values(WonderMailAction).filter(
+        (candidate) =>
+          (candidate !== WonderMailAction.LEVEL_UP || canBuyExperience) &&
+          (candidate !== WonderMailAction.SELL || unitsOwned > 0)
+      )
+    )
+    if (action === WonderMailAction.BUY) unitsOwned++
+    if (action === WonderMailAction.SELL) unitsOwned--
+    code.push(action)
+  }
+  ref.wonderMailCode.clear()
+  ref.wonderMailCode.push(...code)
+  ref.wonderMailProgress = 0
+}
+
+export function replaceUnreachableWonderMailSteps(player: Player) {
+  const ref = player.blessingsRef
+  if (!ref || player.experienceManager.canLevelUp()) return
+  const codeLength = ref.wonderMailCode.length
+  for (let step = ref.wonderMailProgress; step < codeLength; step++) {
+    if (ref.wonderMailCode[step] === WonderMailAction.LEVEL_UP) {
+      ref.wonderMailCode[step] = WonderMailAction.REROLL
+    }
+  }
+}
+
+// a wrong action keeps the longest tail of recent actions that still starts
+// the code, so R R R on code R R B leaves two steps lit, not zero
+export function advanceWonderMail(player: Player, action: WonderMailAction) {
+  if (!getWonderMailBlessing(player.blessings)) return
+  const ref = player.blessingsRef
+  if (!ref) return
+  const code = [...ref.wonderMailCode]
+  if (code.length === 0 || ref.wonderMailProgress >= code.length) return
+  const recentActions = [...code.slice(0, ref.wonderMailProgress), action]
+  let matched = 0
+  for (let k = recentActions.length; k > 0; k--) {
+    const tail = recentActions.slice(-k)
+    if (tail.every((recent, i) => recent === code[i])) {
+      matched = k
+      break
+    }
+  }
+  ref.wonderMailProgress = matched
+  if (matched === code.length) {
+    player.addBlessingGold(WONDER_MAIL_GOLD_PER_ACTION * code.length)
+  } else {
+    replaceUnreachableWonderMailSteps(player)
+  }
+}
+
+function grantOwedRecruits(player: Player) {
+  while (player.owedRecruits.length > 0) {
+    if (!giftPokemonIfBenchHasRoom(player, player.owedRecruits[0])) return
+    player.owedRecruits.shift()
+  }
+}
+
+function openAdventureBag(
+  player: Player,
+  state: GameState,
+  blessing: Blessing,
+  reward: number,
+  delayRounds: number
+): boolean {
+  player.addBlessingGold(reward)
+  player.shopFreeRolls += reward
+  healPlayerLife(player, reward, state)
+  scheduleBlessingGrant(player, state, blessing, [
+    state.stageLevel + delayRounds
+  ])
+  return true
 }
 
 function grantCalculatedLoss(player: Player) {
@@ -2183,6 +2406,36 @@ export const blessingTriggerEffectService: {
     [BlessingTrigger.PVP_END]: (player) => grantCalculatedLoss(player)
   },
 
+  [Blessing.WINDOW_SHOPPING]: {
+    [BlessingTrigger.PVE_END]: (player) => grantWindowShoppingRerolls(player),
+    [BlessingTrigger.PVP_END]: (player) => grantWindowShoppingRerolls(player)
+  },
+
+  [Blessing.TIDY_UP]: {
+    [BlessingTrigger.PVP_END]: (player) => rewardTidyBench(player)
+  },
+
+  [Blessing.CATCH_OF_THE_DAY]: {
+    [BlessingTrigger.PVE_END]: (player, state) =>
+      scheduleCatchOfTheDay(player, state)
+  },
+
+  [Blessing.ON_WATCH]: {
+    [BlessingTrigger.CAROUSEL_END]: (player, state) => {
+      player.addBlessingGold(ON_WATCH_GOLD)
+      healPlayerLife(player, ON_WATCH_LIFE, state)
+    }
+  },
+
+  [Blessing.GOLDEN_CANOPY]: {
+    [BlessingTrigger.PVE_END]: (player) =>
+      player.addBlessingGold(GOLDEN_CANOPY_PVE_GOLD)
+  },
+
+  [Blessing.RECRUIT]: {
+    [BlessingTrigger.PVP_END]: (player) => grantOwedRecruits(player)
+  },
+
   [Blessing.CURSE_OF_CORAL]: {
     // the stage has already advanced, so this still pays after the stage 11 fight
     [BlessingTrigger.PVP_END]: (player, state) => {
@@ -2227,8 +2480,36 @@ export const blessingScheduledEffectService: {
     if (gem) grantSynergyAwareItem(player, gem)
   },
 
+  [Blessing.ADVENTURE_BAG_I]: (player, state) =>
+    giftPokemonOfTopSynergy(player, state, Rarity.RARE),
+
+  [Blessing.ADVENTURE_BAG_II]: (player, state) =>
+    giftPokemonOfTopSynergy(player, state, Rarity.ULTRA),
+
+  [Blessing.FAST_LEARNER]: (player) => {
+    player.addExperience(FAST_LEARNER_EXPERIENCE)
+  },
+
+  [Blessing.DIVIDENDS]: (player) => {
+    player.addBlessingGold(DIVIDENDS_GOLD)
+  },
+
+  [Blessing.CATCH_OF_THE_DAY]: (player, state, value) => {
+    const encodedCatch = value ?? 1
+    const rarity = CATCH_OF_THE_DAY_RARITIES[Math.floor(encodedCatch / 10)]
+    const candidates = wishGiftCandidates(player, rarity, encodedCatch % 10)
+    if (candidates.length === 0) return true
+    return giftWishPokemon(player, state, pickRandomIn(candidates))
+  },
+
   ...gymTrainerReleases(),
 
+  [Blessing.WONDER_MAIL_I]: (player, _state, value) =>
+    dealWonderMailCode(player, value ?? WONDER_MAIL_FIRST_CODE_LENGTH),
+  [Blessing.WONDER_MAIL_II]: (player, _state, value) =>
+    dealWonderMailCode(player, value ?? WONDER_MAIL_FIRST_CODE_LENGTH),
+  [Blessing.WONDER_MAIL_III]: (player, _state, value) =>
+    dealWonderMailCode(player, value ?? WONDER_MAIL_FIRST_CODE_LENGTH),
   [Blessing.SEA_CRYSTAL]: (player) =>
     giftPokemonIfBenchHasRoom(player, Pkm.PHIONE),
 
@@ -2364,6 +2645,82 @@ export const blessingEffectService: {
 
   [Blessing.LUNCH_MONEY]: () => true,
   [Blessing.CALCULATED_LOSS]: () => true,
+  [Blessing.ADVENTURE_BAG_I]: (player, state) =>
+    openAdventureBag(
+      player,
+      state,
+      Blessing.ADVENTURE_BAG_I,
+      ADVENTURE_BAG_I_REWARD,
+      ADVENTURE_BAG_I_DELAY_ROUNDS
+    ),
+  [Blessing.ADVENTURE_BAG_II]: (player, state) =>
+    openAdventureBag(
+      player,
+      state,
+      Blessing.ADVENTURE_BAG_II,
+      ADVENTURE_BAG_II_REWARD,
+      ADVENTURE_BAG_II_DELAY_ROUNDS
+    ),
+  [Blessing.LOAN_SHARK]: (player) => {
+    player.addBlessingGold(LOAN_SHARK_GOLD)
+    player.loanSharkPending = true
+    return true
+  },
+  [Blessing.FAST_LEARNER]: (player, state) => {
+    player.addExperience(FAST_LEARNER_EXPERIENCE)
+    scheduleBlessingGrant(
+      player,
+      state,
+      Blessing.FAST_LEARNER,
+      nextStages(state, FAST_LEARNER_EXTRA_ROUNDS)
+    )
+    return true
+  },
+  [Blessing.DIVIDENDS]: (player, state) => {
+    player.addBlessingGold(DIVIDENDS_GOLD)
+    scheduleBlessingGrant(
+      player,
+      state,
+      Blessing.DIVIDENDS,
+      DIVIDENDS_STAGES.filter((stage) => stage > state.stageLevel)
+    )
+    return true
+  },
+  [Blessing.CATCH_OF_THE_DAY]: () => true,
+  [Blessing.TIDY_UP]: () => true,
+  [Blessing.CONQUEST]: () => true,
+  [Blessing.WINDOW_SHOPPING]: (player) => {
+    player.shopFreeRolls += WINDOW_SHOPPING_FREE_ROLLS
+    player.boughtPokemonThisRound = false
+    return true
+  },
+  [Blessing.ON_WATCH]: () => true,
+  [Blessing.HEAL_PULSE_I]: () => true,
+  [Blessing.HEAL_PULSE_II]: () => true,
+  [Blessing.DEEP_FOCUS_I]: () => true,
+  [Blessing.DEEP_FOCUS_II]: () => true,
+  [Blessing.TIME_PRESSURE]: () => true,
+  [Blessing.MOMENTUM]: () => true,
+  [Blessing.FULL_STEAM]: () => true,
+  [Blessing.STATIC_CHARGE_I]: () => true,
+  [Blessing.STATIC_CHARGE_II]: () => true,
+  [Blessing.SAFE_HARBOR]: () => true,
+  [Blessing.GOLDEN_CANOPY]: () => true,
+  [Blessing.SWORD_SUPPLY]: (player) =>
+    openSupply(player, Blessing.SWORD_SUPPLY),
+  [Blessing.SHIELD_SUPPLY]: (player) =>
+    openSupply(player, Blessing.SHIELD_SUPPLY),
+  [Blessing.SPELL_SUPPLY]: (player) =>
+    openSupply(player, Blessing.SPELL_SUPPLY),
+  [Blessing.STAR_SHOWER]: () => true,
+  [Blessing.RECRUIT]: () => true,
+  [Blessing.STEADY_COURSE]: () => true,
+  [Blessing.WONDER_MAIL_I]: (player, state) =>
+    openWonderMail(player, state, Blessing.WONDER_MAIL_I),
+  [Blessing.WONDER_MAIL_II]: (player, state) =>
+    openWonderMail(player, state, Blessing.WONDER_MAIL_II),
+  [Blessing.WONDER_MAIL_III]: (player, state) =>
+    openWonderMail(player, state, Blessing.WONDER_MAIL_III),
   [Blessing.WEATHER_INSTITUTE]: (player) =>
     giftPokemonIfBenchHasRoom(
       player,

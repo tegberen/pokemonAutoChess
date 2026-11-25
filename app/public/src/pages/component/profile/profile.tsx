@@ -43,7 +43,11 @@ const GIVABLE_ROLES = [
   Role.BOT_MANAGER
 ]
 
-export default function Profile() {
+export default function Profile({
+  openOnTitles = false
+}: {
+  openOnTitles?: boolean
+}) {
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
   const user = useAppSelector((state) => state.network.profile)
@@ -143,7 +147,13 @@ export default function Profile() {
             setRightPanel={setRightPanel}
           />
         ) : (
-          user && <MyProfileMenu user={user} gameHistory={gameHistory} />
+          user && (
+            <MyProfileMenu
+              user={user}
+              gameHistory={gameHistory}
+              openOnTitles={openOnTitles}
+            />
+          )
         )}
       </div>
 
@@ -157,16 +167,20 @@ export default function Profile() {
   )
 }
 
+const PROFILE_TITLE_TAB_INDEX = 1
+
 function MyProfileMenu({
   gameHistory,
-  user
+  user,
+  openOnTitles
 }: {
   gameHistory: IGameRecord[]
   user: IUserMetadataUnpacked
+  openOnTitles: boolean
 }) {
   const { t } = useTranslation()
   return (
-    <Tabs>
+    <Tabs defaultIndex={openOnTitles ? PROFILE_TITLE_TAB_INDEX : 0}>
       <TabList>
         <Tab>Record</Tab>
         <Tab>{t("title_label")}</Tab>

@@ -16,7 +16,8 @@ import type { Item } from "../../../types/enum/Item"
 import type {
   Blessing,
   BlessingTier,
-  SpindaCasinoSlot
+  SpindaCasinoSlot,
+  WonderMailAction
 } from "../../../types/enum/Blessing"
 import type { GalarFossil } from "../../../types/enum/FossilUnlock"
 import type { Pkm, PkmProposition } from "../../../types/enum/Pokemon"
@@ -89,6 +90,9 @@ export interface GameStateStore {
     [playerId: string]: { [blessing: string]: number }
   }
   mystoganWandsByPlayerId: { [playerId: string]: Item[] }
+  wonderMailByPlayerId: {
+    [playerId: string]: { code: WonderMailAction[]; progress: number }
+  }
   blessingsEnabled: boolean
   fossilUnlocksByPlayerId: { [playerId: string]: IFossilUnlocksState }
   ghostIncantationsByPlayerId: { [playerId: string]: string[] }
@@ -157,6 +161,7 @@ const initialState: GameStateStore = {
   thinkFastActiveByPlayerId: {},
   blessingQuestProgressByPlayerId: {},
   mystoganWandsByPlayerId: {},
+  wonderMailByPlayerId: {},
   blessingsEnabled: false,
   fossilUnlocksByPlayerId: {},
   ghostIncantationsByPlayerId: {},
@@ -322,6 +327,7 @@ export const gameSlice: Slice<GameStateStore> = createSlice({
         questProgress?: { [blessing: string]: number }
         thinkFastActive?: boolean
         mystoganWands?: Item[]
+        wonderMail?: { code: WonderMailAction[]; progress: number }
       }>
     ) => {
       state.blessingsByPlayerId[action.payload.playerId] =
@@ -330,6 +336,8 @@ export const gameSlice: Slice<GameStateStore> = createSlice({
         action.payload.thinkFastActive ?? false
       state.mystoganWandsByPlayerId[action.payload.playerId] =
         action.payload.mystoganWands ?? []
+      state.wonderMailByPlayerId[action.payload.playerId] =
+        action.payload.wonderMail ?? { code: [], progress: 0 }
       if (action.payload.questProgress) {
         state.blessingQuestProgressByPlayerId[action.payload.playerId] =
           action.payload.questProgress

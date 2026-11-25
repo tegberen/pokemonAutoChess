@@ -151,12 +151,13 @@
   color: var(--color-text-danger, #e46969);
 }
 
-.blessing-panel-tooltip {
+/* two classes so it outranks the themed .custom-theme-tooltip base, which
+   loads later and would tint the tier stripes with the theme colour */
+.custom-theme-tooltip.blessing-panel-tooltip {
   width: min(24em, 32vw) !important;
   max-width: calc(100vw - 2em) !important;
   white-space: normal !important;
   overflow-wrap: anywhere;
-  /* custom-theme-tooltip paints a themed base that would tint the tier stripes */
   background-color: var(--color-blessing-card) !important;
 }
 

@@ -43,6 +43,7 @@ import {
   UNOWN_ENCOUNTER_CHANCE
 } from "../../config"
 import {
+  applyLoanSharkTier,
   Blessings,
   consumeGreedyWishTier,
   drawBlessingOptions,
@@ -54,6 +55,7 @@ import {
   rollBlessingTier
 } from "../../config/game/blessings"
 import {
+  advanceWonderMail,
   applyBlessingTrigger,
   applyRecurringBlessingGrants,
   applyScheduledBlessingGrants,
@@ -185,7 +187,8 @@ import {
   GRUDGE_SUBSTITUTE_SELL_COST,
   isGrudgeSubstitute,
   SIMULATION_SCOPED_HERO_BLESSINGS,
-  WISH_GRANTED_FAMILY_SYNERGIES
+  WISH_GRANTED_FAMILY_SYNERGIES,
+  WonderMailAction
 } from "../../types/enum/Blessing"
 import {
   checkConvergentParadoxRewards,
@@ -445,6 +448,8 @@ export class OnBuyPokemonCommand extends Command<
     if (!canBuy) return
 
     player.money -= cost
+    player.boughtPokemonThisRound = true
+    advanceWonderMail(player, WonderMailAction.BUY)
     resetFossilShopWeight(player, name)
     if (isAllFoursFreeBuy) player.allFoursFreeBuyPending = false
 
@@ -1940,6 +1945,7 @@ export class OnSellPokemonCommand extends Command<
     }
     player.boardSize = this.room.getTeamSize(player.board, player.blessings)
     pokemon.afterSell(player)
+    advanceWonderMail(player, WonderMailAction.SELL)
   }
 }
 
@@ -1998,6 +2004,7 @@ export class OnShopRerollCommand extends Command<GameRoom, string> {
         player.shopFreeRolls += PRISMATIC_REROLL_FREE_ROLLS
       }
       this.state.shop.assignShop(player, true, this.state)
+      advanceWonderMail(player, WonderMailAction.REROLL)
     }
   }
 
@@ -2060,6 +2067,7 @@ export class OnLevelUpCommand extends Command<
     if (player.money >= cost && player.experienceManager.canLevelUp()) {
       player.addExperience(XP_PER_PURCHASE)
       player.money -= cost
+      advanceWonderMail(player, WonderMailAction.LEVEL_UP)
       if (player.blessings?.includes(Blessing.UP_IS_UP)) {
         player.addBlessingGold(UP_IS_UP_GOLD)
         healPlayerLife(player, UP_IS_UP_LIFE, this.state)
@@ -3046,7 +3054,9 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       this.state.previousBlessingTier = lobbyTier
       this.state.players.forEach((player: Player) => {
         if (player.isBot || !player.alive) return
-        const playerTier = peekGreedyWishTier(player, lobbyTier)
+        const tierAfterLoan = applyLoanSharkTier(player, lobbyTier)
+        if (tierAfterLoan === null) return
+        const playerTier = peekGreedyWishTier(player, tierAfterLoan)
         const blessingPool = getBlessingsAvailable(
           playerTier,
           this.state.stageLevel,
@@ -3054,7 +3064,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
           this.state.blessingsUnderTest
         )
         if (blessingPool.length === 0) return
-        consumeGreedyWishTier(player, lobbyTier)
+        consumeGreedyWishTier(player, tierAfterLoan)
         const drawn = drawBlessingOptions(
           blessingPool,
           BLESSING_OPTIONS_PER_SELECTION * (1 + BLESSING_REROLLS_PER_OPTION),
@@ -3818,6 +3828,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       this.state.stageLevel
     )
     losingPlayer.life -= damage
+    losingPlayer.advanceSupply(Blessing.SHIELD_SUPPLY, damage)
     if (damage > 0) {
       const client = this.room.clients.find(
         (c) => c.auth.uid === losingPlayer.id

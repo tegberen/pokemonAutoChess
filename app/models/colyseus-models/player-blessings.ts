@@ -1,5 +1,5 @@
 import { ArraySchema, MapSchema, Schema, type } from "@colyseus/schema"
-import type { Blessing } from "../../types/enum/Blessing"
+import type { Blessing, WonderMailAction } from "../../types/enum/Blessing"
 import type { Item } from "../../types/enum/Item"
 import { WaterPond } from "./water-pond"
 
@@ -22,4 +22,7 @@ export class PlayerBlessings extends Schema {
   @type(["string"]) mystoganWands = new ArraySchema<Item>()
   // declared LAST for the same wire-index reason as above
   @type("string") epicCommitmentFlip: "" | "HEADS" | "TAILS" = ""
+  // declared LAST for the same wire-index reason as above
+  @type(["string"]) wonderMailCode = new ArraySchema<WonderMailAction>()
+  @type("uint8") wonderMailProgress = 0
 }

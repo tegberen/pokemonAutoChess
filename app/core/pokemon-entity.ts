@@ -59,7 +59,8 @@ import {
   GRUDGE_CURSE_DURATION,
   hasGluttonGrowth,
   SHEDDING_SCALES_FREE_ROLLS_PER_FLIGHT,
-  POKEMONOMICON_DAMAGE_BONUS
+  POKEMONOMICON_DAMAGE_BONUS,
+  HEAL_PULSE_MAX_HP_RATIO
 } from "../types/enum/Blessing"
 import { PrismaticQuest } from "../types/enum/PrismaticQuest"
 import { getStrongestUnit } from "./unit-score"
@@ -1745,6 +1746,32 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
     }
   }
 
+  healClosestFoeOnHealPulse(maxHPRatio: number) {
+    const foeTeam =
+      this.team === Team.BLUE_TEAM
+        ? this.simulation.redTeam
+        : this.simulation.blueTeam
+    const foesAlive = schemaValues(foeTeam).filter((foe) => foe.hp > 0)
+    if (foesAlive.length === 0) return
+    const distanceTo = (foe: PokemonEntity) =>
+      distanceC(this.positionX, this.positionY, foe.positionX, foe.positionY)
+    const closestDistance = Math.min(...foesAlive.map(distanceTo))
+    const closest = pickRandomIn(
+      foesAlive.filter((foe) => distanceTo(foe) === closestDistance)
+    )
+    this.broadcastAbility({
+      skill: "HEAL_PULSE",
+      targetX: closest.positionX,
+      targetY: closest.positionY
+    })
+    closest.handleHeal(
+      Math.round(closest.maxHP * maxHPRatio),
+      closest,
+      0,
+      false
+    )
+  }
+
   onDeath({
     board,
     attacker
@@ -1793,6 +1820,24 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
           }
         })
     }
+
+    // the Double Up partner shares the blue side in PvE
+    const foeSidePlayers =
+      this.team === Team.BLUE_TEAM
+        ? [this.simulation.redPlayer]
+        : [this.simulation.bluePlayer, this.simulation.bluePartnerPlayer]
+    const foeSideBlessings = foeSidePlayers.flatMap(
+      (player) => player?.blessings ?? []
+    )
+    const healPulseRatio = foeSideBlessings.includes(Blessing.HEAL_PULSE_II)
+      ? HEAL_PULSE_MAX_HP_RATIO.II
+      : foeSideBlessings.includes(Blessing.HEAL_PULSE_I)
+        ? HEAL_PULSE_MAX_HP_RATIO.I
+        : 0
+    if (healPulseRatio > 0 && !this.isSpawn) {
+      this.healClosestFoeOnHealPulse(healPulseRatio)
+    }
+    this.simulation.recordRecruitCandidate(this)
 
     if (
       this.types.has(Synergy.GHOST) &&

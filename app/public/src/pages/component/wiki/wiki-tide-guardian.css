@@ -11,6 +11,14 @@
   margin: 0;
 }
 
+/* the global description icon sits on the line bottom, which lifts the words
+   above its centre */
+.wiki-tide-guardian p .description-icon > img {
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: -0.35em;
+}
+
 .wiki-tide-guardian table {
   width: 100%;
   background-color: var(--color-bg-secondary);

@@ -39,6 +39,7 @@ import {
   Blessing,
   getSynergiesGivenByItem,
   LIMIT_BREAKER_REROLLS_PER_GOLD,
+  WISH_COPY_EXCLUDED_RARITIES,
   SHEDDING_SCALES_SCALE_SHEDDERS,
   CONVERGENT_PARADOX_POKEMONS
 } from "../../types/enum/Blessing"
@@ -266,6 +267,17 @@ export class Pokemon extends Schema implements IPokemon {
     ) {
       player.shopFreeRolls +=
         RarityCost[this.rarity] * LIMIT_BREAKER_REROLLS_PER_GOLD
+    }
+
+    if (
+      this.stars === 3 &&
+      player.starShowerFamily === null &&
+      player.blessings?.includes(Blessing.STAR_SHOWER) &&
+      !isIn(WISH_COPY_EXCLUDED_RARITIES, this.rarity)
+    ) {
+      player.starShowerFamily = PkmFamily[this.name]
+      // marks it as activated for the Effects tab, which reads questProgress
+      player.advanceBlessingQuest(Blessing.STAR_SHOWER)
     }
 
     if (
@@ -17430,7 +17442,7 @@ export class Pawmi extends Pokemon {
   speed = 59
   def = 6
   speDef = 6
-  maxPP = 100
+  maxPP = 120
   range = 1
   skill = Ability.DOUBLE_SHOCK
 }
@@ -17449,7 +17461,7 @@ export class Pawmo extends Pokemon {
   speed = 59
   def = 8
   speDef = 8
-  maxPP = 100
+  maxPP = 120
   range = 1
   skill = Ability.DOUBLE_SHOCK
 }
@@ -17467,7 +17479,7 @@ export class Pawmot extends Pokemon {
   speed = 59
   def = 10
   speDef = 10
-  maxPP = 100
+  maxPP = 120
   range = 1
   skill = Ability.DOUBLE_SHOCK
 }

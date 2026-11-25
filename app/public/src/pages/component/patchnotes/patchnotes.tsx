@@ -8,10 +8,12 @@ import "./patchnotes.css"
 
 export default function PatchNotes({
   onOpenInterface,
-  onOpenBookmarks
+  onOpenBookmarks,
+  onOpenProfileTitles
 }: {
   onOpenInterface: () => void
   onOpenBookmarks: (tab: string) => void
+  onOpenProfileTitles: () => void
 }) {
   const [showGuide, setShowGuide] = useState(true)
   const [selectedPatch, setSelectedPatch] = useState<PatchInfo | null>(null)
@@ -48,6 +50,7 @@ export default function PatchNotes({
         onArchive={() => setShowGuide(false)}
         onOpenInterface={onOpenInterface}
         onOpenBookmarks={onOpenBookmarks}
+        onOpenProfileTitles={onOpenProfileTitles}
       />
     )
   }

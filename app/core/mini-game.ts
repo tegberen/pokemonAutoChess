@@ -433,7 +433,11 @@ export class MiniGame {
 
       /* a carousel lock is bought with a specific stage's movement, so it wins
          over Quick Claw when a player holds both */
-      if (isCarouselLockedForStage(player.blessings, stageLevel)) {
+      if (
+        isCarouselLockedForStage(player.blessings, stageLevel) ||
+        (state.hasBlessing(player.id, Blessing.ON_WATCH) &&
+          ItemCarouselStages.includes(stageLevel))
+      ) {
         retentionDelay = CAROUSEL_LOCK_RETENTION_DELAY
       } else if (state.hasBlessing(player.id, Blessing.QUICK_CLAW)) {
         retentionDelay = 0

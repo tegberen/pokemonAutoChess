@@ -19,7 +19,7 @@ export class DoubleShockStrategy extends AbilityStrategy {
       ap: Math.round(pokemon.ap * (crit ? pokemon.critPower : 1))
     })
     pokemon.status.triggerParalysis(3000, pokemon, pokemon)
-    const speedFactor = [0.5, 1, 2, 4][pokemon.stars - 1] ?? 4
+    const speedFactor = [1, 2, 3, 6][pokemon.stars - 1] ?? 6
     const damage = Math.round(speedFactor * pokemon.speed)
 
     if (executes) {

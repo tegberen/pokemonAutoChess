@@ -662,11 +662,12 @@ export default class Shop {
       for (let i = 0; i < getShopSize(state.specialGameRule, state.stageLevel); i++) {
         player.shop[i] = this.pickPokemon(player, state, i)
       }
+      const guaranteedSlots = new Set<number>()
       if (!manualRefresh) {
-        this.guaranteeWildInShop(player, state)
+        this.guaranteeSubscribedSynergiesInShop(player, state, guaranteedSlots)
       }
       this.injectGuideUnits(player, state, manualRefresh)
-      this.guaranteeFossilUnlocksInShop(player, state)
+      this.guaranteeFossilUnlocksInShop(player, state, guaranteedSlots)
       this.syncJuggernautShopStats(player, state, true)
     }
   }
@@ -674,14 +675,21 @@ export default class Shop {
   /* a freshly unlocked Pokemon is owed one guaranteed offer, placed in the
      rightmost slots and filling leftwards. Guarantees beyond what one shop can
      spend stay queued for the next ones. */
-  guaranteeFossilUnlocksInShop(player: Player, state: GameState) {
+  guaranteeFossilUnlocksInShop(
+    player: Player,
+    state: GameState,
+    guaranteedSlots: Set<number>
+  ) {
     const pending = player.fossilUnlocksRef?.pendingGuarantees
     if (!pending || pending.length === 0) return
     const size = getShopSize(state.specialGameRule, state.stageLevel)
+    const freeSlotsFromRight = [...Array(size).keys()]
+      .reverse()
+      .filter((slot) => !guaranteedSlots.has(slot))
     const nbGuaranteed = Math.min(
       pending.length,
       FOSSIL_UNLOCK_MAX_GUARANTEES_PER_SHOP,
-      size
+      freeSlotsFromRight.length
     )
 
     for (let n = 0; n < nbGuaranteed; n++) {
@@ -693,7 +701,7 @@ export default class Shop {
         pending.shift()
         continue
       }
-      const slot = size - 1 - n
+      const slot = freeSlotsFromRight[n]
       if (player.shop[slot] !== guaranteed) {
         this.releasePokemon(player.shop[slot], player, state)
         pool.splice(copyIndex, 1)
@@ -703,30 +711,72 @@ export default class Shop {
     }
   }
 
-  guaranteeWildInShop(player: Player, state: GameState) {
-    if (!state.hasBlessing(player.id, Blessing.WILD_SUBSCRIPTION)) return
-    const alreadyWild = player.shop.some((pkm) =>
-      pkm ? getPokemonData(pkm).types.includes(Synergy.WILD) : false
+  guaranteeSubscribedSynergiesInShop(
+    player: Player,
+    state: GameState,
+    guaranteedSlots: Set<number>
+  ) {
+    if (state.hasBlessing(player.id, Blessing.WILD_SUBSCRIPTION)) {
+      this.guaranteeSynergyInShop(
+        player,
+        state,
+        guaranteedSlots,
+        Synergy.WILD,
+        Pkm.RATTATA
+      )
+    }
+    if (state.hasBlessing(player.id, Blessing.STEADY_COURSE)) {
+      const [topSynergy] = player.synergies.getTopSynergies(1)
+      if (topSynergy && player.synergies.hasSynergyActive(topSynergy)) {
+        this.guaranteeSynergyInShop(player, state, guaranteedSlots, topSynergy)
+      }
+    }
+  }
+
+  // a slot that already offers the synergy is claimed too, so a later
+  // guarantee cannot overwrite it
+  guaranteeSynergyInShop(
+    player: Player,
+    state: GameState,
+    guaranteedSlots: Set<number>,
+    synergy: Synergy,
+    fallback?: Pkm
+  ) {
+    const size = getShopSize(state.specialGameRule, state.stageLevel)
+    const slotsFromRight = [...Array(size).keys()].reverse()
+    const offeringSlot = slotsFromRight.find((slot) => {
+      const pkm = player.shop[slot]
+      return pkm ? getPokemonData(pkm).types.includes(synergy) : false
+    })
+    if (offeringSlot !== undefined) {
+      guaranteedSlots.add(offeringSlot)
+      return
+    }
+    const replacedIndex = slotsFromRight.find(
+      (slot) => !guaranteedSlots.has(slot)
     )
-    if (alreadyWild) return
-    const replacedIndex = player.shop.length - 1
+    if (replacedIndex === undefined) return
     const replaced = player.shop[replacedIndex]
-    const wild = this.getRandomPokemonFromPool(
+    const picked = this.getRandomPokemonFromPool(
       getPokemonData(replaced).rarity,
       player,
       player.getFinalizedLines(),
-      [Synergy.WILD]
+      [synergy]
     )
-    if (!wild) return
+    if (!picked) return
 
-    const wildData = getPokemonData(wild)
-    const guaranteedWild =
-      wildData.rarity !== Rarity.SPECIAL &&
-      wildData.types.includes(Synergy.WILD)
-        ? wild
-        : Pkm.RATTATA
+    const pickedData = getPokemonData(picked)
+    const guaranteed =
+      pickedData.rarity !== Rarity.SPECIAL && pickedData.types.includes(synergy)
+        ? picked
+        : fallback
+    if (!guaranteed) {
+      this.releasePokemon(picked, player, state)
+      return
+    }
     this.releasePokemon(replaced, player, state)
-    player.shop[replacedIndex] = guaranteedWild
+    player.shop[replacedIndex] = guaranteed
+    guaranteedSlots.add(replacedIndex)
   }
 
   assignSootheBellShop(

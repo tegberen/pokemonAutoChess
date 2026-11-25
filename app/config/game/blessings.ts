@@ -1265,6 +1265,225 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "show_off",
     grantsPokemonImmediately: false
   },
+  [Blessing.ADVENTURE_BAG_I]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: [12],
+    icon: "adventure_bag",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.ADVENTURE_BAG_II]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [12],
+    icon: "adventure_bag",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.LOAN_SHARK]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4],
+    icon: "loan_shark",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.FAST_LEARNER]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [12],
+    icon: "fast_learner",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.DIVIDENDS]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "dividends",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.CATCH_OF_THE_DAY]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "catch_of_the_day",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.TIDY_UP]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: [12],
+    icon: "tidy_up",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.CONQUEST]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "conquest",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.WINDOW_SHOPPING]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "window_shopping",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.ON_WATCH]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4],
+    icon: "on_watch",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.HEAL_PULSE_I]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "heal_pulse",
+    grantsPokemonImmediately: false,
+    isAvailable: areBlessingVariantsAvailable(
+      Blessing.HEAL_PULSE_I,
+      Blessing.HEAL_PULSE_II
+    )
+  },
+  [Blessing.HEAL_PULSE_II]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "heal_pulse",
+    grantsPokemonImmediately: false,
+    isAvailable: areBlessingVariantsAvailable(
+      Blessing.HEAL_PULSE_I,
+      Blessing.HEAL_PULSE_II
+    )
+  },
+  [Blessing.DEEP_FOCUS_I]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "deep_focus",
+    grantsPokemonImmediately: false,
+    isAvailable: areBlessingVariantsAvailable(
+      Blessing.DEEP_FOCUS_I,
+      Blessing.DEEP_FOCUS_II
+    )
+  },
+  [Blessing.DEEP_FOCUS_II]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "deep_focus",
+    grantsPokemonImmediately: false,
+    isAvailable: areBlessingVariantsAvailable(
+      Blessing.DEEP_FOCUS_I,
+      Blessing.DEEP_FOCUS_II
+    )
+  },
+  [Blessing.TIME_PRESSURE]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "time_pressure",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.MOMENTUM]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "momentum",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.FULL_STEAM]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "full_steam",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.STATIC_CHARGE_I]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "static_charge",
+    grantsPokemonImmediately: false,
+    isAvailable: areBlessingVariantsAvailable(
+      Blessing.STATIC_CHARGE_I,
+      Blessing.STATIC_CHARGE_II
+    )
+  },
+  [Blessing.STATIC_CHARGE_II]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "static_charge",
+    grantsPokemonImmediately: false,
+    isAvailable: areBlessingVariantsAvailable(
+      Blessing.STATIC_CHARGE_I,
+      Blessing.STATIC_CHARGE_II
+    )
+  },
+  [Blessing.SAFE_HARBOR]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "safe_harbor",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.GOLDEN_CANOPY]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "golden_canopy",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.SWORD_SUPPLY]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "sword_supply",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.SHIELD_SUPPLY]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "shield_supply",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.SPELL_SUPPLY]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "spell_supply",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.STAR_SHOWER]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "star_shower",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.RECRUIT]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "recruit",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.STEADY_COURSE]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "steady_course",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.WONDER_MAIL_I]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: [4],
+    icon: "wonder_mail",
+    grantsPokemonImmediately: false,
+    isAvailable: areBlessingVariantsAvailable(
+      Blessing.WONDER_MAIL_I,
+      Blessing.WONDER_MAIL_II,
+      Blessing.WONDER_MAIL_III
+    )
+  },
+  [Blessing.WONDER_MAIL_II]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4],
+    icon: "wonder_mail",
+    grantsPokemonImmediately: false,
+    isAvailable: areBlessingVariantsAvailable(
+      Blessing.WONDER_MAIL_I,
+      Blessing.WONDER_MAIL_II,
+      Blessing.WONDER_MAIL_III
+    )
+  },
+  [Blessing.WONDER_MAIL_III]: {
+    tier: BlessingTier.PRISMATIC,
+    availableAtStages: [4],
+    icon: "wonder_mail",
+    grantsPokemonImmediately: false,
+    isAvailable: areBlessingVariantsAvailable(
+      Blessing.WONDER_MAIL_I,
+      Blessing.WONDER_MAIL_II,
+      Blessing.WONDER_MAIL_III
+    )
+  },
   [Blessing.FESTIVE_PICNIC]: {
     tier: BlessingTier.GOLD,
     availableAtStages: BLESSING_SELECTION_STAGES,
@@ -2791,6 +3010,19 @@ export function peekGreedyWishTier(
   if (!player.greedyWishPending) return tier
   if (tier === BlessingTier.SILVER) return BlessingTier.GOLD
   return BlessingTier.PRISMATIC
+}
+
+// Silver has no tier below it, so the loan takes that selection away instead
+export function applyLoanSharkTier(
+  player: Player,
+  tier: BlessingTier
+): BlessingTier | null {
+  if (!player.loanSharkPending) return tier
+  player.loanSharkPending = false
+  if (tier === BlessingTier.SILVER) return null
+  return tier === BlessingTier.PRISMATIC
+    ? BlessingTier.GOLD
+    : BlessingTier.SILVER
 }
 
 /* called once the selection is certain to be offered, so a wish is never spent
