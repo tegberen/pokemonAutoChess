@@ -39,7 +39,6 @@ const NUMBERED_FAMILIES = new Set([
   "SURGE",
   "DRILL",
   "EMPOWER",
-  "SINGULARITY",
   "SHATTER",
   "MAGIC_SHIELD",
   "BRUTE_SHIELD",

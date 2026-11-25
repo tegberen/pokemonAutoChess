@@ -20,11 +20,10 @@ export type PlayerChoiceType =
   // reward kinds in `rewards`; any rolled gem in `items[0]`, components in `items2`
   | "evolution_lab_reward"
   | "blessing"
-  /* SINGULARITY_I/II and STARTER_CHOICE need their own types: the generic item
-     and starter branches grant the pick and forget it, but these have to record
-     what was chosen so later stages can re-grant the same thing */
-  | "singularity"
+  // STARTER_CHOICE needs its own type: the generic starter branch grants the
+  // pick and forgets it, but this one records it so later stages re-grant it
   | "glorious_battle"
+  | "supply"
   | "starter_choice"
   | "galar_fossil"
   | "incantation"

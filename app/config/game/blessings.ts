@@ -381,12 +381,6 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     grantsPokemonImmediately: true,
     benchSlotsRequired: MIX_AND_MATCH_II_UNIQUES
   },
-  [Blessing.WAITING_GAME]: {
-    tier: BlessingTier.GOLD,
-    availableAtStages: [4],
-    icon: "waiting_game",
-    grantsPokemonImmediately: false
-  },
   [Blessing.PRISMATIC_REROLL]: {
     tier: BlessingTier.PRISMATIC,
     availableAtStages: BLESSING_SELECTION_STAGES,
@@ -1870,18 +1864,6 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     availableAtStages: [4],
     icon: "starter_choice",
     grantsPokemonImmediately: true
-  },
-  [Blessing.SINGULARITY_I]: {
-    tier: BlessingTier.SILVER,
-    availableAtStages: [4],
-    icon: "singular_ring",
-    grantsPokemonImmediately: false
-  },
-  [Blessing.SINGULARITY_II]: {
-    tier: BlessingTier.GOLD,
-    availableAtStages: [4],
-    icon: "singular_ring",
-    grantsPokemonImmediately: false
   },
   [Blessing.CURSE_OF_CORAL]: {
     tier: BlessingTier.PRISMATIC,

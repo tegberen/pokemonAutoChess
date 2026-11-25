@@ -408,12 +408,11 @@ export default class Player extends Schema implements IPlayer {
   hyperHyperRollPending: boolean = false
   // server-only: BEING_OF_KNOWLEDGE gifts its Uxie once, on reaching level 7
   beingOfKnowledgeUxieGranted: boolean = false
-  // server-only: the component SINGULARITY_I/II re-grants on its later stages
-  singularityComponent: Item | null = null
   // server-only: VICTORIOUS's guaranteed first cast, and the item
   // GLORIOUS_BATTLE grants once enough wins are counted
   victoriousCastPending = false
   gloriousBattleReward: Item | null = null
+  supplyItemByBlessing = new Map<Blessing, Item>()
   gloriousBattleWins = 0
   // server-only: counted for the season's weekly "Evolve to 3 stars" challenge
   seasonThreeStarEvolutions = 0
@@ -709,8 +708,10 @@ export default class Player extends Schema implements IPlayer {
     if (progress >= required) return
     this.advanceBlessingQuest(blessing, Math.min(playerHp, required - progress))
     if (progress + playerHp >= required) {
+      const chosenItem =
+        this.supplyItemByBlessing.get(blessing) ?? pickRandomIn(supplyItems)
       for (let i = 0; i < SUPPLY_EXTRA_ITEMS; i++) {
-        this.items.push(pickRandomIn(supplyItems))
+        this.items.push(chosenItem)
       }
     }
   }

@@ -43,7 +43,8 @@ import {
   countsForTeamSize,
   GOLDEN_FLIP_LANDED_PAUSE_MS,
   GOLDEN_FLIP_TOSS_MS,
-  STARTER_CHOICE_EXTRA_ROUNDS
+  STARTER_CHOICE_EXTRA_ROUNDS,
+  SupplyItems
 } from "../types/enum/Blessing"
 import { GADGETS } from "../config/game/gadgets"
 import { isRainbowHours } from "../config/game/rainbow-hours"
@@ -2450,23 +2451,24 @@ export default class GameRoom extends Room<{ state: GameState }> {
       return
     }
 
-    /* both record the pick before granting it, so later stages can repeat it.
-       Resolved before the generic branches, which grant and forget. */
-    if (choice.type === "singularity") {
-      const component = choice.items[choiceIndex]
-      if (!component) return
-      player.singularityComponent = component
-      player.items.push(component)
-      removeInArray(player.choices, choice)
-      return
-    }
-
     if (choice.type === "glorious_battle") {
       const item = choice.items[choiceIndex]
       if (!item) return
       player.items.push(item)
       player.gloriousBattleReward =
         choice.items.find((other) => other !== item) ?? null
+      removeInArray(player.choices, choice)
+      return
+    }
+
+    if (choice.type === "supply") {
+      const item = choice.items[choiceIndex]
+      if (!item) return
+      const supplyBlessing = (Object.keys(SupplyItems) as Blessing[]).find(
+        (blessing) => SupplyItems[blessing]?.includes(item)
+      )
+      if (supplyBlessing) player.supplyItemByBlessing.set(supplyBlessing, item)
+      player.items.push(item)
       removeInArray(player.choices, choice)
       return
     }

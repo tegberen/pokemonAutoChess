@@ -3,7 +3,8 @@ import {
   FAIRY_WANDS_BY_SYNERGY_LEVEL,
   getHighestReachableSynergyTier,
   RegionDetails,
-  SynergyTiersThresholds
+  SynergyTiersThresholds,
+  TownEncounterSellPrice
 } from "../config"
 import {
   Blessings,
@@ -128,9 +129,6 @@ import {
   MOTHER_YARN_WEAVE_ANIMATION_DURATION,
   HONEY_EXPLORATION_STAGES_BY_STAR,
   HONEY_EXPLORATION_FRIEND_RARITIES,
-  SINGULARITY_I_STAGES,
-  SINGULARITY_II_STAGES,
-  SINGULARITY_OPTIONS,
   STARTER_CHOICE_OPTIONS,
   SOUL_BLAZE_FIRE_SHARDS,
   SYNARCH_GEMS_PER_UNIQUE,
@@ -138,7 +136,6 @@ import {
   TRASH_TO_TREASURE_ROUNDS_BY_STAR,
   TRASH_TO_TREASURE_TRASH_GRANTED_MAX,
   TRASH_TO_TREASURE_TRASH_GRANTED_MIN,
-  WAITING_GAME_FREE_ROLLS,
   ADVENTURE_BAG_I_DELAY_ROUNDS,
   ADVENTURE_BAG_II_DELAY_ROUNDS,
   ADVENTURE_BAG_I_REWARD,
@@ -151,6 +148,7 @@ import {
   LOAN_SHARK_GOLD,
   ON_WATCH_GOLD,
   ON_WATCH_LIFE,
+  ON_WATCH_SHOP_GOLD,
   GOLDEN_CANOPY_PVE_GOLD,
   SupplyItems,
   WONDER_MAIL_FIRST_CODE_LENGTH,
@@ -1794,18 +1792,6 @@ export function applyRecurringBlessingGrants(player: Player, state: GameState) {
     player.starterChoiceRoundsLeft -= 1
   }
 
-  const singularityStages = player.blessings?.includes(Blessing.SINGULARITY_II)
-    ? SINGULARITY_II_STAGES
-    : player.blessings?.includes(Blessing.SINGULARITY_I)
-      ? SINGULARITY_I_STAGES
-      : null
-  if (
-    singularityStages?.includes(state.stageLevel) &&
-    player.singularityComponent
-  ) {
-    player.items.push(player.singularityComponent)
-  }
-
   if (
     player.blessings?.includes(Blessing.BP_REWARDS) &&
     state.stageLevel >= player.bpRewardsNextStage
@@ -1962,10 +1948,6 @@ function giftRandomUniques(player: Player, amount: number): boolean {
   return true
 }
 
-function grantWaitingGameRerolls(player: Player) {
-  player.shopFreeRolls += WAITING_GAME_FREE_ROLLS
-}
-
 function grantWindowShoppingRerolls(player: Player) {
   if (!player.boughtPokemonThisRound) {
     player.shopFreeRolls += WINDOW_SHOPPING_ROUND_FREE_ROLLS
@@ -1981,10 +1963,10 @@ function rewardTidyBench(player: Player) {
 }
 
 const CATCH_OF_THE_DAY_RARITIES = [
-  Rarity.COMMON,
   Rarity.UNCOMMON,
   Rarity.RARE,
-  Rarity.EPIC
+  Rarity.EPIC,
+  Rarity.ULTRA
 ]
 
 // PvE rounds fall on stages 9, 14, 19 and 24
@@ -2050,8 +2032,11 @@ function giftPokemonOfTopSynergy(
 }
 
 function openSupply(player: Player, blessing: Blessing): boolean {
-  const item = pickRandomIn(SupplyItems[blessing] ?? [])
-  if (item) grantSynergyAwareItem(player, item)
+  const supplyItems = SupplyItems[blessing]
+  if (!supplyItems) return true
+  player.choices.push(
+    new PlayerChoice({ type: "supply", items: [...supplyItems] })
+  )
   return true
 }
 
@@ -2396,11 +2381,6 @@ export const blessingTriggerEffectService: {
     [BlessingTrigger.PVP_END]: (player) => refundPlunderedGold(player)
   },
 
-  [Blessing.WAITING_GAME]: {
-    [BlessingTrigger.PVE_END]: (player) => grantWaitingGameRerolls(player),
-    [BlessingTrigger.PVP_END]: (player) => grantWaitingGameRerolls(player)
-  },
-
   [Blessing.CALCULATED_LOSS]: {
     [BlessingTrigger.PVE_END]: (player) => grantCalculatedLoss(player),
     [BlessingTrigger.PVP_END]: (player) => grantCalculatedLoss(player)
@@ -2422,7 +2402,13 @@ export const blessingTriggerEffectService: {
 
   [Blessing.ON_WATCH]: {
     [BlessingTrigger.CAROUSEL_END]: (player, state) => {
-      player.addBlessingGold(ON_WATCH_GOLD)
+      // a locked player has nothing affordable left at a shop encounter
+      const wasShopEncounter =
+        state.townEncounter != null &&
+        state.townEncounter in TownEncounterSellPrice
+      player.addBlessingGold(
+        wasShopEncounter ? ON_WATCH_SHOP_GOLD : ON_WATCH_GOLD
+      )
       healPlayerLife(player, ON_WATCH_LIFE, state)
     }
   },
@@ -3552,28 +3538,6 @@ export const blessingEffectService: {
 
   [Blessing.SYNCHRONICITY]: (player) => {
     player.items.push(Item.SYNCHRO_MASHINE)
-    return true
-  },
-
-  /* the sub-choice is pushed onto player.choices; pickChoice removes the
-     blessing choice straight after, so it becomes the next thing shown */
-  [Blessing.SINGULARITY_I]: (player) => {
-    player.choices.push(
-      new PlayerChoice({
-        type: "singularity",
-        items: pickNRandomIn(ItemComponents, SINGULARITY_OPTIONS)
-      })
-    )
-    return true
-  },
-
-  [Blessing.SINGULARITY_II]: (player) => {
-    player.choices.push(
-      new PlayerChoice({
-        type: "singularity",
-        items: pickNRandomIn(ItemComponents, SINGULARITY_OPTIONS)
-      })
-    )
     return true
   },
 

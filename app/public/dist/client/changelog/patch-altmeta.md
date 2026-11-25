@@ -529,6 +529,8 @@ Every balance change on this server, newest first.
 - Gold Wonder Mail {{new}} | {{wish:WONDER_MAIL_II}}
 - Prismatic Wonder Mail {{new}} | {{wish:WONDER_MAIL_III}}
 - Polluted Sea | removed
+- Singularity I, Singularity II | removed: Sword, Shield and Spell Supply cover them
+- Waiting Game | removed: Window Shopping and Dividends cover it
 - Tidal Guardian → Abyssal Legend | adjusted
 - Mission: Destroy | player damage needed in Double Up 100 → 50
 

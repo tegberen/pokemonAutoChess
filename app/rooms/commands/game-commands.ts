@@ -3582,8 +3582,8 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         /* a blessing choice left open is a blessing banked: its scheduled
            grants all fire at once when it is finally picked ten stages later */
         "blessing",
-        "singularity",
         "glorious_battle",
+        "supply",
         "starter_choice",
         "wild_card"
       ]

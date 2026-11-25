@@ -428,7 +428,11 @@ export default function GameChoice() {
     message = t("player_choices.choose_unique")
   } else if (choice.type === "legendary") {
     message = t("player_choices.choose_legendary")
-  } else if (choice.type === "item" || choice.type === "glorious_battle") {
+  } else if (
+    choice.type === "item" ||
+    choice.type === "glorious_battle" ||
+    choice.type === "supply"
+  ) {
     message = t("player_choices.choose_item")
   } else if (choice.type === "wand") {
     message = t("player_choices.choose_wand")
@@ -440,8 +444,6 @@ export default function GameChoice() {
     message = t("player_choices.choose_evolution_lab_reward")
   } else if (choice.type === "blessing") {
     message = t("player_choices.choose_blessing")
-  } else if (choice.type === "singularity") {
-    message = t("player_choices.choose_singularity")
   } else if (choice.type === "starter_choice") {
     message = t("player_choices.choose_starter_choice")
   } else if (choice.type === "galar_fossil") {

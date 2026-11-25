@@ -4771,7 +4771,6 @@
 		"scribble_quiz_question": "Who has more {{stat}}?",
 		"choose_evolution_lab_reward": "Choose one reward",
 		"choose_blessing": "Make your wish.",
-		"choose_singularity": "Choose a component. You will receive it again on later stages.",
 		"choose_starter_choice": "Choose a starter. You will receive a copy every round.",
 		"choose_galar_fossil": "Choose a Galar fossil",
 		"reroll_blessing": "Reroll",
@@ -6059,10 +6058,6 @@
 			"name": "Mix and Match II",
 			"description": "Gain 4 random Unique Pokémon. Your Unique Pokémon sell for 0 GOLD, and you can field at most 3 of them at a time."
 		},
-		"WAITING_GAME": {
-			"name": "Waiting Game",
-			"description": "After each round, gain a free reroll."
-		},
 		"PRISMATIC_REROLL": {
 			"name": "Prismatic Reroll",
 			"description": "Each reroll has a 25% chance to gain 2 free rerolls. Free rerolls can grant free rerolls in turn as well."
@@ -6430,14 +6425,6 @@
 		"STARTER_CHOICE": {
 			"name": "Starter Choice",
 			"description": "Choose between 3 common Pokémon that evolve to 3 STAR. Gain a copy now and at the start of the next 8 rounds."
-		},
-		"SINGULARITY_I": {
-			"name": "Singularity I",
-			"description": "Choose from 3 components. Gain a copy now, on stage 10 and stage 20."
-		},
-		"SINGULARITY_II": {
-			"name": "Singularity II",
-			"description": "Choose from 3 components. Gain a copy now and on stages 10, 15, 20 and 25."
 		},
 		"CURSE_OF_CORAL": {
 			"name": "Curse of Coral",
@@ -6881,7 +6868,7 @@
 		},
 		"CATCH_OF_THE_DAY": {
 			"name": "Catch of the Day",
-			"description": "After each PvE round, gain a random Pokémon: Common on stage 9, Uncommon on 14, Rare on 19, Epic on 24+. It has a 20% chance to be 2 STAR."
+			"description": "After each PvE round, gain a random Pokémon: Uncommon on stage 9, Rare on 14, Epic on 19, Ultra on 24+. It has a 20% chance to be 2 STAR."
 		},
 		"TIDY_UP": {
 			"name": "Tidy Up",
@@ -6897,7 +6884,7 @@
 		},
 		"ON_WATCH": {
 			"name": "On Watch",
-			"description": "You cannot move on item carousels. At each one, gain 6 GOLD and heal 2 player HP."
+			"description": "You cannot move on item carousels. At each one, gain 6 GOLD (10 at a shop) and heal 2 player HP."
 		},
 		"HEAL_PULSE_I": {
 			"name": "Heal Pulse I",
@@ -6945,19 +6932,19 @@
 		},
 		"SWORD_SUPPLY": {
 			"name": "Sword Supply",
-			"description": "Gain a random CHARCOAL, BLACK_GLASSES or MAGNET. After you deal 70 player damage (40 in Double Up), gain 2 more."
+			"description": "Choose a CHARCOAL, BLACK_GLASSES or MAGNET. After you deal 70 player damage (40 in Double Up), gain 2 more of it."
 		},
 		"SHIELD_SUPPLY": {
 			"name": "Shield Supply",
-			"description": "Gain a random HEART_SCALE, NEVER_MELT_ICE or MIRACLE_SEED. After you lose 70 player HP, gain 2 more."
+			"description": "Choose a HEART_SCALE, NEVER_MELT_ICE or MIRACLE_SEED. After you lose 70 player HP, gain 2 more of it."
 		},
 		"SPELL_SUPPLY": {
 			"name": "Spell Supply",
-			"description": "Gain a random MYSTIC_WATER, TWISTED_SPOON or BINDING_BAND. After you deal 70 player damage (40 in Double Up), gain 2 more."
+			"description": "Choose a MYSTIC_WATER, TWISTED_SPOON or BINDING_BAND. After you deal 70 player damage (40 in Double Up), gain 2 more of it."
 		},
 		"STAR_SHOWER": {
 			"name": "Star Shower",
-			"description": "The next time you get a 3 STAR Pokémon, gain a 1 STAR copy of it every round. Each copy on the board contributes its synergies."
+			"description": "The next time you get a 3 STAR Pokémon, gain a 1 STAR copy of it every round. Each copy on the board contributes its synergies. Unique, Legendary, Hatch and special Pokémon are skipped."
 		},
 		"RECRUIT": {
 			"name": "Recruit",
