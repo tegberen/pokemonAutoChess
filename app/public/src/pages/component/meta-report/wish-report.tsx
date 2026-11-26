@@ -34,7 +34,7 @@ const OfferedWishes = (Object.keys(Blessings) as Blessing[]).filter(
   (blessing) => Blessings[blessing].availableAtStages.length > 0
 )
 
-type SortKey = "averagePlace" | "pickRate"
+type SortKey = "averagePlace" | "pickRate" | "firstRate"
 type View = "table" | "chart"
 type ReportMode = "duo" | "solo"
 
@@ -43,7 +43,7 @@ const COLUMNS: { label: string; sortKey?: SortKey }[] = [
   { label: "Count" },
   { label: "Pick rate", sortKey: "pickRate" },
   { label: "Top", sortKey: "averagePlace" },
-  { label: "Winrate" }
+  { label: "Winrate", sortKey: "firstRate" }
 ]
 
 function percent(value: number) {
@@ -102,6 +102,9 @@ export function WishReport() {
             </option>
             <option value="pickRate">
               {t("rank")} {t("by_popularity")}
+            </option>
+            <option value="firstRate">
+              {t("rank")} {t("by_winrate")}
             </option>
           </select>
         )}
@@ -305,7 +308,9 @@ const WishRow = memo(function WishRow({
       <td className={cc({ sorted: sortKey === "averagePlace" })}>
         {isPicked ? row.averagePlace.toFixed(2) : "–"}
       </td>
-      <td>{isPicked ? percent(row.firstRate) : "–"}</td>
+      <td className={cc({ sorted: sortKey === "firstRate" })}>
+        {isPicked ? percent(row.firstRate) : "–"}
+      </td>
     </tr>
   )
 })

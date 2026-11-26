@@ -1,65 +1,32 @@
 #wiki-page {
-  --wiki-topic-bg: var(--color-bg-secondary);
   color: var(--color-fg-primary);
   width: min(95vw, 1800px);
   max-width: 100%;
 }
 
-#wiki-page .wiki-navigation {
-  position: relative;
-  z-index: 1;
+/* both rows copy the Profile tabs: tertiary tabs on a 1px #aaa line, the
+   selected one primary with the theme's bar under it */
+#wiki-page .wiki-navigation,
+#wiki-page .wiki-topic-list {
   display: flex;
-  margin: 0.45em 0.5em -2px;
-  padding: 0 0.6em;
+  flex-wrap: wrap;
+  margin: 0.45em 0.5em 0;
+  padding: 0;
+  border-bottom: 2px solid #aaa;
 }
 
 #wiki-page .wiki-section-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
 }
 
 #wiki-page .wiki-section {
-  padding: 0.4em 1.1em 0.35em;
-  color: var(--color-fg-secondary);
-  background: transparent;
-  border: var(--border-thin);
-  border-color: transparent;
-  border-radius: 10px 10px 0 0;
-  text-shadow: 1px 1px 0 #00000080;
-  cursor: var(--cursor-hover);
-  transition:
-    color 120ms ease,
-    background-color 120ms ease;
-}
-
-#wiki-page .wiki-section:hover {
-  color: var(--color-fg-primary);
-  background: color-mix(in srgb, var(--wiki-topic-bg) 55%, transparent);
-}
-
-#wiki-page .wiki-section.is-active {
-  color: var(--color-fg-primary);
-  background: var(--wiki-topic-bg);
-  border: var(--border-thin);
-  border-bottom-color: var(--wiki-topic-bg);
-}
-
-#wiki-page .wiki-section > span {
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-family: inherit;
+  font-weight: 600;
 }
 
 #wiki-page .wiki-topic-list {
-  display: flex;
-  gap: 2px;
-  margin: 0 0.5em;
-  padding: 0.3em 0.4em;
-  overflow-x: auto;
-  overflow-y: hidden;
-  background: var(--wiki-topic-bg);
-  border: var(--border-thin);
-  border-radius: 10px;
+  margin-top: 0.6em;
 }
 
 #wiki-page .wiki-topic-list > li.wiki-topic-tab {
@@ -67,62 +34,32 @@
   flex: 0 0 auto;
   align-items: center;
   gap: 0.35em;
-  color: var(--color-fg-secondary);
-}
-
-#wiki-page
-  :is(.wiki-topic-list, .wiki-pokemons > .react-tabs__tab-list)
-  > li.react-tabs__tab {
-  margin: 0;
-  padding: 0.3em 0.75em;
-  background: transparent;
-  border: var(--border-thin);
-  border-color: transparent;
-  border-radius: 10px;
   font-size: 1rem;
   font-weight: 600;
-  text-shadow: 1px 1px 0 #000000a0;
+  white-space: nowrap;
+}
+
+/* the rarity row is a toggle: plain bubbly, the shown rarity bubbly blue */
+/* same size as the Wish stage filters (.wiki-blessings-filters .bubbly) */
+#wiki-page .wiki-pokemons > .react-tabs__tab-list > li.wiki-rarity-toggle,
+#wiki-items .wiki-items-shortcuts button.bubbly {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  height: 2rem;
+  font-size: 100%;
+}
+
+#wiki-page .wiki-pokemons > .react-tabs__tab-list > li.wiki-rarity-toggle {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--rarity-color, var(--color-fg-primary));
   text-transform: none;
   white-space: nowrap;
 }
 
-#wiki-page
-  :is(.wiki-topic-list, .wiki-pokemons > .react-tabs__tab-list)
-  > li.react-tabs__tab:not(.react-tabs__tab--selected):hover {
-  color: var(--color-fg-primary);
-}
-
-#wiki-page
-  :is(.wiki-topic-list, .wiki-pokemons > .react-tabs__tab-list)
-  > li.react-tabs__tab--selected {
-  color: var(--color-fg-primary);
-  border: var(--border-thin);
-  box-shadow: 0 2px 0 #00000050;
-}
-
-#wiki-page .wiki-topic-list > li.react-tabs__tab:hover {
-  background: color-mix(in srgb, var(--color-bg-primary) 50%, transparent);
-}
-
-#wiki-page .wiki-topic-list > li.wiki-topic-tab.react-tabs__tab--selected {
-  background: var(--color-bg-primary);
-}
-
-#wiki-page .wiki-pokemons > .react-tabs__tab-list > li.react-tabs__tab:hover {
-  background: color-mix(in srgb, var(--color-bg-secondary) 60%, transparent);
-}
-
-#wiki-page
-  .wiki-pokemons
-  > .react-tabs__tab-list
-  > li.react-tabs__tab.react-tabs__tab--selected {
-  background: var(--color-bg-secondary);
-}
-
-#wiki-page
-  :is(.wiki-topic-list, .wiki-pokemons > .react-tabs__tab-list)
-  > li.react-tabs__tab--selected::after {
-  content: none;
+#wiki-page .wiki-pokemons > .react-tabs__tab-list > li.wiki-rarity-toggle.blue {
+  color: white;
 }
 
 #wiki-page .wiki-topic-list > li.wiki-topic-tab--hidden {
@@ -215,6 +152,7 @@
 
 #wiki-page .wiki-pokemons > .react-tabs__tab-list {
   grid-area: 1 / 1;
+  gap: 0.4em;
   padding-block: 0.3em;
 }
 
@@ -768,43 +706,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.2em;
+  gap: 0.4em;
   margin: 0.75em 1em 0;
   padding-bottom: 0.6em;
   border-bottom: var(--divider);
 }
 
-#wiki-items .wiki-items-shortcuts-label {
-  margin-right: 0.4em;
-  color: var(--color-fg-secondary);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-#wiki-items .wiki-items-shortcuts-label::after {
-  content: ":";
-}
-
 #wiki-items .wiki-items-shortcuts button {
-  margin: 0;
-  padding: 0.25em 0.6em;
-  color: var(--color-fg-secondary);
-  background: transparent;
-  border: 0;
-  border-radius: 4px;
-  box-shadow: none;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
   white-space: nowrap;
-  cursor: var(--cursor-hover);
-}
-
-#wiki-items .wiki-items-shortcuts button:hover {
-  color: var(--color-fg-primary);
-  background: color-mix(in srgb, var(--color-bg-tertiary) 55%, transparent);
 }
 
 #wiki-items h2[id] {
@@ -931,11 +840,12 @@
 
 .wiki-letter-delivery-card {
   display: grid;
-  grid-template-columns: minmax(20rem, 0.8fr) minmax(30rem, 1.2fr);
+  grid-template-columns: 1fr;
   grid-template-areas:
-    "seeds rewards-header"
-    "seeds rewards-table";
-  gap: 1.5em 2em;
+    "seeds"
+    "rewards-header"
+    "rewards-table";
+  gap: 1em;
   margin: 1.25em 0;
   padding: 1em 1.25em 1.25em;
   align-items: start;
@@ -977,9 +887,8 @@
 .wiki-letter-delivery-card .wiki-letter-delivery-seeds {
   grid-area: seeds;
   margin-top: 0;
-  align-self: stretch;
-  padding: 0 1.25em 0 0;
-  border-right: var(--divider);
+  padding: 0 0 1em;
+  border-bottom: var(--border-thin);
 }
 
 .wiki-letter-delivery-card .wiki-letter-delivery-seeds > hr {
@@ -1003,7 +912,7 @@
 
 .wiki-letter-delivery.wiki-letter-delivery-card thead {
   color: var(--color-fg-primary);
-  border-bottom: var(--divider);
+  border-bottom: var(--border-thin);
 }
 
 .wiki-letter-delivery-card .wiki-letter-delivery-seeds img.item {
@@ -1200,23 +1109,6 @@
     width: 24px;
     height: 24px;
     margin: 4px;
-  }
-
-  .wiki-letter-delivery-card {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "seeds"
-      "rewards-header"
-      "rewards-table";
-  }
-
-  .wiki-letter-delivery-card .wiki-letter-delivery-seeds {
-    padding: 0;
-    border-right: 0;
-  }
-
-  .wiki-letter-delivery-card .wiki-letter-delivery-seeds > hr {
-    display: none;
   }
 
   #wiki-page .wiki-synergy-tabs li[role="tab"] {

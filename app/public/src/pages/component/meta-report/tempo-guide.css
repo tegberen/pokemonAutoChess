@@ -21,8 +21,6 @@
 
 .tempo-section h2 {
   margin: 0 0 0.75em;
-  padding-bottom: 0.35em;
-  border-bottom: 4px solid currentColor;
   text-align: center;
 }
 
@@ -51,8 +49,6 @@
   margin: 0 0 0.25em;
   font-size: 1em;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--color-fg-secondary);
 }
 
@@ -72,10 +68,9 @@
   gap: 1.1em;
   padding: 1.1em 1.4em;
   border: var(--border-thin);
-  border-left: 6px solid var(--color-fg-accent);
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--color-fg-secondary);
-  background: color-mix(in srgb, var(--color-bg-primary) 80%, #000);
+  background: var(--color-bg-primary);
   line-height: 1.6;
 }
 
@@ -83,7 +78,6 @@
   flex: none;
   width: 1.6em;
   height: 1.6em;
-  opacity: 0.85;
 }
 
 .tempo-section .stage-path {
@@ -108,7 +102,8 @@
 .tempo-stage {
   padding: 0.6em 0.75em;
   background: var(--color-bg-primary);
-  border-left: 6px solid var(--zone-color);
+  border: var(--border-thin);
+  border-radius: 8px;
 }
 
 .tempo-stage p {
@@ -140,8 +135,6 @@
   border-radius: 999px;
   font-size: 0.75em;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: #111;
   background: var(--zone-color);
 }
@@ -169,8 +162,6 @@
 
 .tempo-quote {
   margin: 0;
-  padding-left: 1em;
-  border-left: 4px solid var(--color-fg-accent);
   font-style: italic;
   max-width: 80ch;
 }

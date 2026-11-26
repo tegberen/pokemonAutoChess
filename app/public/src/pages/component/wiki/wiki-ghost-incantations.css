@@ -46,7 +46,7 @@
   align-items: center;
   gap: 0.5em;
   padding: 0.25em 0 0.35em;
-  border-bottom: var(--divider);
+  border-bottom: var(--border-thin);
   font-size: 1.5em;
   background-color: var(--color-bg-secondary);
 }
@@ -87,7 +87,7 @@
 }
 
 .wiki-ghost-card thead {
-  border-bottom: 2px solid currentColor;
+  border-bottom: var(--border-thin);
 }
 
 .wiki-ghost-card th,
@@ -108,7 +108,7 @@
 
 .wiki-ghost-card tbody th {
   text-align: left;
-  border-right: var(--divider);
+  border-right: var(--border-thin);
 }
 
 .wiki-ghost-example {
@@ -168,7 +168,7 @@
 
 .wiki-ghost-notes {
   margin-top: 0.25em;
-  border-top: var(--divider);
+  border-top: var(--border-thin);
 }
 
 .wiki-ghost-notes > .wiki-ghost-example {

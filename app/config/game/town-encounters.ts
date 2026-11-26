@@ -26,7 +26,8 @@ export const TownEncountersByStage: {
     [Pkm.LAPRAS]: 1 / 20,
     [Pkm.CASTFORM]: 1 / 20,
     [Pkm.CHIMECHO]: 1 / 10,
-    [Pkm.BIDOOF]: 1 / 40
+    [Pkm.BIDOOF]: 1 / 40,
+    [Pkm.JIRACHI]: 1 / 20
   },
   12: {
     [Pkm.KANGASKHAN]: 1 / 20,
@@ -114,6 +115,7 @@ export function getCarouselPokemonRarities(
 }
 
 export const OUTLAW_GOLD_REWARD = 10
+export const JIRACHI_LIFE_BONUS = 20
 
 // in October, until Halloween, the Ghost wanders instead of the Unowns
 export const HALLOWEEN_GHOST_WANDERER = Pkm.GHOST

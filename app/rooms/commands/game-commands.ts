@@ -51,11 +51,13 @@ import {
   getMaxSynergyBlessingOptions,
   getBlessingsAvailable,
   isBlessingChoicePending,
+  isHeroBlessing,
   peekGreedyWishTier,
   rollBlessingTier
 } from "../../config/game/blessings"
 import {
   advanceWonderMail,
+  getSynergiesWithoutPokemon,
   applyBlessingTrigger,
   applyRecurringBlessingGrants,
   applyScheduledBlessingGrants,
@@ -172,6 +174,8 @@ import {
   BlessingTier,
   BlessingTrigger,
   countsForTeamSize,
+  isBlessingSelectionStage,
+  JIRACHI_WISH_SELECTION_STAGE,
   PRISMATIC_REROLL_CHANCE,
   PRISMATIC_REROLL_FREE_ROLLS,
   LIFE_PRICE_REROLLS_PER_LIFE,
@@ -2448,6 +2452,7 @@ export class OnUpdateCommand extends Command<
       )
       reinforcement.isBlessedHero = reinforcement.heroBlessings.size > 0
       reinforcement.skill = entity.skill
+      reinforcement.index = entity.index
       reinforcement.maxPP = entity.maxPP
       reinforcement.axeBlastExecuteChance = entity.axeBlastExecuteChance
       reinforcement.ignited = entity.ignited
@@ -2832,7 +2837,10 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
     if (
       this.state.blessingsEnabled &&
       (this.state.blessingsUnderTest.length > 0 ||
-        BLESSING_SELECTION_STAGES.includes(this.state.stageLevel))
+        isBlessingSelectionStage(
+          this.state.stageLevel,
+          this.state.jirachiWishSelection
+        ))
     ) {
       this.state.time += BLESSING_SELECTION_EXTRA_TIME
     }
@@ -3040,8 +3048,19 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
     if (
       this.state.blessingsEnabled &&
       (this.state.blessingsUnderTest.length > 0 ||
-        BLESSING_SELECTION_STAGES.includes(this.state.stageLevel))
+        isBlessingSelectionStage(
+          this.state.stageLevel,
+          this.state.jirachiWishSelection
+        ))
     ) {
+      // Jirachi's extra selection is a side roll on the stage 4 pool: it keeps
+      // the stage 4 -> 12 tier chain the wiki odds table shows
+      const isJirachiWishSelection =
+        this.state.jirachiWishSelection &&
+        this.state.stageLevel === JIRACHI_WISH_SELECTION_STAGE
+      const poolStage = isJirachiWishSelection
+        ? BLESSING_SELECTION_STAGES[0]
+        : this.state.stageLevel
       /* the sandbox still rolls, since forcing a tier there can leave the
          under-test list with nothing to propose */
       const lobbyTier =
@@ -3049,9 +3068,12 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
           ? BlessingTier.PRISMATIC
           : rollBlessingTier(
               this.state.blessingsUnderTest,
-              this.state.previousBlessingTier
+              isJirachiWishSelection
+                ? undefined
+                : this.state.previousBlessingTier
             )
-      this.state.previousBlessingTier = lobbyTier
+      if (!isJirachiWishSelection) this.state.previousBlessingTier = lobbyTier
+      const heroBlessingsDrawnThisSelection = new Set<Blessing>()
       this.state.players.forEach((player: Player) => {
         if (player.isBot || !player.alive) return
         const tierAfterLoan = applyLoanSharkTier(player, lobbyTier)
@@ -3059,33 +3081,45 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         const playerTier = peekGreedyWishTier(player, tierAfterLoan)
         const blessingPool = getBlessingsAvailable(
           playerTier,
-          this.state.stageLevel,
+          poolStage,
           player,
           this.state.blessingsUnderTest
+        ).filter(
+          (blessing) =>
+            this.state.blessingsUnderTest.length > 0 ||
+            !heroBlessingsDrawnThisSelection.has(blessing)
         )
         if (blessingPool.length === 0) return
         consumeGreedyWishTier(player, tierAfterLoan)
         const drawn = drawBlessingOptions(
           blessingPool,
           BLESSING_OPTIONS_PER_SELECTION * (1 + BLESSING_REROLLS_PER_OPTION),
-          getMaxSynergyBlessingOptions(this.state.stageLevel),
-          getMaxItemBlessingOptions(this.state.stageLevel)
+          getMaxSynergyBlessingOptions(poolStage),
+          getMaxItemBlessingOptions(poolStage),
+          poolStage
         )
+        drawn
+          .filter(isHeroBlessing)
+          .forEach((hero) => heroBlessingsDrawnThisSelection.add(hero))
         const proposedBlessings = drawn.slice(0, BLESSING_OPTIONS_PER_SELECTION)
         const rerollCandidates = drawn.slice(BLESSING_OPTIONS_PER_SELECTION)
-        player.choices.push(
-          new PlayerChoice({
-            type: "blessing",
-            blessings: proposedBlessings,
-            rerollCandidates,
-            /* the spare blessings are shared: any slot can take the next one.
-               So a slot can reroll while spares are left, not only when it has
-               one of its own. rerollBlessingSlot takes from the same pile */
-            rerollableSlots: proposedBlessings.map(
-              () => rerollCandidates.length > 0
-            )
-          })
+        player.offeredBlessings.push(...proposedBlessings)
+        const blessingChoice = new PlayerChoice({
+          type: "blessing",
+          blessings: proposedBlessings,
+          rerollCandidates,
+          /* the spare blessings are shared: any slot can take the next one.
+             So a slot can reroll while spares are left, not only when it has
+             one of its own. rerollBlessingSlot takes from the same pile */
+          rerollableSlots: proposedBlessings.map(
+            () => rerollCandidates.length > 0
+          )
+        })
+        player.synergiesWithoutPokemonByWishChoiceId.set(
+          blessingChoice.id,
+          getSynergiesWithoutPokemon(player)
         )
+        player.choices.push(blessingChoice)
       })
     }
 

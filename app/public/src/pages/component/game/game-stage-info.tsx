@@ -12,7 +12,7 @@ import {
 import { isPveStage } from "../../../../../core/guide/guide-stage"
 import { PVEStages, resolvePveStage } from "../../../../../models/pve-stages"
 import { Emotion } from "../../../../../types"
-import { BLESSING_SELECTION_STAGES } from "../../../../../types/enum/Blessing"
+import { isBlessingSelectionStage } from "../../../../../types/enum/Blessing"
 import {
   BattleResult,
   GameMode,
@@ -276,6 +276,9 @@ export function StagePath() {
   const blessingsEnabled = useAppSelector(
     (state) => state.game.blessingsEnabled
   )
+  const jirachiWishSelection = useAppSelector(
+    (state) => state.game.jirachiWishSelection
+  )
   const pveVariantIndexByStage = useAppSelector(
     (state) => state.game.pveVariantIndexByStage
   )
@@ -336,7 +339,7 @@ export function StagePath() {
     if (
       isChoiceAhead &&
       blessingsEnabled &&
-      BLESSING_SELECTION_STAGES.includes(level)
+      isBlessingSelectionStage(level, jirachiWishSelection)
     ) {
       addChoiceStep(
         "/assets/ui/game_modes/wishes_icon.svg",

@@ -56,12 +56,15 @@ import {
   SPORE_CLOUDS_STATUS_DURATION,
   FOGBOUND_LAKE_FIREFLIES,
   MYSTOGAN_PROC_CHANCE_BONUS,
+  MYSTOGAN_WAND_COOLDOWN_REDUCTION_MS,
   FIRE_SHARD_LIFE_COST,
   FIRE_SHARD_MIN_TIER,
   FIRE_IGNITION_TIER,
   IGNITION_COOLDOWN_ROUNDS,
   BERRY_GROWTH_GOLDEN_TIER,
-  WICKED_HUNTER_MONSTER_BONUS_PER_STATUS
+  WICKED_HUNTER_MONSTER_BONUS_PER_STATUS,
+  MEGA_SOL_ZENITH_AP,
+  GROUND_HOLE_ROW_STARTS
 } from "../../types/enum/Blessing"
 import {
   grantArcheologyRewards,
@@ -93,6 +96,7 @@ import {
   isTideGuardianSlot
 } from "../../utils/board"
 import { distanceC } from "../../utils/distance"
+import { Weather } from "../../types/enum/Weather"
 import { max, min } from "../../utils/number"
 import { chance, pickNRandomIn, pickRandomIn } from "../../utils/random"
 import { schemaValues } from "../../utils/schemas"
@@ -698,6 +702,18 @@ export const onFlowerMonDeath = new OnDeathEffect(({ pokemon, board }) => {
 
       if (nextPot === FlowerPot.WHITE && blessings?.includes(Blessing.MEGA_SOL)) {
         entity.isMegaSolAuraSource = true
+        if (pokemon.simulation.weather === Weather.ZENITH) {
+          board.forEach((x, y, ally) => {
+            if (
+              ally &&
+              ally.team === entity.team &&
+              distanceC(x, y, entity.positionX, entity.positionY) <=
+                entity.range
+            ) {
+              ally.addAbilityPower(MEGA_SOL_ZENITH_AP, entity, 0, false)
+            }
+          })
+        }
       }
 
       if (nextPot === FlowerPot.BLUE && blessings?.includes(Blessing.SPORE_CLOUDS)) {
@@ -885,10 +901,16 @@ function rollWandProc(
     lastWandProcTimeByAttacker.set(attacker, lastProcTimeByWand)
   }
   const lastProcTime = lastProcTimeByWand.get(wand)
-  if (
-    lastProcTime !== undefined &&
-    Date.now() - lastProcTime < (WAND_PROC_COOLDOWN_MS_BY_WAND[wand] ?? 0)
+  const mystoganCooldownReduction = attacker.player?.blessings?.includes(
+    Blessing.MYSTOGAN
   )
+    ? MYSTOGAN_WAND_COOLDOWN_REDUCTION_MS
+    : 0
+  const wandCooldown = Math.max(
+    0,
+    (WAND_PROC_COOLDOWN_MS_BY_WAND[wand] ?? 0) - mystoganCooldownReduction
+  )
+  if (lastProcTime !== undefined && Date.now() - lastProcTime < wandCooldown)
     return false
   if (!chance(wandProcChance, attacker)) return false
   lastProcTimeByWand.set(wand, Date.now())
@@ -1683,6 +1705,10 @@ function grantGemRushRowReward(player: Player, index: number) {
   const type = SynergyGivenByGem[gem]
   player.bonusSynergies.set(type, (player.bonusSynergies.get(type) ?? 0) + 1)
   player.items.push(gem)
+  const isWholeBoardDug = GROUND_HOLE_ROW_STARTS.every((rowStart) =>
+    player.gemRushRowsRewarded.includes(rowStart / BOARD_WIDTH)
+  )
+  if (isWholeBoardDug) player.items.push(Item.EXPLORER_KIT)
   player.updateSynergies()
 }
 

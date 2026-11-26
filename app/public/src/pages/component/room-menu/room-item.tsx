@@ -165,7 +165,7 @@ export default function RoomItem(props: {
         </div>
       </div>
       <div className={cc("room-item my-box", { "daily-duel": isEvent })}>
-        {isEvent && (
+        {isEvent && !isSoloWishes && (
           <img
             alt=""
             aria-hidden="true"

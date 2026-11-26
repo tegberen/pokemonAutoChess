@@ -914,7 +914,8 @@ export const SynergyGemsBuried: SynergyGem[] = [
   Item.DRAGON_GEM,
   Item.POISON_GEM,
   Item.GHOST_GEM,
-  Item.FIELD_GEM,
+  Item.MONSTER_GEM,
+  Item.FOSSIL_GEM,
   Item.GROUND_GEM,
   Item.AMORPHOUS_GEM
 ] satisfies SynergyGem[]

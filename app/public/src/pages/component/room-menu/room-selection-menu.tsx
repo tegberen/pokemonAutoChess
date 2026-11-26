@@ -25,7 +25,7 @@ export function RoomSelectionMenu(props: {
             <div
               className="room-choice-art solo-art"
               style={{
-                backgroundImage: "url(assets/ui/cards/solo_card.jpeg)"
+                backgroundImage: "url(assets/ui/cards/solo_card_surf.webp)"
               }}
             />
             <div className="room-choice-caption">
@@ -40,7 +40,7 @@ export function RoomSelectionMenu(props: {
             <div
               className="room-choice-art duo-art"
               style={{
-                backgroundImage: "url(assets/ui/cards/duo_card_2.webp)"
+                backgroundImage: "url(assets/ui/cards/duo_card_wingull.jpg)"
               }}
             />
             <div className="room-choice-caption">

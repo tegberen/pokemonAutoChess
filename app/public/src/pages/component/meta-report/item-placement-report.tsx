@@ -20,7 +20,7 @@ import { ReportScatter } from "./wish-scatter"
 import "./wish-report.css"
 import "./item-placement-report.css"
 
-type SortKey = "averagePlace" | "picks"
+type SortKey = "averagePlace" | "picks" | "firstRate"
 type View = "table" | "chart"
 type ReportMode = "duo" | "solo"
 type Category = "craftable" | "tools" | "shiny"
@@ -113,7 +113,7 @@ export function ItemPlacementReport() {
       .sort((a, b) =>
         sortKey === "averagePlace"
           ? a.averagePlace - b.averagePlace
-          : b.picks - a.picks
+          : b[sortKey] - a[sortKey]
       )
   }, [mode, category, sortKey, deferredQuery, t])
 
@@ -144,6 +144,9 @@ export function ItemPlacementReport() {
             </option>
             <option value="picks">
               {t("rank")} {t("by_popularity")}
+            </option>
+            <option value="firstRate">
+              {t("rank")} {t("by_winrate")}
             </option>
           </select>
         )}
@@ -235,7 +238,7 @@ function ItemContent({
           <th>Item</th>
           <th className={cc({ sorted: sortKey === "picks" })}>Count</th>
           <th className={cc({ sorted: sortKey === "averagePlace" })}>Top</th>
-          <th>Winrate</th>
+          <th className={cc({ sorted: sortKey === "firstRate" })}>Winrate</th>
         </tr>
       </thead>
       <tbody>
@@ -267,7 +270,9 @@ const ItemRow = memo(function ItemRow({
       <td className={cc({ sorted: sortKey === "averagePlace" })}>
         {row.averagePlace.toFixed(2)}
       </td>
-      <td>{percent(row.firstRate)}</td>
+      <td className={cc({ sorted: sortKey === "firstRate" })}>
+        {percent(row.firstRate)}
+      </td>
     </tr>
   )
 })

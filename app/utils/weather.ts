@@ -6,6 +6,7 @@ import { Blessing } from "../types/enum/Blessing"
 import type { IPokemonEntity } from "../types"
 import { Item, WeatherByWeatherRocks } from "../types/enum/Item"
 import { Passive } from "../types/enum/Passive"
+import { Pkm, PkmFamily } from "../types/enum/Pokemon"
 import { Synergy } from "../types/enum/Synergy"
 import {
   PassivesAssociatedToWeather,
@@ -63,11 +64,25 @@ export const WeatherSupportPassives: Partial<Record<Passive, Weather>> = {
   [Passive.ZEN_ZONE_WEATHER_SUPPORT]: Weather.ZEN_ZONE
 }
 
+function getWeatherSupportedByWish(
+  pkm: Pokemon,
+  blessings: Blessing[] | undefined
+): Weather | null {
+  if (
+    blessings?.includes(Blessing.THIRD_EYE) &&
+    PkmFamily[pkm.name] === Pkm.MEDITITE
+  ) {
+    return Weather.ZEN_ZONE
+  }
+  return null
+}
+
 export function getPlayerWeatherScores(
   board: MapSchema<Pokemon, string>,
   items: Iterable<Item>,
   // 2 when the player owns the FORECAST blessing
-  synergyWeight = 1
+  synergyWeight = 1,
+  blessings?: Blessing[]
 ): Map<Weather, number> {
   const scores = new Map<Weather, number>()
   const add = (weather: Weather, amount: number) =>
@@ -99,6 +114,8 @@ export function getPlayerWeatherScores(
       const supportedWeather = WeatherSupportPassives[p]
       if (supportedWeather) add(supportedWeather, 2)
     }
+    const weatherSupportedByWish = getWeatherSupportedByWish(pkm, blessings)
+    if (weatherSupportedByWish) add(weatherSupportedByWish, 2)
   })
 
   return scores
@@ -231,6 +248,20 @@ export function getWeather(
               (playerWeatherScore.get(supportedWeather) ?? 0) + 2
             )
           }
+        }
+        const weatherSupportedByWish = getWeatherSupportedByWish(
+          pkm,
+          (isBlueBoard ? bluePlayer : redPlayer)?.blessings
+        )
+        if (weatherSupportedByWish) {
+          boardWeatherScore.set(
+            weatherSupportedByWish,
+            (boardWeatherScore.get(weatherSupportedByWish) ?? 0) + 2
+          )
+          playerWeatherScore.set(
+            weatherSupportedByWish,
+            (playerWeatherScore.get(weatherSupportedByWish) ?? 0) + 2
+          )
         }
       }
     })

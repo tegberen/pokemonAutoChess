@@ -2,9 +2,6 @@
   --color-bg-primary: #2f7385;
   --color-bg-secondary: #285f6e;
   --color-bg-tertiary: #204e5b;
-  --see-through-primary: #1a4c59;
-  --see-through-secondary: #225e6b;
-  --see-through-tertiary: #1d5461;
   --color-bg-accent: #f2b233;
   --color-fg-secondary: #d2ecef;
 
@@ -46,63 +43,8 @@
   text-shadow: 0px 3px 6px black;
 }
 
-.draggable-window.my-container,
-.game-shop .information > div,
-#game-stage-info,
-.game-spectate-player-info.my-container,
-.team-builder-modal.my-container,
-.game-shop.my-container {
-  background-color: color-mix(
-    in srgb,
-    var(--see-through-primary) 65%,
-    transparent
-  );
-}
-
-.after-menu .my-container,
-.leaderboard .my-container,
-.room-menu.my-container,
-.events-menu .my-container {
-  background-color: color-mix(
-    in srgb,
-    var(--see-through-primary) 60%,
-    transparent
-  );
-}
-
-.leaderboard [data-react-window-index]:nth-child(odd) .my-box {
-  background: color-mix(
-    in srgb,
-    var(--see-through-secondary) 70%,
-    transparent
-  );
-}
-
-.leaderboard [data-react-window-index]:nth-child(even) .my-box {
-  background: color-mix(
-    in srgb,
-    var(--see-through-tertiary) 60%,
-    transparent
-  );
-}
-
-.newspaper-card.my-box {
-  background-color: color-mix(
-    in srgb,
-    var(--see-through-secondary) 70%,
-    transparent
-  );
-}
-
-.room-folder {
-  --room-folder-bg: color-mix(
-    in srgb,
-    var(--see-through-secondary) 70%,
-    transparent
-  );
-}
-
-.react-tabs__tab--selected:after {
+.react-tabs__tab--selected:after,
+.react-tabs__tab--selected:focus:after {
   background: var(--color-bg-accent);
 }
 

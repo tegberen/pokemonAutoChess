@@ -11,6 +11,7 @@ import {
 import {
   getCarouselPokemonRarities,
   ItemCarouselStages,
+  JIRACHI_LIFE_BONUS,
   PortalCarouselStages,
   RegionDetails,
   TownEncounterSellPrice,
@@ -333,6 +334,7 @@ export class MiniGame {
            - which normalises over whatever weights it is handed - from ending
            up with a stage that has no encounter at all. */
         delete encounterWeights[TownEncounters.BIDOOF]
+        delete encounterWeights[TownEncounters.JIRACHI]
       }
       if (state.specialGameRule === SpecialGameRule.MISFITS) {
         for (const encounter of MISFITS_EXCLUDED_ENCOUNTERS) {
@@ -387,6 +389,9 @@ export class MiniGame {
         }
         if (encounter === TownEncounters.BIDOOF) {
           state.prismaticWishes = true
+        }
+        if (encounter === TownEncounters.JIRACHI) {
+          state.jirachiWishSelection = true
         }
         // add a fixed blocked circle collision body around encounter
         const body = Bodies.circle(this.centerX, this.centerY, 20, {
@@ -496,6 +501,11 @@ export class MiniGame {
     } else if (state.townEncounter === TownEncounters.REGIROCK) {
       this.alivePlayers.forEach((player) => {
         player.life += 15
+      })
+    } else if (state.townEncounter === TownEncounters.JIRACHI) {
+      this.alivePlayers.forEach((player) => {
+        player.maxLife += JIRACHI_LIFE_BONUS
+        player.life += JIRACHI_LIFE_BONUS
       })
     } else if (state.townEncounter === TownEncounters.WOBBUFFET) {
       this.alivePlayers.forEach((player) => {

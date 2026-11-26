@@ -17,7 +17,7 @@
 }
 
 .wiki-fairy-wands thead {
-  border-bottom: 2px solid currentColor;
+  border-bottom: var(--border-thin);
 }
 
 .wiki-fairy-wands th,
@@ -29,10 +29,7 @@
 }
 
 .wiki-fairy-wands thead th {
-  font-size: 0.78em;
   font-weight: bold;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
 }
 
 .wiki-fairy-wands tbody tr:nth-child(odd) {

@@ -31,7 +31,7 @@ const QUADRANT_LABELS: ScatterQuadrantLabels = {
   rareWeak: "Rare & weak"
 }
 
-type SortKey = "averagePlace" | "playRate"
+type SortKey = "averagePlace" | "playRate" | "firstRate"
 type ReportMode = "duo" | "solo"
 type TierView = "all" | "lowest" | "highest"
 type ViewRow = ISynergyReportRow & { threshold?: number }
@@ -108,6 +108,9 @@ export function SynergyPlacementReport() {
           </option>
           <option value="playRate">
             {t("rank")} {t("by_popularity")}
+          </option>
+          <option value="firstRate">
+            {t("rank")} {t("by_winrate")}
           </option>
         </select>
         <select
@@ -227,7 +230,7 @@ function SynergyPlacementContent({
         }
         return sortKey === "averagePlace"
           ? a.averagePlace - b.averagePlace
-          : b.playRate - a.playRate
+          : b[sortKey] - a[sortKey]
       }),
     [viewRows, sortKey]
   )
@@ -308,7 +311,9 @@ function SynergyPlacementContent({
             <th className={cc({ sorted: sortKey === "averagePlace" })}>
               Top
             </th>
-            <th>Winrate</th>
+            <th className={cc({ sorted: sortKey === "firstRate" })}>
+              Winrate
+            </th>
             <th>Placements</th>
           </tr>
         </thead>
@@ -377,7 +382,7 @@ function StatCells({
         <td>0</td>
         <td className={cc({ sorted: sortKey === "playRate" })}>0%</td>
         <td className={cc({ sorted: sortKey === "averagePlace" })}>–</td>
-        <td>–</td>
+        <td className={cc({ sorted: sortKey === "firstRate" })}>–</td>
         <td />
       </>
     )
@@ -398,7 +403,9 @@ function StatCells({
       >
         {stats.averagePlace.toFixed(2)}
       </td>
-      <td>{percent(stats.firstRate)}</td>
+      <td className={cc({ sorted: sortKey === "firstRate" })}>
+        {percent(stats.firstRate)}
+      </td>
       <td>
         <PlacementBars stats={stats} places={places} />
       </td>

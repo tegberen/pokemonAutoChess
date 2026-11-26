@@ -1,6 +1,7 @@
 import { isProdigyPokemon } from "../../config/game/synergies"
 import { Rarity } from "../../types/enum/Game"
 import { type Pkm, PkmFamily } from "../../types/enum/Pokemon"
+import { isMegaEvolutionLocked } from "../../types/enum/SpecialGameRule"
 import { Synergy } from "../../types/enum/Synergy"
 import { precomputedPokemonsImplemented } from "./precomputed-pokemons"
 
@@ -21,6 +22,9 @@ const data: Partial<
 > = {}
 
 precomputedPokemonsImplemented.forEach((pokemon) => {
+  // only the Key Stone makes these, so a family must not be listed under a
+  // synergy that only its Mega has (Slowpoke under ROCK through Mega Slowbro)
+  if (isMegaEvolutionLocked(pokemon.name)) return
   const types: Synergy[] = [...pokemon.types]
   // PRODIGY comes from the Hatchery Wish rather than the Pokemon's own types
   if (isProdigyPokemon(pokemon)) types.push(Synergy.PRODIGY)

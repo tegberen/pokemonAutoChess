@@ -1,5 +1,8 @@
 import { useTranslation } from "react-i18next"
-import { Blessings } from "../../../../../config/game/blessings"
+import {
+  Blessings,
+  SYNERGY_FAMILIES
+} from "../../../../../config/game/blessings"
 import {
   Blessing,
   HERO_BLESSING_GIFT,
@@ -10,6 +13,7 @@ import "./blessing-description.css"
 
 const TRAILING_POKEMON_GRANT = /^([\s\S]*?\S)\s+((?:Gain|Unlock) [^.\n]*\.)$/
 const GYM_TRAINER_GRANT = /^([\s\S]*?\S)\s+(Gain [\s\S]*)$/
+const TRAILING_OFF_SYNERGY_GOLD = /^([\s\S]*?\S)\s+(\([^()]*\))$/
 
 function hasPokemonGrant(blessing: Blessing) {
   return (
@@ -23,19 +27,23 @@ export function BlessingDescription({ blessing }: { blessing: Blessing }) {
   const { t } = useTranslation()
   const description = t(`blessing.${blessing}.description`)
   const { synergy, family } = Blessings[blessing]
+  const isSynergyFamily =
+    family !== undefined && SYNERGY_FAMILIES.includes(family)
   const parts =
     family === "GYM_TRAINER"
       ? description.match(GYM_TRAINER_GRANT)
-      : synergy !== undefined || hasPokemonGrant(blessing)
-        ? description.match(TRAILING_POKEMON_GRANT)
-        : null
+      : isSynergyFamily
+        ? description.match(TRAILING_OFF_SYNERGY_GOLD)
+        : synergy !== undefined || hasPokemonGrant(blessing)
+          ? description.match(TRAILING_POKEMON_GRANT)
+          : null
 
   if (!parts) return <p>{addIconsToDescription(description)}</p>
   return (
     <>
       <p>{addIconsToDescription(parts[1])}</p>
       <div className="blessing-grant-block">
-        <hr className="blessing-grant-divider" />
+        {!isSynergyFamily && <hr className="blessing-grant-divider" />}
         <p className="blessing-grant">{addIconsToDescription(parts[2])}</p>
       </div>
     </>

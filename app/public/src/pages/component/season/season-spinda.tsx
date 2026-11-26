@@ -8,7 +8,7 @@ import {
   isSpindaCafeOpen
 } from "../../../../../config/game/season"
 import { getAvailableEmotions } from "../../../../../models/precomputed/precomputed-emotions"
-import type { Emotion } from "../../../../../types/enum/Emotion"
+import { AvatarEmotions, type Emotion } from "../../../../../types/enum/Emotion"
 import { Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
 import type { IUserMetadataUnpacked } from "../../../../../types/interfaces/UserMetadata"
 import {
@@ -63,6 +63,7 @@ export default function SeasonSpinda(props: {
     () => SPINDA_EMOTIONS[Math.floor(Math.random() * SPINDA_EMOTIONS.length)]
   )
   const [dishPhase, setDishPhase] = useState<DishPhase>("offered")
+  const [isCtrlHeld, setIsCtrlHeld] = useState(false)
   const isOpen = isSpindaCafeOpen(now)
   const dayKey = getUtcDayKey(now)
   const hasTasted = profile.spindaCafe?.tastedDayKey === dayKey
@@ -71,6 +72,20 @@ export default function SeasonSpinda(props: {
   const reactions = getAvatarReactions(profile)
   const canReact = (reactions?.missing.length ?? 0) > 0
   const isSunday = new Date(now).getUTCDay() === 0
+
+  // holding Ctrl greys out the faces the in-game Ctrl emote menu cannot use
+  useEffect(() => {
+    const updateCtrl = (event: KeyboardEvent) => setIsCtrlHeld(event.ctrlKey)
+    const releaseCtrl = () => setIsCtrlHeld(false)
+    window.addEventListener("keydown", updateCtrl)
+    window.addEventListener("keyup", updateCtrl)
+    window.addEventListener("blur", releaseCtrl)
+    return () => {
+      window.removeEventListener("keydown", updateCtrl)
+      window.removeEventListener("keyup", updateCtrl)
+      window.removeEventListener("blur", releaseCtrl)
+    }
+  }, [])
 
   // a new day starts over from the dish on the table
   useEffect(() => {
@@ -169,7 +184,9 @@ export default function SeasonSpinda(props: {
                 <li key={emotion}>
                   <button
                     className={cc({
-                      made: !reactions.missing.includes(emotion)
+                      made: !reactions.missing.includes(emotion),
+                      "not-emote":
+                        isCtrlHeld && !AvatarEmotions.includes(emotion)
                     })}
                     disabled={
                       isWaiting || !reactions.missing.includes(emotion)

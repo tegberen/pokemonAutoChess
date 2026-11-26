@@ -112,13 +112,11 @@ export default function WikiItems() {
   return (
     <div id="wiki-items">
       <nav className="wiki-items-shortcuts">
-        <span className="wiki-items-shortcuts-label">
-          {t("wiki.items.jump_to")}
-        </span>
         {sections.map((section) => (
           <button
             key={section.id}
             type="button"
+            className="bubbly"
             onClick={() =>
               document
                 .getElementById(section.id)

@@ -1,5 +1,5 @@
 import { t } from "i18next"
-import { useEffect, useMemo, useState } from "react"
+import { type CSSProperties, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Tab, TabList, TabPanel, Tabs } from "react-tabs"
 import { RarityColor } from "../../../../../config"
@@ -61,15 +61,33 @@ export default function WikiPokemons() {
       <TabList>
         {tabs.map((r) => {
           return (
-            <Tab key={"title-" + r} style={{ color: RarityColor[Rarity[r]] }}>
+            <Tab
+              key={"title-" + r}
+              className="bubbly wiki-rarity-toggle"
+              selectedClassName="blue"
+              style={
+                { "--rarity-color": RarityColor[Rarity[r]] } as CSSProperties
+              }
+            >
               {t(`rarity.${r}`)}
             </Tab>
           )
         })}
-        <Tab key="title-not-pokemons" style={{ color: "#999" }}>
+        <Tab
+          key="title-not-pokemons"
+          className="bubbly wiki-rarity-toggle"
+          selectedClassName="blue"
+          style={{ "--rarity-color": "#999" } as CSSProperties}
+        >
           {t("not_pokemons")}
         </Tab>
-        <Tab key="title-all">{t("all")}</Tab>
+        <Tab
+          key="title-all"
+          className="bubbly wiki-rarity-toggle"
+          selectedClassName="blue"
+        >
+          {t("all")}
+        </Tab>
       </TabList>
 
       {(Object.values(Rarity) as Rarity[]).map((r) => {

@@ -4,6 +4,8 @@
   cursor: var(--cursor-hover);
   background-color: var(--color-bg-tertiary);
   margin: 0 2px;
+  border-width: 2px;
+  bottom: -2px;
   border-top-left-radius: 12px;
   border-top-right-radius: 12px;
   outline: none;
@@ -34,6 +36,13 @@
 
 .react-tabs__tab-list {
   margin-bottom: 0;
+  border-bottom-width: 2px;
+}
+
+/* the library draws a white bar under any clicked tab, which hides the
+   theme's bar under the selected one and marks unselected ones too */
+.react-tabs__tab:focus:not(.react-tabs__tab--selected):after {
+  content: none;
 }
 
 .react-tabs__tab-panel--selected {

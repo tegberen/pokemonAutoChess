@@ -22,7 +22,6 @@
   padding: 0;
   overflow: hidden;
   user-select: none;
-  box-shadow: var(--shadow-clickable);
 }
 
 /* brightens rather than recolours, so the caption text keeps its contrast */
@@ -33,18 +32,21 @@
 
 .room-selection-menu .room-choice-art {
   aspect-ratio: 16 / 11;
+  border-bottom: var(--border-thin);
   background-size: cover;
   background-position: center;
 }
 
-/* a tall painting: frame Smeargle at work below the mural's Arceus */
+/* a tall painting: frame Pikachu inside the curl of the wave */
 .room-selection-menu .room-choice-art.solo-art {
-  background-position: center 62%;
+  background-size: 130% auto;
+  background-position: 40% 45%;
 }
 
-/* a tall painting: frame the two partners sitting on the cliff */
+/* a wide painting: keep Wingull and Pelipper flying side by side */
 .room-selection-menu .room-choice-art.duo-art {
-  background-position: center 72%;
+  background-size: 135% auto;
+  background-position: 70% 60%;
 }
 
 .room-selection-menu .room-choice-caption {

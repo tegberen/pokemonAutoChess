@@ -579,8 +579,18 @@ export default class MinigameManager {
     const blessingsEnabled = this.scene.room?.state.blessingsEnabled === true
     const jirachi = new PokemonSpecial({
       scene: this.scene,
-      x: blessingsEnabled ? SPECIAL_NPC_X : (37.7 - 0.21) * 48,
-      y: blessingsEnabled ? SPECIAL_NPC_Y : (6.5 + 0.05) * 48,
+      x:
+        encounter === TownEncounters.JIRACHI
+          ? cx
+          : blessingsEnabled
+            ? SPECIAL_NPC_X
+            : (37.7 - 0.21) * 48,
+      y:
+        encounter === TownEncounters.JIRACHI
+          ? cy
+          : blessingsEnabled
+            ? SPECIAL_NPC_Y
+            : (6.5 + 0.05) * 48,
       name: Pkm.JIRACHI,
       orientation: blessingsEnabled ? Orientation.DOWNLEFT : undefined,
       animation: blessingsEnabled

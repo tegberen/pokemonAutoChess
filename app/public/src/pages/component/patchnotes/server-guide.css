@@ -764,8 +764,21 @@
 
 .server-guide .guide-wish-icons {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: 2px;
   margin-right: 0.5em;
+  vertical-align: middle;
+}
+
+.server-guide .guide-wish-name {
+  white-space: nowrap;
+}
+
+.server-guide .guide-wish-name img {
+  width: 28px;
+  height: 28px;
+  margin-right: 0.25em;
   vertical-align: middle;
 }
 
@@ -825,11 +838,7 @@
   padding: 0.25em 0.7em 0.3em;
   border: var(--border-thick);
   border-radius: 8px;
-  background-color: color-mix(
-    in srgb,
-    var(--color-bg-primary) 70%,
-    transparent
-  );
+  background-color: var(--color-bg-primary);
   color: var(--color-fg-primary);
 }
 
@@ -837,7 +846,6 @@
   font-size: 0.75em;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  opacity: 0.75;
 }
 
 /* the game's pixel font sets the patch names apart from the Jost UI text */

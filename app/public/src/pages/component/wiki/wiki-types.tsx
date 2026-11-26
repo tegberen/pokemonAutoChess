@@ -167,41 +167,6 @@ export function WikiType(props: { type: Synergy; onGoToWeather?: () => void }) {
         )
       })}
 
-      {props.type === Synergy.FLYING && (
-        <>
-          <hr />
-          <WikiLetterDelivery heading="h3" showSeeds />
-        </>
-      )}
-
-      {props.type === Synergy.ROCK && (
-        <>
-          <hr />
-          <WikiAwakening onGoToWeather={props.onGoToWeather} />
-        </>
-      )}
-
-      {props.type === Synergy.GHOST && (
-        <>
-          <hr />
-          <WikiGhostIncantations />
-        </>
-      )}
-
-      {props.type === Synergy.FAIRY && (
-        <>
-          <hr />
-          <WikiFairyWands />
-        </>
-      )}
-
-      {props.type === Synergy.AQUATIC && (
-        <>
-          <hr />
-          <WikiTideGuardian />
-        </>
-      )}
-
       <hr />
       <div style={{ float: "right", justifyItems: "end" }}>
         <PokemonFilters />
@@ -258,6 +223,36 @@ export function WikiType(props: { type: Synergy; onGoToWeather?: () => void }) {
           })}
         </tbody>
       </table>
+      {props.type === Synergy.AQUATIC && (
+        <>
+          <hr />
+          <WikiTideGuardian />
+        </>
+      )}
+      {props.type === Synergy.FLYING && (
+        <>
+          <hr />
+          <WikiLetterDelivery heading="h3" showSeeds />
+        </>
+      )}
+      {props.type === Synergy.FAIRY && (
+        <>
+          <hr />
+          <WikiFairyWands />
+        </>
+      )}
+      {props.type === Synergy.ROCK && (
+        <>
+          <hr />
+          <WikiAwakening onGoToWeather={props.onGoToWeather} />
+        </>
+      )}
+      {props.type === Synergy.GHOST && (
+        <>
+          <hr />
+          <WikiGhostIncantations />
+        </>
+      )}
       {props.type === Synergy.FOSSIL && (
         <>
           <hr />

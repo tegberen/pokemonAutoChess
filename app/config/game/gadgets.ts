@@ -39,7 +39,7 @@ export const GADGETS: Record<GadgetName, Gadget> = {
   team_planner: {
     name: "team_planner",
     icon: "team-builder",
-    levelRequired: 1
+    levelRequired: 0
   },
   jukebox: {
     name: "jukebox",

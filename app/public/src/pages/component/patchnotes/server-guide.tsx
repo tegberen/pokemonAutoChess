@@ -138,6 +138,7 @@ function listPatchLogWishes(): PatchLogWish[] {
       { name: "Legendary songs", blessing: Blessing.HEATRANS_SONG },
       { name: "Badges", blessing: Blessing.FIGHTING_BADGE_BLESSING },
       { name: "Crests", blessing: Blessing.FIGHTING_CREST_BLESSING },
+      { name: "Crowns", blessing: Blessing.FIGHTING_CROWN_BLESSING },
       { name: "Missions", blessing: Blessing.QUEST_EVOLVE }
     ].map(({ name, blessing }) => ({
       name,
@@ -158,6 +159,8 @@ function listPatchLogWishes(): PatchLogWish[] {
     { name: "Nugget", icon: "gold_bar" },
     { name: "Starter Pack", icon: "gift_box" },
     { name: "Polluted Sea", icon: "polluted_sea" },
+    { name: "Singularity", icon: "singular_ring" },
+    { name: "Waiting Game", icon: "waiting_game" },
     ...[
       { name: "Quest: Crit", icon: "crit_quest" },
       { name: "Quest: Grow", icon: "grow_quest" },

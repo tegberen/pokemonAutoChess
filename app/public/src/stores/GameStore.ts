@@ -94,6 +94,7 @@ export interface GameStateStore {
     [playerId: string]: { code: WonderMailAction[]; progress: number }
   }
   blessingsEnabled: boolean
+  jirachiWishSelection: boolean
   fossilUnlocksByPlayerId: { [playerId: string]: IFossilUnlocksState }
   ghostIncantationsByPlayerId: { [playerId: string]: string[] }
   podium: ILeaderboardInfo[]
@@ -163,6 +164,7 @@ const initialState: GameStateStore = {
   mystoganWandsByPlayerId: {},
   wonderMailByPlayerId: {},
   blessingsEnabled: false,
+  jirachiWishSelection: false,
   fossilUnlocksByPlayerId: {},
   ghostIncantationsByPlayerId: {},
   specialGameRule: null,
@@ -318,6 +320,9 @@ export const gameSlice: Slice<GameStateStore> = createSlice({
     },
     setBlessingsEnabled: (state, action: PayloadAction<boolean>) => {
       state.blessingsEnabled = action.payload
+    },
+    setJirachiWishSelection: (state, action: PayloadAction<boolean>) => {
+      state.jirachiWishSelection = action.payload
     },
     setPlayerBlessings: (
       state,
@@ -563,6 +568,7 @@ export const {
   setPlayerFossilUnlocks,
   setPlayerGhostIncantations,
   setBlessingsEnabled,
+  setJirachiWishSelection,
   setPokemonProposition,
   setEmotesUnlocked,
   leaveGame,

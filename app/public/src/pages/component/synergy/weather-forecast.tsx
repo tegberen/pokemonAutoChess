@@ -49,7 +49,8 @@ export default function WeatherForecast() {
       ? getPlayerWeatherScores(
           spectatedPlayer.board,
           spectatedPlayer.items,
-          forecastWeight(spectatedPlayer.id)
+          forecastWeight(spectatedPlayer.id),
+          blessingsByPlayerId[spectatedPlayer.id]
         )
       : new Map<Weather, number>()
   const opponentScores =
@@ -57,7 +58,8 @@ export default function WeatherForecast() {
       ? getPlayerWeatherScores(
           opponent.board,
           opponent.items,
-          forecastWeight(opponent.id)
+          forecastWeight(opponent.id),
+          blessingsByPlayerId[opponent.id]
         )
       : new Map<Weather, number>()
 

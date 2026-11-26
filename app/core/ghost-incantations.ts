@@ -560,6 +560,9 @@ function activateRitual(
     (ally) => ally.player === side.player && !ally.isSpawn
   )
   const value = RITUAL_BONUS_VALUES[bonus][trigger][strength] * rewardMultiplier
+  const isPveFight = simulation.redPlayerId === "pve"
+  const stacksPermanently = (ally: PokemonEntity) =>
+    !isPveFight && !ally.isGhostOpponent
   const highestBy = (
     units: PokemonEntity[],
     score: (ally: PokemonEntity) => number
@@ -575,7 +578,7 @@ function activateRitual(
     if (ally) {
       const gain = fitGainToRoom(ally, value, getPermanentHPRoom(ally))
       ally.addMaxHP(gain, ally, 0, false, true)
-      if (!ally.isGhostOpponent) {
+      if (stacksPermanently(ally)) {
         const boardPokemon = ally.refToBoardPokemon as Pokemon
         boardPokemon.ghostRitualHPGained += withBeltBonus(ally, gain)
       }
@@ -589,7 +592,7 @@ function activateRitual(
       const gain = Math.min(value, getPermanentPPRoom(ally))
       ally.addPP(gain, ally, 0, false)
       const boardPokemon = ally.refToBoardPokemon as Pokemon
-      if (!ally.isGhostOpponent) {
+      if (stacksPermanently(ally)) {
         boardPokemon.addPP(gain)
         boardPokemon.ghostRitualPPGained += gain
       }
@@ -602,7 +605,7 @@ function activateRitual(
     if (ally) {
       const gain = fitGainToRoom(ally, value, getPermanentSpeedRoom(ally))
       ally.addSpeed(gain, ally, 0, false, true)
-      if (!ally.isGhostOpponent) {
+      if (stacksPermanently(ally)) {
         const boardPokemon = ally.refToBoardPokemon as Pokemon
         boardPokemon.ghostRitualSpeedGained += withBeltBonus(ally, gain)
       }

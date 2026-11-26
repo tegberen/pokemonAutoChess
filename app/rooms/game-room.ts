@@ -225,6 +225,7 @@ import { ArmoryOptionsPrice } from "../types/enum/ArmoryOptions"
 import { armoryGiftService } from "../services/armory-options"
 import {
   blessingEffectService,
+  payOffSynergyFamilyWishGold,
   claimPrismaticQuest,
   giftStarterChoiceCopy,
   grantGambleReward,
@@ -2321,18 +2322,26 @@ export default class GameRoom extends Room<{ state: GameState }> {
 
     const blessings = [...choice.blessings]
     blessings[slotIndex] = replacement
+    player.offeredBlessings.push(replacement)
     const rerollableSlots = choice.rerollableSlots.map(
       (rerollable, slot) =>
         slot !== slotIndex && rerollable && rerollCandidates.length > 0
     )
 
     // replacing the choice (new id) is what makes the client re-render, see rerollChoice
-    player.choices[choiceIndex] = new PlayerChoice({
+    const rerolledChoice = new PlayerChoice({
       type: "blessing",
       blessings,
       rerollCandidates,
       rerollableSlots
     })
+    const snapshots = player.synergiesWithoutPokemonByWishChoiceId
+    const synergiesWithoutPokemon = snapshots.get(choice.id)
+    if (synergiesWithoutPokemon) {
+      snapshots.delete(choice.id)
+      snapshots.set(rerolledChoice.id, synergiesWithoutPokemon)
+    }
+    player.choices[choiceIndex] = rerolledChoice
   }
 
   selectSeed(playerId: string, seed: unknown) {
@@ -2421,6 +2430,8 @@ export default class GameRoom extends Room<{ state: GameState }> {
 
       const applyEffect = blessingEffectService[blessing]
       const moneyBeforeBlessing = player.money
+      const synergiesWithoutPokemon =
+        player.synergiesWithoutPokemonByWishChoiceId.get(choice.id) ?? []
       if (applyEffect && applyEffect(player, this.state, this) === false) {
         /* the Wish could not be granted, most often for lack of bench space.
            Without this the card just goes dead and the player is left guessing */
@@ -2429,6 +2440,8 @@ export default class GameRoom extends Room<{ state: GameState }> {
           ?.send(Transfer.BLESSING_REFUSED, choice.id)
         return
       }
+      payOffSynergyFamilyWishGold(player, blessing, synergiesWithoutPokemon)
+      player.synergiesWithoutPokemonByWishChoiceId.delete(choice.id)
       owned.blessings.push(blessing)
       player.blessings.push(blessing)
       // the effect ran before the push, so a Wish granting a synergy to its
@@ -2550,6 +2563,8 @@ export default class GameRoom extends Room<{ state: GameState }> {
         !isEvolution
       )
         return false // prevent picking if not enough space on bench
+
+      if (pkm in PkmDuos) player.pickedDuo = true
 
       if (choice.type === "addPick") {
         if (pokemonsObtained[0]?.regional) {

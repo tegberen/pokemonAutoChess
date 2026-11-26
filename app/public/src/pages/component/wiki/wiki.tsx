@@ -141,8 +141,9 @@ export default function Wiki({
               <button
                 type="button"
                 key={group.key}
-                className={cc("wiki-section", {
-                  "is-active": group.key === activeGroup.key
+                className={cc("wiki-section react-tabs__tab", {
+                  "is-active react-tabs__tab--selected":
+                    group.key === activeGroup.key
                 })}
                 aria-current={
                   group.key === activeGroup.key ? "location" : undefined

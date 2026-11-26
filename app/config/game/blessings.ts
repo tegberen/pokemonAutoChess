@@ -99,6 +99,9 @@ export const WATER_FOUNTAIN_REGIONS: DungeonPMDO[] = [
 ]
 
 export const BLESSING_MAX_OPTIONS_PER_FAMILY = 2
+// stage 4 offers at most one Badge, Crest or Crown, reroll spares included
+export const BLESSING_MAX_SYNERGY_FAMILY_OPTIONS_AT_FIRST_STAGE = 1
+export const SYNERGY_FAMILIES: BlessingFamily[] = ["BADGE", "CREST", "CROWN"]
 export const BLESSING_MAX_SYNERGY_OPTIONS_BEFORE_GATE = 3
 export const BLESSING_MAX_SYNERGY_OPTIONS_AFTER_GATE = 2
 
@@ -372,6 +375,7 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     /* filters the candidate rather than shrinking the pool, so a selection can
        still always fill 3 options */
     isAvailable: (player: Player) =>
+      !player.pickedDuo &&
       !player.blessings?.includes(Blessing.MIX_AND_MATCH_II)
   },
   [Blessing.MIX_AND_MATCH_II]: {
@@ -379,7 +383,8 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     availableAtStages: [12],
     icon: "mix_match",
     grantsPokemonImmediately: true,
-    benchSlotsRequired: MIX_AND_MATCH_II_UNIQUES
+    benchSlotsRequired: MIX_AND_MATCH_II_UNIQUES,
+    isAvailable: (player: Player) => !player.pickedDuo
   },
   [Blessing.PRISMATIC_REROLL]: {
     tier: BlessingTier.PRISMATIC,
@@ -2253,7 +2258,8 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     tier: BlessingTier.GOLD,
     availableAtStages: [12],
     icon: "crystal_guardian",
-    grantsPokemonImmediately: true
+    grantsPokemonImmediately: true,
+    isAvailable: hasRockUnique
   },
   [Blessing.FLEUR_DE_LURE]: {
     tier: BlessingTier.PRISMATIC,
@@ -3038,12 +3044,23 @@ function tierChancesForBlessingsUnderTest(blessingsUnderTest: Blessing[]): {
 
 export const BLESSING_SANDBOX_MODE: boolean = false
 
-function isFamilyCapReached(alreadyDrawn: Blessing[], candidate: Blessing) {
+function getMaxOptionsPerFamily(family: BlessingFamily, stage: number) {
+  return stage === BLESSING_SELECTION_STAGES[0] &&
+    SYNERGY_FAMILIES.includes(family)
+    ? BLESSING_MAX_SYNERGY_FAMILY_OPTIONS_AT_FIRST_STAGE
+    : BLESSING_MAX_OPTIONS_PER_FAMILY
+}
+
+function isFamilyCapReached(
+  alreadyDrawn: Blessing[],
+  candidate: Blessing,
+  stage: number
+) {
   const { family } = Blessings[candidate]
   if (family === undefined) return false
   return (
     alreadyDrawn.filter((blessing) => Blessings[blessing].family === family)
-      .length >= BLESSING_MAX_OPTIONS_PER_FAMILY
+      .length >= getMaxOptionsPerFamily(family, stage)
   )
 }
 
@@ -3106,7 +3123,8 @@ export function drawBlessingOptions(
   pool: Blessing[],
   amount: number,
   maxSynergyOptions: number,
-  maxItemOptions: number
+  maxItemOptions: number,
+  stage: number
 ): Blessing[] {
   const isGuaranteed = (blessing: Blessing) =>
     GUARANTEED_BLESSINGS.includes(blessing)
@@ -3114,7 +3132,7 @@ export function drawBlessingOptions(
   const drawn: Blessing[] = pool.filter(isGuaranteed).slice(0, amount)
   while (drawn.length < amount && remaining.length > 0) {
     const candidate = remaining.pop()!
-    if (isFamilyCapReached(drawn, candidate)) continue
+    if (isFamilyCapReached(drawn, candidate, stage)) continue
     if (isSynergyOptionCapReached(drawn, candidate, maxSynergyOptions)) continue
     if (isItemOptionCapReached(drawn, candidate, maxItemOptions)) continue
     if (isHeroOptionCapReached(drawn, candidate)) continue
@@ -3155,6 +3173,10 @@ export function getBlessingsAvailable(
         definition.availableAtStages.includes(stage)) &&
       isSynergyRequirementMet(definition, player, stage) &&
       (isTesting || isHeroRequirementMet(blessing, player, stage)) &&
+      (isTesting || !player.offeredBlessings.includes(blessing)) &&
+      (isTesting ||
+        !isHeroBlessing(blessing) ||
+        !player.blessings?.some(isHeroBlessing)) &&
       (definition.isAvailable?.(player, stage) ?? true)
     )
   })

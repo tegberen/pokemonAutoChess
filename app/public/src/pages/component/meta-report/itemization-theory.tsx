@@ -127,7 +127,10 @@ export function ItemizationTheory() {
               ))}
             </ul>
             <details className="itemization-effects">
-              <summary>Item effects</summary>
+              <summary>
+                Item effects
+                <span className="itemization-effects-chevron" />
+              </summary>
               <dl>
                 {[...new Set(options.flat(3))].map((item) => (
                   <div key={item}>

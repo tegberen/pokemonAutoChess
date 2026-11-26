@@ -108,6 +108,7 @@ export default class GameState extends Schema {
   @type({ map: "string" }) trainingBagStatByPlayerId = new MapSchema<Stat>()
   // WILD_CARD: lines a leader added to the pool
   @type(["string"]) wonderPickAdditionalPokemons = new ArraySchema<Pkm>()
+  @type("boolean") jirachiWishSelection = false
   // server-only cursor recording which step already handed out its grants
   guideStepEntered = -1
   // server-only: true while a guide stage is being replayed with a different

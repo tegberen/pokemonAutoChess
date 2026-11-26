@@ -91,6 +91,7 @@ import {
   setPlayerFossilUnlocks,
   setPlayerGhostIncantations,
   setBlessingsEnabled,
+  setJirachiWishSelection,
   setEmotesUnlocked,
   setGameMode,
   setGuideStep,
@@ -1228,6 +1229,10 @@ export default function Game() {
 
       $state.listen("blessingsEnabled", (value) => {
         dispatch(setBlessingsEnabled(value))
+      })
+
+      $state.listen("jirachiWishSelection", (value) => {
+        dispatch(setJirachiWishSelection(value))
       })
 
       $state.trainingBagStatByPlayerId.onChange((_stat, playerId) => {

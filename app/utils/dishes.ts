@@ -1,8 +1,9 @@
 import { DishByPkm } from "../config/game/dishes"
 import type { IPokemon } from "../types"
 import { Blessing, CHEFS_GREED_DISHES, CHEFS_GREED_DISHES_WITH_BELT } from "../types/enum/Blessing"
-import { Item, NonSpecialBerries, Sweets } from "../types/enum/Item"
+import { Item, Mushrooms, NonSpecialBerries, Sweets } from "../types/enum/Item"
 import { Pkm } from "../types/enum/Pokemon"
+import { isIn } from "./array"
 import { pickNRandomIn, randomWeighted } from "./random"
 
 export function getChefDish(chef: IPokemon): Item | null | undefined {
@@ -15,6 +16,14 @@ export function getChefDish(chef: IPokemon): Item | null | undefined {
     return Item.SANDWICH
   }
   return DishByPkm[chef.name]
+}
+
+export function isDishCookedByChef(dish: Item, chef: IPokemon): boolean {
+  const chefDish = getChefDish(chef)
+  if (chefDish === Item.BERRIES) return NonSpecialBerries.includes(dish)
+  if (chefDish === Item.MUSHROOMS) return isIn(Mushrooms, dish)
+  if (chefDish === Item.SWEETS) return isIn(Sweets, dish)
+  return chefDish === dish
 }
 
 // BERRIES, MUSHROOMS and SWEETS stand for a random pick from their family

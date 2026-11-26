@@ -1600,6 +1600,15 @@
   filter: grayscale(1);
 }
 
+/* while Ctrl is held, a face the in-game Ctrl emote menu cannot use */
+.season-croagunk-reactions button.not-emote {
+  opacity: 0.6;
+}
+
+.season-croagunk-reactions button.not-emote > img {
+  filter: grayscale(1);
+}
+
 .season-croagunk-reactions img {
   display: block;
   image-rendering: pixelated;

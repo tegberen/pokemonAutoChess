@@ -4,7 +4,8 @@ import {
   Blessing,
   LASTING_EFFECTS_BONUS,
   MOLECULAR_CORROSION_RUNE_PROTECT_DELAY,
-  applyGrudgeCurseReduction
+  applyGrudgeCurseReduction,
+  CURSE_OF_CORAL_GOLD_PER_CURSE_KO
 } from "../../types/enum/Blessing"
 import { PrismaticQuest } from "../../types/enum/PrismaticQuest"
 import type { Board } from "../../core/board"
@@ -1311,6 +1312,20 @@ export default class Status extends Schema implements IStatus {
         positionY: pokemon.positionY,
         orientation: pokemon.orientation
       })
+      const simulation = pokemon.simulation
+      const cursingPlayer =
+        pokemon.team === Team.BLUE_TEAM
+          ? simulation.redPlayer
+          : simulation.bluePlayer
+      const cursingPlayerIsGhost =
+        pokemon.team === Team.BLUE_TEAM && simulation.isGhostBattle
+      if (
+        pokemon.hp <= 0 &&
+        !cursingPlayerIsGhost &&
+        cursingPlayer?.blessings?.includes(Blessing.CURSE_OF_CORAL)
+      ) {
+        cursingPlayer.addMoney(CURSE_OF_CORAL_GOLD_PER_CURSE_KO, true, null)
+      }
     }
   }
 

@@ -33,12 +33,34 @@ import { ReportScatter } from "./wish-scatter"
 import "./wish-report.css"
 import "./pokemon-line-report.css"
 
-type SortKey = "averagePlace" | "picks" | "averageItems"
+type SortKey = "averagePlace" | "picks" | "firstRate" | "averageItems"
 type View = "table" | "chart"
 type ReportMode = "duo" | "solo"
 
 type LineRowData = IPokemonReportLine & {
   visibleForms: IPokemonReportForm[]
+  // the only form left by the filters: the row shows that form, not the line
+  singleForm: IPokemonReportForm | null
+}
+
+// a filter that hides forms (3 STAR only) ranks the line by what is shown
+function combineFormStats(forms: IPokemonReportForm[]) {
+  const picks = forms.reduce((total, form) => total + form.picks, 0)
+  const weighted = (stat: (form: IPokemonReportForm) => number) =>
+    picks === 0
+      ? 0
+      : forms.reduce((total, form) => total + stat(form) * form.picks, 0) /
+        picks
+  return {
+    picks,
+    averagePlace: weighted((form) => form.averagePlace),
+    firstRate: weighted((form) => form.firstRate),
+    averageItems: weighted((form) => form.averageItems)
+  }
+}
+
+function getShownPkm(row: LineRowData) {
+  return row.singleForm?.pkm ?? row.pkm
 }
 
 const FAMILIES_THAT_EVOLVE = (() => {
@@ -71,15 +93,21 @@ function isInPool(pkm: Pkm, pool: string) {
 }
 
 function renderLinePoint(row: LineRowData) {
-  return <PokemonPortrait portrait={PkmIndex[row.pkm]} width={24} height={24} />
+  return (
+    <PokemonPortrait
+      portrait={PkmIndex[getShownPkm(row)]}
+      width={24}
+      height={24}
+    />
+  )
 }
 
 function LineTooltip({ row }: { row: LineRowData }) {
   const { t } = useTranslation()
   return (
     <div className="pokemon-line-tooltip">
-      <PokemonPortrait portrait={PkmIndex[row.pkm]} loading="eager" />
-      <strong>{t(`pkm.${row.pkm}`)}</strong>
+      <PokemonPortrait portrait={PkmIndex[getShownPkm(row)]} loading="eager" />
+      <strong>{t(`pkm.${getShownPkm(row)}`)}</strong>
       <dl className="wish-scatter-stats">
         <div>
           <dt>Count</dt>
@@ -155,7 +183,18 @@ export function PokemonLineReport() {
         !line.forms.some((form) => nameOf(form.pkm).includes(search))
       )
         continue
-      lines.push({ ...line, visibleForms })
+      if (visibleForms.length === line.forms.length) {
+        lines.push({ ...line, visibleForms, singleForm: null })
+        continue
+      }
+      const shownStats = combineFormStats(visibleForms)
+      if (shownStats.picks === 0) continue
+      lines.push({
+        ...line,
+        ...shownStats,
+        visibleForms,
+        singleForm: visibleForms.length === 1 ? visibleForms[0] : null
+      })
     }
     return lines.sort((a, b) =>
       sortKey === "averagePlace"
@@ -193,6 +232,9 @@ export function PokemonLineReport() {
             </option>
             <option value="picks">
               {t("rank")} {t("by_popularity")}
+            </option>
+            <option value="firstRate">
+              {t("rank")} {t("by_winrate")}
             </option>
             <option value="averageItems">
               {t("rank")} {t("by_average_held_items")}
@@ -325,7 +367,7 @@ function PokemonLineContent({
           <th>Pokémon</th>
           <th className={cc({ sorted: sortKey === "picks" })}>Count</th>
           <th className={cc({ sorted: sortKey === "averagePlace" })}>Top</th>
-          <th>Winrate</th>
+          <th className={cc({ sorted: sortKey === "firstRate" })}>Winrate</th>
           <th className={cc({ sorted: sortKey === "averageItems" })}>
             Held items
           </th>
@@ -401,15 +443,15 @@ const PokemonLineRow = memo(function PokemonLineRow({
         <td>
           <span className="wish-report-name">
             <PokemonPortrait
-              portrait={PkmIndex[row.pkm]}
+              portrait={PkmIndex[getShownPkm(row)]}
               width={32}
               height={32}
               loading="eager"
             />
             <span>
-              {FAMILIES_THAT_EVOLVE.has(row.pkm)
+              {FAMILIES_THAT_EVOLVE.has(row.pkm) && !row.singleForm
                 ? t("pokemon_line_name", { name: t(`pkm.${row.pkm}`) })
-                : t(`pkm.${row.pkm}`)}
+                : t(`pkm.${getShownPkm(row)}`)}
             </span>
             {expandable && (
               <span
@@ -422,13 +464,21 @@ const PokemonLineRow = memo(function PokemonLineRow({
         <td className={cc({ sorted: sortKey === "averagePlace" })}>
           {row.averagePlace.toFixed(2)}
         </td>
-        <td>{percent(row.firstRate)}</td>
+        <td className={cc({ sorted: sortKey === "firstRate" })}>
+          {percent(row.firstRate)}
+        </td>
         <td className={cc({ sorted: sortKey === "averageItems" })}>
           {row.averageItems.toFixed(2)}
         </td>
         {itemsMode && (
           <td>
-            <TopItems items={itemsMode.lines[row.pkm]} />
+            <TopItems
+              items={
+                row.singleForm
+                  ? itemsMode.forms[row.singleForm.pkm]
+                  : itemsMode.lines[row.pkm]
+              }
+            />
           </td>
         )}
       </tr>
@@ -449,7 +499,9 @@ const PokemonLineRow = memo(function PokemonLineRow({
             </td>
             <td>{form.picks}</td>
             <td>{form.averagePlace.toFixed(2)}</td>
-            <td>{percent(form.firstRate)}</td>
+            <td className={cc({ sorted: sortKey === "firstRate" })}>
+              {percent(form.firstRate)}
+            </td>
             <td className={cc({ sorted: sortKey === "averageItems" })}>
               {form.averageItems.toFixed(2)}
             </td>

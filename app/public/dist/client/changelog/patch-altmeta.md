@@ -483,6 +483,8 @@ Every balance change on this server, newest first.
 **Synergies**
 - AQUATIC {{new}} | reworked: Aquatic (8) is now the Tide Guardian, see [AQUATIC in the Wiki](#wiki/types/AQUATIC)
 - AQUATIC | waves at 7/14/21… → 8/16/24… seconds
+- GROUND | dig loot pool removed: FIELD_GEM, added: MONSTER_GEM, FOSSIL_GEM
+- GHOST | permanent Ritual Bewitchings at (6) only apply to PvP and not to PvE
 
 **Pokémon**
 - Pawmi, Pawmo, Pawmot | max PP 100 → 120
@@ -498,6 +500,8 @@ Every balance change on this server, newest first.
 - Double Shock | 50/100/200/400 → 100/200/300/600% of SPEED
 
 **Wishes**
+- Wish selection | extra pick phase time 30s → 40s
+- Hieroglyphs | Unown max PP reduction 50% → 20%
 - Adventure Bag I {{new}} | {{wish:ADVENTURE_BAG_I}}
 - Adventure Bag II {{new}} | {{wish:ADVENTURE_BAG_II}}
 - Loan Shark {{new}} | {{wish:LOAN_SHARK}}
@@ -532,15 +536,35 @@ Every balance change on this server, newest first.
 - Singularity I, Singularity II | removed: Sword, Shield and Spell Supply cover them
 - Waiting Game | removed: Window Shopping and Dividends cover it
 - Tidal Guardian → Abyssal Legend | adjusted
-- Mission: Destroy | player damage needed in Double Up 100 → 50
+- Mission: Destroy | player damage needed in Double Up 100 → 80
+- Crystal Guardian | needs a ROCK Unique Pokémon
+- Mix and Match I, Mix and Match II | not offered after taking a duo, and never give a duo Pokémon
+- Badges, Crests, Crowns | gain 5 GOLD if you have no Pokémon of their synergy. At most 1 offered at stage 4
+- Ice Spear | PP refund 20 → 30
+- Auto-Crafting | components 3 → 2
+- Further Beyond | HP per point 30 → 20, now also buffs summons of that synergy (e.g. FLORA)
+- Star Guard | SHIELD per STAR 5 → 4
+- Mystogan | wands wait 1 second less between triggers
+- Third Eye | Meditite count as 3 for ZEN_ZONE
+- Curse of Coral | gain 2 GOLD each time an enemy is KO'd by CURSE
+- Furious Fabric | also gives a SILK_SCARF
+- Roosting Flock, Sinnoh's Coolest, Mother Yarn, Frost Burst, Swamp Father, Shinto Shrine Mirror, Lunarian, Thunder and Lightning, Clangorous Soulblaze, Wicked Hunter, Dreepy Deployment, Galvanic Rain, Plunder, Shell Armor, Star-Crossed Seas | no longer move you: your hero can be found in every region
+- Bubble Rescue | the rescued Pokémon's HP scales with AP
+- Mega Sol | allies in its RANGE gain 50 AP if ZENITH is already active
+- Fast Food Delivery | Deal 1% more damage per tile from their chef
+- Gem Rush | digging out the whole board also digs up an EXPLORER_KIT
+- Groudon's Song, Rayquaza's Song | stage 17 Pokémon Rhyhorn → Duskull, Fletchling → Shinx
 
 **Titles**
 - Beach Bum {{new}} | [Profile > Title](#profile/titles)
 
 **Events**
-- Hourly Solo Wishes Lobby {{new}} | the place to practice for the Daily Duel and the planned Solo tournaments, and the only way to earn Victory Road points
-- Victory Road | now runs every month instead of every other month
+- Hourly Solo Wishes Lobby {{new}} | the place to practice for the Daily Duel and the planned Solo tournaments. Eligible for Victory Road
 - Expeditions | paused
+- Jirachi {{new}} | stage 4 town encounter in Wish lobbies: all players gain 20 max HP and an extra Wish selection at stage 8
+
+**Fixes**
+- Convergent Paradox | the OLD_AMBER is taken back when ARTIFICIAL drops below (6), like the other ARTIFICIAL items
 
 ### 22 November 2026
 

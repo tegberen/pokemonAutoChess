@@ -27,7 +27,7 @@
 
 .itemization-role {
   padding: 0.9em 0;
-  border-bottom: var(--border-extra-thin);
+  border-bottom: var(--divider);
 }
 
 .itemization-role:last-child {
@@ -78,9 +78,9 @@
 .itemization-group-tied {
   gap: 0.6em;
   padding: 0.2em 0.6em;
-  border: var(--border-extra-thin);
+  border: var(--border-thin);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-bg-primary) 60%, transparent);
+  background: var(--color-bg-primary);
 }
 
 .itemization-item {
@@ -106,14 +106,11 @@
 
 .itemization-or {
   color: var(--color-fg-secondary);
-  font-size: 0.8em;
+  font-size: 0.9em;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
-.itemization-item:focus-visible,
-.itemization-effects summary:focus-visible {
+.itemization-item:focus-visible {
   outline: 2px solid var(--color-fg-accent);
   outline-offset: 2px;
 }
@@ -122,16 +119,39 @@
   margin-top: 0.6em;
 }
 
+/* the same open/close chevron as the wiki's Wish families */
 .itemization-effects summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
   cursor: var(--cursor-hover);
   color: var(--color-fg-secondary);
-  font-size: 0.85em;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.9em;
+  list-style: none;
+  outline: none;
 }
 
-.itemization-effects summary:hover {
+.itemization-effects summary::-webkit-details-marker {
+  display: none;
+}
+
+.itemization-effects summary:hover,
+.itemization-effects summary:focus-visible {
   color: var(--color-fg-primary);
+}
+
+.itemization-effects-chevron {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 0.15s ease-out;
+}
+
+.itemization-effects[open] .itemization-effects-chevron {
+  transform: rotate(-135deg) translate(-2px, -2px);
 }
 
 .itemization-effects dl {

@@ -109,7 +109,8 @@
   background-color: var(--color-bg-secondary);
 }
 
-.react-tabs__tab--selected:after {
+.react-tabs__tab--selected:after,
+.react-tabs__tab--selected:focus:after {
   background: var(--color-bg-accent);
 }
 

@@ -89,7 +89,6 @@
 .stage-path-item.zone-red,
 .stage-path-item.zone-late {
   border-color: var(--zone-color);
-  box-shadow: 0 0 0 2px var(--zone-color);
   background-color: var(--color-bg-secondary);
   z-index: 1;
 }

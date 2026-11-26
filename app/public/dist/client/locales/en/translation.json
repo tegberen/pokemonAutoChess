@@ -3531,7 +3531,7 @@
 		"HUMAN_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get HUMAN type.",
 		"WILD_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get WILD type.",
 		"MISSION_ORDER_PINK": "Complete this mission to earn 30 GOLD:\n get 4 STAR STAR STAR Pokémon on board",
-		"MISSION_ORDER_RED": "Complete this mission to earn 30 GOLD:\n inflict 100 damage to other players (50 in Double Up)",
+		"MISSION_ORDER_RED": "Complete this mission to earn 30 GOLD:\n inflict 100 damage to other players (80 in Double Up)",
 		"MISSION_ORDER_BLUE": "Complete this mission to earn 30 GOLD:\n reach level 9",
 		"MISSION_ORDER_GREEN": "Complete this mission to earn 30 GOLD:\n reach 8 different active synergies",
 		"MISSION_ORDER_GOLD": "Complete this mission to earn 30 GOLD:\n earn 200 GOLD in total during the game",
@@ -4836,363 +4836,363 @@
 		},
 		"NORMAL_BADGE_BLESSING": {
 			"name": "NORMAL Badge",
-			"description": "Gain a NORMAL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common NORMAL Pokémon."
+			"description": "Gain a NORMAL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common NORMAL Pokémon. (If you have no NORMAL Pokémon, gain 5 GOLD.)"
 		},
 		"NORMAL_CREST_BLESSING": {
 			"name": "NORMAL Crest",
-			"description": "Gain a FRIEND_BOW, a random 1 STAR Uncommon and a random 1 STAR Rare NORMAL Pokémon."
+			"description": "Gain a FRIEND_BOW, a random 1 STAR Uncommon and a random 1 STAR Rare NORMAL Pokémon. (If you have no NORMAL Pokémon, gain 5 GOLD.)"
 		},
 		"FLYING_BADGE_BLESSING": {
 			"name": "FLYING Badge",
-			"description": "Gain a FLYING_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FLYING Pokémon."
+			"description": "Gain a FLYING_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FLYING Pokémon. (If you have no FLYING Pokémon, gain 5 GOLD.)"
 		},
 		"FLYING_CREST_BLESSING": {
 			"name": "FLYING Crest",
-			"description": "Gain an AIR_BALLOON, a random 1 STAR Uncommon and a random 1 STAR Rare FLYING Pokémon."
+			"description": "Gain an AIR_BALLOON, a random 1 STAR Uncommon and a random 1 STAR Rare FLYING Pokémon. (If you have no FLYING Pokémon, gain 5 GOLD.)"
 		},
 		"FIELD_BADGE_BLESSING": {
 			"name": "FIELD Badge",
-			"description": "Gain a FIELD_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FIELD Pokémon."
+			"description": "Gain a FIELD_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FIELD Pokémon. (If you have no FIELD Pokémon, gain 5 GOLD.)"
 		},
 		"FIELD_CREST_BLESSING": {
 			"name": "FIELD Crest",
-			"description": "Gain a RUNNING_SHOES, a random 1 STAR Uncommon and a random 1 STAR Rare FIELD Pokémon."
+			"description": "Gain a RUNNING_SHOES, a random 1 STAR Uncommon and a random 1 STAR Rare FIELD Pokémon. (If you have no FIELD Pokémon, gain 5 GOLD.)"
 		},
 		"DARK_BADGE_BLESSING": {
 			"name": "DARK Badge",
-			"description": "Gain a DARK_GEM, a random 1 STAR Uncommon and a random 1 STAR Common DARK Pokémon."
+			"description": "Gain a DARK_GEM, a random 1 STAR Uncommon and a random 1 STAR Common DARK Pokémon. (If you have no DARK Pokémon, gain 5 GOLD.)"
 		},
 		"DARK_CREST_BLESSING": {
 			"name": "DARK Crest",
-			"description": "Gain a DUSK_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare DARK Pokémon."
+			"description": "Gain a DUSK_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare DARK Pokémon. (If you have no DARK Pokémon, gain 5 GOLD.)"
 		},
 		"GROUND_BADGE_BLESSING": {
 			"name": "GROUND Badge",
-			"description": "Gain a GROUND_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GROUND Pokémon."
+			"description": "Gain a GROUND_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GROUND Pokémon. (If you have no GROUND Pokémon, gain 5 GOLD.)"
 		},
 		"GROUND_CREST_BLESSING": {
 			"name": "GROUND Crest",
-			"description": "Gain an EXPLORER_KIT, a random 1 STAR Uncommon and a random 1 STAR Rare GROUND Pokémon."
+			"description": "Gain an EXPLORER_KIT, a random 1 STAR Uncommon and a random 1 STAR Rare GROUND Pokémon. (If you have no GROUND Pokémon, gain 5 GOLD.)"
 		},
 		"PSYCHIC_BADGE_BLESSING": {
 			"name": "PSYCHIC Badge",
-			"description": "Gain a PSYCHIC_GEM, a random 1 STAR Uncommon and a random 1 STAR Common PSYCHIC Pokémon."
+			"description": "Gain a PSYCHIC_GEM, a random 1 STAR Uncommon and a random 1 STAR Common PSYCHIC Pokémon. (If you have no PSYCHIC Pokémon, gain 5 GOLD.)"
 		},
 		"PSYCHIC_CREST_BLESSING": {
 			"name": "PSYCHIC Crest",
-			"description": "Gain a DAWN_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare PSYCHIC Pokémon."
+			"description": "Gain a DAWN_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare PSYCHIC Pokémon. (If you have no PSYCHIC Pokémon, gain 5 GOLD.)"
 		},
 		"GRASS_BADGE_BLESSING": {
 			"name": "GRASS Badge",
-			"description": "Gain a GRASS_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GRASS Pokémon."
+			"description": "Gain a GRASS_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GRASS Pokémon. (If you have no GRASS Pokémon, gain 5 GOLD.)"
 		},
 		"GRASS_CREST_BLESSING": {
 			"name": "GRASS Crest",
-			"description": "Gain a LEAF_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare GRASS Pokémon."
+			"description": "Gain a LEAF_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare GRASS Pokémon. (If you have no GRASS Pokémon, gain 5 GOLD.)"
 		},
 		"BUG_BADGE_BLESSING": {
 			"name": "BUG Badge",
-			"description": "Gain a BUG_GEM, a random 1 STAR Uncommon and a random 1 STAR Common BUG Pokémon."
+			"description": "Gain a BUG_GEM, a random 1 STAR Uncommon and a random 1 STAR Common BUG Pokémon. (If you have no BUG Pokémon, gain 5 GOLD.)"
 		},
 		"BUG_CREST_BLESSING": {
 			"name": "BUG Crest",
-			"description": "Gain a SHED_SHELL, a random 1 STAR Uncommon and a random 1 STAR Rare BUG Pokémon."
+			"description": "Gain a SHED_SHELL, a random 1 STAR Uncommon and a random 1 STAR Rare BUG Pokémon. (If you have no BUG Pokémon, gain 5 GOLD.)"
 		},
 		"WATER_BADGE_BLESSING": {
 			"name": "WATER Badge",
-			"description": "Gain a WATER_GEM, a random 1 STAR Uncommon and a random 1 STAR Common WATER Pokémon."
+			"description": "Gain a WATER_GEM, a random 1 STAR Uncommon and a random 1 STAR Common WATER Pokémon. (If you have no WATER Pokémon, gain 5 GOLD.)"
 		},
 		"WATER_CREST_BLESSING": {
 			"name": "WATER Crest",
-			"description": "Gain a WATER_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare WATER Pokémon."
+			"description": "Gain a WATER_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare WATER Pokémon. (If you have no WATER Pokémon, gain 5 GOLD.)"
 		},
 		"AQUATIC_BADGE_BLESSING": {
 			"name": "AQUATIC Badge",
-			"description": "Gain an AQUATIC_GEM, a random 1 STAR Uncommon and a random 1 STAR Common AQUATIC Pokémon."
+			"description": "Gain an AQUATIC_GEM, a random 1 STAR Uncommon and a random 1 STAR Common AQUATIC Pokémon. (If you have no AQUATIC Pokémon, gain 5 GOLD.)"
 		},
 		"AQUATIC_CREST_BLESSING": {
 			"name": "AQUATIC Crest",
-			"description": "Gain a SURFBOARD, a random 1 STAR Uncommon and a random 1 STAR Rare AQUATIC Pokémon."
+			"description": "Gain a SURFBOARD, a random 1 STAR Uncommon and a random 1 STAR Rare AQUATIC Pokémon. (If you have no AQUATIC Pokémon, gain 5 GOLD.)"
 		},
 		"POISON_BADGE_BLESSING": {
 			"name": "POISON Badge",
-			"description": "Gain a POISON_GEM, a random 1 STAR Uncommon and a random 1 STAR Common POISON Pokémon."
+			"description": "Gain a POISON_GEM, a random 1 STAR Uncommon and a random 1 STAR Common POISON Pokémon. (If you have no POISON Pokémon, gain 5 GOLD.)"
 		},
 		"POISON_CREST_BLESSING": {
 			"name": "POISON Crest",
-			"description": "Gain a POKERUS_VIAL, a random 1 STAR Uncommon and a random 1 STAR Rare POISON Pokémon."
+			"description": "Gain a POKERUS_VIAL, a random 1 STAR Uncommon and a random 1 STAR Rare POISON Pokémon. (If you have no POISON Pokémon, gain 5 GOLD.)"
 		},
 		"FAIRY_BADGE_BLESSING": {
 			"name": "FAIRY Badge",
-			"description": "Gain a FAIRY_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FAIRY Pokémon."
+			"description": "Gain a FAIRY_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FAIRY Pokémon. (If you have no FAIRY Pokémon, gain 5 GOLD.)"
 		},
 		"FAIRY_CREST_BLESSING": {
 			"name": "FAIRY Crest",
-			"description": "Gain a MOON_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare FAIRY Pokémon."
+			"description": "Gain a MOON_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare FAIRY Pokémon. (If you have no FAIRY Pokémon, gain 5 GOLD.)"
 		},
 		"FIGHTING_BADGE_BLESSING": {
 			"name": "FIGHTING Badge",
-			"description": "Gain a FIGHTING_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FIGHTING Pokémon."
+			"description": "Gain a FIGHTING_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FIGHTING Pokémon. (If you have no FIGHTING Pokémon, gain 5 GOLD.)"
 		},
 		"FIGHTING_CREST_BLESSING": {
 			"name": "FIGHTING Crest",
-			"description": "Gain a MACHO_BRACE, a random 1 STAR Uncommon and a random 1 STAR Rare FIGHTING Pokémon."
+			"description": "Gain a MACHO_BRACE, a random 1 STAR Uncommon and a random 1 STAR Rare FIGHTING Pokémon. (If you have no FIGHTING Pokémon, gain 5 GOLD.)"
 		},
 		"FIRE_BADGE_BLESSING": {
 			"name": "FIRE Badge",
-			"description": "Gain a FIRE_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FIRE Pokémon."
+			"description": "Gain a FIRE_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FIRE Pokémon. (If you have no FIRE Pokémon, gain 5 GOLD.)"
 		},
 		"FIRE_CREST_BLESSING": {
 			"name": "FIRE Crest",
-			"description": "Gain a FIRE_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare FIRE Pokémon."
+			"description": "Gain a FIRE_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare FIRE Pokémon. (If you have no FIRE Pokémon, gain 5 GOLD.)"
 		},
 		"GHOST_BADGE_BLESSING": {
 			"name": "GHOST Badge",
-			"description": "Gain a GHOST_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GHOST Pokémon."
+			"description": "Gain a GHOST_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GHOST Pokémon. (If you have no GHOST Pokémon, gain 5 GOLD.)"
 		},
 		"GHOST_CREST_BLESSING": {
 			"name": "GHOST Crest",
-			"description": "Gain a SPELL_TAG, a random 1 STAR Uncommon and a random 1 STAR Rare GHOST Pokémon."
+			"description": "Gain a SPELL_TAG, a random 1 STAR Uncommon and a random 1 STAR Rare GHOST Pokémon. (If you have no GHOST Pokémon, gain 5 GOLD.)"
 		},
 		"ROCK_BADGE_BLESSING": {
 			"name": "ROCK Badge",
-			"description": "Gain a ROCK_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ROCK Pokémon."
+			"description": "Gain a ROCK_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ROCK Pokémon. (If you have no ROCK Pokémon, gain 5 GOLD.)"
 		},
 		"ROCK_CREST_BLESSING": {
 			"name": "ROCK Crest",
-			"description": "Gain an EVER_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare ROCK Pokémon."
+			"description": "Gain an EVER_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare ROCK Pokémon. (If you have no ROCK Pokémon, gain 5 GOLD.)"
 		},
 		"MONSTER_BADGE_BLESSING": {
 			"name": "MONSTER Badge",
-			"description": "Gain a MONSTER_GEM, a random 1 STAR Uncommon and a random 1 STAR Common MONSTER Pokémon."
+			"description": "Gain a MONSTER_GEM, a random 1 STAR Uncommon and a random 1 STAR Common MONSTER Pokémon. (If you have no MONSTER Pokémon, gain 5 GOLD.)"
 		},
 		"MONSTER_CREST_BLESSING": {
 			"name": "MONSTER Crest",
-			"description": "Gain a BERSERK_GENE, a random 1 STAR Uncommon and a random 1 STAR Rare MONSTER Pokémon."
+			"description": "Gain a BERSERK_GENE, a random 1 STAR Uncommon and a random 1 STAR Rare MONSTER Pokémon. (If you have no MONSTER Pokémon, gain 5 GOLD.)"
 		},
 		"AMORPHOUS_BADGE_BLESSING": {
 			"name": "AMORPHOUS Badge",
-			"description": "Gain an AMORPHOUS_GEM, a random 1 STAR Uncommon and a random 1 STAR Common AMORPHOUS Pokémon."
+			"description": "Gain an AMORPHOUS_GEM, a random 1 STAR Uncommon and a random 1 STAR Common AMORPHOUS Pokémon. (If you have no AMORPHOUS Pokémon, gain 5 GOLD.)"
 		},
 		"AMORPHOUS_CREST_BLESSING": {
 			"name": "AMORPHOUS Crest",
-			"description": "Gain an AMORPHOUS_GEM, a random 1 STAR Uncommon and a random 1 STAR Rare AMORPHOUS Pokémon."
+			"description": "Gain an AMORPHOUS_GEM, a random 1 STAR Uncommon and a random 1 STAR Rare AMORPHOUS Pokémon. (If you have no AMORPHOUS Pokémon, gain 5 GOLD.)"
 		},
 		"WILD_BADGE_BLESSING": {
 			"name": "WILD Badge",
-			"description": "Gain a WILD_GEM, a random 1 STAR Uncommon and a random 1 STAR Common WILD Pokémon."
+			"description": "Gain a WILD_GEM, a random 1 STAR Uncommon and a random 1 STAR Common WILD Pokémon. (If you have no WILD Pokémon, gain 5 GOLD.)"
 		},
 		"WILD_CREST_BLESSING": {
 			"name": "WILD Crest",
-			"description": "Gain a WHITE_FLUTE, a random 1 STAR Uncommon and a random 1 STAR Rare WILD Pokémon."
+			"description": "Gain a WHITE_FLUTE, a random 1 STAR Uncommon and a random 1 STAR Rare WILD Pokémon. (If you have no WILD Pokémon, gain 5 GOLD.)"
 		},
 		"SOUND_BADGE_BLESSING": {
 			"name": "SOUND Badge",
-			"description": "Gain a SOUND_GEM, a random 1 STAR Uncommon and a random 1 STAR Common SOUND Pokémon."
+			"description": "Gain a SOUND_GEM, a random 1 STAR Uncommon and a random 1 STAR Common SOUND Pokémon. (If you have no SOUND Pokémon, gain 5 GOLD.)"
 		},
 		"SOUND_CREST_BLESSING": {
 			"name": "SOUND Crest",
-			"description": "Gain a METRONOME, a random 1 STAR Uncommon and a random 1 STAR Rare SOUND Pokémon."
+			"description": "Gain a METRONOME, a random 1 STAR Uncommon and a random 1 STAR Rare SOUND Pokémon. (If you have no SOUND Pokémon, gain 5 GOLD.)"
 		},
 		"FLORA_BADGE_BLESSING": {
 			"name": "FLORA Badge",
-			"description": "Gain a FLORA_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FLORA Pokémon."
+			"description": "Gain a FLORA_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FLORA Pokémon. (If you have no FLORA Pokémon, gain 5 GOLD.)"
 		},
 		"FLORA_CREST_BLESSING": {
 			"name": "FLORA Crest",
-			"description": "Gain an INCENSE, a random 1 STAR Uncommon and a random 1 STAR Rare FLORA Pokémon."
+			"description": "Gain an INCENSE, a random 1 STAR Uncommon and a random 1 STAR Rare FLORA Pokémon. (If you have no FLORA Pokémon, gain 5 GOLD.)"
 		},
 		"STEEL_BADGE_BLESSING": {
 			"name": "STEEL Badge",
-			"description": "Gain a STEEL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common STEEL Pokémon."
+			"description": "Gain a STEEL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common STEEL Pokémon. (If you have no STEEL Pokémon, gain 5 GOLD.)"
 		},
 		"STEEL_CREST_BLESSING": {
 			"name": "STEEL Crest",
-			"description": "Gain a METAL_COAT, a random 1 STAR Uncommon and a random 1 STAR Rare STEEL Pokémon."
+			"description": "Gain a METAL_COAT, a random 1 STAR Uncommon and a random 1 STAR Rare STEEL Pokémon. (If you have no STEEL Pokémon, gain 5 GOLD.)"
 		},
 		"ELECTRIC_BADGE_BLESSING": {
 			"name": "ELECTRIC Badge",
-			"description": "Gain an ELECTRIC_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ELECTRIC Pokémon."
+			"description": "Gain an ELECTRIC_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ELECTRIC Pokémon. (If you have no ELECTRIC Pokémon, gain 5 GOLD.)"
 		},
 		"ELECTRIC_CREST_BLESSING": {
 			"name": "ELECTRIC Crest",
-			"description": "Gain a THUNDER_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare ELECTRIC Pokémon."
+			"description": "Gain a THUNDER_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare ELECTRIC Pokémon. (If you have no ELECTRIC Pokémon, gain 5 GOLD.)"
 		},
 		"ICE_BADGE_BLESSING": {
 			"name": "ICE Badge",
-			"description": "Gain an ICE_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ICE Pokémon."
+			"description": "Gain an ICE_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ICE Pokémon. (If you have no ICE Pokémon, gain 5 GOLD.)"
 		},
 		"ICE_CREST_BLESSING": {
 			"name": "ICE Crest",
-			"description": "Gain an ICE_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare ICE Pokémon."
+			"description": "Gain an ICE_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare ICE Pokémon. (If you have no ICE Pokémon, gain 5 GOLD.)"
 		},
 		"HUMAN_BADGE_BLESSING": {
 			"name": "HUMAN Badge",
-			"description": "Gain a HUMAN_GEM, a random 1 STAR Uncommon and a random 1 STAR Common HUMAN Pokémon."
+			"description": "Gain a HUMAN_GEM, a random 1 STAR Uncommon and a random 1 STAR Common HUMAN Pokémon. (If you have no HUMAN Pokémon, gain 5 GOLD.)"
 		},
 		"HUMAN_CREST_BLESSING": {
 			"name": "HUMAN Crest",
-			"description": "Gain WISE_GLASSES, a random 1 STAR Uncommon and a random 1 STAR Rare HUMAN Pokémon."
+			"description": "Gain WISE_GLASSES, a random 1 STAR Uncommon and a random 1 STAR Rare HUMAN Pokémon. (If you have no HUMAN Pokémon, gain 5 GOLD.)"
 		},
 		"DRAGON_BADGE_BLESSING": {
 			"name": "DRAGON Badge",
-			"description": "Gain a DRAGON_GEM, a random 1 STAR Uncommon and a random 1 STAR Common DRAGON Pokémon."
+			"description": "Gain a DRAGON_GEM, a random 1 STAR Uncommon and a random 1 STAR Common DRAGON Pokémon. (If you have no DRAGON Pokémon, gain 5 GOLD.)"
 		},
 		"DRAGON_CREST_BLESSING": {
 			"name": "DRAGON Crest",
-			"description": "Gain a DRAGON_SCALE, a random 1 STAR Uncommon and a random 1 STAR Rare DRAGON Pokémon."
+			"description": "Gain a DRAGON_SCALE, a random 1 STAR Uncommon and a random 1 STAR Rare DRAGON Pokémon. (If you have no DRAGON Pokémon, gain 5 GOLD.)"
 		},
 		"LIGHT_BADGE_BLESSING": {
 			"name": "LIGHT Badge",
-			"description": "Gain a LIGHT_GEM, a random 1 STAR Uncommon and a random 1 STAR Common LIGHT Pokémon."
+			"description": "Gain a LIGHT_GEM, a random 1 STAR Uncommon and a random 1 STAR Common LIGHT Pokémon. (If you have no LIGHT Pokémon, gain 5 GOLD.)"
 		},
 		"LIGHT_CREST_BLESSING": {
 			"name": "LIGHT Crest",
-			"description": "Gain a LIGHT_BALL, a random 1 STAR Uncommon and a random 1 STAR Rare LIGHT Pokémon."
+			"description": "Gain a LIGHT_BALL, a random 1 STAR Uncommon and a random 1 STAR Rare LIGHT Pokémon. (If you have no LIGHT Pokémon, gain 5 GOLD.)"
 		},
 		"GOURMET_BADGE_BLESSING": {
 			"name": "GOURMET Badge",
-			"description": "Gain a GOURMET_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GOURMET Pokémon."
+			"description": "Gain a GOURMET_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GOURMET Pokémon. (If you have no GOURMET Pokémon, gain 5 GOLD.)"
 		},
 		"GOURMET_CREST_BLESSING": {
 			"name": "GOURMET Crest",
-			"description": "Gain a COOKING_POT, a random 1 STAR Uncommon and a random 1 STAR Rare GOURMET Pokémon."
+			"description": "Gain a COOKING_POT, a random 1 STAR Uncommon and a random 1 STAR Rare GOURMET Pokémon. (If you have no GOURMET Pokémon, gain 5 GOLD.)"
 		},
 		"FOSSIL_BADGE_BLESSING": {
 			"name": "FOSSIL Badge",
-			"description": "Gain a FOSSIL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FOSSIL Pokémon."
+			"description": "Gain a FOSSIL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FOSSIL Pokémon. (If you have no FOSSIL Pokémon, gain 5 GOLD.)"
 		},
 		"FOSSIL_CREST_BLESSING": {
 			"name": "FOSSIL Crest",
-			"description": "Gain an OLD_AMBER, a random 1 STAR Uncommon and a random 1 STAR Rare FOSSIL Pokémon."
+			"description": "Gain an OLD_AMBER, a random 1 STAR Uncommon and a random 1 STAR Rare FOSSIL Pokémon. (If you have no FOSSIL Pokémon, gain 5 GOLD.)"
 		},
 		"ARTIFICIAL_BADGE_BLESSING": {
 			"name": "ARTIFICIAL Badge",
-			"description": "Gain an ARTIFICIAL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ARTIFICIAL Pokémon."
+			"description": "Gain an ARTIFICIAL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ARTIFICIAL Pokémon. (If you have no ARTIFICIAL Pokémon, gain 5 GOLD.)"
 		},
 		"ARTIFICIAL_CREST_BLESSING": {
 			"name": "ARTIFICIAL Crest",
-			"description": "Gain an ARTIFICIAL_GEM, a random 1 STAR Uncommon and a random 1 STAR Rare ARTIFICIAL Pokémon."
+			"description": "Gain an ARTIFICIAL_GEM, a random 1 STAR Uncommon and a random 1 STAR Rare ARTIFICIAL Pokémon. (If you have no ARTIFICIAL Pokémon, gain 5 GOLD.)"
 		},
 		"NORMAL_CROWN_BLESSING": {
 			"name": "NORMAL Crown",
-			"description": "Gain a FRIEND_BOW, a COVER_BAND, a LAPRAS_PASSPORT and a Jigglypuff."
+			"description": "Gain a FRIEND_BOW, a COVER_BAND, a LAPRAS_PASSPORT and a Jigglypuff. (If you have no NORMAL Pokémon, gain 5 GOLD.)"
 		},
 		"FLYING_CROWN_BLESSING": {
 			"name": "FLYING Crown",
-			"description": "Gain an AIR_BALLOON, a RAZOR_CLAW, a LAPRAS_PASSPORT and a Quaxwell."
+			"description": "Gain an AIR_BALLOON, a RAZOR_CLAW, a LAPRAS_PASSPORT and a Quaxwell. (If you have no FLYING Pokémon, gain 5 GOLD.)"
 		},
 		"FIELD_CROWN_BLESSING": {
 			"name": "FIELD Crown",
-			"description": "Gain a RUNNING_SHOES, a DESTINY_KNOT, a LAPRAS_PASSPORT and a Torracat."
+			"description": "Gain a RUNNING_SHOES, a DESTINY_KNOT, a LAPRAS_PASSPORT and a Torracat. (If you have no FIELD Pokémon, gain 5 GOLD.)"
 		},
 		"DARK_CROWN_BLESSING": {
 			"name": "DARK Crown",
-			"description": "Gain a DUSK_STONE, a BLACK_BELT, a LAPRAS_PASSPORT and a Frogadier."
+			"description": "Gain a DUSK_STONE, a BLACK_BELT, a LAPRAS_PASSPORT and a Frogadier. (If you have no DARK Pokémon, gain 5 GOLD.)"
 		},
 		"GROUND_CROWN_BLESSING": {
 			"name": "GROUND Crown",
-			"description": "Gain an EXPLORER_KIT, a SAFETY_GOGGLES, a LAPRAS_PASSPORT and a Nidorino."
+			"description": "Gain an EXPLORER_KIT, a SAFETY_GOGGLES, a LAPRAS_PASSPORT and a Nidorino. (If you have no GROUND Pokémon, gain 5 GOLD.)"
 		},
 		"PSYCHIC_CROWN_BLESSING": {
 			"name": "PSYCHIC Crown",
-			"description": "Gain a DAWN_STONE, an AQUA_EGG, a LAPRAS_PASSPORT and a Hattrem."
+			"description": "Gain a DAWN_STONE, an AQUA_EGG, a LAPRAS_PASSPORT and a Hattrem. (If you have no PSYCHIC Pokémon, gain 5 GOLD.)"
 		},
 		"GRASS_CROWN_BLESSING": {
 			"name": "GRASS Crown",
-			"description": "Gain a LEAF_STONE, a GREEN_ORB, a LAPRAS_PASSPORT and an Eldegoss."
+			"description": "Gain a LEAF_STONE, a GREEN_ORB, a LAPRAS_PASSPORT and an Eldegoss. (If you have no GRASS Pokémon, gain 5 GOLD.)"
 		},
 		"BUG_CROWN_BLESSING": {
 			"name": "BUG Crown",
-			"description": "Gain a SHED_SHELL, a RELIC_CROWN, a LAPRAS_PASSPORT and a Charjabug."
+			"description": "Gain a SHED_SHELL, a RELIC_CROWN, a LAPRAS_PASSPORT and a Charjabug. (If you have no BUG Pokémon, gain 5 GOLD.)"
 		},
 		"WATER_CROWN_BLESSING": {
 			"name": "WATER Crown",
-			"description": "Gain a WATER_STONE, a CHOICE_SPECS, a LAPRAS_PASSPORT and a Wartortle."
+			"description": "Gain a WATER_STONE, a CHOICE_SPECS, a LAPRAS_PASSPORT and a Wartortle. (If you have no WATER Pokémon, gain 5 GOLD.)"
 		},
 		"AQUATIC_CROWN_BLESSING": {
 			"name": "AQUATIC Crown",
-			"description": "Gain a SURFBOARD, a SHELL_BELL, a LAPRAS_PASSPORT and a Pikachu."
+			"description": "Gain a SURFBOARD, a SHELL_BELL, a LAPRAS_PASSPORT and a Pikachu. (If you have no AQUATIC Pokémon, gain 5 GOLD.)"
 		},
 		"POISON_CROWN_BLESSING": {
 			"name": "POISON Crown",
-			"description": "Gain a POKERUS_VIAL, an UPGRADE, a LAPRAS_PASSPORT and a Nidorina."
+			"description": "Gain a POKERUS_VIAL, an UPGRADE, a LAPRAS_PASSPORT and a Nidorina. (If you have no POISON Pokémon, gain 5 GOLD.)"
 		},
 		"FAIRY_CROWN_BLESSING": {
 			"name": "FAIRY Crown",
-			"description": "Gain a MOON_STONE, a LOADED_DICE, a LAPRAS_PASSPORT and a Delcatty."
+			"description": "Gain a MOON_STONE, a LOADED_DICE, a LAPRAS_PASSPORT and a Delcatty. (If you have no FAIRY Pokémon, gain 5 GOLD.)"
 		},
 		"FIGHTING_CROWN_BLESSING": {
 			"name": "FIGHTING Crown",
-			"description": "Gain a MACHO_BRACE, a ROCKY_HELMET, a LAPRAS_PASSPORT and a Machoke."
+			"description": "Gain a MACHO_BRACE, a ROCKY_HELMET, a LAPRAS_PASSPORT and a Machoke. (If you have no FIGHTING Pokémon, gain 5 GOLD.)"
 		},
 		"FIRE_CROWN_BLESSING": {
 			"name": "FIRE Crown",
-			"description": "Gain a FIRE_STONE, an XRAY_VISION, a LAPRAS_PASSPORT and a Torracat."
+			"description": "Gain a FIRE_STONE, an XRAY_VISION, a LAPRAS_PASSPORT and a Torracat. (If you have no FIRE Pokémon, gain 5 GOLD.)"
 		},
 		"GHOST_CROWN_BLESSING": {
 			"name": "GHOST Crown",
-			"description": "Gain a SPELL_TAG, a MAX_REVIVE, a LAPRAS_PASSPORT and a Glalie."
+			"description": "Gain a SPELL_TAG, a MAX_REVIVE, a LAPRAS_PASSPORT and a Glalie. (If you have no GHOST Pokémon, gain 5 GOLD.)"
 		},
 		"ROCK_CROWN_BLESSING": {
 			"name": "ROCK Crown",
-			"description": "Gain an EVER_STONE, a FAIRY_FEATHER, a LAPRAS_PASSPORT and a Naclstack."
+			"description": "Gain an EVER_STONE, a FAIRY_FEATHER, a LAPRAS_PASSPORT and a Naclstack. (If you have no ROCK Pokémon, gain 5 GOLD.)"
 		},
 		"MONSTER_CROWN_BLESSING": {
 			"name": "MONSTER Crown",
-			"description": "Gain a BERSERK_GENE, a WIDE_LENS, a LAPRAS_PASSPORT and a Grovyle."
+			"description": "Gain a BERSERK_GENE, a WIDE_LENS, a LAPRAS_PASSPORT and a Grovyle. (If you have no MONSTER Pokémon, gain 5 GOLD.)"
 		},
 		"AMORPHOUS_CROWN_BLESSING": {
 			"name": "AMORPHOUS Crown",
-			"description": "Gain an AMORPHOUS_GEM, a PUNCHING_GLOVE, a LAPRAS_PASSPORT and a Palossand."
+			"description": "Gain an AMORPHOUS_GEM, a PUNCHING_GLOVE, a LAPRAS_PASSPORT and a Palossand. (If you have no AMORPHOUS Pokémon, gain 5 GOLD.)"
 		},
 		"WILD_CROWN_BLESSING": {
 			"name": "WILD Crown",
-			"description": "Gain a WHITE_FLUTE, a RED_ORB, a LAPRAS_PASSPORT and an Ambipom."
+			"description": "Gain a WHITE_FLUTE, a RED_ORB, a LAPRAS_PASSPORT and an Ambipom. (If you have no WILD Pokémon, gain 5 GOLD.)"
 		},
 		"SOUND_CROWN_BLESSING": {
 			"name": "SOUND Crown",
-			"description": "Gain a METRONOME, an EFFICIENT_BANDANNA, a LAPRAS_PASSPORT and a Jigglypuff."
+			"description": "Gain a METRONOME, an EFFICIENT_BANDANNA, a LAPRAS_PASSPORT and a Jigglypuff. (If you have no SOUND Pokémon, gain 5 GOLD.)"
 		},
 		"FLORA_CROWN_BLESSING": {
 			"name": "FLORA Crown",
-			"description": "Gain an INCENSE, a SOUL_DEW, a LAPRAS_PASSPORT and a Floette."
+			"description": "Gain an INCENSE, a SOUL_DEW, a LAPRAS_PASSPORT and a Floette. (If you have no FLORA Pokémon, gain 5 GOLD.)"
 		},
 		"STEEL_CROWN_BLESSING": {
 			"name": "STEEL Crown",
-			"description": "Gain a METAL_COAT, a FLAME_ORB, a LAPRAS_PASSPORT and a Magneton."
+			"description": "Gain a METAL_COAT, a FLAME_ORB, a LAPRAS_PASSPORT and a Magneton. (If you have no STEEL Pokémon, gain 5 GOLD.)"
 		},
 		"ELECTRIC_CROWN_BLESSING": {
 			"name": "ELECTRIC Crown",
-			"description": "Gain a THUNDER_STONE, a BLUE_ORB, a LAPRAS_PASSPORT and a Charjabug."
+			"description": "Gain a THUNDER_STONE, a BLUE_ORB, a LAPRAS_PASSPORT and a Charjabug. (If you have no ELECTRIC Pokémon, gain 5 GOLD.)"
 		},
 		"ICE_CROWN_BLESSING": {
 			"name": "ICE Crown",
-			"description": "Gain an ICE_STONE, a POWER_LENS, a LAPRAS_PASSPORT and a Glalie."
+			"description": "Gain an ICE_STONE, a POWER_LENS, a LAPRAS_PASSPORT and a Glalie. (If you have no ICE Pokémon, gain 5 GOLD.)"
 		},
 		"HUMAN_CROWN_BLESSING": {
 			"name": "HUMAN Crown",
-			"description": "Gain WISE_GLASSES, a MUSCLE_BAND, a LAPRAS_PASSPORT and a Machoke."
+			"description": "Gain WISE_GLASSES, a MUSCLE_BAND, a LAPRAS_PASSPORT and a Machoke. (If you have no HUMAN Pokémon, gain 5 GOLD.)"
 		},
 		"DRAGON_CROWN_BLESSING": {
 			"name": "DRAGON Crown",
-			"description": "Gain a DRAGON_SCALE, a DEEP_SEA_TOOTH, a LAPRAS_PASSPORT and a Charmeleon."
+			"description": "Gain a DRAGON_SCALE, a DEEP_SEA_TOOTH, a LAPRAS_PASSPORT and a Charmeleon. (If you have no DRAGON Pokémon, gain 5 GOLD.)"
 		},
 		"LIGHT_CROWN_BLESSING": {
 			"name": "LIGHT Crown",
-			"description": "Gain a LIGHT_BALL, a STAR_DUST, a LAPRAS_PASSPORT and a Clefairy."
+			"description": "Gain a LIGHT_BALL, a STAR_DUST, a LAPRAS_PASSPORT and a Clefairy. (If you have no LIGHT Pokémon, gain 5 GOLD.)"
 		},
 		"GOURMET_CROWN_BLESSING": {
 			"name": "GOURMET Crown",
-			"description": "Gain a COOKING_POT, a BIG_EATER_BELT, a LAPRAS_PASSPORT and a Naclstack."
+			"description": "Gain a COOKING_POT, a BIG_EATER_BELT, a LAPRAS_PASSPORT and a Naclstack. (If you have no GOURMET Pokémon, gain 5 GOLD.)"
 		},
 		"FOSSIL_CROWN_BLESSING": {
 			"name": "FOSSIL Crown",
-			"description": "Gain an OLD_AMBER, a KINGS_ROCK, a LAPRAS_PASSPORT and a Piloswine."
+			"description": "Gain an OLD_AMBER, a KINGS_ROCK, a LAPRAS_PASSPORT and a Piloswine. (If you have no FOSSIL Pokémon, gain 5 GOLD.)"
 		},
 		"ARTIFICIAL_CROWN_BLESSING": {
 			"name": "ARTIFICIAL Crown",
-			"description": "Gain an ARTIFICIAL_GEM, a WONDER_BOX, a LAPRAS_PASSPORT and a Magneton."
+			"description": "Gain an ARTIFICIAL_GEM, a WONDER_BOX, a LAPRAS_PASSPORT and a Magneton. (If you have no ARTIFICIAL Pokémon, gain 5 GOLD.)"
 		},
 		"CHARGING_UP": {
 			"name": "Charging Up",
@@ -5304,7 +5304,7 @@
 		},
 		"RAYQUAZAS_SONG": {
 			"name": "Rayquaza's Song",
-			"description": "Gain a SKY_MELODICA. On stage 17, gain a Fletchling."
+			"description": "Gain a SKY_MELODICA. On stage 17, gain a Shinx."
 		},
 		"MEWS_SONG": {
 			"name": "Mew's Song",
@@ -5312,7 +5312,7 @@
 		},
 		"GROUDONS_SONG": {
 			"name": "Groudon's Song",
-			"description": "Gain a TERRA_CYMBAL. On stage 17, gain a Rhyhorn."
+			"description": "Gain a TERRA_CYMBAL. On stage 17, gain a Duskull."
 		},
 		"ARTICUNOS_SONG": {
 			"name": "Articuno's Song",
@@ -5596,7 +5596,7 @@
 		},
 		"FAST_FOOD_DELIVERY": {
 			"name": "Fast Food Delivery",
-			"description": "All GOURMET dishes are cooked to your inventory, and can be distributed among your Pokémon how you like, but turn into LEFTOVERS after 3 rounds. Gain a Nacli."
+			"description": "All GOURMET dishes are cooked to your inventory, and can be distributed among your Pokémon how you like, but turn into LEFTOVERS after 3 rounds. A Pokémon eating a dish deals 1% more damage for each tile between it and its chef. Gain a Nacli."
 		},
 		"CHEFS_GREED": {
 			"name": "Chef's Greed",
@@ -5612,7 +5612,7 @@
 		},
 		"GEM_RUSH": {
 			"name": "Gem Rush",
-			"description": "Each time you fully dig out a row with GROUND, dig up an additional gem from the ground loot pool."
+			"description": "Each time you fully dig out a row with GROUND, dig up an additional gem from the ground loot pool. Digging out the whole board also digs up an EXPLORER_KIT."
 		},
 		"DIGGING_EQUIPMENT": {
 			"name": "Digging Equipment",
@@ -5648,7 +5648,7 @@
 		},
 		"MEGA_SOL": {
 			"name": "Mega Sol",
-			"description": "The Chikorita summoned by FLORA starts combat with a SOOTHE_BELL it cannot lose. Allies within its attack RANGE benefit from the effects of ZENITH even if the weather is not active. Gain a Gossifleur."
+			"description": "The Chikorita summoned by FLORA starts combat with a SOOTHE_BELL it cannot lose. Allies within its attack RANGE benefit from the effects of ZENITH even if the weather is not active. If ZENITH is already active when it appears, allies in its RANGE at that moment gain 50 AP. Gain a Gossifleur."
 		},
 		"SPORE_CLOUDS": {
 			"name": "Spore Clouds",
@@ -5748,7 +5748,7 @@
 		},
 		"STAR_CROSSED_SEAS": {
 			"name": "Star-Crossed Seas",
-			"description": "Move to an AMORPHOUS region, where you can find both kinds of Shellos. Fielding both grants each 50 HP and 25 AP. Gain both kinds of Shellos."
+			"description": "You can find both kinds of Shellos in every region. Fielding both grants each 50 HP and 25 AP. Gain both kinds of Shellos."
 		},
 		"ABSOLUTE_DARKNESS": {
 			"name": "Absolute Darkness",
@@ -5780,7 +5780,7 @@
 		},
 		"ROOSTING_FLOCK": {
 			"name": "Roosting Flock",
-			"description": "Move to a random Pidove region if not in one. When your STRONGEST Pidove casts its ability, ADJACENT FLYING allies cast Roost as well. Gain a Tranquill."
+			"description": "You can find Pidove in every region. When your STRONGEST Pidove casts its ability, ADJACENT FLYING allies cast Roost as well. Gain a Tranquill."
 		},
 		"MONSTER_KING": {
 			"name": "King of the Monsters",
@@ -5808,7 +5808,7 @@
 		},
 		"AUTO_CRAFTING": {
 			"name": "Auto-Crafting",
-			"description": "At the start of combat, each ARTIFICIAL Pokémon holding a component turns it into a random craftable item made with that component for that combat. Synergy stones and WONDER_BOX are excluded. Gain 3 random components and a Klang."
+			"description": "At the start of combat, each ARTIFICIAL Pokémon holding a component turns it into a random craftable item made with that component for that combat. Synergy stones and WONDER_BOX are excluded. Gain 2 random components and a Klang."
 		},
 		"CENTER_STAGE": {
 			"name": "Center Stage",
@@ -5816,7 +5816,7 @@
 		},
 		"HIEROGLYPHS": {
 			"name": "Hieroglyphs",
-			"description": "Unown have 50% less max PP. When an Unown casts its ability, summon a random Unown in the safest corner of the board. Unown ! and Unown Q cannot trigger this summon or be summoned. Gain 2 random Unown."
+			"description": "Unown have 20% less max PP. When an Unown casts its ability, summon a random Unown in the safest corner of the board. Unown ! and Unown Q cannot trigger this summon or be summoned. Gain 2 random Unown."
 		},
 		"BURNING_FORCE": {
 			"name": "Burning Force",
@@ -5920,7 +5920,7 @@
 		},
 		"STAR_GUARD": {
 			"name": "Star Guard",
-			"description": "At the start of combat, your Pokémon gain 1 DEF, 1 SPE_DEF and 5 SHIELD for each STAR on your board."
+			"description": "At the start of combat, your Pokémon gain 1 DEF, 1 SPE_DEF and 4 SHIELD for each STAR on your board."
 		},
 		"MACHINE_RESIDUE": {
 			"name": "Machine Residue",
@@ -5936,7 +5936,7 @@
 		},
 		"FURIOUS_FABRIC": {
 			"name": "Furious Fabric",
-			"description": "Every item crafted from a SILK_SCARF also gives a synergy to the Pokémon holding it:\n- BIG_EATER_BELT: GOURMET\n- EFFICIENT_BANDANNA: SOUND\n- COVER_BAND: GROUND\n- TWIST_BAND: PSYCHIC\n- EXPLOSIVE_BAND: WILD\n- MACH_RIBBON: FIELD\n- BLACK_BELT: FIGHTING\n- LUCKY_RIBBON: FAIRY\n- TIGHT_BELT: BUG\n- FRIEND_BOW: GRASS\n- NULLIFY_BANDANNA: FLYING\nGain an Igglybuff."
+			"description": "Every item crafted from a SILK_SCARF also gives a synergy to the Pokémon holding it:\n- BIG_EATER_BELT: GOURMET\n- EFFICIENT_BANDANNA: SOUND\n- COVER_BAND: GROUND\n- TWIST_BAND: PSYCHIC\n- EXPLOSIVE_BAND: WILD\n- MACH_RIBBON: FIELD\n- BLACK_BELT: FIGHTING\n- LUCKY_RIBBON: FAIRY\n- TIGHT_BELT: BUG\n- FRIEND_BOW: GRASS\n- NULLIFY_BANDANNA: FLYING\nGain a SILK_SCARF. Gain an Igglybuff."
 		},
 		"GEM_HARVEST": {
 			"name": "Gem Harvest",
@@ -5948,7 +5948,7 @@
 		},
 		"MYSTOGAN": {
 			"name": "Mystogan",
-			"description": "At each FAIRY tier, your FAIRY Pokémon also gain the effect of the wand that was left out of the offer, but not its extra SPECIAL. Wand effects are [5,LK]% more likely to happen. Gain a Hatenna."
+			"description": "At each FAIRY tier, your FAIRY Pokémon also gain the effect of the wand that was left out of the offer, but not its extra SPECIAL. Wand effects are [5,LK]% more likely to happen and wait 1 second less between triggers. Gain a Hatenna."
 		},
 		"FESTIVE_PICNIC": {
 			"name": "Festive Picnic",
@@ -6156,7 +6156,7 @@
 		},
 		"SINNOHS_COOLEST": {
 			"name": "Sinnoh's Coolest",
-			"description": "Move to a random Starly region if you are not currently in one. The first time you get a Staraptor, gain SAFETY_GOGGLES. Gain a Staravia."
+			"description": "You can find Starly in every region. The first time you get a Staraptor, gain SAFETY_GOGGLES. Gain a Staravia."
 		},
 		"AXE_BLAST": {
 			"name": "Axe Blast",
@@ -6244,7 +6244,7 @@
 		},
 		"MOTHER_YARN": {
 			"name": "Mother Yarn",
-			"description": "Move to a random Sewaddle region. Sewaddle gains NORMAL and returns its items when benched. After 3/2/1 stages at 1/2/3 STAR, your STRONGEST Sewaddle on board completes its held component with a SILK_SCARF, and permanently gains the crafted item's stats (SHIELD counts as HP). Gain a Sewaddle."
+			"description": "You can find Sewaddle in every region. Sewaddle gains NORMAL and returns its items when benched. After 3/2/1 stages at 1/2/3 STAR, your STRONGEST Sewaddle on board completes its held component with a SILK_SCARF, and permanently gains the crafted item's stats (SHIELD counts as HP). Gain a Sewaddle."
 		},
 		"MOUNTAIN_EGG": {
 			"name": "Mountain Egg",
@@ -6380,11 +6380,11 @@
 		},
 		"FURTHER_BEYOND": {
 			"name": "Further Beyond",
-			"description": "For each point your top synergy is above its last level, your Pokémon with that synergy gain 30 HP, 5 ATK, 20 AP and 20 SPEED."
+			"description": "For each point your top synergy is above its last level, your Pokémon with that synergy gain 20 HP, 5 ATK, 20 AP and 20 SPEED, summons included."
 		},
 		"FROZEN_CHRYSALIS": {
 			"name": "Frozen Chrysalis",
-			"description": "The first time each of your Pokémon drops below 50% HP, it casts Frozen Beak."
+			"description": "The first time each of your Pokémon that was not summoned drops below 50% HP, it casts Frozen Beak."
 		},
 		"GLORIOUS_BATTLE": {
 			"name": "Glorious Battle",
@@ -6428,7 +6428,7 @@
 		},
 		"CURSE_OF_CORAL": {
 			"name": "Curse of Coral",
-			"description": "Now and after every PvP round until stage 12, gain a Corsola. Your Cursola sell for 18 GOLD."
+			"description": "Now and after every PvP round until stage 12, gain a Corsola. Your Cursola sell for 18 GOLD. Gain 2 GOLD each time an enemy is KO'd by CURSE."
 		},
 		"TEMPLE_OF_LANGUAGE": {
 			"name": "Temple of Language",
@@ -6508,11 +6508,11 @@
 		},
 		"FROST_BURST": {
 			"name": "Frost Burst",
-			"description": "Move to a random Snover region if not in one. When your STRONGEST Snover's ability KO's an enemy, 25% of the damage is dealt to ADJACENT enemies, which can also execute at half the chance. This effect cannot chain. Gain a Snover."
+			"description": "You can find Snover in every region. When your STRONGEST Snover's ability KO's an enemy, 25% of the damage is dealt to ADJACENT enemies, which can also execute at half the chance. This effect cannot chain. Gain a Snover."
 		},
 		"THIRD_EYE": {
 			"name": "Third Eye",
-			"description": "The ability Meditate is doubled under ZEN_ZONE. Gain a Meditite."
+			"description": "The ability Meditate is doubled under ZEN_ZONE, and your Meditite count as 3 for ZEN_ZONE. Gain a Meditite."
 		},
 		"AURORA_BOREALIS": {
 			"name": "Aurora Borealis",
@@ -6560,7 +6560,7 @@
 		},
 		"BUBBLE_RESCUE": {
 			"name": "Bubble Rescue",
-			"description": "Your STRONGEST Azurill rescues the enemies it KOs: they join your team with [20,30,40]% HP and keep their items. Gain a Marill."
+			"description": "Your STRONGEST Azurill rescues the enemies it KOs: they join your team with [20,30,40,SP]% HP and keep their items. Gain a Marill."
 		},
 		"ANCIENT_POWER": {
 			"name": "Ancient Power",
@@ -6576,7 +6576,7 @@
 		},
 		"SWAMP_FATHER": {
 			"name": "Swamp Father",
-			"description": "Move to a random Mudkip region if not in one. Your Mudkip gains GRASS synergy. At the start of combat, your STRONGEST Mudkip hydrates ADJACENT GRASS allies: they become AQUATIC and gain all the effects of active AQUATIC synergy. It gains 5 PP whenever an enemy uses its ability. Gain a Mudkip."
+			"description": "You can find Mudkip in every region. Your Mudkip gains GRASS synergy. At the start of combat, your STRONGEST Mudkip hydrates ADJACENT GRASS allies: they become AQUATIC and gain all the effects of active AQUATIC synergy. It gains 5 PP whenever an enemy uses its ability. Gain a Mudkip."
 		},
 		"OCEAN_KING": {
 			"name": "Oceanking",
@@ -6600,11 +6600,11 @@
 		},
 		"SHINTO_SHRINE_MIRROR": {
 			"name": "Shinto Shrine Mirror",
-			"description": "Move to a random Impidimp region if not in one. Your STRONGEST Impidimp uses Reflect at the start of combat. Every 6 seconds, it uses Reflect if it has taken more PHYSICAL than SPECIAL this fight, otherwise Magic Bounce. Gain an Impidimp."
+			"description": "You can find Impidimp in every region. Your STRONGEST Impidimp uses Reflect at the start of combat. Every 6 seconds, it uses Reflect if it has taken more PHYSICAL than SPECIAL this fight, otherwise Magic Bounce. Gain an Impidimp."
 		},
 		"LUNARIAN": {
 			"name": "Lunarian",
-			"description": "Move to a random Cleffa region if not in one. Your STRONGEST Cleffa has its PP set to 80, and its Metronome casts legendary abilities in a set order: an attack, then a disruption, then a utility, on repeat. Its LUCK no longer affects the ability picked, but gives a [10,LK]% chance to cast it 1 STAR higher. Gain a Clefairy."
+			"description": "You can find Cleffa in every region. Your STRONGEST Cleffa has its PP set to 80, and its Metronome casts legendary abilities in a set order: an attack, then a disruption, then a utility, on repeat. Its LUCK no longer affects the ability picked, but gives a [10,LK]% chance to cast it 1 STAR higher. Gain a Clefairy."
 		},
 		"FLEUR_DE_LURE": {
 			"name": "Fleur de Lure",
@@ -6620,7 +6620,7 @@
 		},
 		"THUNDER_AND_LIGHTNING": {
 			"name": "Thunder and Lightning",
-			"description": "Move to a random Toxel region if not in one. The first time a Toxel evolves, also gain the other Toxtricity form, and both forms count towards your synergies. Each of your SOUND Pokémon casts Electrify on itself after its first ability of the fight. Gain a Toxel."
+			"description": "You can find Toxel in every region. The first time a Toxel evolves, also gain the other Toxtricity form, and both forms count towards your synergies. Each of your SOUND Pokémon casts Electrify on itself after its first ability of the fight. Gain a Toxel."
 		},
 		"WINDY_SANDS": {
 			"name": "Windy Sands",
@@ -6628,11 +6628,11 @@
 		},
 		"CLANGOROUS_SOULBLAZE": {
 			"name": "Clangorous Soulblaze",
-			"description": "Move to a random Jangmo-o region if not in one. Your STRONGEST Jangmo-o's ability only affects itself, but grants twice the stats. When it is KO'd, it passes the stats it gained this way to allies within its RANGE. Gain a Jangmo-o."
+			"description": "You can find Jangmo-o in every region. Your STRONGEST Jangmo-o's ability only affects itself, but grants twice the stats. When it is KO'd, it passes the stats it gained this way to allies within its RANGE. Gain a Jangmo-o."
 		},
 		"WICKED_HUNTER": {
 			"name": "Wicked Hunter",
-			"description": "Move to a random Hisuian Sneasel region if not in one. Your STRONGEST Hisuian Sneasel's ability inflicts all 3 statuses, and has a [10,LK]% chance per negative status the target already has to execute it. The stats your allies gain from MONSTER are increased by 10% for each negative status on the KO'd enemy, rounded down. Gain a Hisuian Sneasel."
+			"description": "You can find Hisuian Sneasel in every region. Your STRONGEST Hisuian Sneasel's ability inflicts all 3 statuses, and has a [10,LK]% chance per negative status the target already has to execute it. The stats your allies gain from MONSTER are increased by 10% for each negative status on the KO'd enemy, rounded down. Gain a Hisuian Sneasel."
 		},
 		"CYBER_BLADE": {
 			"name": "Cyber Blade",
@@ -6648,7 +6648,7 @@
 		},
 		"DREEPY_DEPLOYMENT": {
 			"name": "Dreepy Deployment",
-			"description": "Move to a random Dreepy region if not in one. Each dart of your STRONGEST Dreepy has a [10,LK]% chance to deploy a Dreepy with full PP 2 tiles from the target, or always if the ability KO's the target. Gain a Dreepy."
+			"description": "You can find Dreepy in every region. Each dart of your STRONGEST Dreepy has a [10,LK]% chance to deploy a Dreepy with full PP 2 tiles from the target, or always if the ability KO's the target. Gain a Dreepy."
 		},
 		"PRIMAL_MAGNETISM": {
 			"name": "Primal Magnetism",
@@ -6656,7 +6656,7 @@
 		},
 		"GALVANIC_RAIN": {
 			"name": "Galvanic Rain",
-			"description": "Move to a random ELECTRIC region if not in one. Your STRONGEST Alolan Geodude's ability is replaced with Electric Surge, it gets +2 RANGE, and its attacks have a [10,LK]% chance to throw an Alolan Geodude with full PP next to the target. Gain an Alolan Graveler."
+			"description": "You can find Alolan Geodude in every region. Your STRONGEST Alolan Geodude's ability is replaced with Electric Surge, it gets +2 RANGE, and its attacks have a [10,LK]% chance to throw an Alolan Geodude with full PP next to the target. Gain an Alolan Graveler."
 		},
 		"SILVER_SPOON": {
 			"name": "Prismatic Spoon",
@@ -6664,7 +6664,7 @@
 		},
 		"ICE_SPEAR": {
 			"name": "Ice Spear",
-			"description": "Your STRONGEST Vanillite's missiles cannot miss, and refund 20 PP upon KO'ing an enemy. Gain a Vanillite."
+			"description": "Your STRONGEST Vanillite's missiles cannot miss, and refund 30 PP upon KO'ing an enemy. Gain a Vanillite."
 		},
 		"FROST_GEAR": {
 			"name": "Frost Gear",
@@ -6676,7 +6676,7 @@
 		},
 		"PLUNDER": {
 			"name": "Plunder",
-			"description": "Move to a random STEEL region if not in one. Upon winning combat, gain double the GOLD your STRONGEST Galarian Meowth spent with its ability that combat. Gain a Galarian Meowth."
+			"description": "You can find Galarian Meowth in every region. Upon winning combat, gain double the GOLD your STRONGEST Galarian Meowth spent with its ability that combat. Gain a Galarian Meowth."
 		},
 		"EMERALD_ORB": {
 			"name": "Emerald Orb",
@@ -6840,7 +6840,7 @@
 		},
 		"SHELL_ARMOR_BLESSING": {
 			"name": "Shell Armor",
-			"description": "Move to a random Turtwig region if not in one. Your STRONGEST Turtwig's passive also grants it 1/3/6 SPE_DEF upon receiving critical attacks. Gain a Grotle."
+			"description": "You can find Turtwig in every region. Your STRONGEST Turtwig's passive also grants it 1/3/6 SPE_DEF upon receiving critical attacks. Gain a Grotle."
 		},
 		"SHOW_OFF": {
 			"name": "Show Off",
@@ -6856,7 +6856,7 @@
 		},
 		"LOAN_SHARK": {
 			"name": "Loan Shark",
-			"description": "Gain 20 GOLD. Your next Wish selection is one tier lower. If it is Silver, you get no Wish."
+			"description": "Gain 22 GOLD. Your next Wish selection is one tier lower. If it is Silver, you get no Wish."
 		},
 		"FAST_LEARNER": {
 			"name": "Fast Learner",
@@ -7829,7 +7829,8 @@
 		"CHIMECHO": "Chimecho recruits a Pokemon onto every carousel item, now and for the rest of the game",
 		"CHIMECHO_MEGA_EVOLUTION": "Chimecho recruits a Pokemon that can Mega Evolve",
 		"LUDICOLO": "Ludicolo grants a melodic treasure to every player",
-		"BIDOOF": "Both Wish selections are Prismatic."
+		"BIDOOF": "Both Wish selections are Prismatic.",
+		"JIRACHI": "Jirachi grants all players 20 max HP and an extra Wish selection at stage 8."
 	},
 	"loading_hints": {
 		"tab_out": "Don't tab out! Loading is paused when this browser window is inactive.",
@@ -7911,7 +7912,7 @@
 			"ritual": {
 				"title": "Ritual Incantation",
 				"intro": "Written at GHOST (6).",
-				"permanent_cap_note": "Each Pokémon can gain up to a third of its base HP, max PP and base SPEED from the \"permanent HP\", \"permanent starting PP\" and \"permanent SPEED\" Bewitchings. When several allies tie on that stat, the STRONGEST one is chosen. Once a Pokémon reaches its cap, the next best ally gains them instead. Example: a Pokémon with 210 base HP, 90 max PP and 60 base SPEED can gain at most 70 HP, 30 starting PP and 20 SPEED.",
+				"permanent_cap_note": "Each Pokémon can gain up to a third of its base HP, max PP and base SPEED from the \"permanent HP\", \"permanent starting PP\" and \"permanent SPEED\" Bewitchings. When several allies tie on that stat, the STRONGEST one is chosen. Once a Pokémon reaches its cap, the next best ally gains them instead. Example: a Pokémon with 210 base HP, 90 max PP and 60 base SPEED can gain at most 70 HP, 30 starting PP and 20 SPEED. They are only kept after a player fight: against PvE, they last that fight only.",
 				"spirit_coin_example": "Example with the \"After enough times, you GAIN SPIRIT_COIN\" Bewitching: the Cause \"Every {{attacks}} attacks by one allied GHOST Pokémon\" has to happen {{every}} times before you GAIN {{coins}} SPIRIT_COIN: {{total}} GHOST attacks ({{attacks}} × {{every}}). Once it is STRONGER, it only has to happen {{strongerEvery}} times: {{strongerTotal}} GHOST attacks ({{attacks}} × {{strongerEvery}}). All your GHOST Pokémon count together. Each Pokémon's attacks restart at 0 every fight, but the times it happened carry over."
 			},
 			"fated": {
@@ -8111,7 +8112,7 @@
 			"group_progression": "Progression",
 			"group_formulas": "Formulas",
 			"wish_tier_odds": "Wish tier odds",
-			"wish_tier_odds_description": "The tier offered at stage 12 depends on the tier offered at stage 4. Each percentage is relative to the column on its left; the last column is the chance of that whole combination.",
+			"wish_tier_odds_description": "The tier offered at stage 12 depends on the tier offered at stage 4. Each percentage is relative to the column on its left; the last column is the chance of that whole combination. Jirachi's stage 8 selection uses the stage 4 odds and does not change stage 12.",
 			"wish_first": "Stage 4 Wish",
 			"wish_second": "Stage 12 Wish",
 			"wish_chance": "Odds",
@@ -8170,11 +8171,11 @@
 			"stage_scope_exclusive": "Only at stage {{stage}}",
 			"stage_exclusive_hint": "Wishes offered at this stage and no other",
 			"family_BADGE_name": "Synergy Badges",
-			"family_BADGE_hint": "Gain that synergy gem and a random 1 STAR Uncommon Pokémon of that synergy. One exists for every synergy.",
+			"family_BADGE_hint": "Gain that synergy gem, a random 1 STAR Uncommon and a random 1 STAR Common Pokémon of that synergy. If you have no Pokémon of that synergy, also gain 5 GOLD. One exists for every synergy.",
 			"family_CREST_name": "Synergy Crests",
-			"family_CREST_hint": "Gain that synergy gem and 2 random 1 STAR Uncommon Pokémon of that synergy. One exists for every synergy.",
+			"family_CREST_hint": "Gain that synergy's item, a random 1 STAR Uncommon and a random 1 STAR Rare Pokémon of that synergy. If you have no Pokémon of that synergy, also gain 5 GOLD. One exists for every synergy.",
 			"family_CROWN_name": "Synergy Crowns",
-			"family_CROWN_hint": "Gain two items and a Pokémon chosen for that synergy. One exists for every synergy.",
+			"family_CROWN_hint": "Gain two items, a LAPRAS_PASSPORT and a Pokémon chosen for that synergy. If you have no Pokémon of that synergy, also gain 5 GOLD. One exists for every synergy.",
 			"family_SONG_name": "Legendary Songs",
 			"family_SONG_hint": "Gain a legendary instrument. On stage 17, gain a Pokémon that matches it. One exists for each instrument.",
 			"family_MISSION_name": "Missions",

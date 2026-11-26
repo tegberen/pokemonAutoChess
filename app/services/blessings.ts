@@ -9,6 +9,7 @@ import {
 import {
   Blessings,
   SYNERGIES_WITH_BLESSINGS,
+  SYNERGY_FAMILIES,
   WATER_FOUNTAIN_REGIONS,
   getBlessingsAvailable
 } from "../config/game/blessings"
@@ -24,7 +25,6 @@ import {
   grantWishItemToFlowerPot
 } from "../core/flower-pots"
 import type Player from "../models/colyseus-models/player"
-import { isInHeroExtraRegion } from "../models/colyseus-models/player"
 import { PlayerBlessings } from "../models/colyseus-models/player-blessings"
 import { PlayerChoice } from "../models/colyseus-models/player-choice"
 import { PokemonClasses, type Pokemon } from "../models/colyseus-models/pokemon"
@@ -60,6 +60,7 @@ import {
   GYM_TRAINER_ROSTERS,
   GYM_TRAINER_UNLOCK_STAGE,
   BLESSING_SELECTION_STAGES,
+  OFF_SYNERGY_FAMILY_WISH_GOLD,
   Blessing,
   BlessingTier,
   BlessingTrigger,
@@ -84,7 +85,7 @@ import {
   HERO_BLESSING_HATCH_MAX_HP,
   HERO_BLESSINGS_WITH_STRONG_GIFT,
   SEASONAL_HERD_DEERLINGS,
-  HERO_BLESSING_MOVES_REGION,
+  HERO_BLESSING_FAMILY_FOUND_EVERYWHERE,
   ITEM_GRANTED_BY_BLESSING,
   LANGUAGE_BARRIER_UNOWNS_GRANTED,
   MANIFESTATION_UNLOCK_STAGE,
@@ -702,13 +703,36 @@ export function grantRandomBlessingOfTier(
         isBlockedByFullBench(player, blessing) === false
     )
   )
+  const synergiesWithoutPokemon = getSynergiesWithoutPokemon(player)
   for (const blessing of candidates) {
     const applyEffect = blessingEffectService[blessing]
     if (applyEffect && applyEffect(player, state, room) === false) continue
+    payOffSynergyFamilyWishGold(player, blessing, synergiesWithoutPokemon)
     state.blessingsByPlayerId.get(player.id)?.blessings.push(blessing)
     player.blessings.push(blessing)
     return blessing
   }
+}
+
+// the bench counts: a benched unit still means the player runs that synergy
+export function getSynergiesWithoutPokemon(player: Player): Synergy[] {
+  const ownedUnits = schemaValues(player.board)
+  return Object.values(Synergy).filter(
+    (synergy) => !ownedUnits.some((pokemon) => pokemon.types.has(synergy))
+  )
+}
+
+export function payOffSynergyFamilyWishGold(
+  player: Player,
+  blessing: Blessing,
+  synergiesWithoutPokemon: Synergy[]
+) {
+  const { family, synergy } = Blessings[blessing]
+  if (family === undefined || !SYNERGY_FAMILIES.includes(family)) return
+  if (synergy === undefined || !synergiesWithoutPokemon.includes(synergy)) {
+    return
+  }
+  player.addBlessingGold(OFF_SYNERGY_FAMILY_WISH_GOLD)
 }
 
 function gambleGrants() {
@@ -973,7 +997,7 @@ const SongBlessingContent: {
   },
   [Blessing.RAYQUAZAS_SONG]: {
     instrument: Item.SKY_MELODICA,
-    reinforcement: Pkm.FLETCHLING
+    reinforcement: Pkm.SHINX
   },
   [Blessing.MEWS_SONG]: {
     instrument: Item.GRASS_CORNET,
@@ -981,7 +1005,7 @@ const SongBlessingContent: {
   },
   [Blessing.GROUDONS_SONG]: {
     instrument: Item.TERRA_CYMBAL,
-    reinforcement: Pkm.RHYHORN
+    reinforcement: Pkm.DUSKULL
   },
   [Blessing.ARTICUNOS_SONG]: {
     instrument: Item.ICY_FLUTE,
@@ -1585,23 +1609,16 @@ function moveToRegionWherePokemonIsFound(
   state: GameState,
   room: GameRoom | undefined,
   pkm: Pkm,
-  requiredSynergy?: Synergy,
-  // the Wish being picked is not in player.blessings yet when this runs
-  pickedBlessing?: Blessing
+  requiredSynergy?: Synergy
 ) {
   const previousMap = player.map
   const regionalMon = new PokemonClasses[pkm](pkm)
-  const pickedBlessings = pickedBlessing ? [pickedBlessing] : []
   const isValidRegion = (map: DungeonPMDO) =>
-    (regionalMon.isInRegion(map, state) ||
-      isInHeroExtraRegion(pkm, map, [
-        ...player.blessings,
-        ...pickedBlessings
-      ])) &&
+    regionalMon.isInRegion(map, state) &&
     (!requiredSynergy ||
       RegionDetails[map]?.synergies.includes(requiredSynergy) === true)
   if (previousMap !== "town" && isValidRegion(previousMap)) {
-    player.updateRegionalPool(state, true, previousMap, pickedBlessings)
+    player.updateRegionalPool(state, true, previousMap)
     return
   }
 
@@ -1621,18 +1638,16 @@ function moveToRegionWherePokemonIsFound(
   setTimeout(() => {
     player.map = newMap
     player.regions.push(newMap)
-    player.updateRegionalPool(state, true, previousMap, pickedBlessings)
+    player.updateRegionalPool(state, true, previousMap)
     grantRegionalTreasuresOnRegionChange(player)
   }, LAPRAS_TRAVEL_DURATION)
 }
 
-function grantSinnohsCoolest(
-  player: Player,
-  state: GameState,
-  room?: GameRoom
-): boolean {
+function grantSinnohsCoolest(player: Player, state: GameState): boolean {
   if (!giftPokemonIfBenchHasRoom(player, Pkm.STARAVIA)) return false
-  moveToRegionWherePokemonIsFound(player, state, room, Pkm.STARLY)
+  player.updateRegionalPool(state, true, player.map, [
+    Blessing.SINNOHS_COOLEST
+  ])
   const hasStaraptor = schemaValues(player.board).some(
     (pokemon) => PkmFamily[pokemon.name] === Pkm.STARLY && pokemon.stars >= 3
   )
@@ -1940,7 +1955,8 @@ function giftRandomUniques(player: Player, amount: number): boolean {
   const candidates = PRECOMPUTED_POKEMONS_PER_RARITY[Rarity.UNIQUE].filter(
     (pkm) =>
       PkmFamily[pkm] !== Pkm.COSMOG &&
-      !isMegaEvolutionLocked(pkm)
+      !isMegaEvolutionLocked(pkm) &&
+      !Object.values(PkmDuos).some((members) => members.includes(pkm))
   )
   pickNRandomIn(candidates, amount).forEach((pkm: Pkm) =>
     giftPokemonIfBenchHasRoom(player, pkm)
@@ -2213,15 +2229,8 @@ function heroBlessingEffect(
     )
     state.shop.addAdditionalPokemon(normalForm ?? family, state, true)
   }
-  if (HERO_BLESSING_MOVES_REGION.includes(blessing)) {
-    moveToRegionWherePokemonIsFound(
-      player,
-      state,
-      room,
-      family,
-      undefined,
-      blessing
-    )
+  if (HERO_BLESSING_FAMILY_FOUND_EVERYWHERE[blessing]) {
+    player.updateRegionalPool(state, true, player.map, [blessing])
   }
   return true
 }
@@ -2825,8 +2834,8 @@ export const blessingEffectService: {
   [Blessing.CHARGING_MY_BUG]: (player, state, room) =>
     heroBlessingEffect(Blessing.CHARGING_MY_BUG, player, state, room),
   [Blessing.NEUROFORCE]: () => true,
-  [Blessing.SINNOHS_COOLEST]: (player, state, room) =>
-    grantSinnohsCoolest(player, state, room),
+  [Blessing.SINNOHS_COOLEST]: (player, state) =>
+    grantSinnohsCoolest(player, state),
   [Blessing.AXE_BLAST]: (player, state, room) =>
     heroBlessingEffect(Blessing.AXE_BLAST, player, state, room),
   [Blessing.SWEET_TREATS]: (player) => {
@@ -3159,7 +3168,10 @@ export const blessingEffectService: {
 
   [Blessing.GEM_HARVEST]: () => true,
 
-  [Blessing.FURIOUS_FABRIC]: () => true,
+  [Blessing.FURIOUS_FABRIC]: (player) => {
+    player.items.push(Item.SILK_SCARF)
+    return true
+  },
 
   [Blessing.LIMIT_BREAKER]: () => true,
 
@@ -3282,44 +3294,15 @@ export const blessingEffectService: {
 
   [Blessing.ATLANTEAN_MAGIC]: () => true,
 
-  [Blessing.STAR_CROSSED_SEAS]: (player, state, room) => {
+  [Blessing.STAR_CROSSED_SEAS]: (player, state) => {
     if (getFreeSpaceOnBench(player.board, getBenchSize(player.blessings)) < 2) {
       return false
     }
     giftPokemonIfBenchHasRoom(player, Pkm.SHELLOS_EAST_SEA)
     giftPokemonIfBenchHasRoom(player, Pkm.SHELLOS_WEST_SEA)
-    const previousMap = player.map
-    const isAmorphousRegion =
-      previousMap !== "town" &&
-      RegionDetails[previousMap]?.synergies.includes(Synergy.AMORPHOUS)
-
-    if (isAmorphousRegion) {
-      // already there, just let both Shellos into the pool
-      player.updateRegionalPool(state, true, previousMap)
-      return true
-    }
-
-    const amorphousMaps = (Object.keys(RegionDetails) as DungeonPMDO[]).filter(
-      (map) =>
-        map !== previousMap &&
-        RegionDetails[map].synergies.includes(Synergy.AMORPHOUS)
-    )
-    if (amorphousMaps.length === 0) return true
-
-    const newMap = pickRandomIn(amorphousMaps)
-    room?.broadcast(Transfer.PRELOAD_MAPS, [newMap])
-    player.spawnWanderingPokemon({
-      pkm: Pkm.LAPRAS,
-      type: WandererType.DIALOG,
-      behavior: WandererBehavior.SPECTATE,
-      data: newMap
-    })
-    setTimeout(() => {
-      player.map = newMap
-      player.regions.push(newMap)
-      player.updateRegionalPool(state, true, previousMap)
-      grantRegionalTreasuresOnRegionChange(player)
-    }, LAPRAS_TRAVEL_DURATION)
+    player.updateRegionalPool(state, true, player.map, [
+      Blessing.STAR_CROSSED_SEAS
+    ])
     return true
   },
 

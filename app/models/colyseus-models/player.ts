@@ -54,9 +54,9 @@ import {
   getSupplyPlayerHpRequired,
   SupplyItems,
   getSynergiesGivenByItem,
-  HERO_BLESSING_EXTRA_REGION_SYNERGY,
-  HERO_BLESSING_FAMILY,
-  WISH_GRANTED_FAMILY_SYNERGIES
+  HERO_BLESSING_FAMILY_FOUND_EVERYWHERE,
+  WISH_GRANTED_FAMILY_SYNERGIES,
+  CONVERGENT_PARADOX_GENESECT_TIER
 } from "../../types/enum/Blessing"
 import { ROCK_AWAKENING_TIER } from "../../types/enum/Awakening"
 import { PlayerBlessings } from "./player-blessings"
@@ -164,22 +164,11 @@ import {
 const DERPY_WATER_REQUIRED = 9
 const DERPY_BUG_REQUIRED = 8
 
-// a hero Wish can open its family to an extra region synergy, only for the
-// player owning it: Swamp Father finds the Mudkip line in GRASS regions
-export function isInHeroExtraRegion(
-  pkm: Pkm,
-  map: DungeonPMDO,
-  blessings: Blessing[]
-) {
-  const regionSynergies = RegionDetails[map]?.synergies ?? []
-  return blessings.some((blessing) => {
-    const synergy = HERO_BLESSING_EXTRA_REGION_SYNERGY[blessing]
-    return (
-      synergy !== undefined &&
-      PkmFamily[pkm] === HERO_BLESSING_FAMILY[blessing] &&
-      regionSynergies.includes(synergy)
-    )
-  })
+export function isHeroFamilyFoundEverywhere(pkm: Pkm, blessings: Blessing[]) {
+  return blessings.some(
+    (blessing) =>
+      HERO_BLESSING_FAMILY_FOUND_EVERYWHERE[blessing] === PkmFamily[pkm]
+  )
 }
 
 export default class Player extends Schema implements IPlayer {
@@ -351,6 +340,11 @@ export default class Player extends Schema implements IPlayer {
   bpRewardsNextStage = 0
   greedyWishPending = false
   loanSharkPending = false
+  offeredBlessings: Blessing[] = []
+  // taken when a Wish selection is offered, so benching or selling a unit
+  // before the pick cannot earn a family Wish's off-synergy gold
+  synergiesWithoutPokemonByWishChoiceId = new Map<string, Synergy[]>()
+  pickedDuo = false
   boughtPokemonThisRound = false
   starShowerFamily: Pkm | null = null
   owedRecruits: Pkm[] = []
@@ -1255,6 +1249,24 @@ export default class Player extends Schema implements IPlayer {
     )
     const newNbArtifItems = getSynergyTier(updatedSynergies, Synergy.ARTIFICIAL)
 
+    const removeArtificialItem = (item: Item) => {
+      // first check held items
+      const pokemons = schemaValues(this.board)
+      for (const pokemon of pokemons) {
+        if (pokemon.items.has(item)) {
+          pokemon.removeItem(item, this)
+
+          if (item in SynergyGivenByItem && !isOnBench(pokemon)) {
+            needsRecomputingSynergiesAgain = true
+          }
+          return // break for loop to remove only one
+        }
+      }
+
+      // if not found check player item bench
+      removeInArray<Item>(this.items, item)
+    }
+
     if (newNbArtifItems > previousNbArtifItems) {
       // some artificial items are gained
       const gainedArtificialItems = this.artificialItems.slice(
@@ -1270,26 +1282,22 @@ export default class Player extends Schema implements IPlayer {
         newNbArtifItems,
         previousNbArtifItems
       )
-
-      const removeArtificialItem = (item: Item) => {
-        // first check held items
-        const pokemons = schemaValues(this.board)
-        for (const pokemon of pokemons) {
-          if (pokemon.items.has(item)) {
-            pokemon.removeItem(item, this)
-
-            if (item in SynergyGivenByItem && !isOnBench(pokemon)) {
-              needsRecomputingSynergiesAgain = true
-            }
-            return // break for loop to remove only one
-          }
-        }
-
-        // if not found check player item bench
-        removeInArray<Item>(this.items, item)
-      }
-
       lostArtificialItems.forEach(removeArtificialItem)
+    }
+
+    if (this.blessings?.includes(Blessing.CONVERGENT_PARADOX)) {
+      const hasParadoxArtificialTier =
+        newNbArtifItems >= CONVERGENT_PARADOX_GENESECT_TIER
+      if (hasParadoxArtificialTier && !this.convergentParadoxAmberGranted) {
+        this.convergentParadoxAmberGranted = true
+        this.items.push(Item.OLD_AMBER)
+      } else if (
+        !hasParadoxArtificialTier &&
+        this.convergentParadoxAmberGranted
+      ) {
+        this.convergentParadoxAmberGranted = false
+        removeArtificialItem(Item.OLD_AMBER)
+      }
     }
 
     return needsRecomputingSynergiesAgain
@@ -1785,20 +1793,13 @@ export default class Player extends Schema implements IPlayer {
   ): boolean {
     if (this.map === "town") return false
     if (new PokemonClasses[pkm](pkm).isInRegion(this.map, state!)) return true
-    if (
-      isInHeroExtraRegion(pkm, this.map, [
-        ...this.blessings,
-        ...pickedBlessings
-      ])
-    ) {
-      return true
-    }
+    const blessings = [...this.blessings, ...pickedBlessings]
+    if (isHeroFamilyFoundEverywhere(pkm, blessings)) return true
     // the two Shellos have mutually exclusive region gates, so only
     // STAR_CROSSED_SEAS can make both findable at once
     return (
       (pkm === Pkm.SHELLOS_EAST_SEA || pkm === Pkm.SHELLOS_WEST_SEA) &&
-      this.blessings?.includes(Blessing.STAR_CROSSED_SEAS) === true &&
-      RegionDetails[this.map]?.synergies.includes(Synergy.AMORPHOUS) === true
+      blessings.includes(Blessing.STAR_CROSSED_SEAS)
     )
   }
 

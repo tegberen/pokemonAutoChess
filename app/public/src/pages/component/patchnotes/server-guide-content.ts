@@ -332,25 +332,63 @@ function wishIcons(
 ) {
   let remaining = subject
   const lowerSubject = subject.toLowerCase()
-  const icons = new Set<string>()
+  const iconsByPosition: { icon: string; position: number }[] = []
   for (const { label, lowerLabel, icon, expression } of matchers) {
     if (!lowerSubject.includes(lowerLabel)) continue
-    if (!expression.test(remaining)) continue
-    icons.add(icon)
+    const match = expression.exec(remaining)
+    if (!match) continue
+    iconsByPosition.push({ icon, position: match.index })
     remaining = remaining.replace(
       expression,
       (_, prefix: string) => prefix + " ".repeat(label.length)
     )
   }
+  // in the order the names are written, so each icon sits above its Wish
+  const icons = new Set(
+    iconsByPosition
+      .sort((a, b) => a.position - b.position)
+      .map(({ icon }) => icon)
+  )
   const wrapper = document.createElement("span")
   wrapper.className = "guide-wish-icons"
-  for (const icon of [...icons].slice(0, 3)) {
+  for (const icon of icons) {
     const image = document.createElement("img")
     image.src = `/assets/blessings/${icon}.svg`
     image.alt = ""
     wrapper.append(image)
   }
   return wrapper
+}
+
+const MAX_WISH_ICONS_ABOVE_NAMES = 3
+
+// a long list of Wishes reads better with each icon right before its own
+// name than with a block of icons above the names
+function pairIconsWithWishNames(
+  subject: HTMLElement,
+  matchers: ReturnType<typeof wishIconMatchers>
+) {
+  if (subject.children.length > 0) return false
+  const names = (subject.textContent ?? "")
+    .split(",")
+    .map((name) => name.trim())
+  if (names.length <= MAX_WISH_ICONS_ABOVE_NAMES) return false
+  subject.textContent = ""
+  names.forEach((name, index) => {
+    const icon = matchers.find(({ expression }) => expression.test(name))?.icon
+    const pair = document.createElement("span")
+    pair.className = "guide-wish-name"
+    if (icon) {
+      const image = document.createElement("img")
+      image.src = `/assets/blessings/${icon}.svg`
+      image.alt = ""
+      pair.append(image)
+    }
+    pair.append(name)
+    subject.append(pair)
+    if (index < names.length - 1) subject.append(", ")
+  })
+  return true
 }
 
 function wishTier(
@@ -588,7 +626,9 @@ export function formatPatchLog(html: string, wishes: PatchLogWish[]) {
         const subjectText = subject.textContent ?? ""
         const tier = wishTier(subjectText, matchers)
         if (tier) row.dataset.tier = tier
-        subject.prepend(wishIcons(subjectText, matchers))
+        if (!pairIconsWithWishNames(subject, matchers)) {
+          subject.prepend(wishIcons(subjectText, matchers))
+        }
         // the Quest rows that follow Prismatic Quest are its own quests
         if (subjectText.startsWith("Prismatic Quest")) {
           isAfterPrismaticQuest = true

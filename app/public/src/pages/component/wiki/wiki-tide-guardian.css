@@ -25,7 +25,7 @@
 }
 
 .wiki-tide-guardian thead {
-  border-bottom: 2px solid currentColor;
+  border-bottom: var(--border-thin);
 }
 
 .wiki-tide-guardian th,
@@ -37,10 +37,7 @@
 }
 
 .wiki-tide-guardian thead th {
-  font-size: 0.78em;
   font-weight: bold;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
 }
 
 .wiki-tide-guardian tbody tr:nth-child(odd) {
@@ -60,10 +57,10 @@
 }
 
 .wiki-tide-guardian-example img {
-  width: 1.4em;
-  height: 1.4em;
+  width: 1.3em;
+  height: 1.3em;
   margin-right: 0.2em;
-  vertical-align: middle;
+  vertical-align: -0.35em;
 }
 
 .wiki-tide-guardian-sign {

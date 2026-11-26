@@ -569,10 +569,22 @@ export enum BlessingTrigger {
 }
 
 export const BLESSING_SELECTION_STAGES = [4, 12]
+export const JIRACHI_WISH_SELECTION_STAGE = 8
+
+export function isBlessingSelectionStage(
+  stage: number,
+  jirachiWishSelection: boolean
+) {
+  return (
+    BLESSING_SELECTION_STAGES.includes(stage) ||
+    (jirachiWishSelection && stage === JIRACHI_WISH_SELECTION_STAGE)
+  )
+}
 
 export const BLESSING_OPTIONS_PER_SELECTION = 3
 
 export const BLESSING_REROLLS_PER_OPTION = 1
+export const OFF_SYNERGY_FAMILY_WISH_GOLD = 5
 
 export const VITAMINS_ABILITY_POWER = 20
 export const VITAMINS_SPEED = 10
@@ -596,6 +608,7 @@ export const MISFITS_SPEED = 3
 export const BLOSSOM_FESTIVAL_MULCH_MULTIPLIER = 2
 export const BLOSSOM_FESTIVAL_CASTS_PER_RANGE_GAIN = 3
 export const NOT_THE_BEES_MAX_COMBEES = 16
+export const MEGA_SOL_ZENITH_AP = 50
 export const SPORE_CLOUDS_INTERVAL = 3000
 export const SPORE_CLOUDS_STATUS_DURATION = 2000
 export const FLYTRAP_HEAL_PER_LOCKED_ENEMY = 10
@@ -642,6 +655,7 @@ export const BABY_OPENER_BABIES_GRANTED = 3
 export const BABY_OPENER_MAX_COST = 2
 export const BABY_OPENER_LIFE_PER_EGG = 4
 export const FAST_FOOD_DELIVERY_ROUNDS_BEFORE_ROTTING = 3
+export const FAST_FOOD_DELIVERY_DAMAGE_AMP_PER_SPACE = 0.01
 /* CHEFS_GREED lends every chef Snorlax's Glutton growth, so all three places
    that grow max HP on eating ask this rather than the passive directly */
 export function hasGluttonGrowth(
@@ -690,6 +704,7 @@ export const BULL_LEAPING_FOLLOW_UP_DELAY = 500
 export const FESTIVE_PICNIC_MAX_HP_ON_OVERWRITE = 10
 // additive, applied before luck scales it in chance()
 export const MYSTOGAN_PROC_CHANCE_BONUS = 0.05
+export const MYSTOGAN_WAND_COOLDOWN_REDUCTION_MS = 1000
 
 /* FURIOUS_FABRIC: every SILK_SCARF recipe mapped to a synergy that overlaps
    well with NORMAL. Kept out of SynergyGivenByItem so the items only grant a
@@ -803,7 +818,7 @@ export const IGNITION_LIFE_HEAL_ON_KO = 1
 // ignite again on round 5. Soul Blaze skips the wait
 export const IGNITION_COOLDOWN_ROUNDS = 3
 export const SOUL_BLAZE_FIRE_SHARDS = 5
-export const AUTO_CRAFTING_COMPONENTS = 3
+export const AUTO_CRAFTING_COMPONENTS = 2
 export const FERTILE_SOIL_DIG_PERMANENT_HP = 5
 export const FERTILE_SOIL_HOLE_MAX_HP_RATIO = 0.1
 export const FERTILE_SOIL_ABSORB_ROUNDS = 5
@@ -965,7 +980,7 @@ export const ADVENTURE_BAG_I_REWARD = 3
 export const ADVENTURE_BAG_II_REWARD = 5
 export const ADVENTURE_BAG_I_DELAY_ROUNDS = 3
 export const ADVENTURE_BAG_II_DELAY_ROUNDS = 5
-export const LOAN_SHARK_GOLD = 20
+export const LOAN_SHARK_GOLD = 22
 export const FAST_LEARNER_EXPERIENCE = 5
 export const FAST_LEARNER_EXTRA_ROUNDS = 3
 export const DIVIDENDS_GOLD = 5
@@ -1084,6 +1099,7 @@ export const RAINBOW_HOUR_GOLD_REWARD = 77
 export const MANIFESTATION_UNLOCK_STAGE = 20
 export const GYM_TRAINER_UNLOCK_STAGE = 9
 export const CURSE_OF_CORAL_LAST_STAGE = 12
+export const CURSE_OF_CORAL_GOLD_PER_CURSE_KO = 2
 // one per additional pick stage
 export const CHOSEN_ONES_COUNT = 3
 export const CHOSEN_ONES_MAX_HP_GAIN = 10
@@ -1179,7 +1195,7 @@ export const AURORA_BOREALIS_DAMAGE_REDUCTION_IN_SNOW_OR_NIGHT = 0.15
 export const AURORA_BOREALIS_REDUCTION_PER_ACTIVE_SYNERGY = 0.01
 export const PACK_ATTACK_HOUNDOOM_CHANCE = 0.15
 
-export const ICE_SPEAR_PP_REFUND_ON_KILL = 20
+export const ICE_SPEAR_PP_REFUND_ON_KILL = 30
 export const FROST_GEAR_RANGE_BONUS = 3
 export const FROST_GEAR_MAX_PP = 70
 export const SHUTTLE_BUS_MAX_PP = 110
@@ -1285,7 +1301,7 @@ export const CORE_REACTOR_MAX_HP_PER_OTHER_ENEMY = 2
 export const CORE_REACTOR_PARALYSIS_DELAY = 12000
 export const CORE_REACTOR_PARALYSIS_DURATION = 2000
 export const VICTORIOUS_CAST_DELAY = 500
-export const FURTHER_BEYOND_HP_PER_POINT = 30
+export const FURTHER_BEYOND_HP_PER_POINT = 20
 export const FURTHER_BEYOND_ATK_PER_POINT = 5
 export const FURTHER_BEYOND_AP_PER_POINT = 20
 export const FURTHER_BEYOND_SPEED_PER_POINT = 20
@@ -1309,7 +1325,7 @@ export const MAGIC_SHIELD_PER_CAST = { I: 15, II: 20 }
 export const BRUTE_SHIELD_ATTACK_RATIO = { I: 1, II: 1.5 }
 export const BRUTE_SHIELD_ALLY_ATTACK = { I: 1, II: 2 }
 export const STAR_GUARD_DEFENSE_PER_STAR = 1
-export const STAR_GUARD_SHIELD_PER_STAR = 5
+export const STAR_GUARD_SHIELD_PER_STAR = 4
 export const MACHINE_RESIDUE_SHIELD = 50
 export const SAPPHIRE_ORB_BOUNCES = 3
 export const SAPPHIRE_ORB_ARMOR_BREAK_DURATION = 3000
@@ -1335,7 +1351,7 @@ export const GYM_TRAINER_CAROUSEL_LOCK_STAGE = 10
 
 export const QUICK_CLAW_COMPENSATION_STAGE = 12
 
-export const BLESSING_SELECTION_EXTRA_TIME = 30000
+export const BLESSING_SELECTION_EXTRA_TIME = 40000
 
 export const EXPLOIT_DAMAGE_BONUS = 20 // in %
 export const LASTING_EFFECTS_BONUS = 50 // in %
@@ -1697,30 +1713,25 @@ export const HERO_BLESSINGS_WITHOUT_CHAMPION: Blessing[] = [
   Blessing.THUNDER_AND_LIGHTNING
 ]
 
-/* hero blessings that also relocate the player to a region where their family
-   is findable */
-export const HERO_BLESSING_MOVES_REGION: Blessing[] = [
-  Blessing.ROOSTING_FLOCK,
-  Blessing.SHELL_ARMOR_BLESSING,
-  Blessing.PLUNDER,
-  Blessing.FROST_BURST,
-  Blessing.MOTHER_YARN,
-  Blessing.GALVANIC_RAIN,
-  Blessing.DREEPY_DEPLOYMENT,
-  Blessing.WICKED_HUNTER,
-  Blessing.CLANGOROUS_SOULBLAZE,
-  Blessing.THUNDER_AND_LIGHTNING,
-  Blessing.LUNARIAN,
-  Blessing.SHINTO_SHRINE_MIRROR,
-  Blessing.SWAMP_FATHER
-]
-
-// for the owner only, the hero's family is also findable in regions of this
-// synergy, on top of its own types
-export const HERO_BLESSING_EXTRA_REGION_SYNERGY: {
-  [blessing in Blessing]?: Synergy
+// a regional hero: for its owner, the family can be found in every region, so
+// a portal never costs them their hero
+export const HERO_BLESSING_FAMILY_FOUND_EVERYWHERE: {
+  [blessing in Blessing]?: Pkm
 } = {
-  [Blessing.SWAMP_FATHER]: Synergy.GRASS
+  [Blessing.ROOSTING_FLOCK]: Pkm.PIDOVE,
+  [Blessing.SHELL_ARMOR_BLESSING]: Pkm.TURTWIG,
+  [Blessing.PLUNDER]: Pkm.GALAR_MEOWTH,
+  [Blessing.FROST_BURST]: Pkm.SNOVER,
+  [Blessing.MOTHER_YARN]: Pkm.SEWADDLE,
+  [Blessing.GALVANIC_RAIN]: Pkm.ALOLAN_GEODUDE,
+  [Blessing.DREEPY_DEPLOYMENT]: Pkm.DREEPY,
+  [Blessing.WICKED_HUNTER]: Pkm.HISUI_SNEASEL,
+  [Blessing.CLANGOROUS_SOULBLAZE]: Pkm.JANGMO_O,
+  [Blessing.THUNDER_AND_LIGHTNING]: Pkm.TOXEL,
+  [Blessing.LUNARIAN]: Pkm.CLEFFA,
+  [Blessing.SHINTO_SHRINE_MIRROR]: Pkm.IMPIDIMP,
+  [Blessing.SWAMP_FATHER]: Pkm.MUDKIP,
+  [Blessing.SINNOHS_COOLEST]: Pkm.STARLY
 }
 
 // the owner's units of this family carry the extra synergy; a unit sent to a

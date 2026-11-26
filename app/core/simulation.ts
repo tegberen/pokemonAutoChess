@@ -42,6 +42,7 @@ import {
 import type { DisplayText } from "../types/strings/DisplayText"
 import { Ability } from "../types/enum/Ability"
 import { distanceC } from "../utils/distance"
+import { isDishCookedByChef } from "../utils/dishes"
 import { Awakening } from "../types/enum/Awakening"
 import { EffectEnum } from "../types/enum/Effect"
 import {
@@ -216,6 +217,7 @@ import {
   CORE_REACTOR_PARALYSIS_DURATION,
   RUNE_SWORD_BASE_ATK_RATIO,
   FURTHER_BEYOND_HP_PER_POINT,
+  FAST_FOOD_DELIVERY_DAMAGE_AMP_PER_SPACE,
   FURTHER_BEYOND_ATK_PER_POINT,
   FURTHER_BEYOND_AP_PER_POINT,
   FURTHER_BEYOND_SPEED_PER_POINT,
@@ -476,7 +478,7 @@ const FIELD_STATUS_BY_SYNERGY: [Synergy, (entity: PokemonEntity) => void][] = [
 
 const XERNEAS_SPOTLIGHT_RANGE = 2
 const MISSION_DESTROY_PLAYER_DAMAGE = 100
-const MISSION_DESTROY_DOUBLE_UP_PLAYER_DAMAGE = 50
+const MISSION_DESTROY_DOUBLE_UP_PLAYER_DAMAGE = 80
 
 const GRAND_IGNITION_CORNER_CELLS = [
   { x: 0, y: 0 },
@@ -1016,6 +1018,11 @@ export default class Simulation extends Schema implements ISimulation {
         team.forEach((entity: PokemonEntity) => {
           const boardPokemon = entity.refToBoardPokemon as Pokemon
           if (boardPokemon && boardPokemon.dishes.size > 0) {
+            if (
+              entity.player?.blessings?.includes(Blessing.FAST_FOOD_DELIVERY)
+            ) {
+              this.applyFastFoodDeliveryDistanceBonus(entity, team)
+            }
             boardPokemon.dishes.forEach((dish) => {
               this.applyDishEffects(dish, boardPokemon, entity, entity.player)
             })
@@ -1382,6 +1389,9 @@ export default class Simulation extends Schema implements ISimulation {
       effect.apply(pokemonEntity, player, isSpawn)
     })
     if (this.decelerateActive) this.applyDecelerateBaseSpeed(pokemonEntity)
+    if (isSpawn && player?.blessings?.includes(Blessing.FURTHER_BEYOND)) {
+      this.applyFurtherBeyond([pokemonEntity], player)
+    }
 
     if (isSpawn && this.weather === Weather.BLOSSOM) {
       const isFlora = pokemonEntity.types.has(Synergy.FLORA)
@@ -2455,6 +2465,77 @@ export default class Simulation extends Schema implements ISimulation {
     this.recruitCandidateByTeam.set(victorTeam, PkmFamily[fallen.name])
   }
 
+  applyFastFoodDeliveryDistanceBonus(
+    eater: PokemonEntity,
+    team: MapSchema<PokemonEntity>
+  ) {
+    const chefs = [...team.values()].filter(
+      (unit) => !unit.isSpawn && unit.refToBoardPokemon
+    )
+    eater.refToBoardPokemon.dishes.forEach((dish) => {
+      const spacesToClosestChef = Math.min(
+        ...chefs
+          .filter((chef) => isDishCookedByChef(dish, chef.refToBoardPokemon))
+          .map(
+            (chef) =>
+              distanceC(
+                chef.positionX,
+                chef.positionY,
+                eater.positionX,
+                eater.positionY
+              ) - 1
+          )
+      )
+      if (Number.isFinite(spacesToClosestChef) && spacesToClosestChef > 0) {
+        eater.blessingDamageAmp +=
+          FAST_FOOD_DELIVERY_DAMAGE_AMP_PER_SPACE * spacesToClosestChef
+      }
+    })
+  }
+
+  applyFurtherBeyond(units: PokemonEntity[], player: Player) {
+    let beyondSynergy: Synergy | null = null
+    let pointsBeyond = 0
+    for (const synergy of Object.values(Synergy)) {
+      const lastThreshold = SynergyTiersThresholds[synergy].at(-1) ?? 0
+      const points = (player.synergies.get(synergy) ?? 0) - lastThreshold
+      if (points > pointsBeyond) {
+        beyondSynergy = synergy
+        pointsBeyond = points
+      }
+    }
+    const synergyBeyond = beyondSynergy
+    if (!synergyBeyond) return
+    units
+      .filter((ally) => ally.types.has(synergyBeyond))
+      .forEach((ally) => {
+        ally.addMaxHP(
+          FURTHER_BEYOND_HP_PER_POINT * pointsBeyond,
+          ally,
+          0,
+          false
+        )
+        ally.addAttack(
+          FURTHER_BEYOND_ATK_PER_POINT * pointsBeyond,
+          ally,
+          0,
+          false
+        )
+        ally.addAbilityPower(
+          FURTHER_BEYOND_AP_PER_POINT * pointsBeyond,
+          ally,
+          0,
+          false
+        )
+        ally.addSpeed(
+          FURTHER_BEYOND_SPEED_PER_POINT * pointsBeyond,
+          ally,
+          0,
+          false
+        )
+      })
+  }
+
   applyDecelerateBaseSpeed(unit: PokemonEntity) {
     unit.rebaseSpeed(DECELERATE_BASE_SPEED)
   }
@@ -3260,47 +3341,7 @@ export default class Simulation extends Schema implements ISimulation {
         }
       }
       if (blessings.includes(Blessing.FURTHER_BEYOND)) {
-        let beyondSynergy: Synergy | null = null
-        let pointsBeyond = 0
-        for (const synergy of Object.values(Synergy)) {
-          const lastThreshold = SynergyTiersThresholds[synergy].at(-1) ?? 0
-          const points = (player.synergies.get(synergy) ?? 0) - lastThreshold
-          if (points > pointsBeyond) {
-            beyondSynergy = synergy
-            pointsBeyond = points
-          }
-        }
-        const synergyBeyond = beyondSynergy
-        if (synergyBeyond) {
-          ownUnits
-            .filter((ally) => ally.types.has(synergyBeyond))
-            .forEach((ally) => {
-              ally.addMaxHP(
-                FURTHER_BEYOND_HP_PER_POINT * pointsBeyond,
-                ally,
-                0,
-                false
-              )
-              ally.addAttack(
-                FURTHER_BEYOND_ATK_PER_POINT * pointsBeyond,
-                ally,
-                0,
-                false
-              )
-              ally.addAbilityPower(
-                FURTHER_BEYOND_AP_PER_POINT * pointsBeyond,
-                ally,
-                0,
-                false
-              )
-              ally.addSpeed(
-                FURTHER_BEYOND_SPEED_PER_POINT * pointsBeyond,
-                ally,
-                0,
-                false
-              )
-            })
-        }
+        this.applyFurtherBeyond(ownUnits, player)
       }
       if (blessings.includes(Blessing.RUNE_SWORD)) {
         ownUnits
@@ -3437,7 +3478,7 @@ export default class Simulation extends Schema implements ISimulation {
         isSynergyActiveForPlayer(player, Synergy.PSYCHIC)
       ) {
         ownUnits.filter((ally) => isIn(Unowns, ally.name)).forEach((ally) => {
-          ally.maxPP = Math.max(1, Math.round(ally.maxPP * 0.5))
+          ally.maxPP = Math.max(1, Math.round(ally.maxPP * 0.8))
         })
       }
 
@@ -5203,7 +5244,11 @@ export default class Simulation extends Schema implements ISimulation {
     championOf.get(Blessing.BUBBLE_RESCUE)?.effectsSet.add(
       new OnKillEffect(({ attacker, target }) => {
         const hpRatios = BUBBLE_RESCUE_HP_RATIO_BY_STAR
-        const hpRatio = hpRatios[Math.min(attacker.stars, hpRatios.length) - 1]
+        const hpRatio = Math.min(
+          1,
+          hpRatios[Math.min(attacker.stars, hpRatios.length) - 1] *
+            (1 + attacker.ap / 100)
+        )
         const rescuedName = target.name
         const rescuedItems = [...target.items]
         attacker.commands.push(
