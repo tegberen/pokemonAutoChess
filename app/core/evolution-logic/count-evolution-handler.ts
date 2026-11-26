@@ -36,6 +36,7 @@ export class CountEvolutionHandler extends EvolutionHandler {
   countsAsCopy(candidate: Pokemon, pokemon: Pokemon): boolean {
     return (
       candidate.name === pokemon.name &&
+      !candidate.truffleCottagePet &&
       !candidate.items.has(Item.EVIOLITE) &&
       candidate.action !== PokemonActionState.EXPLORING &&
       candidate.manifestationLocked === false
@@ -44,6 +45,7 @@ export class CountEvolutionHandler extends EvolutionHandler {
 
   canEvolve(pokemon: Pokemon, player: Player): boolean {
     if (!pokemon.hasEvolution) return false
+    if (pokemon.truffleCottagePet) return false
     if (pokemon.manifestationLocked) return false
     if (this.isJuggernautChampionCopy(pokemon, player)) return false
 
@@ -67,6 +69,7 @@ export class CountEvolutionHandler extends EvolutionHandler {
 
   canEvolveIfGettingOne(pokemon: Pokemon, player: Player): boolean {
     if (!pokemon.hasEvolution) return false
+    if (pokemon.truffleCottagePet) return false
     if (pokemon.manifestationLocked) return false
     if (this.isJuggernautChampionCopy(pokemon, player)) return false
 

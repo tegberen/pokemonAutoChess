@@ -631,7 +631,8 @@ export default class GameScene extends Scene {
       ) &&
       new PokemonClasses[pkm](pkm).canBeBenched &&
       pokemonSprite.supportiveSoul !== true &&
-      pokemonSprite.wildCardLeader !== true
+      pokemonSprite.wildCardLeader !== true &&
+      pokemonSprite.truffleCottagePet !== true
     )
   }
 
@@ -807,6 +808,7 @@ export default class GameScene extends Scene {
             this.sellZone &&
             !gameObject.supportiveSoul &&
             !gameObject.wildCardLeader &&
+            !gameObject.truffleCottagePet &&
             !gameObject.chosenOne &&
             this.canSellPokemon(this.pokemonDragged.name as Pkm)
           ) {
@@ -842,7 +844,8 @@ export default class GameScene extends Scene {
               visible =
                 pokemon.canBeBenched &&
                 this.pokemonDragged?.supportiveSoul !== true &&
-                this.pokemonDragged?.wildCardLeader !== true
+                this.pokemonDragged?.wildCardLeader !== true &&
+                this.pokemonDragged?.truffleCottagePet !== true
             } else if (this.room?.state.phase === GamePhaseState.PICK) {
               visible = true
             }
@@ -852,6 +855,7 @@ export default class GameScene extends Scene {
             this.sellZone?.visible === false &&
             this.pokemonDragged?.supportiveSoul !== true &&
             this.pokemonDragged?.wildCardLeader !== true &&
+            this.pokemonDragged?.truffleCottagePet !== true &&
             this.pokemonDragged?.chosenOne !== true &&
             this.canSellPokemon(this.pokemonDragged.name as Pkm)
           ) {

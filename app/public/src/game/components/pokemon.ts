@@ -501,6 +501,10 @@ export default class PokemonSprite extends DraggableObject {
     return !isEntity(this.pokemon) && this.pokemon.supportiveSoul
   }
 
+  get truffleCottagePet(): boolean {
+    return !isEntity(this.pokemon) && this.pokemon.truffleCottagePet
+  }
+
   get wildCardLeader(): boolean {
     return !isEntity(this.pokemon) && this.pokemon.wildCardLeader
   }

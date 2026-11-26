@@ -170,8 +170,9 @@ import {
   DECELERATE_BASE_SPEED,
   KINGS_GAMBIT_ALLIES_FALLEN,
   KINGS_GAMBIT_FALLEN_STATS_RATIO,
-  KINGS_GAMBIT_SPEED,
   KINGS_GAMBIT_ENTRANCE_DELAY,
+  KINGS_GAMBIT_PROTECT_PER_FALLEN_ALLY,
+  KINGS_GAMBIT_PAWNIARDS_PER_FALLEN_ALLY,
   STONE_SADDLE_MAX_PP,
   SHUTTLE_BUS_MAX_PP,
   LUNARIAN_MAX_PP,
@@ -197,6 +198,13 @@ import {
   TIME_PRESSURE_DAMAGE_AMP,
   TIME_PRESSURE_DAMAGE_AMP_PER_STEP,
   MOMENTUM_SPEED,
+  ODD_REMEDY_HUGE_MAX_HP,
+  ODD_REMEDY_HUGE_SPEED,
+  ODD_REMEDY_TINY_MAX_HP_RATIO,
+  ODD_REMEDY_TINY_SPEED,
+  EPIC_REVENGE_SPEED_PER_EPIC_FAMILY,
+  EPIC_REVENGE_CRIT_CHANCE_PER_EPIC_FAMILY,
+  EPIC_REVENGE_FAMILIES_FOR_DOUBLE_BUFF,
   MOMENTUM_SPEED_PER_STEP,
   COMBAT_RAMP_STEP_MS,
   FULL_STEAM_SPEED,
@@ -759,14 +767,14 @@ export default class Simulation extends Schema implements ISimulation {
     }
 
     this.bluePlayer.board.forEach((pokemon) => {
-      if (!isOnBench(pokemon)) {
+      if (!isOnBench(pokemon) && !pokemon.truffleCottagePet) {
         this.addPokemon(pokemon, pokemon.positionX, pokemon.positionY - 1, Team.BLUE_TEAM)
       }
     })
 
     const redBoard = this.redPlayer ? this.redPlayer.board : redPlayer.board
     redBoard.forEach((pokemon) => {
-      if (!isOnBench(pokemon)) {
+      if (!isOnBench(pokemon) && !pokemon.truffleCottagePet) {
         this.addPokemon(pokemon, pokemon.positionX, 5 - (pokemon.positionY - 1), Team.RED_TEAM)
       }
     })
@@ -774,7 +782,7 @@ export default class Simulation extends Schema implements ISimulation {
     // Double Up shared PVE fight: the partner board joins the blue side,
     // shifted to the closest free cell if their usual spot is already taken
     this.bluePartnerPlayer?.board.forEach((pokemon) => {
-      if (!isOnBench(pokemon)) {
+      if (!isOnBench(pokemon) && !pokemon.truffleCottagePet) {
         const coord = this.getClosestFreeCellTo(
           pokemon.positionX,
           pokemon.positionY - 1,
@@ -954,8 +962,20 @@ export default class Simulation extends Schema implements ISimulation {
     }
   }
 
+  recruitIntoGoldPyramid(afterFight: boolean) {
+    const { bluePlayer, redPlayer } = this
+    if (!bluePlayer || !redPlayer) return
+    // a skipped stage stops the fight before its delayed start, and stop()
+    // deletes the room
+    const state = this.room?.state
+    if (!state || this.isGhostBattle || state.finale) return
+    bluePlayer.recruitIntoGoldPyramid(redPlayer, state, afterFight)
+    redPlayer.recruitIntoGoldPyramid(bluePlayer, state, afterFight)
+  }
+
   start() {
     this.started = true
+    this.recruitIntoGoldPyramid(false)
     this.queueForgottenReinforcements()
     this.queueReveilleReinforcements()
 
@@ -3143,6 +3163,51 @@ export default class Simulation extends Schema implements ISimulation {
               Passive.NONE,
               COMBAT_RAMP_STEP_MS
             )
+          )
+        })
+      }
+
+      if (blessings.includes(Blessing.ODD_REMEDY)) {
+        ownUnits.forEach((ally) => {
+          const boardPokemon = ally.refToBoardPokemon as Pokemon
+          boardPokemon.oddRemedySize ??= chance(0.5) ? "HUGE" : "TINY"
+          if (boardPokemon.oddRemedySize === "HUGE") {
+            ally.addMaxHP(ODD_REMEDY_HUGE_MAX_HP, ally, 0, false)
+            ally.addSpeed(ODD_REMEDY_HUGE_SPEED, ally, 0, false)
+          } else {
+            ally.addMaxHP(
+              Math.round(ally.maxHP * ODD_REMEDY_TINY_MAX_HP_RATIO),
+              ally,
+              0,
+              false
+            )
+            ally.addSpeed(ODD_REMEDY_TINY_SPEED, ally, 0, false)
+          }
+        })
+      }
+
+      if (blessings.includes(Blessing.EPIC_REVENGE)) {
+        const epicAllies = ownUnits.filter(
+          (ally) => ally.rarity === Rarity.EPIC
+        )
+        const epicFamilies = new Set(
+          epicAllies.map((ally) => PkmFamily[ally.name])
+        ).size
+        const buffSteps =
+          epicFamilies *
+          (epicFamilies >= EPIC_REVENGE_FAMILIES_FOR_DOUBLE_BUFF ? 2 : 1)
+        epicAllies.forEach((ally) => {
+          ally.addSpeed(
+            EPIC_REVENGE_SPEED_PER_EPIC_FAMILY * buffSteps,
+            ally,
+            0,
+            false
+          )
+          ally.addCritChance(
+            EPIC_REVENGE_CRIT_CHANCE_PER_EPIC_FAMILY * buffSteps,
+            ally,
+            0,
+            false
           )
         })
       }
@@ -6900,7 +6965,26 @@ export default class Simulation extends Schema implements ISimulation {
       0,
       false
     )
-    returned.addSpeed(KINGS_GAMBIT_SPEED, returned, 0, false)
+    if (waiting.alliesFallen > 0) {
+      returned.status.triggerProtect(
+        waiting.alliesFallen * KINGS_GAMBIT_PROTECT_PER_FALLEN_ALLY
+      )
+    }
+    const pawniards =
+      waiting.alliesFallen * KINGS_GAMBIT_PAWNIARDS_PER_FALLEN_ALLY
+    for (let i = 0; i < pawniards; i++) {
+      const coord = this.getClosestFreeCellTo(place.x, place.y, champion.team)
+      if (!coord) break
+      this.addPokemon(
+        PokemonFactory.createPokemonFromName(Pkm.PAWNIARD, player),
+        coord.x,
+        coord.y,
+        champion.team,
+        true,
+        false,
+        player
+      )
+    }
   }
 
   /* Dracovish takes an enemy out of the fight: it leaves the board and its team
@@ -7029,7 +7113,7 @@ export default class Simulation extends Schema implements ISimulation {
   payAllAboard(player: Player, sideId: string) {
     if (!player.blessings?.includes(Blessing.ALL_ABOARD)) return
     const fielded = schemaValues(player.board).filter(
-      (pokemon) => !isOnBench(pokemon)
+      (pokemon) => !isOnBench(pokemon) && !pokemon.truffleCottagePet
     ).length
     const team = sideId === this.bluePlayerId ? this.blueTeam : this.redTeam
     const survivors = schemaValues(team).filter(
@@ -7072,6 +7156,8 @@ export default class Simulation extends Schema implements ISimulation {
         }
       })
     }
+
+    this.recruitIntoGoldPyramid(true)
 
     // Handle battle results and rewards for both players
     // sideId is the id compared against winnerId (the partner in Double Up

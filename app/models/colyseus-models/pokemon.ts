@@ -150,6 +150,9 @@ export class Pokemon extends Schema implements IPokemon {
   // the sell price shown
   @type("boolean") sellsForFree: boolean = false
   @type("boolean") wildCardLeader: boolean = false
+  @type("boolean") truffleCottagePet: boolean = false
+  // ODD_REMEDY: rolled once per unit, kept for every fight
+  oddRemedySize: "HUGE" | "TINY" | null = null
   dodge: number = 0
   deathCount: number = 0
   killCount: number = 0
@@ -205,6 +208,7 @@ export class Pokemon extends Schema implements IPokemon {
 
   get canBeCloned(): boolean {
     return (
+      !this.truffleCottagePet &&
       this.manifestationLocked === false &&
       this.rarity !== Rarity.UNIQUE &&
       this.rarity !== Rarity.LEGENDARY &&
@@ -216,6 +220,7 @@ export class Pokemon extends Schema implements IPokemon {
 
   get canEat(): boolean {
     return (
+      !this.truffleCottagePet &&
       this.passive !== Passive.INANIMATE &&
       !Unowns.includes(this.name) &&
       (this.dishes.size === 0 ||
@@ -230,6 +235,7 @@ export class Pokemon extends Schema implements IPokemon {
   get doesCountForTeamSize(): boolean {
     return (
       !this.wildCardLeader &&
+      !this.truffleCottagePet &&
       this.passive !== Passive.INANIMATE &&
       this.passive !== Passive.FIGHTING_SUBSTITUTE &&
       // covers Supportive Soul's companion and the one All for One fuses the
@@ -254,8 +260,8 @@ export class Pokemon extends Schema implements IPokemon {
 
   onAcquired(player: Player) {
     // called after buying or picking the mon, and after evolving into it
-    /* LIMIT_BREAKER: a 3 star DRAGON pays out rerolls worth 4 times what one
-       copy of it costs. Uniques, legendaries, hatches and specials are out */
+    // LIMIT_BREAKER pays one rarity tier above the 3 star DRAGON's own
+    // (Common 8 ... Ultra 24); uniques, legendaries, hatches, specials are out
     if (
       this.stars === 3 &&
       this.types.has(Synergy.DRAGON) &&
@@ -266,7 +272,7 @@ export class Pokemon extends Schema implements IPokemon {
       )
     ) {
       player.shopFreeRolls +=
-        RarityCost[this.rarity] * LIMIT_BREAKER_REROLLS_PER_GOLD
+        (RarityCost[this.rarity] + 1) * LIMIT_BREAKER_REROLLS_PER_GOLD
     }
 
     if (
@@ -3989,7 +3995,7 @@ export class Duskull extends Pokemon {
   speed = 39
   def = 10
   speDef = 10
-  maxPP = 130
+  maxPP = 125
   range = 2
   skill = Ability.TRICK_ROOM
 }
@@ -4008,7 +4014,7 @@ export class Dusclops extends Pokemon {
   speed = 39
   def = 20
   speDef = 20
-  maxPP = 130
+  maxPP = 125
   range = 2
   skill = Ability.TRICK_ROOM
 }
@@ -4026,7 +4032,7 @@ export class Dusknoir extends Pokemon {
   speed = 39
   def = 30
   speDef = 30
-  maxPP = 130
+  maxPP = 125
   range = 2
   skill = Ability.TRICK_ROOM
 }
@@ -14066,7 +14072,7 @@ export class Exeggcute extends Pokemon {
   speed = 38
   def = 6
   speDef = 6
-  maxPP = 130
+  maxPP = 125
   range = 1
   skill = Ability.LEAF_STORM
 }
@@ -14085,7 +14091,7 @@ export class Exeggutor extends Pokemon {
   speed = 38
   def = 10
   speDef = 10
-  maxPP = 130
+  maxPP = 125
   range = 1
   skill = Ability.LEAF_STORM
 }
@@ -14103,7 +14109,7 @@ export class AlolanExeggutor extends Pokemon {
   speed = 38
   def = 14
   speDef = 14
-  maxPP = 130
+  maxPP = 125
   range = 1
   skill = Ability.LEAF_STORM
 }

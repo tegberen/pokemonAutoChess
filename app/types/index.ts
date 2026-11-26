@@ -436,6 +436,7 @@ export interface IPokemon {
   festivePicnicDish: Item | null
   supportiveSoul: boolean
   wildCardLeader: boolean
+  truffleCottagePet: boolean
   chosenOne: boolean
   trashToTreasureRounds: number
   honeyExplorationFriend: boolean

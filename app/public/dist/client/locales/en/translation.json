@@ -5800,7 +5800,7 @@
 		},
 		"LIMIT_BREAKER": {
 			"name": "Limit Breaker",
-			"description": "Abilities of your fully evolved DRAGON Pokémon are one STAR level stronger.\nEvery time you get a 3 STAR DRAGON, you gain free rerolls:\n- Common: 4\n- Uncommon: 8\n- Rare: 12\n- Epic: 16\n- Ultra: 20\nOther Rarities are excluded.\nGain a Charmander."
+			"description": "Abilities of your fully evolved DRAGON Pokémon are one STAR level stronger.\nEvery time you get a 3 STAR DRAGON, you gain free rerolls:\n- Common: 8\n- Uncommon: 12\n- Rare: 16\n- Epic: 20\n- Ultra: 24\nOther Rarities are excluded.\nGain a Charmander."
 		},
 		"CHAMPIONS_MASK": {
 			"name": "Champion's Mask",
@@ -6200,7 +6200,7 @@
 		},
 		"ITS_GOING_DOWN": {
 			"name": "It's Going Down",
-			"description": "Your STRONGEST Timburr gains 2 RANGE, and after each throw it tosses a new pillar to a safe spot, with 50 more HP for each throw this fight. Its thrown pillars deal their remaining HP as PHYSICAL instead of SPECIAL, +15% per tile travelled. Gain a Timburr."
+			"description": "Your STRONGEST Timburr gains 2 RANGE, and after each throw it tosses a new pillar to a safe spot, with 100 more HP for each throw this fight. Its thrown pillars deal their remaining HP as PHYSICAL instead of SPECIAL, +15% per tile travelled. Gain a Timburr."
 		},
 		"STONE_SADDLE": {
 			"name": "Stone Saddle",
@@ -6216,7 +6216,7 @@
 		},
 		"KINGS_GAMBIT": {
 			"name": "King's Gambit",
-			"description": "Your STRONGEST Pawniard disappears at the start of combat and rejoins the fight when 4 allies have been KO'd, or when you have no other units left. It gains 50% of the total ATK and HP of its fallen allies, and 50 SPEED. Gain a Pawniard."
+			"description": "Your STRONGEST Pawniard disappears at the start of combat and rejoins the fight when 3 allies have been KO'd, or when you have no other units left. It gains 50% of the total ATK and HP of its fallen allies and 1s of PROTECT per fallen ally. A Pawniard joins it for each fallen ally. Gain a Pawniard."
 		},
 		"HONEY_EXPLORATION": {
 			"name": "Honey Exploration",
@@ -6885,6 +6885,46 @@
 		"ON_WATCH": {
 			"name": "On Watch",
 			"description": "You cannot move on item carousels. At each one, gain 6 GOLD (10 at a shop) and heal 2 player HP."
+		},
+		"GOLD_PYRAMID": {
+			"name": "Gold Pyramid",
+			"description": "After a PvP fight against a player outside the Pyramid, take 3 GOLD from them and give them a weaker copy. Round start: gain 1 GOLD per 3 players in the Pyramid, or 4 GOLD if every alive player is in."
+		},
+		"SILVER_PYRAMID_II": {
+			"name": "Silver Pyramid II",
+			"description": "Combat start: if your opponent is outside the Pyramid, take 2 GOLD from them and give them a weaker copy."
+		},
+		"SILVER_PYRAMID_III": {
+			"name": "Silver Pyramid III",
+			"description": "Combat start: if your opponent is outside the Pyramid, take 1 GOLD from them and give them a weaker copy."
+		},
+		"SILVER_PYRAMID_IV": {
+			"name": "Silver Pyramid IV",
+			"description": "Combat start: if your opponent is outside the Pyramid, take 1 GOLD from them and give them a weaker copy."
+		},
+		"SILVER_PYRAMID_V": {
+			"name": "Silver Pyramid V",
+			"description": "Combat start: if your opponent is outside the Pyramid, take 1 GOLD from them and give them a weaker copy."
+		},
+		"SILVER_PYRAMID_VI": {
+			"name": "Silver Pyramid VI",
+			"description": "Combat start: if your opponent is outside the Pyramid, take 1 GOLD from them and give them a weaker copy."
+		},
+		"SILVER_PYRAMID_VII": {
+			"name": "Silver Pyramid VII",
+			"description": "Combat start: if your opponent is outside the Pyramid, take 1 GOLD from them and give them a copy."
+		},
+		"ODD_REMEDY": {
+			"name": "Odd Remedy",
+			"description": "Each ally is randomly Huge or Tiny. Huge: +100 HP and -25 SPEED. Tiny: +50 SPEED and -25% max HP."
+		},
+		"TRUFFLE_COTTAGE": {
+			"name": "Truffle Cottage",
+			"description": "A Lechonk wearing a CHEF_HAT joins your board. It does not count toward board size and cannot be sold or have its items changed. A second one joins at stage 20."
+		},
+		"EPIC_REVENGE": {
+			"name": "Epic Revenge",
+			"description": "EPIC allies gain +4 SPEED and +4% CRIT_CHANCE per distinct EPIC you field, doubled with 8. The next 4 times you lose a PvP round, gain a random EPIC."
 		},
 		"HEAL_PULSE_I": {
 			"name": "Heal Pulse I",
@@ -8180,6 +8220,8 @@
 			"family_SONG_hint": "Gain a legendary instrument. On stage 17, gain a Pokémon that matches it. One exists for each instrument.",
 			"family_MISSION_name": "Missions",
 			"family_MISSION_hint": "Gain a mission order and a random 2 STAR common Pokémon. Complete the order for its reward. One exists for each order.",
+			"family_PYRAMID_name": "Silver Pyramids",
+			"family_PYRAMID_hint": "Weaker copies of Gold Pyramid, one per level. Combat start: if your opponent is outside the Pyramid, take 2 GOLD (II) or 1 GOLD (III to VII) from them and give them the next level.",
 			"family_GYM_TRAINER_name": "Gym Trainers",
 			"family_GYM_TRAINER_hint": "Gain two Pokémon sharing a pair of synergies, and a guaranteed Unique of that pair in your Unique selection.",
 			"combos_hint": "At stage 12, a Combo is only offered if you own a Unique with one of its two synergies, on your board or bench.",

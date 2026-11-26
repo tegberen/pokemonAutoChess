@@ -150,6 +150,10 @@ import {
   ON_WATCH_GOLD,
   ON_WATCH_LIFE,
   ON_WATCH_SHOP_GOLD,
+  GOLD_PYRAMID_FULL_PYRAMID_GOLD,
+  GOLD_PYRAMID_PLAYERS_PER_GOLD,
+  TRUFFLE_COTTAGE_SECOND_PET_STAGE,
+  EPIC_REVENGE_LOSSES_REWARDED,
   GOLDEN_CANOPY_PVE_GOLD,
   SupplyItems,
   WONDER_MAIL_FIRST_CODE_LENGTH,
@@ -1481,7 +1485,9 @@ function applyAllForOne(
   const sacrificed = schemaValues(player.board).filter(
     // a locked manifestation is not the player's to spend yet
     (pokemon) =>
-      pokemon.rarity !== Rarity.UNIQUE && pokemon.manifestationLocked === false
+      pokemon.rarity !== Rarity.UNIQUE &&
+      pokemon.manifestationLocked === false &&
+      !pokemon.truffleCottagePet
   )
   if (sacrificed.length === 0) return false
   const maxHP = Math.round(
@@ -1802,6 +1808,18 @@ export function giftStarterChoiceCopy(player: Player): boolean {
   return giftPokemonIfBenchHasRoom(player, player.starterChoicePokemon)
 }
 
+function payGoldPyramidIncome(player: Player, state: GameState) {
+  const alivePlayers = schemaValues(state.players).filter((p) => p.alive)
+  const playersInPyramid = alivePlayers.filter(
+    (p) => p.goldPyramidLevel !== -1
+  ).length
+  player.addBlessingGold(
+    playersInPyramid === alivePlayers.length
+      ? GOLD_PYRAMID_FULL_PYRAMID_GOLD
+      : Math.floor(playersInPyramid / GOLD_PYRAMID_PLAYERS_PER_GOLD)
+  )
+}
+
 export function applyRecurringBlessingGrants(player: Player, state: GameState) {
   if (player.starterChoiceRoundsLeft > 0 && giftStarterChoiceCopy(player)) {
     player.starterChoiceRoundsLeft -= 1
@@ -1827,6 +1845,9 @@ export function applyRecurringBlessingGrants(player: Player, state: GameState) {
   }
   if (player.blessings?.includes(Blessing.TRASH_TO_TREASURE)) {
     recycleTrashToTreasure(player)
+  }
+  if (player.blessings?.includes(Blessing.GOLD_PYRAMID)) {
+    payGoldPyramidIncome(player, state)
   }
   // a full bench skips this round's copy: queued copies would pile up
   if (
@@ -2045,6 +2066,41 @@ function giftPokemonOfTopSynergy(
   const pool = tailored.length > 0 ? tailored : candidates
   if (pool.length === 0) return true
   return giftWishPokemon(player, state, pickRandomIn(pool))
+}
+
+function placeTruffleCottagePet(player: Player): boolean {
+  const pet = PokemonFactory.createPokemonFromName(Pkm.LECHONK, player)
+  const fieldPosition = getFirstAvailablePositionOnBoard(
+    player.board,
+    pet.range
+  )
+  if (!fieldPosition) return false
+  pet.truffleCottagePet = true
+  pet.canBeBenched = false
+  pet.canBeSold = false
+  pet.items.add(Item.CHEF_HAT)
+  pet.canHoldItems = false
+  pet.positionX = fieldPosition[0]
+  pet.positionY = fieldPosition[1]
+  player.board.set(pet.id, pet)
+  return true
+}
+
+function rewardEpicRevengeLoss(player: Player, state: GameState) {
+  if (player.epicRevengeLossesLeft <= 0) return
+  if (player.history.at(-1)?.result !== BattleResult.DEFEAT) return
+  const familiesOnBoard = new Set(
+    schemaValues(player.board).map((pokemon) => PkmFamily[pokemon.name])
+  )
+  const candidates = wishGiftCandidates(player, Rarity.EPIC, 1)
+  const newFamilies = candidates.filter(
+    (pkm) => !familiesOnBoard.has(PkmFamily[pkm])
+  )
+  const pool = newFamilies.length > 0 ? newFamilies : candidates
+  if (pool.length === 0) return
+  // a full bench keeps the reward for the next loss
+  if (!giftWishPokemon(player, state, pickRandomIn(pool))) return
+  player.epicRevengeLossesLeft -= 1
 }
 
 function openSupply(player: Player, blessing: Blessing): boolean {
@@ -2400,6 +2456,11 @@ export const blessingTriggerEffectService: {
     [BlessingTrigger.PVP_END]: (player) => grantWindowShoppingRerolls(player)
   },
 
+  [Blessing.EPIC_REVENGE]: {
+    [BlessingTrigger.PVP_END]: (player, state) =>
+      rewardEpicRevengeLoss(player, state)
+  },
+
   [Blessing.TIDY_UP]: {
     [BlessingTrigger.PVP_END]: (player) => rewardTidyBench(player)
   },
@@ -2505,6 +2566,7 @@ export const blessingScheduledEffectService: {
     dealWonderMailCode(player, value ?? WONDER_MAIL_FIRST_CODE_LENGTH),
   [Blessing.WONDER_MAIL_III]: (player, _state, value) =>
     dealWonderMailCode(player, value ?? WONDER_MAIL_FIRST_CODE_LENGTH),
+  [Blessing.TRUFFLE_COTTAGE]: (player) => placeTruffleCottagePet(player),
   [Blessing.SEA_CRYSTAL]: (player) =>
     giftPokemonIfBenchHasRoom(player, Pkm.PHIONE),
 
@@ -2690,6 +2752,24 @@ export const blessingEffectService: {
     return true
   },
   [Blessing.ON_WATCH]: () => true,
+  [Blessing.GOLD_PYRAMID]: () => true,
+  [Blessing.ODD_REMEDY]: () => true,
+  [Blessing.TRUFFLE_COTTAGE]: (player, state) => {
+    if (!placeTruffleCottagePet(player)) return false
+    scheduleBlessingGrant(
+      player,
+      state,
+      Blessing.TRUFFLE_COTTAGE,
+      [TRUFFLE_COTTAGE_SECOND_PET_STAGE].filter(
+        (stage) => stage > state.stageLevel
+      )
+    )
+    return true
+  },
+  [Blessing.EPIC_REVENGE]: (player) => {
+    player.epicRevengeLossesLeft = EPIC_REVENGE_LOSSES_REWARDED
+    return true
+  },
   [Blessing.HEAL_PULSE_I]: () => true,
   [Blessing.HEAL_PULSE_II]: () => true,
   [Blessing.DEEP_FOCUS_I]: () => true,

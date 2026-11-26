@@ -56,7 +56,9 @@ import {
   getSynergiesGivenByItem,
   HERO_BLESSING_FAMILY_FOUND_EVERYWHERE,
   WISH_GRANTED_FAMILY_SYNERGIES,
-  CONVERGENT_PARADOX_GENESECT_TIER
+  CONVERGENT_PARADOX_GENESECT_TIER,
+  GOLD_PYRAMID_LEVELS,
+  GOLD_PYRAMID_GOLD_TAKEN_BY_LEVEL
 } from "../../types/enum/Blessing"
 import { ROCK_AWAKENING_TIER } from "../../types/enum/Awakening"
 import { PlayerBlessings } from "./player-blessings"
@@ -348,10 +350,13 @@ export default class Player extends Schema implements IPlayer {
   starShowerFamily: Pkm | null = null
   owedRecruits: Pkm[] = []
   calledShotPending = false
+  epicRevengeLossesLeft = 0
   epicCommitmentPaid = false
   sturdyTriggered = false
   // server-only handle on the same entry, for writing synced quest progress
   blessingsRef: PlayerBlessings | null = null
+  // server-only, set by the room: the client only toasts gains of 30+ itself
+  showIncomePopup: ((amount: number) => void) | null = null
   // server-only handle on this player's entry in state.fossilUnlocksByPlayerId
   fossilUnlocksRef: PlayerFossilUnlocks | null = null
   // server-only, reset each combat: ARCHEN and SHIELDON score within one fight
@@ -712,6 +717,42 @@ export default class Player extends Schema implements IPlayer {
   addBlessingGold(amount: number) {
     this.addMoney(amount, true, null)
     if (this.blessingsRef) this.blessingsRef.goldEarned += amount
+    if (amount !== 0) this.showIncomePopup?.(amount)
+  }
+
+  get goldPyramidLevel(): number {
+    return GOLD_PYRAMID_LEVELS.findIndex((level) =>
+      this.blessings.includes(level)
+    )
+  }
+
+  // Gold Pyramid recruits after the fight, its weaker copies at combat start.
+  // A bot has no gold, so it pays from nothing
+  recruitIntoGoldPyramid(
+    recruit: Player,
+    state: GameState,
+    afterFight: boolean
+  ) {
+    const level = this.goldPyramidLevel
+    if (level === -1 || recruit.goldPyramidLevel !== -1) return
+    if ((level === 0) !== afterFight) return
+    const goldToTake = GOLD_PYRAMID_GOLD_TAKEN_BY_LEVEL[level]
+    const goldTaken = recruit.isBot
+      ? goldToTake
+      : Math.min(goldToTake, recruit.money)
+    if (!recruit.isBot) {
+      recruit.money -= goldTaken
+      if (goldTaken > 0) recruit.showIncomePopup?.(-goldTaken)
+    }
+    this.addBlessingGold(goldTaken)
+    const copy =
+      GOLD_PYRAMID_LEVELS[Math.min(level + 1, GOLD_PYRAMID_LEVELS.length - 1)]
+    const owned =
+      state.blessingsByPlayerId.get(recruit.id) ?? new PlayerBlessings()
+    state.blessingsByPlayerId.set(recruit.id, owned)
+    recruit.blessingsRef = owned
+    owned.blessings.push(copy)
+    recruit.blessings.push(copy)
   }
 
   /* inlined rather than routed through services/blessings: importing that
@@ -881,7 +922,9 @@ export default class Player extends Schema implements IPlayer {
   }
 
   updateSynergies() {
-    const pokemons: Pokemon[] = schemaValues(this.board)
+    const pokemons: Pokemon[] = schemaValues(this.board).filter(
+      (pokemon) => !pokemon.truffleCottagePet
+    )
     WISH_GRANTED_FAMILY_SYNERGIES.forEach(({ blessing, family, synergy }) => {
       if (!this.blessings?.includes(blessing)) return
       pokemons.forEach((pokemon) => {
@@ -1495,8 +1538,8 @@ export default class Player extends Schema implements IPlayer {
   updateChefsHats() {
     const gourmetLevel = getSynergyTier(this.synergies, Synergy.GOURMET)
     const newNbHats = [0, 1, 1, 2][gourmetLevel] ?? 0
-    const hatHolders = schemaValues(this.board).filter((p) =>
-      p.items.has(Item.CHEF_HAT)
+    const hatHolders = schemaValues(this.board).filter(
+      (p) => p.items.has(Item.CHEF_HAT) && !p.truffleCottagePet
     )
     let currentNbHats =
       this.items.filter((item) => item === Item.CHEF_HAT).length +

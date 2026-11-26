@@ -488,6 +488,8 @@ Every balance change on this server, newest first.
 
 **Pokémon**
 - Pawmi, Pawmo, Pawmot | max PP 100 → 120
+- Duskull, Dusclops, Dusknoir | max PP 130 → 125
+- Exeggcute, Exeggutor, Alolan Exeggutor | max PP 130 → 125
 - Unfezant ♀ | Tranquill now evolves into the female Unfezant. Moving her to the bench swaps her for the male, and benching him swaps her back
 - Unfezant ♂ | new form with Air Cutter: flies away, then deals 20/40/80/160 SPECIAL to all enemies in a line toward the target
 - Rolycoly, Carkol, Coalossal | new regional Uncommon ROCK FIRE tank with Coal Engine
@@ -500,7 +502,7 @@ Every balance change on this server, newest first.
 - Double Shock | 50/100/200/400 → 100/200/300/600% of SPEED
 
 **Wishes**
-- Wish selection | extra pick phase time 30s → 40s
+- Wish selection | extra pick phase time 30s → 40s, cards can only be picked 1s after they appear
 - Hieroglyphs | Unown max PP reduction 50% → 20%
 - Adventure Bag I {{new}} | {{wish:ADVENTURE_BAG_I}}
 - Adventure Bag II {{new}} | {{wish:ADVENTURE_BAG_II}}
@@ -532,6 +534,10 @@ Every balance change on this server, newest first.
 - Silver Wonder Mail {{new}} | {{wish:WONDER_MAIL_I}}
 - Gold Wonder Mail {{new}} | {{wish:WONDER_MAIL_II}}
 - Prismatic Wonder Mail {{new}} | {{wish:WONDER_MAIL_III}}
+- Gold Pyramid {{new}} | {{wish:GOLD_PYRAMID}}
+- Odd Remedy {{new}} | {{wish:ODD_REMEDY}}
+- Truffle Cottage {{new}} | {{wish:TRUFFLE_COTTAGE}}
+- Epic Revenge {{new}} | {{wish:EPIC_REVENGE}}
 - Polluted Sea | removed
 - Singularity I, Singularity II | removed: Sword, Shield and Spell Supply cover them
 - Waiting Game | removed: Window Shopping and Dividends cover it
@@ -541,6 +547,9 @@ Every balance change on this server, newest first.
 - Mix and Match I, Mix and Match II | not offered after taking a duo, and never give a duo Pokémon
 - Badges, Crests, Crowns | gain 5 GOLD if you have no Pokémon of their synergy. At most 1 offered at stage 4
 - Ice Spear | PP refund 20 → 30
+- Limit Breaker | free rerolls per 3 STAR DRAGON 4/8/12/16/20 → 8/12/16/20/24
+- It's Going Down | pillar HP per throw 50 → 100
+- King's Gambit | allies KO'd before it returns 4 → 3, gains 1s of PROTECT and brings 1 Pawniard per fallen ally, no longer gains 50 SPEED
 - Auto-Crafting | components 3 → 2
 - Further Beyond | HP per point 30 → 20, now also buffs summons of that synergy (e.g. FLORA)
 - Star Guard | SHIELD per STAR 5 → 4
@@ -562,7 +571,7 @@ Every balance change on this server, newest first.
 **Events**
 - Hourly Solo Wishes Lobby {{new}} | the place to practice for the Daily Duel and the planned Solo tournaments. Eligible for Victory Road
 - Expeditions | paused
-- ELO | removed, Victory Road is the ranking
+- ELO | removed
 - Jirachi {{new}} | stage 4 town encounter in Wish lobbies: all players gain 20 max HP and an extra Wish selection at stage 8
 
 **Fixes**

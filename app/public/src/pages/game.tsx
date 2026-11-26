@@ -203,7 +203,9 @@ export function playerClick(id: string) {
 function showMoneyToast(value: number) {
   toast(
     <div className="toast-player-income">
-      <span style={{ verticalAlign: "middle" }}>+{value}</span>
+      <span style={{ verticalAlign: "middle" }}>
+        {value > 0 ? `+${value}` : value}
+      </span>
       <img className="icon-money" src="/assets/icons/money.svg" alt="$" />
     </div>,
     { containerId: "toast-money" }
@@ -375,7 +377,8 @@ export default function Game() {
           p.board.forEach((pokemon) => {
             if (
               pokemon.positionY != 0 &&
-              pokemon.passive !== Passive.INANIMATE
+              pokemon.passive !== Passive.INANIMATE &&
+              !pokemon.truffleCottagePet
             ) {
               afterPlayer.pokemons.push({
                 avatar: getAvatarString(
@@ -649,7 +652,8 @@ export default function Game() {
                 .filter(
                   (pokemon) =>
                     pokemon.positionY !== 0 &&
-                    pokemon.passive !== Passive.INANIMATE
+                    pokemon.passive !== Passive.INANIMATE &&
+                    !pokemon.truffleCottagePet
                 )
                 .map((pokemon) => ({
                   name: pokemon.name,

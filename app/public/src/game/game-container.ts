@@ -369,12 +369,17 @@ class GameContainer {
   resize() {
     const screenWidth = window.innerWidth - 60
     const screenHeight = window.innerHeight
+    // setGameSize re-fires resize: a squeezed or minimised window gives a size
+    // Phaser corrects, so it never matches and loops until the stack overflows
+    if (screenWidth <= 0 || screenHeight <= 0) return
     const screenRatio = screenWidth / screenHeight
     const IDEAL_WIDTH = 42 * 48
     const MIN_HEIGHT = 1050
     const MAX_HEIGHT = 32 * 48
-    const height = clamp(IDEAL_WIDTH / screenRatio, MIN_HEIGHT, MAX_HEIGHT)
-    const width = max(50 * 48)(height * screenRatio)
+    const height = Math.floor(
+      clamp(IDEAL_WIDTH / screenRatio, MIN_HEIGHT, MAX_HEIGHT)
+    )
+    const width = Math.floor(max(50 * 48)(height * screenRatio))
 
     if (
       this.game &&

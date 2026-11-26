@@ -289,6 +289,13 @@ function itemBlessingDefinitions() {
   ) as { [blessing in Blessing]: BlessingDefinition }
 }
 
+const silverPyramidDefinition: BlessingDefinition = {
+  tier: BlessingTier.SILVER,
+  availableAtStages: [],
+  icon: "gold_pyramid",
+  grantsPokemonImmediately: false
+}
+
 export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
   ...itemBlessingDefinitions(),
   ...synergyFamilyDefinitions("BADGE", BlessingTier.SILVER, "rank_one"),
@@ -1322,6 +1329,36 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     tier: BlessingTier.GOLD,
     availableAtStages: [4],
     icon: "on_watch",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.GOLD_PYRAMID]: {
+    tier: BlessingTier.PRISMATIC,
+    availableAtStages: [12],
+    icon: "gold_pyramid",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.SILVER_PYRAMID_II]: silverPyramidDefinition,
+  [Blessing.SILVER_PYRAMID_III]: silverPyramidDefinition,
+  [Blessing.SILVER_PYRAMID_IV]: silverPyramidDefinition,
+  [Blessing.SILVER_PYRAMID_V]: silverPyramidDefinition,
+  [Blessing.SILVER_PYRAMID_VI]: silverPyramidDefinition,
+  [Blessing.SILVER_PYRAMID_VII]: silverPyramidDefinition,
+  [Blessing.ODD_REMEDY]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "odd_remedy",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.TRUFFLE_COTTAGE]: {
+    tier: BlessingTier.PRISMATIC,
+    availableAtStages: [4],
+    icon: "truffle_cottage",
+    grantsPokemonImmediately: false
+  },
+  [Blessing.EPIC_REVENGE]: {
+    tier: BlessingTier.PRISMATIC,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "epic_revenge",
     grantsPokemonImmediately: false
   },
   [Blessing.HEAL_PULSE_I]: {

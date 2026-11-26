@@ -102,6 +102,7 @@ import {
   RAZOR_FANG_FOLLOW_UP_ATTACK_RATIO,
   STAR_DUST_ADJACENT_SHIELD_RATIO,
   STICKY_BARB_SELF_DAMAGE_ATTACK_RATIO,
+  TRUFFLE_COTTAGE_DISHES_PER_STAGE,
   UPGRADE_BLESSED_SPEED_RATIO,
   UPGRADE_BLESSED_STACKS_REQUIRED,
   WIDE_LENS_BLESSED_RANGE,
@@ -721,12 +722,13 @@ const chefCookEffect = new OnStageStartEffect(({ pokemon, player, room }) => {
 
   const gourmetTier = getSynergyTier(player.synergies, Synergy.GOURMET)
   // CHEFS_GREED: one more portion, which the chef keeps for itself below
-  const nbDishes =
-    ([0, 1, 2, 2][gourmetTier] ?? 2) +
-    (player.blessings?.includes(Blessing.CHEFS_GREED) ? 1 : 0)
+  const nbDishes = chef.truffleCottagePet
+    ? TRUFFLE_COTTAGE_DISHES_PER_STAGE
+    : ([0, 1, 2, 2][gourmetTier] ?? 2) +
+      (player.blessings?.includes(Blessing.CHEFS_GREED) ? 1 : 0)
   const dish = getChefDish(chef)
 
-  if (hasGluttonGrowth(chef, player?.blessings)) {
+  if (!chef.truffleCottagePet && hasGluttonGrowth(chef, player?.blessings)) {
     chef.addMaxHP(30)
     if (chef.maxHP > 750) {
       player.titles.add(Title.GLUTTON)

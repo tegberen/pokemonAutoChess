@@ -455,6 +455,10 @@ export default class GameRoom extends Room<{ state: GameState }> {
               user.role,
               this.state
             )
+            player.showIncomePopup = (amount) =>
+              this.clients
+                .find((client) => client.auth.uid === player.id)
+                ?.send(Transfer.PLAYER_INCOME, amount)
 
             if (gameMode === GameMode.GUIDE) {
               /* Player defaults to 999 gold and 1000 life under MODE=dev, which
@@ -1903,7 +1907,11 @@ export default class GameRoom extends Room<{ state: GameState }> {
     })
 
     player.board.forEach((pokemon: IPokemon) => {
-      if (pokemon.positionY != 0 && pokemon.passive !== Passive.INANIMATE) {
+      if (
+        pokemon.positionY != 0 &&
+        pokemon.passive !== Passive.INANIMATE &&
+        !pokemon.truffleCottagePet
+      ) {
         const avatar = getAvatarString(
           pokemon.index,
           pokemon.shiny,

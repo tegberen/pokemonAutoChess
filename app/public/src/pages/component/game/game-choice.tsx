@@ -57,6 +57,19 @@ import { ArmoryOptions, ArmoryOptionsPrice } from "../../../../../types/enum/Arm
 
 /* kept in sync with the blessing-pick keyframes in game-choice.css */
 const BLESSING_PICK_ANIMATION_MS = 420
+const WISH_SELECTION_CLICK_DELAY_MS = 1000
+
+// a reroll replaces exactly one blessing, a new selection replaces them all
+function isSingleBlessingReroll(
+  previousBlessings: readonly Blessing[],
+  blessings: readonly Blessing[]
+) {
+  return (
+    previousBlessings.length === blessings.length &&
+    blessings.filter((blessing, index) => previousBlessings[index] !== blessing)
+      .length === 1
+  )
+}
 
 function isPokemonChoice(choice: PlayerChoice): boolean {
   return choice.pokemons.length > 0
@@ -348,6 +361,16 @@ export default function GameChoice() {
     }
   }, [currentChoiceId, blessingRefusedCount])
 
+  // carousel emote spam used to land on the Wish cards the moment they opened
+  const wishCardsClickableAt = useRef(0)
+  useEffect(() => {
+    const blessings = choices[0]?.blessings ?? []
+    if (!isSingleBlessingReroll(previousBlessings.current, blessings)) {
+      wishCardsClickableAt.current =
+        Date.now() + WISH_SELECTION_CLICK_DELAY_MS
+    }
+  }, [currentChoiceId])
+
   useEffect(() => {
     previousBlessings.current = [...(choices[0]?.blessings ?? [])]
   })
@@ -390,12 +413,10 @@ export default function GameChoice() {
       ? (GuideLessons[guideSynergy]?.forcedPropositions?.[stageLevel] ?? null)
       : null
 
-  // a reroll replaces exactly one blessing, a new selection replaces them all
-  const isSingleSlotChange =
-    previousBlessings.current.length === choice.blessings.length &&
-    choice.blessings.filter(
-      (blessing, index) => previousBlessings.current[index] !== blessing
-    ).length === 1
+  const isSingleSlotChange = isSingleBlessingReroll(
+    previousBlessings.current,
+    choice.blessings
+  )
 
   if (
     choice.type === "starter" &&
@@ -517,7 +538,12 @@ export default function GameChoice() {
                 }
                 onClick={(event) => {
                   event.stopPropagation()
-                  if (blockedByFullBench || pickedBlessingIndex !== null) return
+                  if (
+                    blockedByFullBench ||
+                    pickedBlessingIndex !== null ||
+                    Date.now() < wishCardsClickableAt.current
+                  )
+                    return
                   // Golden Flip plays it once its Wish is rolled instead
                   if (blessing !== Blessing.GOLDEN_FLIP) {
                     playSound(SOUNDS.BLESSING)

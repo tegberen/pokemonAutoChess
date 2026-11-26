@@ -92,6 +92,14 @@ const WIKI_ONLY_GROUPS = {
     Blessing.QUEST_LEVEL_UP,
     Blessing.QUEST_DIVERSIFY,
     Blessing.QUEST_PROSPER
+  ],
+  PYRAMID: [
+    Blessing.SILVER_PYRAMID_II,
+    Blessing.SILVER_PYRAMID_III,
+    Blessing.SILVER_PYRAMID_IV,
+    Blessing.SILVER_PYRAMID_V,
+    Blessing.SILVER_PYRAMID_VI,
+    Blessing.SILVER_PYRAMID_VII
   ]
 } as const
 type WikiOnlyGroup = keyof typeof WIKI_ONLY_GROUPS
@@ -211,6 +219,13 @@ const ECONOMY_BLESSINGS = new Set<Blessing>([
   Blessing.CONQUEST,
   Blessing.WINDOW_SHOPPING,
   Blessing.ON_WATCH,
+  Blessing.GOLD_PYRAMID,
+  Blessing.SILVER_PYRAMID_II,
+  Blessing.SILVER_PYRAMID_III,
+  Blessing.SILVER_PYRAMID_IV,
+  Blessing.SILVER_PYRAMID_V,
+  Blessing.SILVER_PYRAMID_VI,
+  Blessing.SILVER_PYRAMID_VII,
   Blessing.WONDER_MAIL_I,
   Blessing.WONDER_MAIL_II,
   Blessing.WONDER_MAIL_III
@@ -237,6 +252,7 @@ const TEAM_BUILDING_BLESSINGS = new Set<Blessing>([
 
 // blessings that hand out loot, as opposed to the Item Blessings category
 const LOOT_BLESSINGS = new Set<Blessing>([
+  Blessing.TRUFFLE_COTTAGE,
   Blessing.CINCCINOS_GIFTS_I,
   Blessing.CINCCINOS_GIFTS_II,
   Blessing.CINCCINOS_GIFTS_III,
@@ -356,7 +372,8 @@ const DEFENSIVE_COMBAT_BLESSINGS = new Set<Blessing>([
   Blessing.HEAL_PULSE_I,
   Blessing.HEAL_PULSE_II,
   Blessing.SAFE_HARBOR,
-  Blessing.GOLDEN_CANOPY
+  Blessing.GOLDEN_CANOPY,
+  Blessing.ODD_REMEDY
 ])
 
 const OFFENSIVE_COMBAT_BLESSINGS = new Set<Blessing>([
@@ -400,7 +417,8 @@ const OFFENSIVE_COMBAT_BLESSINGS = new Set<Blessing>([
   Blessing.MOMENTUM,
   Blessing.FULL_STEAM,
   Blessing.STATIC_CHARGE_I,
-  Blessing.STATIC_CHARGE_II
+  Blessing.STATIC_CHARGE_II,
+  Blessing.EPIC_REVENGE
 ])
 
 function compareCombatBlessings(a: Blessing, b: Blessing): number {

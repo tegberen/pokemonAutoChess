@@ -1496,7 +1496,7 @@ export class OnDragDropItemCommand extends Command<
       return
     }
 
-    if (pokemon.supportiveSoul) {
+    if (pokemon.supportiveSoul || pokemon.truffleCottagePet) {
       client.send(Transfer.DRAG_DROP_CANCEL, message)
       return
     }
@@ -1890,6 +1890,7 @@ export class OnSellPokemonCommand extends Command<
     if (
       pokemon.supportiveSoul ||
       pokemon.wildCardLeader ||
+      pokemon.truffleCottagePet ||
       pokemon.chosenOne ||
       canSell(pokemon.name) === false
     ) {
@@ -2722,6 +2723,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         if (!player.isBot) {
           this.state.shop.releaseCurrentShop(player, this.state)
           player.board.forEach((pokemon) => {
+            if (pokemon.truffleCottagePet) return
             this.state.shop.releasePokemon(pokemon.name, player, this.state)
           })
         }
