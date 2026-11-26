@@ -8,7 +8,6 @@ import type { IBot } from "../../../models/bot-v2"
 import { addBot } from "../../../network"
 import { cc } from "../../utils/jsx"
 import { Modal } from "../modal/modal"
-import { EloBadge } from "../profile/elo-badge"
 import { InlineAvatar } from "../profile/inline-avatar"
 import {
   BotDifficultyToggles,
@@ -235,7 +234,6 @@ function BotCell({
           setBotsSelection(new Set([...botsSelection]))
         }}
       >
-        <EloBadge elo={bot.elo} />
         <InlineAvatar avatar={bot.avatar} name={bot.name} />
       </li>
     </div>

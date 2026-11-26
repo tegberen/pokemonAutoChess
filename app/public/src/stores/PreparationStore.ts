@@ -5,7 +5,6 @@ import type {
 } from "../../../models/colyseus-models/game-user"
 import type Message from "../../../models/colyseus-models/message"
 import type { IChatV2 } from "../../../types"
-import type { EloRank } from "../../../types/enum/EloRank"
 import { GameMode } from "../../../types/enum/Game"
 import type { SpecialGameRule } from "../../../types/enum/SpecialGameRule"
 import type { TournamentLobbyTeamOption } from "../../../rooms/states/preparation-state"
@@ -18,9 +17,6 @@ export interface IUserPreparationState {
   messages: IChatV2[]
   name: string
   password: string | null
-  noElo: boolean
-  minRank: EloRank | null
-  maxRank: EloRank | null
   user: GameUser | undefined
   gameMode: GameMode
   specialGameRule: SpecialGameRule | null
@@ -44,9 +40,6 @@ const initialState: IUserPreparationState = {
   name: "",
   user: undefined,
   password: null,
-  noElo: false,
-  minRank: null,
-  maxRank: null,
   gameMode: GameMode.CUSTOM_LOBBY,
   specialGameRule: null,
   scribbleExtended: false,
@@ -112,9 +105,6 @@ export const preparationSlice = createSlice({
     setPassword: (state, action: PayloadAction<string | null>) => {
       state.password = action.payload
     },
-    setNoELO: (state, action: PayloadAction<boolean>) => {
-      state.noElo = action.payload
-    },
     setSpecialGameRule: (
       state,
       action: PayloadAction<SpecialGameRule | null>
@@ -138,12 +128,6 @@ export const preparationSlice = createSlice({
     },
     setSoloWishes: (state, action: PayloadAction<boolean>) => {
       state.soloWishes = action.payload
-    },
-    setMinRank: (state, action: PayloadAction<EloRank | null>) => {
-      state.minRank = action.payload
-    },
-    setMaxRank: (state, action: PayloadAction<EloRank | null>) => {
-      state.maxRank = action.payload
     },
     setGameMode: (state, action: PayloadAction<GameMode>) => {
       state.gameMode = action.payload
@@ -176,9 +160,6 @@ export const {
   setOwnerId,
   setOwnerName,
   setPassword,
-  setNoELO,
-  setMinRank,
-  setMaxRank,
   setWhiteList,
   setBlackList,
   setGameMode,

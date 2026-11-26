@@ -351,7 +351,7 @@ export function StagePath() {
       gameMode === GameMode.DOUBLE_UP &&
       ArmoryAssistStages.includes(level)
     ) {
-      addChoiceStep("/assets/blessings/shopping_bag.svg", t("stage_type.gift"))
+      addChoiceStep("/assets/icons/present.svg", t("stage_type.gift"))
     }
 
     const pveStage = PVEStages[level]

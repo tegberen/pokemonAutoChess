@@ -26,7 +26,7 @@ export type StageType =
   | "gift"
   | "wish"
 
-const GIFT_ICON = "/assets/blessings/shopping_bag.svg"
+const GIFT_ICON = "/assets/icons/present.svg"
 const WISH_ICON = "/assets/ui/game_modes/wishes_icon.svg"
 
 export type StageInfo = {

@@ -757,41 +757,28 @@
 }
 
 #wiki-items .wiki-bundles li {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  padding: 0.4em 0.6em;
+  padding: 8px 10px;
+  overflow: hidden;
   border: var(--border-thin);
   border-radius: 12px;
   background-color: var(--color-bg-secondary);
   list-style: none;
 }
 
-#wiki-items .wiki-bundles img.item {
-  flex: none;
-  margin: 0;
-  cursor: default;
+#wiki-items .wiki-bundles .game-item-detail {
+  max-width: none;
+  height: 100%;
+  grid-template-rows: auto auto 1fr;
+  column-gap: 4px;
 }
 
-#wiki-items .wiki-bundle-text {
-  flex: 1;
-  min-width: 0;
-}
-
-#wiki-items .wiki-bundle-text h4 {
-  margin: 0;
-}
-
-#wiki-items .wiki-bundle-text p {
-  margin: 0.15em 0 0;
-  font-size: 0.9em;
-  color: var(--color-fg-secondary);
-}
-
-#wiki-items .wiki-bundle-price {
-  flex: none;
-  font-weight: bold;
-  white-space: nowrap;
+#wiki-items .wiki-bundles .bundle-detail-description {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: 0 -10px -8px;
+  padding: 0.4em 10px 0.5em;
+  border-radius: 0;
 }
 
 #wiki-items .craftable table {

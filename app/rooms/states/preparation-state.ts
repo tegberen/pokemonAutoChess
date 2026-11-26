@@ -3,7 +3,6 @@ import type { Blessing } from "../../types/enum/Blessing"
 import { GameUser } from "../../models/colyseus-models/game-user"
 import Message from "../../models/colyseus-models/message"
 import chatV2 from "../../models/mongo-models/chat-v2"
-import type { EloRank } from "../../types/enum/EloRank"
 import { GameMode } from "../../types/enum/Game"
 import type { SpecialGameRule } from "../../types/enum/SpecialGameRule"
 import type { Synergy } from "../../types/enum/Synergy"
@@ -34,7 +33,6 @@ export interface IPreparationState {
   ownerId: string
   ownerName: string
   name: string
-  minRank: EloRank | null
   gameMode: GameMode
   scribbleExtended: boolean
   blessingsEnabled: boolean
@@ -51,11 +49,8 @@ export default class PreparationState
   @type("string") ownerName: string
   @type("string") name: string
   @type("string") password: string | null
-  @type("string") minRank: EloRank | null
-  @type("string") maxRank: EloRank | null
   @type("string") gameMode: GameMode = GameMode.CUSTOM_LOBBY
   @type("string") specialGameRule: SpecialGameRule | null
-  @type("boolean") noElo: boolean
   @type(["string"]) whitelist: string[]
   @type(["string"]) blacklist: string[]
   @type("boolean") scribbleExtended = false
@@ -78,9 +73,6 @@ export default class PreparationState
   constructor(params: {
     ownerId?: string
     roomName: string
-    minRank?: EloRank
-    maxRank?: EloRank
-    noElo?: boolean
     password?: string
     gameMode: GameMode
     specialGameRule?: SpecialGameRule
@@ -114,9 +106,6 @@ export default class PreparationState
     this.gameStartedAt = null
     this.ownerName = ""
     this.password = params.password ?? null
-    this.noElo = params.noElo ?? false
-    this.minRank = params.minRank ?? null
-    this.maxRank = params.maxRank ?? null
     this.gameMode = params.gameMode
     this.specialGameRule = params.specialGameRule ?? null
     this.whitelist = params.whitelist ?? []

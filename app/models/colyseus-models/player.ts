@@ -206,7 +206,6 @@ export default class Player extends Schema implements IPlayer {
   @type(["string"]) scarvesItems = new ArraySchema<Item>()
   @type(["string"]) fairyWands = new ArraySchema<Item>()
   @type("uint8") rank: number
-  @type("uint16") elo: number
   @type("uint16") games: number // number of games played on this account
   @type("boolean") alive = true
   @type([HistoryItem]) history = new ArraySchema<HistoryItem>()
@@ -400,6 +399,8 @@ export default class Player extends Schema implements IPlayer {
   shopSlotsMinted: boolean = false
   // server-only: HYPER_HYPER_ROLL upgrades the next common bought to 3 stars
   hyperHyperRollPending: boolean = false
+  // server-only: kept for the Duo bundle report's pick rates
+  doubleUpGiftsOffered: ArmoryOptions[] = []
   // server-only: BEING_OF_KNOWLEDGE gifts its Uxie once, on reaching level 7
   beingOfKnowledgeUxieGranted: boolean = false
   // server-only: VICTORIOUS's guaranteed first cast, and the item
@@ -445,7 +446,6 @@ export default class Player extends Schema implements IPlayer {
   constructor(
     id: string,
     name: string,
-    elo: number,
     games: number,
     avatar: string,
     isBot: boolean,
@@ -459,7 +459,6 @@ export default class Player extends Schema implements IPlayer {
     this.id = id
     this.spectatedPlayerId = id
     this.name = name
-    this.elo = elo
     this.games = games
     this.avatar = avatar
     this.isBot = isBot

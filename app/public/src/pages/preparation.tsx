@@ -36,10 +36,7 @@ import {
   setBlackList,
   setGameMode,
   setGameStarted,
-  setMaxRank,
-  setMinRank,
   setName,
-  setNoELO,
   setOwnerId,
   setOwnerName,
   setPassword,
@@ -161,18 +158,6 @@ export default function Preparation() {
 
       $state.listen("password", (value, previousValue) => {
         dispatch(setPassword(value))
-      })
-
-      $state.listen("noElo", (value, previousValue) => {
-        dispatch(setNoELO(value))
-      })
-
-      $state.listen("minRank", (value, previousValue) => {
-        dispatch(setMinRank(value))
-      })
-
-      $state.listen("maxRank", (value, previousValue) => {
-        dispatch(setMaxRank(value))
       })
 
       $state.listen("whitelist", (value, previousValue) => {

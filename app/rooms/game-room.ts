@@ -57,7 +57,6 @@ import {
   getScribbleShapeCellsAt,
   type ScribbleShapeType
 } from "../config/game/scribble-shapes"
-import { computeElo } from "../core/elo"
 import { EvolutionManager } from "../core/evolution-logic/evolution-manager"
 import { MiniGame } from "../core/mini-game"
 import {
@@ -134,7 +133,6 @@ import {
   isAvatarCosmeticId,
   type AvatarCosmeticId
 } from "../types/enum/AvatarCosmetic"
-import type { EloRank } from "../types/enum/EloRank"
 import {
   GameMode,
   GamePhaseState,
@@ -150,7 +148,6 @@ import {
   Seeds,
   SynergyGems,
   SynergyGivenByGem,
-  UnholdableItemsToSaveForStats,
   Wands
 } from "../types/enum/Item"
 import { Passive } from "../types/enum/Passive"
@@ -188,7 +185,6 @@ import {
   getBenchSize
 } from "../utils/board"
 import { isValidDate } from "../utils/date"
-import { formatMinMaxRanks, getRank } from "../utils/elo"
 import { logger } from "../utils/logger"
 import { cleanProfanity } from "../utils/profanity-filter"
 import chatV2 from "../models/mongo-models/chat-v2"
@@ -286,15 +282,12 @@ export default class GameRoom extends Room<{ state: GameState }> {
     preparationId,
     name,
     ownerName,
-    noElo,
     gameMode,
     specialGameRule,
     scribbleExtended,
     blessingsEnabled,
     blessingsUnderTest,
     whimsy,
-    minRank,
-    maxRank,
     tournamentId,
     bracketId,
     guideSynergy,
@@ -306,15 +299,12 @@ export default class GameRoom extends Room<{ state: GameState }> {
     preparationId: string
     name: string
     ownerName: string
-    noElo: boolean
     gameMode: GameMode
     specialGameRule: SpecialGameRule | null
     scribbleExtended?: boolean
     blessingsEnabled?: boolean
     blessingsUnderTest?: Blessing[]
     whimsy?: boolean
-    minRank: EloRank | null
-    maxRank: EloRank | null
     tournamentId: string | null
     bracketId: string | null
     guideSynergy?: Synergy | null
@@ -330,12 +320,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
 
     this.onRoomDeleted = this.onRoomDeleted.bind(this)
     this.presence.subscribe("room-deleted", this.onRoomDeleted)
-
-    if (gameMode === GameMode.RANKED) {
-      // add the elo range in the game room name
-      // see https://discord.com/channels/737230355039387749/1019939174691905556/threads/1404518859184013422
-      name = `${formatMinMaxRanks(minRank, maxRank)} ${name}`
-    }
 
     if (
       gameMode === GameMode.RANKED ||
@@ -353,25 +337,17 @@ export default class GameRoom extends Room<{ state: GameState }> {
       dailyDuel: this.dailyDuel,
       rainbowFinale: this.rainbowFinale,
       playerIds: Object.keys(users).filter((id) => users[id].isBot === false),
-      playersInfo: Object.keys(users).map(
-        (u) => `${users[u].name} [${users[u].elo}]`
-      ),
+      playersInfo: Object.keys(users).map((u) => users[u].name),
       stageLevel: 0,
       type: "game",
       tournamentId,
       bracketId
     })
 
-    if (gameMode === GameMode.DOUBLE_UP) noElo = true
-    if (gameMode === GameMode.GUIDE) noElo = true
-    // logger.debug(options);
     this.state = new GameState(
       preparationId,
       name,
-      noElo,
       gameMode,
-      minRank,
-      maxRank,
       specialGameRule,
       scribbleExtended ?? false,
       whimsy ?? false,
@@ -449,7 +425,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
           const player = new Player(
             user.uid,
             user.name,
-            user.elo,
             user.games + 1, // already counting this new game
             user.avatar,
             true,
@@ -471,7 +446,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
             const player = new Player(
               user.uid,
               user.displayName,
-              user.elo,
               user.games + 1, // already counting this new game
               user.avatar,
               false,
@@ -1329,7 +1303,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
     const playersAlive = players.filter((p) => p.alive)
     const humansAlive = playersAlive.filter((p) => !p.isBot)
 
-    // we skip elo compute/game history if game is not finished
+    // we skip game history if game is not finished
     // that is at least two players including one human are still alive
     if (
       !this.state.gameFinished &&
@@ -1345,7 +1319,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
           `Game room has been disposed while they were still ${humansAlive.length} players alive.`
         )
       }
-      return // game not finished before being disposed, we skip elo compute/game history
+      return // game not finished before being disposed, we skip game history
     }
 
     try {
@@ -1358,7 +1332,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
 
       if (this.state.stageLevel >= MinStageForGameToCount) {
         const eligibleToXP = this.state.players.size >= 2
-        // bots keep the elo they were created with, games never move it
         if (eligibleToXP) {
           for (let i = 0; i < humans.length; i++) {
             const player = humans[i]
@@ -1432,23 +1405,16 @@ export default class GameRoom extends Room<{ state: GameState }> {
 
     let shouldRefetchEventLeaderboard = false
     // a guide run is a scripted tutorial, so nothing about it counts
-    const eligibleToELO =
+    const countsForProgress =
       this.state.gameMode !== GameMode.SCRIBBLE &&
       this.state.gameMode !== GameMode.GUIDE &&
       this.state.specialGameRule == null
-    /*!this.state.noElo &&
-      (this.state.stageLevel >= MinStageForGameToCount || hasLeftBeforeEnd) &&
-      humans.length >= 2*/
 
     const rank = player.rank
     const exp = ExpPlace[rank - 1]
 
     const usr = await UserMetadata.findOne({ uid: player.id })
     if (usr) {
-      // Track previous values for notifications
-      const previousElo = usr.elo
-      const previousRank = getRank(previousElo)
-
       if (eligibleToXP) {
         giveUserExp(usr, exp)
       }
@@ -1537,12 +1503,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
         }
         if (this.state.gameMode === GameMode.RANKED) {
           player.titles.add(Title.VANQUISHER)
-          const minElo = Math.min(
-            ...schemaValues(this.state.players).map((p) => p.elo)
-          )
-          if (usr.elo === minElo && humans.length >= 8) {
-            player.titles.add(Title.OUTSIDER)
-          }
         }
       }
 
@@ -1577,64 +1537,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
         v > 0 && synergiesMap.set(k, v)
       })
 
-      if (usr.elo != null && eligibleToELO) {
-        let elo = computeElo(
-          this.transformToSimplePlayer(player),
-          rank,
-          usr.elo,
-          humans.map((p) => this.transformToSimplePlayer(p)),
-          this.state.gameMode,
-          false
-        )
-
-        if (!elo || isNaN(elo)) {
-          logger.error(
-            `Elo compute failed for player ${player.name} (${player.id}) ; value: ${elo}`
-          )
-          elo = usr.elo
-        }
-
-        usr.elo = elo
-        usr.maxElo = Math.max(usr.maxElo, elo)
-
-        // Check if elo rank changed
-        const newRank = getRank(elo)
-        if (newRank !== previousRank) {
-          notificationsService.addNotification(
-            player.id,
-            "elo_rank_change",
-            newRank
-          )
-        }
-
-        // stats recording disabled on this fork
-        // const dbrecord = this.transformToSimplePlayer(player)
-        // const synergiesMap = new Map<Synergy, number>()
-        // player.synergies.forEach((v, k) => {
-        //   v > 0 && synergiesMap.set(k, v)
-        // })
-        // DetailledStatistic.create({
-        //   time: Date.now(),
-        //   name: dbrecord.name,
-        //   pokemons: dbrecord.pokemons.map((pokemon) => ({
-        //     ...pokemon,
-        //     items: Array.from(pokemon.items ?? []).map(
-        //       (item) => item.toString() as Item
-        //     )
-        //   })),
-        //   rank: dbrecord.rank,
-        //   nbplayers: humans.length + bots.length,
-        //   avatar: dbrecord.avatar,
-        //   playerId: dbrecord.id,
-        //   elo: elo,
-        //   synergies: synergiesMap,
-        //   gameMode: this.state.gameMode,
-        //   regions: player.regions,
-        //   unholdableItems: schemaValues(player.items).filter((item) =>
-        //     isIn(UnholdableItemsToSaveForStats, item)
-        //   )
-        // })
-
+      if (countsForProgress) {
         if (
           usr.eventFinishTime == null &&
           getCurrentGameEvent() === GameEvent.VICTORY_ROAD &&
@@ -1738,7 +1641,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
           nbplayers: humans.length + bots.length,
           avatar: dbrecord.avatar,
           playerId: dbrecord.id,
-          elo: usr.elo,
           synergies: synergiesMap,
           gameMode: this.state.gameMode,
           whimsy: this.state.whimsy,
@@ -1747,7 +1649,15 @@ export default class GameRoom extends Room<{ state: GameState }> {
           tournament: !!this.metadata?.tournamentId,
           rainbowFinale: this.rainbowFinale,
           regions: player.regions,
-          blessings: player.blessings ?? []
+          blessings: player.blessings ?? [],
+          ...(this.state.gameMode === GameMode.DOUBLE_UP && {
+            doubleUpGiftsSent: [...player.doubleUpGifts],
+            doubleUpGiftsReceived: [
+              ...(this.state.players.get(player.doubleUpPartnerId)
+                ?.doubleUpGifts ?? [])
+            ],
+            doubleUpGiftsOffered: player.doubleUpGiftsOffered
+          })
         })
       }
 
@@ -1806,7 +1716,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
       const isFullHumanLobby =
         humans.length === SCHOLAR_HUMANS_REQUIRED && bots.length === 0
       if (
-        eligibleToELO &&
+        countsForProgress &&
         isFullHumanLobby &&
         !hasLeftBeforeEnd &&
         rank <= getScholarMaxRank(this.state.gameMode)
@@ -1982,7 +1892,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
         items: Item[]
         inventory: Item[]
       }>(),
-      elo: player.elo,
       games: player.games,
       synergies: [],
       title: player.title,

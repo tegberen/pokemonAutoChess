@@ -1,16 +1,14 @@
 import type { RoomAvailable } from "@colyseus/sdk"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { EloRankThreshold, MAX_PLAYERS_PER_GAME } from "../../../../../config"
+import { MAX_PLAYERS_PER_GAME } from "../../../../../config"
 import { GADGETS } from "../../../../../config/game/gadgets"
 import { type IPreparationMetadata, Role } from "../../../../../types"
-import type { EloRank } from "../../../../../types/enum/EloRank"
 import { SpecialGameRule } from "../../../../../types/enum/SpecialGameRule"
 import {
   GameMode,
   getGameModification
 } from "../../../../../types/enum/Game"
-import { formatMinMaxRanks, getRank } from "../../../../../utils/elo"
 import { hasCustomRoomName } from "../../../../../utils/room-name"
 import { useAppSelector } from "../../../hooks"
 import { cc } from "../../utils/jsx"
@@ -57,20 +55,6 @@ export default function RoomItem(props: {
   ) {
     canJoin = false
     disabledReason = t("errors.USER_NOT_WHITELISTED")
-  } else if (
-    props.room.metadata?.minRank != null &&
-    (user?.elo ?? 0) < EloRankThreshold[props.room.metadata.minRank as EloRank]
-  ) {
-    canJoin = false
-    disabledReason = t("room_menu.min_rank_not_reached")
-  } else if (
-    props.room.metadata?.maxRank != null &&
-    user?.elo &&
-    EloRankThreshold[getRank(user.elo)] >
-      EloRankThreshold[props.room.metadata?.maxRank as EloRank]
-  ) {
-    canJoin = false
-    disabledReason = t("room_menu.max_rank_not_reached")
   } else if (
     props.room.metadata?.gameMode === GameMode.RANKED &&
     (!user || user.level < GADGETS.certificate.levelRequired)
@@ -143,10 +127,6 @@ export default function RoomItem(props: {
             />
           )}
           <span className="room-name">
-            {formatMinMaxRanks(
-              metadata?.minRank as EloRank | null,
-              metadata?.maxRank as EloRank | null
-            ) + " "}
             {showsModification &&
             (isDailyDuel ||
               !hasCustomRoomName(
@@ -189,14 +169,6 @@ export default function RoomItem(props: {
             title={t("password_protected")}
             className="lock icon"
             src="/assets/ui/lock.svg"
-          />
-        )}
-        {metadata?.minRank && (
-          <img
-            alt={t("minimum_rank")}
-            title={t("minimum_rank") + ": " + t(`elorank.${metadata.minRank}`)}
-            className="rank icon"
-            src={"/assets/ranks/" + metadata.minRank + ".svg"}
           />
         )}
         {isAdmin && (

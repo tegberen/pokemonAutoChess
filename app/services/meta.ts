@@ -7,8 +7,8 @@ import MetaV2 from "../models/mongo-models/meta-v2"
 import PokemonsStatistics from "../models/mongo-models/pokemons-statistic-v2"
 import RegionStatistic from "../models/mongo-models/regions-statistic"
 import ReportMetadata from "../models/mongo-models/report-metadata"
-import UserMetadata from "../models/mongo-models/user-metadata"
 import { getPokemonData } from "../models/precomputed/precomputed-pokemon-data"
+import type { ArmoryOptions } from "../types/enum/ArmoryOptions"
 import type { Blessing, BlessingTier } from "../types/enum/Blessing"
 import type { EloRank } from "../types/enum/EloRank"
 import { GameMode } from "../types/enum/Game"
@@ -28,10 +28,6 @@ import type {
 } from "../types/models/game-activity"
 import type { IItemsStatisticV2 } from "../types/models/items-statistic-v2"
 import type { IMetaV2 } from "../types/models/meta-v2"
-import type {
-  IPlayerRankDistribution,
-  IPlayerRankDistributionBucket
-} from "../types/models/player-rank-distribution"
 import type {
   IPokemonItemsMode,
   IPokemonItemsReport,
@@ -55,16 +51,13 @@ import type {
   IWishItemReportRow
 } from "../types/models/wish-item-report"
 import type {
+  IDuoGiftReport,
   IWishReport,
   IWishReportMode,
   IWishReportRow
 } from "../types/models/wish-report"
 import { logger } from "../utils/logger"
 import { mapToObj } from "../utils/map"
-
-const PLAYER_RANK_BUCKET_START = 600
-const PLAYER_RANK_BUCKET_SIZE = 25
-const PLAYER_RANK_COUNTING_SLOW_MS = 5000
 
 export async function fetchMetaReports() {
   logger.info("Refreshing meta reports...")
@@ -75,7 +68,6 @@ export async function fetchMetaReports() {
     fetchMetaRegions(),
     fetchMetaV2(),
     fetchDendrogramData(),
-    fetchPlayerRankDistribution(),
     fetchGameActivity(),
     fetchWishReport()
   ])
@@ -98,7 +90,8 @@ let wishReport: IWishReport = {
   updatedAt: new Date(0).toISOString(),
   since: new Date(0).toISOString(),
   solo: emptyWishReportMode,
-  duo: emptyWishReportMode
+  duo: emptyWishReportMode,
+  duoGifts: { players: 0, lostGifts: 0, rows: [] }
 }
 const emptyPokemonReportMode: IPokemonReportMode = {
   games: 0,
@@ -138,139 +131,6 @@ let synergyReport: ISynergyReport = {
   since: new Date(0).toISOString(),
   solo: emptySynergyReportMode,
   duo: emptySynergyReportMode
-}
-let playerRankDistribution: IPlayerRankDistribution = {
-  updatedAt: new Date(0).toISOString(),
-  totalPlayers: 0,
-  bucketSize: PLAYER_RANK_BUCKET_SIZE,
-  bucketStart: PLAYER_RANK_BUCKET_START,
-  buckets: []
-}
-
-function makeBucketLabel(minElo: number, maxElo: number) {
-  return `${minElo}-${maxElo}`
-}
-
-async function fetchPlayerRankDistribution() {
-  const countingStartedAt = Date.now()
-
-  const hasEloFilter = {
-    elo: { $ne: null }
-  } as const
-
-  let totalPlayers = 0
-  const bucketStart = PLAYER_RANK_BUCKET_START
-  let highestBucketIndex = -1
-
-  try {
-    totalPlayers = await UserMetadata.countDocuments(hasEloFilter).exec()
-
-    const highestEloPlayer = await UserMetadata.findOne(hasEloFilter)
-      .sort({ elo: -1 })
-      .select({ elo: 1 })
-      .lean()
-      .exec()
-
-    const highestElo =
-      typeof highestEloPlayer?.elo === "number" ? highestEloPlayer.elo : null
-
-    if (highestElo !== null && highestElo >= bucketStart) {
-      highestBucketIndex = Math.floor(
-        (highestElo - bucketStart) / PLAYER_RANK_BUCKET_SIZE
-      )
-    }
-  } catch (error) {
-    logger.error(
-      "Failed to refresh player rank distribution counts; keeping previous snapshot",
-      error
-    )
-    return playerRankDistribution
-  }
-
-  const buckets: IPlayerRankDistributionBucket[] = []
-
-  let rangeBucketQueryCount = 0
-
-  try {
-    // Underflow bucket: all players below bucketStart (600)
-    const underflowCount = await UserMetadata.countDocuments({
-      elo: { $ne: null, $lt: bucketStart }
-    }).exec()
-
-    rangeBucketQueryCount += 1
-
-    buckets.push({
-      bucketLabel: `<${bucketStart}`,
-      count: underflowCount,
-      percentage: totalPlayers > 0 ? (underflowCount / totalPlayers) * 100 : 0,
-      topPercent: 0,
-      minElo: null,
-      maxElo: bucketStart - 1,
-      isUnderflow: true
-    })
-
-    for (let i = 0; i <= highestBucketIndex; i += 1) {
-      const minElo = bucketStart + i * PLAYER_RANK_BUCKET_SIZE
-      const maxElo = minElo + PLAYER_RANK_BUCKET_SIZE - 1
-
-      const count = await UserMetadata.countDocuments({
-        elo: {
-          $gte: minElo,
-          $lte: maxElo
-        }
-      }).exec()
-
-      rangeBucketQueryCount += 1
-
-      buckets.push({
-        bucketLabel: makeBucketLabel(minElo, maxElo),
-        count,
-        percentage: totalPlayers > 0 ? (count / totalPlayers) * 100 : 0,
-        topPercent: 0,
-        minElo,
-        maxElo,
-        isUnderflow: false
-      })
-    }
-  } catch (error) {
-    logger.error(
-      "Failed to refresh player rank distribution bucket counts; keeping previous snapshot",
-      error
-    )
-    return playerRankDistribution
-  }
-
-  const countingDurationMs = Date.now() - countingStartedAt
-
-  if (countingDurationMs >= PLAYER_RANK_COUNTING_SLOW_MS) {
-    logger.warn("Player rank distribution per-bucket counting is slow", {
-      countingDurationMs,
-      rangeBucketQueryCount,
-      slowThresholdMs: PLAYER_RANK_COUNTING_SLOW_MS
-    })
-  } else {
-    logger.info("Player rank distribution per-bucket counting runtime", {
-      countingDurationMs,
-      rangeBucketQueryCount
-    })
-  }
-
-  let cumulativeFromTop = 0
-  for (let i = buckets.length - 1; i >= 0; i -= 1) {
-    cumulativeFromTop += buckets[i].count
-    buckets[i].topPercent =
-      totalPlayers > 0 ? (cumulativeFromTop / totalPlayers) * 100 : 0
-  }
-
-  playerRankDistribution = {
-    updatedAt: new Date().toISOString(),
-    totalPlayers,
-    bucketSize: PLAYER_RANK_BUCKET_SIZE,
-    bucketStart,
-    buckets
-  }
-
-  return playerRankDistribution
 }
 
 async function fetchMetaItems() {
@@ -316,10 +176,6 @@ export function getMetaRegions() {
 
 export function getMetaV2() {
   return metaV2
-}
-
-export function getPlayerRankDistribution() {
-  return playerRankDistribution
 }
 
 export function getGameActivity() {
@@ -374,6 +230,8 @@ type WishReportGame = {
   players: {
     rank: number
     blessings: Blessing[] | null
+    giftsSent: ArmoryOptions[] | null
+    giftsOffered: ArmoryOptions[] | null
     pokemons: { name: Pkm; items: Item[] | null }[] | null
     synergies: Partial<Record<Synergy, number>> | null
   }[]
@@ -421,6 +279,8 @@ async function fetchWishReport() {
             $push: {
               rank: "$rank",
               blessings: "$blessings",
+              giftsSent: "$doubleUpGiftsSent",
+              giftsOffered: "$doubleUpGiftsOffered",
               synergies: "$synergies",
               pokemons: {
                 $map: {
@@ -454,7 +314,8 @@ async function fetchWishReport() {
       updatedAt: new Date().toISOString(),
       since: new Date(since).toISOString(),
       solo: summarizeWishes(soloGames),
-      duo: summarizeWishes(duoGames)
+      duo: summarizeWishes(duoGames),
+      duoGifts: summarizeDuoGifts(duoGames)
     }
     pokemonReport = {
       updatedAt: wishReport.updatedAt,
@@ -601,6 +462,43 @@ function summarizeWishes(games: WishReportGame[]): IWishReportMode {
     firstRate: total.firsts / total.picks
   }))
   return { games: games.length, players, rows }
+}
+
+const DUO_GIFT_OPTIONS_PER_ROUND = 3
+
+function summarizeDuoGifts(games: WishReportGame[]): IDuoGiftReport {
+  const offers = new Map<ArmoryOptions, number>()
+  const picks = new Map<ArmoryOptions, PickTotal>()
+  let players = 0
+  let lostGifts = 0
+  games.forEach((game) =>
+    game.players.forEach(({ rank, giftsSent, giftsOffered }) => {
+      if (!giftsOffered) return
+      players++
+      giftsOffered.forEach((gift) =>
+        offers.set(gift, (offers.get(gift) ?? 0) + 1)
+      )
+      const sent = giftsSent ?? []
+      sent.forEach((gift) => addPick(picks, gift, rank))
+      lostGifts += Math.max(
+        0,
+        giftsOffered.length / DUO_GIFT_OPTIONS_PER_ROUND - sent.length
+      )
+    })
+  )
+
+  const rows = [...offers].map(([gift, offerCount]) => {
+    const total = picks.get(gift) ?? { picks: 0, placeSum: 0, firsts: 0 }
+    return {
+      gift,
+      offers: offerCount,
+      picks: total.picks,
+      pickRate: total.picks / offerCount,
+      averagePlace: total.picks > 0 ? total.placeSum / total.picks : 0,
+      firstRate: total.picks > 0 ? total.firsts / total.picks : 0
+    }
+  })
+  return { players, lostGifts, rows }
 }
 
 type PickTotal = { picks: number; placeSum: number; firsts: number }

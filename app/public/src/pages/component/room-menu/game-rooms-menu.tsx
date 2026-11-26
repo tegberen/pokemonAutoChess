@@ -36,25 +36,9 @@ export function IngameRoomsList({
   })
   const navigate = useNavigate()
   const [isJoining, setJoining] = useState<boolean>(false)
-  const [sortBy, setSortBy] = useState<"stage" | "elo" | "name">("stage")
+  const [sortBy, setSortBy] = useState<"stage" | "name">("stage")
   const [searchQuery, setSearchQuery] = useState<string>("")
   const user = useAppSelector((state) => state.network.profile)
-
-  // Function to extract elo from playersInfo strings like "PlayerName [1450]"
-  const extractEloFromPlayerInfo = (playerInfo: string): number => {
-    const match = playerInfo.match(/\[(\d+)\]$/)
-    return match ? parseInt(match[1], 10) : 0
-  }
-
-  // Function to calculate average elo for a room
-  const calculateAverageElo = (room: RoomAvailable<IGameMetadata>): number => {
-    const playersInfo = room.metadata?.playersInfo || []
-    if (playersInfo.length === 0) return 0
-
-    const eloValues = playersInfo.map(extractEloFromPlayerInfo)
-    const totalElo = eloValues.reduce((sum, elo) => sum + elo, 0)
-    return totalElo / eloValues.length
-  }
 
   // Function to sort rooms
   const sortRooms = (
@@ -65,10 +49,6 @@ export function IngameRoomsList({
         const stageA = a.metadata?.stageLevel || 0
         const stageB = b.metadata?.stageLevel || 0
         return stageB - stageA // Sort by stage descending
-      } else if (sortBy === "elo") {
-        const eloA = calculateAverageElo(a)
-        const eloB = calculateAverageElo(b)
-        return eloB - eloA // Sort by average elo descending
       } else {
         const nameA = a.metadata?.name?.toLowerCase() || ""
         const nameB = b.metadata?.name?.toLowerCase() || ""
@@ -148,11 +128,10 @@ export function IngameRoomsList({
         <select
           id="sort-select"
           value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as "stage" | "elo")}
+          onChange={(e) => setSortBy(e.target.value as "stage" | "name")}
           style={{ padding: "4px 8px" }}
         >
           <option value="stage">{t("stage")}</option>
-          <option value="elo">{t("average_elo")}</option>
           <option value="name">{t("name")}</option>
         </select>
         <label htmlFor="search-player">{t("search")}:</label>

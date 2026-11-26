@@ -8323,6 +8323,8 @@
 		"finishers": "Finishers"
 	},
 	"events_reset_info": "All scores will be reset at midnight UTC on the first day of each month, that is in {{resetCountdown}}. The event leaderboard is refreshed every 10 minutes.",
+	"double_up_gifts_sent": "Sent to your partner",
+	"double_up_gifts_received": "Received from your partner",
 	"stage_type": {
 		"pve": "PvE Encounter",
 		"carousel": "Item Carousel",

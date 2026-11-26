@@ -1,10 +1,12 @@
 import type { ArraySchema } from "@colyseus/schema"
+import type React from "react"
 import type { IPokemonRecord } from "../../../../../models/colyseus-models/game-record"
 import PokemonPortrait from "../pokemon-portrait"
 import "./team.css"
 
 export default function Team(props: {
   team: IPokemonRecord[] | ArraySchema<IPokemonRecord>
+  afterTeam?: React.ReactNode
 }) {
   return (
     <ul className="player-team-pokemons">
@@ -29,6 +31,9 @@ export default function Team(props: {
           </li>
         )
       })}
+      {props.afterTeam && (
+        <li className="player-team-after">{props.afterTeam}</li>
+      )}
     </ul>
   )
 }

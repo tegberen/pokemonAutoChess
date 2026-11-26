@@ -1,16 +1,11 @@
 import { Command } from "@colyseus/command"
 import { type Client, matchMaker } from "colyseus"
 // import { randomBytes } from "crypto"
-import {
-  EloRankThreshold,
-  MAX_PLAYERS_PER_GAME,
-  USERNAME_REGEXP
-} from "../../config"
+import { MAX_PLAYERS_PER_GAME, USERNAME_REGEXP } from "../../config"
 import {
   WELCOME_BUNDLE_BOOSTERS,
   WELCOME_BUNDLE_WONDER_PICKS
 } from "../../config/game/experience"
-import { GADGETS } from "../../config/game/gadgets"
 import { getSeasonPortrait } from "../../config/game/season"
 import { CollectionUtils } from "../../core/collection"
 import { getPendingGame } from "../../core/pending-game-manager"
@@ -26,7 +21,6 @@ import { notificationsService } from "../../services/notifications"
 import { recordSeasonLogin } from "../../services/season"
 import { Emotion, Role, type Title, Transfer } from "../../types"
 import { CloseCodes } from "../../types/enum/CloseCodes"
-import { EloRank } from "../../types/enum/EloRank"
 import {
   GameMode,
   isGuideRoomRequest,
@@ -43,7 +37,6 @@ import type {
   IUserMetadataMongo
 } from "../../types/interfaces/UserMetadata"
 import { getPortraitSrc, getSeasonPortraitAvatar } from "../../utils/avatar"
-import { getRank } from "../../utils/elo"
 import { logger } from "../../utils/logger"
 import { generateRandomName } from "../../utils/name-generation"
 import { cleanProfanity } from "../../utils/profanity-filter"
@@ -137,8 +130,6 @@ export class OnJoinCommand extends Command<
           wins: 0,
           exp: 0,
           level: 0,
-          elo: 1100,
-          maxElo: 1100,
           eventPoints: 0,
           maxEventPoints: 0,
           eventFinishTime: null,
@@ -810,75 +801,6 @@ export class JoinOrOpenRoomCommand extends Command<
         break
       }
 
-      case GameMode.RANKED: {
-        if (user.level < GADGETS.certificate.levelRequired) {
-          client.send(
-            Transfer.ALERT,
-            `You need to reach level ${GADGETS.certificate.levelRequired} to unlock ranked mode.`
-          )
-          return
-        }
-        const userRank = getRank(user.elo)
-        let minRank = EloRank.LEVEL_BALL
-        let maxRank = EloRank.BEAST_BALL
-        switch (userRank) {
-          case EloRank.LEVEL_BALL:
-          case EloRank.NET_BALL:
-            // 0- 1099
-            minRank = EloRank.LEVEL_BALL
-            maxRank = EloRank.NET_BALL
-            break
-          case EloRank.SAFARI_BALL:
-          case EloRank.LOVE_BALL:
-            // 1050-1200
-            minRank = EloRank.NET_BALL
-            maxRank = EloRank.LOVE_BALL
-            break
-          case EloRank.PREMIER_BALL:
-          case EloRank.QUICK_BALL:
-            // 1150-1299
-            minRank = EloRank.LOVE_BALL
-            maxRank = EloRank.QUICK_BALL
-            break
-          case EloRank.POKE_BALL:
-          case EloRank.SUPER_BALL:
-          case EloRank.ULTRA_BALL:
-          case EloRank.MASTER_BALL:
-          case EloRank.BEAST_BALL:
-            // 1250+
-            minRank = EloRank.QUICK_BALL
-            maxRank = EloRank.BEAST_BALL
-            break
-        }
-        const existingRanked = this.room.rooms?.find((room) => {
-          const { minRank, maxRank, gameMode } = room.metadata ?? {}
-          const minElo = minRank ? EloRankThreshold[minRank] : 0
-          const maxRankThreshold = maxRank
-            ? EloRankThreshold[maxRank]
-            : Infinity
-          return (
-            room.name === "preparation" &&
-            gameMode === GameMode.RANKED &&
-            user.elo >= minElo &&
-            (user.elo <= maxRankThreshold || userRank === maxRank) &&
-            room.clients < MAX_PLAYERS_PER_GAME
-          )
-        })
-        if (existingRanked) {
-          client.send(Transfer.REQUEST_ROOM, existingRanked.roomId)
-        } else {
-          return [
-            new OpenGameCommand().setPayload({
-              gameMode,
-              client,
-              minRank,
-              maxRank
-            })
-          ]
-        }
-        break
-      }
-
       case GameMode.SCRIBBLE: {
         const existingScribble = this.room.rooms?.find(
           (room) =>
@@ -906,8 +828,6 @@ export class OpenGameCommand extends Command<
   {
     gameMode: GameMode
     client: Client
-    minRank?: EloRank
-    maxRank?: EloRank
     whimsy?: boolean
     guideSynergy?: Synergy
   }
@@ -915,28 +835,21 @@ export class OpenGameCommand extends Command<
   async execute({
     gameMode,
     client,
-    minRank,
-    maxRank,
     whimsy,
     guideSynergy
   }: {
     gameMode: GameMode
     client: Client
-    minRank?: EloRank
-    maxRank?: EloRank
     whimsy?: boolean
     guideSynergy?: Synergy
   }) {
     const user = this.room.users.get(client.auth.uid)
     if (!user) return
     const roomName = getDefaultRoomName(gameMode, whimsy ?? false)
-    let noElo: boolean = true
     let password: string | null = null
     let ownerId: string | null = null
 
-    if (gameMode === GameMode.RANKED) {
-      noElo = false
-    } else if (gameMode === GameMode.CUSTOM_LOBBY) {
+    if (gameMode === GameMode.CUSTOM_LOBBY) {
       ownerId = user.uid
       // const secureCode = randomBytes(4)
       //   .toString("base64url")
@@ -950,9 +863,6 @@ export class OpenGameCommand extends Command<
 
     const newRoom = await matchMaker.createRoom("preparation", {
       gameMode,
-      minRank,
-      maxRank,
-      noElo,
       password,
       ownerId,
       roomName,

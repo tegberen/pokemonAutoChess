@@ -20,7 +20,6 @@ export default class AfterGameRoom extends Room<{ state: AfterGameState }> {
     players: IAfterGamePlayer[]
     idToken: string
     eligibleToXP: boolean
-    eligibleToELO: boolean
     gameMode: GameMode
     guideSynergy?: Synergy | null
   }) {
@@ -39,7 +38,6 @@ export default class AfterGameRoom extends Room<{ state: AfterGameState }> {
           plyr.title,
           plyr.role,
           plyr.synergies,
-          plyr.elo,
           plyr.games,
           plyr.gameStats
         )

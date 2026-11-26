@@ -12,7 +12,6 @@ import { MAX_PLAYERS_PER_GAME } from "../config"
 import UserMetadata from "../models/mongo-models/user-metadata"
 import { type IPreparationMetadata, Role, Transfer } from "../types"
 import { CloseCodes } from "../types/enum/CloseCodes"
-import type { EloRank } from "../types/enum/EloRank"
 import { SpecialGameRule } from "../types/enum/SpecialGameRule"
 import {
   type BotDifficulty,
@@ -26,7 +25,6 @@ import { schemaValues } from "../utils/schemas"
 import {
   autoAssignPartner,
   OnAddBotCommand,
-  OnChangeNoEloCommand,
   OnChangeBlessingsEnabledCommand,
   OnChangeBlessingsUnderTestCommand,
   OnChangeGameModificationCommand,
@@ -38,7 +36,6 @@ import {
   OnLeaveCommand,
   OnNewMessageCommand,
   OnRemoveBotCommand,
-  OnRoomChangeRankCommand,
   OnRoomChangeSpecialRule,
   OnRoomNameCommand,
   OnRoomPasswordCommand,
@@ -94,17 +91,6 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
     this.roomPassword = hasPassword ? password : null
   }
 
-  async setNoElo(noElo: boolean) {
-    await this.setMetadata(<IPreparationMetadata>{ noElo })
-  }
-
-  async setMinMaxRanks(minRank: EloRank, maxRank: EloRank) {
-    await this.setMetadata(<IPreparationMetadata>{
-      minRank: minRank,
-      maxRank: maxRank
-    })
-  }
-
   async setGameStarted(gameStartedAt: string) {
     await this.setMetadata(<IPreparationMetadata>{ gameStartedAt })
   }
@@ -128,11 +114,8 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
   onCreate(options: {
     ownerId?: string
     roomName: string
-    minRank?: EloRank
-    maxRank?: EloRank
     gameMode: GameMode
     specialGameRule?: SpecialGameRule
-    noElo?: boolean
     password?: string
     autoStartDelayInSeconds?: number
     whitelist?: string[]
@@ -163,9 +146,6 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
         ? options.roomName
         : options.roomName.slice(0, 30),
       ownerName: options.gameMode === GameMode.CLASSIC ? null : options.ownerId,
-      minRank: options.minRank ?? null,
-      maxRank: options.maxRank ?? null,
-      noElo: options.noElo ?? false,
       gameMode: options.gameMode,
       whitelist: options.whitelist ?? [],
       blacklist: options.blacklist ?? [],
@@ -295,23 +275,6 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
       }
     })
 
-    this.onMessage(
-      Transfer.CHANGE_ROOM_RANKS,
-      (client, { minRank, maxRank }) => {
-        logger.info(Transfer.CHANGE_ROOM_RANKS, this.roomName, minRank, maxRank)
-        try {
-          if (this.isSoloWishesLobby) return
-          this.dispatcher.dispatch(new OnRoomChangeRankCommand(), {
-            client,
-            minRank,
-            maxRank
-          })
-        } catch (error) {
-          logger.error(error)
-        }
-      }
-    )
-
     this.onMessage(Transfer.CHANGE_SPECIAL_RULE, (client, specialRule) => {
       logger.info(Transfer.CHANGE_SPECIAL_RULE, this.roomName, specialRule)
       try {
@@ -319,19 +282,6 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
         this.dispatcher.dispatch(new OnRoomChangeSpecialRule(), {
           client,
           specialRule
-        })
-      } catch (error) {
-        logger.error(error)
-      }
-    })
-
-    this.onMessage(Transfer.CHANGE_NO_ELO, (client, message) => {
-      logger.info(Transfer.CHANGE_NO_ELO, this.roomName)
-      try {
-        if (this.isSoloWishesLobby) return
-        this.dispatcher.dispatch(new OnChangeNoEloCommand(), {
-          client,
-          message
         })
       } catch (error) {
         logger.error(error)
@@ -710,9 +660,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
 
   updatePlayersInfo() {
     this.setMetadata({
-      playersInfo: [...this.state.users.values()].map(
-        (u) => `${u.name} [${u.elo}]`
-      )
+      playersInfo: [...this.state.users.values()].map((u) => u.name)
     })
   }
 }

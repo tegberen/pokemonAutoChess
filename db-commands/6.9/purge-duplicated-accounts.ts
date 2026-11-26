@@ -48,7 +48,6 @@ async function main() {
       if (allEntries.length > 1) {
         const sortedEntries = allEntries.sort((a, b) => {
           if (a.level !== b.level) return b.level - a.level
-          if (a.elo !== b.elo) return b.elo - a.elo
           if (a.wins !== b.wins) return b.wins - a.wins
           return b.exp - a.exp
         })
@@ -57,7 +56,7 @@ async function main() {
         const entriesToRemove = sortedEntries.slice(1)
 
         logger.info(
-          `Keeping entry with level: ${entryToKeep.level}, elo: ${entryToKeep.elo}`
+          `Keeping entry with level: ${entryToKeep.level}`
         )
         logger.info(`Removing ${entriesToRemove.length} duplicate entries`)
 

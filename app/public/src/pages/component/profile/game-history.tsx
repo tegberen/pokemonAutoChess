@@ -17,10 +17,13 @@ import {
   sortSynergiesForDisplay
 } from "../../../../../models/colyseus-models/synergies"
 import PokemonFactory from "../../../../../models/pokemon-factory"
+import type { ArmoryOptions } from "../../../../../types/enum/ArmoryOptions"
 import type { Blessing } from "../../../../../types/enum/Blessing"
 import { SpecialGameRule } from "../../../../../types/enum/SpecialGameRule"
 import type { Synergy } from "../../../../../types/enum/Synergy"
+import { BundleDetailTooltip } from "../../../game/components/bundle-detail"
 import { ItemDetailTooltip } from "../../../game/components/item-detail"
+import { addIconsToDescription } from "../../utils/descriptions"
 import { formatDate } from "../../utils/date"
 import { cc } from "../../utils/jsx"
 import Team from "../after/team"
@@ -33,7 +36,7 @@ import {
   BlessingIcon,
   BlessingTooltipCard
 } from "../synergy/blessing-tooltip-card"
-import { EloBadge } from "./elo-badge"
+import { BlessingDescription } from "../synergy/blessing-description"
 import "./game-history.css"
 
 const ROW_HEIGHT = 72
@@ -142,7 +145,8 @@ export default function GameHistory(props: {
       </div>
       <GamePokemonDetailTooltip origin="history" />
       <ItemDetailTooltip />
-      <BlessingHistoryTooltip />
+      <ProfileBlessingTooltip />
+      <BundleDetailTooltip />
     </article>
   )
 }
@@ -201,7 +205,6 @@ function GameHistoryRow({
             <span className="top">
               {t("top")} {r.rank}
             </span>
-            <EloBadge elo={r.elo} />
           </span>
           <span className="game-tags">
             <GameModeIcon gameMode={r.gameMode} />
@@ -225,7 +228,12 @@ function GameHistoryRow({
             </li>
           ))}
         </ul>
-        <Team team={r.pokemons}></Team>
+        <Team
+          team={r.pokemons}
+          afterTeam={
+            hasDoubleUpGifts(r) ? <DoubleUpGifts record={r} /> : undefined
+          }
+        />
         <div className="player-items">
           {r.unholdableItems.map((item, i) => (
             <img
@@ -242,11 +250,96 @@ function GameHistoryRow({
               <BlessingIcon
                 key={i}
                 blessing={blessing}
-                tooltipId="blessing-history-tooltip"
+                tooltipId="profile-blessing-tooltip"
               />
             ))}
           </div>
         )}
+      </div>
+    </div>
+  )
+}
+
+function hasDoubleUpGifts(record: IGameRecord) {
+  return (
+    (record.doubleUpGiftsSent?.length ?? 0) > 0 ||
+    (record.doubleUpGiftsReceived?.length ?? 0) > 0
+  )
+}
+
+function DoubleUpGifts({ record }: { record: IGameRecord }) {
+  const { t } = useTranslation()
+  return (
+    <div className="player-gifts">
+      <img src="/assets/icons/present.svg" width={20} height={20} alt="" />
+      <DoubleUpGiftGroup
+        arrowIcon="/assets/icons/arrow_up.svg"
+        label={t("double_up_gifts_sent")}
+        gifts={record.doubleUpGiftsSent ?? []}
+      />
+      <DoubleUpGiftGroup
+        arrowIcon="/assets/icons/arrow_down.svg"
+        label={t("double_up_gifts_received")}
+        gifts={record.doubleUpGiftsReceived ?? []}
+      />
+    </div>
+  )
+}
+
+function DoubleUpGiftGroup({
+  arrowIcon,
+  label,
+  gifts
+}: {
+  arrowIcon: string
+  label: string
+  gifts: ArmoryOptions[]
+}) {
+  return (
+    <span className="player-gift-group">
+      {gifts.map((gift) => (
+        <img
+          key={gift}
+          src={`assets/item/${gift}.png`}
+          width={24}
+          height={24}
+          alt=""
+          data-tooltip-id="bundle-detail-tooltip"
+          data-tooltip-content={gift}
+        />
+      ))}
+      <img src={arrowIcon} width={12} height={12} alt={label} title={label} />
+    </span>
+  )
+}
+
+function ProfileBlessingTooltip() {
+  return (
+    <Tooltip
+      id="profile-blessing-tooltip"
+      className="custom-theme-tooltip item-detail-tooltip"
+      render={({ content }) => {
+        const blessing = content as Blessing | null
+        if (!blessing || !Blessings[blessing]) return null
+        return <BlessingItemDetail blessing={blessing} />
+      }}
+    />
+  )
+}
+
+function BlessingItemDetail({ blessing }: { blessing: Blessing }) {
+  const { t } = useTranslation()
+  return (
+    <div className="game-item-detail">
+      <BlessingIcon blessing={blessing} className="game-item-detail-icon" />
+      <div className="game-item-detail-name">
+        {addIconsToDescription(t(`blessing.${blessing}.name`))}
+      </div>
+      <div className="game-item-detail-stats">
+        <i>{t(`blessing_tier.${Blessings[blessing].tier}`)}</i>
+      </div>
+      <div className="game-item-detail-description blessing-item-description">
+        <BlessingDescription blessing={blessing} />
       </div>
     </div>
   )

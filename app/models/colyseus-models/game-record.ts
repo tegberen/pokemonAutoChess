@@ -1,5 +1,6 @@
 import { ArraySchema, Schema, type } from "@colyseus/schema"
 import { Emotion } from "../../types"
+import type { ArmoryOptions } from "../../types/enum/ArmoryOptions"
 import type { Blessing } from "../../types/enum/Blessing"
 import { GameMode } from "../../types/enum/Game"
 import type { SpecialGameRule } from "../../types/enum/SpecialGameRule"
@@ -32,7 +33,6 @@ export interface IGameRecord {
   time: number
   rank: number
   pokemons: IPokemonRecord[] | ArraySchema<IPokemonRecord>
-  elo: number
   gameMode: GameMode
   whimsy?: boolean
   // "" is how the schema stores "no rule", since a string field cannot be null
@@ -42,6 +42,8 @@ export interface IGameRecord {
   rainbowFinale?: boolean
   unholdableItems: Item[]
   blessings: Blessing[]
+  doubleUpGiftsSent?: ArmoryOptions[]
+  doubleUpGiftsReceived?: ArmoryOptions[]
 }
 
 export class GameRecord extends Schema implements IGameRecord {
@@ -50,7 +52,6 @@ export class GameRecord extends Schema implements IGameRecord {
   @type([PokemonRecord]) pokemons = new ArraySchema<IPokemonRecord>()
   @type(["string"]) unholdableItems = new ArraySchema<Item>()
   @type(["string"]) blessings = new ArraySchema<Blessing>()
-  @type("uint16") elo: number
   @type("string") gameMode: GameMode = GameMode.CUSTOM_LOBBY
   // Scribble with a random rule, in any Format; named after the old Whimsy
   // Weekend event
@@ -60,11 +61,12 @@ export class GameRecord extends Schema implements IGameRecord {
   @type("boolean") dailyDuel = false
   @type("boolean") tournament = false
   @type("boolean") rainbowFinale = false
+  @type(["string"]) doubleUpGiftsSent = new ArraySchema<ArmoryOptions>()
+  @type(["string"]) doubleUpGiftsReceived = new ArraySchema<ArmoryOptions>()
 
   constructor(
     time: number,
     rank: number,
-    elo: number,
     pokemons: any[],
     gameMode: GameMode,
     unholdableItems: Item[],
@@ -73,12 +75,13 @@ export class GameRecord extends Schema implements IGameRecord {
     specialGameRule: SpecialGameRule | null = null,
     dailyDuel = false,
     tournament = false,
-    rainbowFinale = false
+    rainbowFinale = false,
+    doubleUpGiftsSent: ArmoryOptions[] = [],
+    doubleUpGiftsReceived: ArmoryOptions[] = []
   ) {
     super()
     this.time = time
     this.rank = rank
-    this.elo = elo
     this.gameMode = gameMode
     this.whimsy = whimsy
     this.specialGameRule = specialGameRule ?? ""
@@ -88,6 +91,8 @@ export class GameRecord extends Schema implements IGameRecord {
     this.rainbowFinale = rainbowFinale
     this.unholdableItems.push(...(unholdableItems ?? []))
     this.blessings.push(...(blessings ?? []))
+    this.doubleUpGiftsSent.push(...(doubleUpGiftsSent ?? []))
+    this.doubleUpGiftsReceived.push(...(doubleUpGiftsReceived ?? []))
 
     pokemons.forEach((pokemon) => {
       this.pokemons.push(new PokemonRecord(pokemon))

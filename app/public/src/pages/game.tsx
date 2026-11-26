@@ -27,7 +27,6 @@ import {
   type IDragDropMessage,
   type IExperienceManager,
   type IPlayer,
-  Role,
   Transfer
 } from "../../../types"
 import {
@@ -62,7 +61,6 @@ import GameContainer from "../game/game-container"
 import GuideOverlay from "./component/guide/guide-overlay"
 import type GameScene from "../game/scenes/game-scene"
 import {
-  selectConnectedPlayer,
   selectSpectatedPlayer,
   useAppDispatch,
   useAppSelector
@@ -103,7 +101,6 @@ import {
   setMaxInterest,
   setMoney,
   setDoubleUpChampions,
-  setNoELO,
   setFinalistIds,
   setPhase,
   setPodium,
@@ -230,9 +227,6 @@ export default function Game() {
   /* immer gives the player a new identity on every field change - money, life,
      board, a single dps counter - so selecting the whole object re-rendered this
      root component constantly, and the entire tree under it. Only alive is read */
-  const connectedPlayerAlive = useAppSelector(
-    (state) => selectConnectedPlayer(state)?.alive
-  )
   const spectatedPlayerAlive = useAppSelector(
     (state) => selectSpectatedPlayer(state)?.alive
   )
@@ -353,13 +347,10 @@ export default function Game() {
     }
 
     const nbPlayers = room?.state.players.size ?? 0
-    const hasLeftBeforeEnd =
-      connectedPlayerAlive === true && room?.state?.gameFinished === false
 
     if (nbPlayers > 0) {
       room?.state.players.forEach((p) => {
         const afterPlayer: IAfterGamePlayer = {
-          elo: p.elo,
           games: p.games,
           name: p.name,
           id: p.id,
@@ -405,19 +396,12 @@ export default function Game() {
 
     const eligibleToXP =
       nbPlayers >= 2 && (room?.state.stageLevel ?? 0) >= MinStageForGameToCount
-    const eligibleToELO =
-      nbPlayers >= 2 &&
-      ((room?.state.stageLevel ?? 0) >= MinStageForGameToCount ||
-        hasLeftBeforeEnd) &&
-      !room?.state.noElo &&
-      afterPlayers.filter((p) => p.role !== Role.BOT).length >= 2
     const gameMode = room?.state.gameMode
 
     const r = await client.create<AfterGameState>("after-game", {
       players: afterPlayers,
       idToken: token,
       eligibleToXP,
-      eligibleToELO,
       gameMode,
       guideSynergy: room?.state.guideSynergy
     })
@@ -1191,10 +1175,6 @@ export default function Game() {
 
       $state.listen("weatherThreshold", (value) => {
         dispatch(setWeatherThreshold(value))
-      })
-
-      $state.listen("noElo", (value) => {
-        dispatch(setNoELO(value))
       })
 
       $state.listen("specialGameRule", (value) => {

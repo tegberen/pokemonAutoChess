@@ -232,10 +232,6 @@
   white-space: nowrap;
 }
 
-.team-elo .elo.badge {
-  font-size: 0.9em;
-}
-
 /* Example Teams Pokemon */
 .team-pokemons {
   display: flex;

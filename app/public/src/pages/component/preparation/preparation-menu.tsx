@@ -1,10 +1,7 @@
 import firebase from "firebase/compat/app"
 import { useEffect } from "react"
 import { useTranslation } from "react-i18next"
-import {
-  EloRankThreshold,
-  MAX_PLAYERS_PER_GAME
-} from "../../../../../config"
+import { MAX_PLAYERS_PER_GAME } from "../../../../../config"
 import {
   RAINBOW_FINALE_ROOM_NAME,
   RAINBOW_FINALE_WINNER_BOOSTERS,
@@ -14,7 +11,6 @@ import { DEFAULT_BOT_DIFFICULTY } from "../../../../../config/game/bots"
 import { WILD_CARD_ROOM_NAME } from "../../../../../config/game/wild-card"
 import type { IGameUser } from "../../../../../models/colyseus-models/game-user"
 import { Role } from "../../../../../types"
-import { EloRank } from "../../../../../types/enum/EloRank"
 import {
   GameMode,
   GameModification,
@@ -22,14 +18,12 @@ import {
 } from "../../../../../types/enum/Game"
 import { SpecialGameRule } from "../../../../../types/enum/SpecialGameRule"
 import { TOURNAMENT_LOBBY_START_DELAY_IN_SECONDS } from "../../../../../core/tournament-swiss"
-import { formatMinMaxRanks } from "../../../../../utils/elo"
 import { throttle } from "../../../../../utils/function"
 import { max } from "../../../../../utils/number"
 import { hasModeratorRights } from "../../../../../utils/roles"
 import { hasCustomRoomName } from "../../../../../utils/room-name"
 import { setTitleNotificationIcon } from "../../../../../utils/window"
 import { useAppSelector } from "../../../hooks"
-import { usePreference } from "../../../preferences"
 import {
   addBot,
   gameStartRequest,
@@ -51,17 +45,13 @@ import "./preparation-menu.css"
 
 export default function PreparationMenu() {
   const { t } = useTranslation()
-  const [hideElo] = usePreference("hideElo")
   const users: IGameUser[] = useAppSelector((state) => state.preparation.users)
   const user = useAppSelector((state) => state.preparation.user)
   const name: string = useAppSelector((state) => state.preparation.name)
   const ownerId: string = useAppSelector((state) => state.preparation.ownerId)
-  const noElo: boolean = useAppSelector((state) => state.preparation.noElo)
   const specialGameRule: SpecialGameRule | null = useAppSelector(
     (state) => state.preparation.specialGameRule
   )
-  const minRank = useAppSelector((state) => state.preparation.minRank)
-  const maxRank = useAppSelector((state) => state.preparation.maxRank)
   const uid: string = useAppSelector((state) => state.network.uid)
   const isOwner: boolean = useAppSelector(
     (state) => state.preparation.ownerId === state.network.uid
@@ -121,13 +111,6 @@ export default function PreparationMenu() {
       setTitleNotificationIcon("🟠")
     }
   }, [nbUsersReady, users.length, allUsersReady])
-
-  const humans = users.filter((u) => !u.isBot)
-  const isEligibleForELO = gameMode === GameMode.RANKED
-  const averageElo =
-    humans.length > 0
-      ? Math.round(humans.reduce((acc, u) => acc + u.elo, 0) / humans.length)
-      : 0
 
   const startGame = throttle(async function startGame() {
     if (rooms.preparation) {
@@ -260,13 +243,6 @@ export default function PreparationMenu() {
         </div>
       )}
 
-      {gameMode === GameMode.RANKED && (
-        <p>
-          <GameModeIcon gameMode={gameMode} />
-          {t("ranked_game_hint")}
-        </p>
-      )}
-
       {!isTournamentLobby && (
         <GameModificationBanner
           modification={modification}
@@ -280,18 +256,6 @@ export default function PreparationMenu() {
           {t("classic_hint")}
         </p>
       )}
-
-      {noElo !== true &&
-        (isEligibleForELO ? (
-          <p>
-            {t("eligible_elo_hint")}{" "}
-            {!hideElo && `${t("average_elo")}: ${averageElo} ; `}
-            {t("GLHF")}
-            {" !"}
-          </p>
-        ) : users.length > 1 ? (
-          <p>{t("not_eligible_elo_hint")}</p>
-        ) : null)}
 
     </>
   )
@@ -378,7 +342,6 @@ export default function PreparationMenu() {
             className="preparation-header-icon"
             src={GameModificationIcon[modification]}
           />
-          {formatMinMaxRanks(minRank, maxRank)}{" "}
           {hasCustomRoomName(name, gameMode, modificationLabel)
             ? name
             : modificationLabel}
@@ -489,29 +452,5 @@ export default function PreparationMenu() {
         </div>
       </div>
     </div>
-  )
-}
-
-export function RankSelect(props: {
-  label: string
-  value: EloRank
-  onChange: (rank: EloRank) => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <label>
-      {props.label}
-      <select
-        value={props.value}
-        onChange={(e) => props.onChange(e.target.value as EloRank)}
-        style={{ marginLeft: "0.5em" }}
-      >
-        {Object.values(EloRank).map((rank) => (
-          <option key={rank} value={rank}>
-            {t(`elorank.${rank}`)} ({EloRankThreshold[rank]})
-          </option>
-        ))}
-      </select>
-    </label>
   )
 }

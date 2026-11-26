@@ -150,3 +150,12 @@
   width: 20px;
   height: 20px;
 }
+
+.bundle-detail-description p {
+  margin: 0;
+}
+
+.bundle-detail-description .bundle-detail-price {
+  text-align: right;
+  font-weight: bold;
+}

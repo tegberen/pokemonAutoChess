@@ -7,7 +7,6 @@ export interface IGameUser {
   avatar: string
   ready: boolean
   isBot: boolean
-  elo: number
   games: number
   title: Title | ""
   role: Role
@@ -16,6 +15,8 @@ export interface IGameUser {
   twitchDisplayName: string
   doubleUpPartnerId: string
   doubleUpTeamId: string
+  // bots only: the difficulty they were built with
+  elo: number
 }
 export class GameUser extends Schema implements IGameUser {
   @type("string") uid: string
@@ -23,7 +24,6 @@ export class GameUser extends Schema implements IGameUser {
   @type("string") avatar: string
   @type("boolean") ready: boolean
   @type("boolean") isBot: boolean
-  @type("uint16") elo: number
   @type("uint16") games: number
   @type("string") title: Title | ""
   @type("string") role: Role
@@ -32,11 +32,11 @@ export class GameUser extends Schema implements IGameUser {
   @type("string") twitchDisplayName: string
   @type("string") doubleUpPartnerId: string = ""
   @type("string") doubleUpTeamId: string = ""
+  @type("uint16") elo = 0
 
   constructor(
     uid: string,
     name: string,
-    elo: number,
     games: number,
     avatar: string,
     isBot: boolean,
@@ -53,7 +53,6 @@ export class GameUser extends Schema implements IGameUser {
     this.avatar = avatar
     this.ready = ready
     this.isBot = isBot
-    this.elo = elo
     this.games = games
     this.title = title
     this.role = role

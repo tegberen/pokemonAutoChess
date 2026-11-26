@@ -226,16 +226,6 @@ export function updatePlayerTitlesAfterGame(
     player.titles.add(Title.COLLECTOR)
   }
 
-  if (usr.elo >= 1100) {
-    player.titles.add(Title.GYM_TRAINER)
-  }
-  if (usr.elo >= 1200) {
-    player.titles.add(Title.GYM_CHALLENGER)
-  }
-  if (usr.elo >= 1400) {
-    player.titles.add(Title.GYM_LEADER)
-  }
-
   if (player.gameStats.maxHP >= 1500) {
     player.titles.add(Title.GIANT)
   }

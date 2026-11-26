@@ -10,7 +10,6 @@ import { preference } from "../preferences"
 import {
   addPlayer,
   leaveAfter,
-  setElligibilityToELO,
   setElligibilityToXP,
   setGameMode,
   setGuideSynergy
@@ -86,9 +85,6 @@ export default function AfterGame() {
             preference("musicVolume") / 100
           )
         }
-      })
-      $state.listen("eligibleToELO", (value, previousValue) => {
-        dispatch(setElligibilityToELO(value))
       })
       $state.listen("eligibleToXP", (value, previousValue) => {
         dispatch(setElligibilityToXP(value))

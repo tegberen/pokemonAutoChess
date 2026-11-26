@@ -1,4 +1,9 @@
 import { model, Schema } from "mongoose"
+import {
+  type ArmoryOptions,
+  FreeOptions,
+  PaidOptions
+} from "../../types/enum/ArmoryOptions"
 import { Blessing } from "../../types/enum/Blessing"
 import { DungeonPMDO } from "../../types/enum/Dungeon"
 import type { GameMode } from "../../types/enum/Game"
@@ -18,7 +23,6 @@ export interface IDetailledStatistic {
   // room id of the game this record comes from, so the several winners of a
   // Double Up game can be recognized as one match. Absent on pre-2026-08 records
   gameId?: string
-  elo: number
   time: number
   name: string
   rank: number
@@ -35,6 +39,9 @@ export interface IDetailledStatistic {
   rainbowFinale?: boolean
   unholdableItems: Item[]
   blessings: Blessing[]
+  doubleUpGiftsSent?: ArmoryOptions[]
+  doubleUpGiftsReceived?: ArmoryOptions[]
+  doubleUpGiftsOffered?: ArmoryOptions[]
 }
 
 const pokemon = new Schema({
@@ -53,15 +60,24 @@ const pokemon = new Schema({
   ]
 })
 
+// default undefined keeps the fields off non-Double Up records, which would
+// otherwise each store three empty arrays
+const doubleUpGiftList = () => ({
+  type: [
+    {
+      type: String,
+      enum: [...Object.values(FreeOptions), ...Object.values(PaidOptions)]
+    }
+  ],
+  default: undefined
+})
+
 const statisticSchema = new Schema({
   playerId: {
     type: String
   },
   gameId: {
     type: String
-  },
-  elo: {
-    type: Number
   },
   time: {
     type: Number
@@ -118,7 +134,10 @@ const statisticSchema = new Schema({
       type: String,
       enum: Blessing
     }
-  ]
+  ],
+  doubleUpGiftsSent: doubleUpGiftList(),
+  doubleUpGiftsReceived: doubleUpGiftList(),
+  doubleUpGiftsOffered: doubleUpGiftList()
 })
 
 statisticSchema.index({ playerId: 1, time: -1 })

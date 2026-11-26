@@ -4,7 +4,6 @@ export const NotificationTypes = [
   "new_title",
   "new_theme",
   "new_gadget",
-  "elo_rank_change",
   "victory_road_finished",
   "expedition_completed",
   "tournament_finished",

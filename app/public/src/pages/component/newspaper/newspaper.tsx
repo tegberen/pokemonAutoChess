@@ -16,7 +16,6 @@ import { GamePokemonDetailTooltip } from "../game/game-pokemon-detail"
 import { GameModeIcon } from "../icons/game-mode-icon"
 import SynergyIcon from "../icons/synergy-icon"
 import PokemonPortrait from "../pokemon-portrait"
-import { EloBadge } from "../profile/elo-badge"
 import {
   BlessingHistoryTooltip,
   getActiveSynergies
@@ -114,7 +113,6 @@ function WinnerBoard({ winner }: { winner: IVictoryWinner }) {
           <PokemonPortrait avatar={winner.playerAvatar} />
           <span>{winner.playerName}</span>
         </button>
-        <EloBadge elo={winner.game.elo} />
       </div>
       <div className="newspaper-buildup">
         <Synergies team={winner.game.pokemons} />

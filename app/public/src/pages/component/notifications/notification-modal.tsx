@@ -8,7 +8,6 @@ import "./notification-modal.css"
 import type { Theme } from "../../../../../config/game/theme"
 import { Title } from "../../../../../types"
 import { getSynergyForGuideTitle } from "../../../../../core/guide/lessons"
-import type { EloRank } from "../../../../../types/enum/EloRank"
 import type { ExpeditionType } from "../../../../../types/enum/Expedition"
 import { cc } from "../../utils/jsx"
 
@@ -69,8 +68,6 @@ export function NotificationModal({
         return t("notification.new_gadget_title")
       case "new_theme":
         return t("notification.new_theme_title")
-      case "elo_rank_change":
-        return t("notification.elo_rank_change_title")
       case "victory_road_finished":
         return t("notification.victory_road_finished_title")
       case "expedition_completed":
@@ -109,10 +106,6 @@ export function NotificationModal({
       case "new_theme":
         return t("notification.new_theme_message", {
           theme: t(`theme.${notification.message as Theme}`)
-        })
-      case "elo_rank_change":
-        return t("notification.elo_rank_change_message", {
-          rank: t(`elorank.${notification.message as EloRank}`)
         })
       case "victory_road_finished":
         return t("notification.victory_road_finished_message", {
@@ -166,8 +159,6 @@ export function NotificationModal({
         return `/assets/ui/${GADGETS[notification.message as keyof typeof GADGETS].icon}.svg`
       case "new_theme":
         return `/assets/ui/palette.svg`
-      case "elo_rank_change":
-        return `/assets/ranks/${notification.message}.svg`
       case "victory_road_finished":
         return `/assets/notifications/victory-road.png`
       case "expedition_completed": {

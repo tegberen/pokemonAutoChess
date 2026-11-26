@@ -557,10 +557,12 @@ Every balance change on this server, newest first.
 
 **Titles**
 - Beach Bum {{new}} | [Profile > Title](#profile/titles)
+- Gym Trainer, Gym Challenger, Gym Leader, Outsider | no longer earned, owners keep them
 
 **Events**
 - Hourly Solo Wishes Lobby {{new}} | the place to practice for the Daily Duel and the planned Solo tournaments. Eligible for Victory Road
 - Expeditions | paused
+- ELO | removed, Victory Road is the ranking
 - Jirachi {{new}} | stage 4 town encounter in Wish lobbies: all players gain 20 max HP and an extra Wish selection at stage 8
 
 **Fixes**

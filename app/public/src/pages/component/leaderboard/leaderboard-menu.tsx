@@ -3,11 +3,8 @@ import { useTranslation } from "react-i18next"
 import { Tab, TabList, TabPanel, Tabs } from "react-tabs"
 import type { IRecentVictory } from "../../../../../types/interfaces/RecentVictory"
 import { useAppDispatch, useAppSelector } from "../../../hooks"
-import { usePreference } from "../../../preferences"
 import {
-  setBotLeaderboard,
   setEventLeaderboard,
-  setLeaderboard,
   setLevelLeaderboard,
   setRecentVictories,
   setTabIndex
@@ -15,7 +12,6 @@ import {
 import Newspaper from "../newspaper/newspaper"
 import DailyDuelGazette from "./daily-duel-gazette"
 import LevelLeaderboard from "./level-leaderboard"
-import PlayerLeaderboard from "./player-leaderboard"
 import "./leaderboard-menu.css"
 
 export default function LeaderboardMenu() {
@@ -23,16 +19,11 @@ export default function LeaderboardMenu() {
   const dispatch = useAppDispatch()
 
   const tabIndex: number = useAppSelector((state) => state.lobby.tabIndex)
-  const [hideElo] = usePreference("hideElo")
-  // the ELO ladder is the last tab, so hiding it leaves its index pointing nowhere
-  const selectedIndex = hideElo && tabIndex > 2 ? 0 : tabIndex
 
   useEffect(() => {
     fetch("/leaderboards")
       .then((res) => res.json())
       .then((data) => {
-        dispatch(setLeaderboard(data.leaderboard))
-        dispatch(setBotLeaderboard(data.botLeaderboard))
         dispatch(setLevelLeaderboard(data.levelLeaderboard))
         dispatch(setEventLeaderboard(data.eventLeaderboard))
       })
@@ -55,7 +46,7 @@ export default function LeaderboardMenu() {
   return (
     <Tabs
       className="my-container user-menu custom-bg hidden-scrollable"
-      selectedIndex={selectedIndex}
+      selectedIndex={tabIndex}
       onSelect={(i: number) => {
         dispatch(setTabIndex(i))
       }}
@@ -65,7 +56,6 @@ export default function LeaderboardMenu() {
         <Tab>{t("newspaper.tab")}</Tab>
         <Tab>{t("level")}</Tab>
         <Tab>{t("daily_duel")}</Tab>
-        {!hideElo && <Tab>{t("players")}</Tab>}
       </TabList>
       <TabPanel>
         <Newspaper />
@@ -76,11 +66,6 @@ export default function LeaderboardMenu() {
       <TabPanel>
         <DailyDuelGazette />
       </TabPanel>
-      {!hideElo && (
-        <TabPanel>
-          <PlayerLeaderboard />
-        </TabPanel>
-      )}
     </Tabs>
   )
 }

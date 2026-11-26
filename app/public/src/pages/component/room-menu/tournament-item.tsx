@@ -26,7 +26,6 @@ import { useAppSelector } from "../../../hooks"
 import { participateInTournament } from "../../../network"
 import { cc } from "../../utils/jsx"
 import PokemonPortrait from "../pokemon-portrait"
-import { EloBadge } from "../profile/elo-badge"
 import { TournamentPairingModal } from "./tournament-pairing-modal"
 import "./tournament-item.css"
 
@@ -417,7 +416,6 @@ function TournamentPlayer(props: {
           {props.role === "sub" ? "Sub" : props.inTeamLabel}
         </span>
       )}
-      <EloBadge elo={props.player.elo} />
     </li>
   )
 }

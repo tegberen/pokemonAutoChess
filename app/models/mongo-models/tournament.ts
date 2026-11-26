@@ -4,7 +4,6 @@ import type { ITournament } from "../../types/interfaces/Tournament"
 const tournamentPlayerSchema = new Schema({
   name: String,
   avatar: String,
-  elo: Number,
   ranks: [Number],
   eliminated: Boolean,
   partnerId: String,

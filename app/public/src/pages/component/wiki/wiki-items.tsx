@@ -25,6 +25,9 @@ import {
 } from "../../../../../types/enum/Item"
 import { Synergy } from "../../../../../types/enum/Synergy"
 import { isIn } from "../../../../../utils/array"
+import {
+  BundleDetailTooltipContent
+} from "../../../game/components/bundle-detail"
 import { ItemDetailTooltip } from "../../../game/components/item-detail"
 import { addIconsToDescription } from "../../utils/descriptions"
 import SynergyIcon from "../icons/synergy-icon"
@@ -48,7 +51,6 @@ export function ItemList(props: { items: readonly Item[]; icon?: string }) {
 }
 
 function BundleList(props: { bundles: ArmoryOptions[] }) {
-  const { t } = useTranslation()
   const bundles = [...props.bundles].sort(
     (a, b) => ArmoryOptionsPrice[a] - ArmoryOptionsPrice[b]
   )
@@ -56,16 +58,7 @@ function BundleList(props: { bundles: ArmoryOptions[] }) {
     <ul className="wiki-bundles">
       {bundles.map((bundle) => (
         <li key={bundle}>
-          <img src={`assets/item/${bundle}.png`} alt="" className="item" />
-          <div className="wiki-bundle-text">
-            <h4>{t(`armory.${bundle}`)}</h4>
-            <p>{addIconsToDescription(t(`armory_description.${bundle}`))}</p>
-          </div>
-          <span className="wiki-bundle-price">
-            {ArmoryOptionsPrice[bundle] === 0
-              ? t("wiki.items.bundles_free")
-              : addIconsToDescription(`${ArmoryOptionsPrice[bundle]} GOLD`)}
-          </span>
+          <BundleDetailTooltipContent item={bundle} />
         </li>
       ))}
     </ul>

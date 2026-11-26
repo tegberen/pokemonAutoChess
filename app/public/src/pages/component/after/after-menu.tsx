@@ -3,13 +3,11 @@ import { useTranslation } from "react-i18next"
 import { Tooltip } from "react-tooltip"
 import { getRankLabel } from "../../../../../../app/types/strings/Strings"
 import { ExpPlace, SynergyTiersThresholds } from "../../../../../config"
-import { computeElo } from "../../../../../core/elo"
-import { type IAfterGamePlayer, Role } from "../../../../../types"
+import type { IAfterGamePlayer } from "../../../../../types"
 import { GameMode } from "../../../../../types/enum/Game"
 import type { Synergy } from "../../../../../types/enum/Synergy"
 import { ItemDetailTooltip } from "../../../game/components/item-detail"
 import { useAppSelector } from "../../../hooks"
-import { usePreference } from "../../../preferences"
 import { addIconsToDescription } from "../../utils/descriptions"
 import { cc } from "../../utils/jsx"
 import { GamePokemonDetailTooltip } from "../game/game-pokemon-detail"
@@ -27,26 +25,12 @@ export default function AfterMenu() {
     .sort((a, b) => a.rank - b.rank)
 
   const eligibleToXP = useAppSelector((state) => state.after.eligibleToXP)
-  const eligibleToELO = useAppSelector((state) => state.after.eligibleToELO)
   const gameMode = useAppSelector((state) => state.after.gameMode)
   const isGuide = gameMode === GameMode.GUIDE
   const guideSynergy = useAppSelector((state) => state.after.guideSynergy)
   const currentPlayerId: string = useAppSelector((state) => state.network.uid)
   const currentPlayer = players.find((p) => p.id === currentPlayerId)
   const playerRank = currentPlayer ? currentPlayer.rank : null
-  const humans = players.filter((p) => p.role !== Role.BOT)
-  const newElo = currentPlayer
-    ? computeElo(
-        currentPlayer,
-        currentPlayer.rank,
-        currentPlayer.elo,
-        humans,
-        gameMode,
-        false
-      )
-    : null
-  const [hideElo] = usePreference("hideElo")
-  const shouldShowElo = eligibleToELO && currentPlayer && newElo && !hideElo
 
   return (
     <div className="after-menu">
@@ -78,14 +62,6 @@ export default function AfterMenu() {
             </p>
             {isGuide && guideSynergy && <GuideNotes synergy={guideSynergy} />}
             <div className="player-gains">
-              {shouldShowElo && (
-                <p className="player-elo">
-                  ELO {newElo} (
-                  {(newElo >= currentPlayer.elo ? "+" : "-") +
-                    Math.abs(newElo - currentPlayer.elo)}
-                  )
-                </p>
-              )}
               {eligibleToXP && (
                 <p className="player-exp">EXP + {ExpPlace[playerRank - 1]}</p>
               )}
@@ -113,7 +89,6 @@ export default function AfterMenu() {
                       <Avatar
                         avatar={player.avatar}
                         name={player.name}
-                        elo={player.elo}
                         title={player.title}
                         role={player.role}
                       />

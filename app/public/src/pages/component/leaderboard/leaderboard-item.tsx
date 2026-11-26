@@ -6,12 +6,10 @@ import type {
 } from "../../../../../types/interfaces/LeaderboardInfo"
 import { searchById } from "../../../network"
 import PokemonPortrait from "../pokemon-portrait"
-import { EloBadge } from "../profile/elo-badge"
 
 export default function LeaderboardItem(props: {
   item: ILeaderboardInfo | ILeaderboardBotInfo
   isBot: boolean
-  noElo: boolean | undefined
 }) {
   const { t } = useTranslation()
   const player = props.item as ILeaderboardInfo
@@ -90,7 +88,7 @@ export default function LeaderboardItem(props: {
         )}
       </span>
       <div style={{ width: "8ch", textAlign: "end" }}>
-        {props.noElo ? props.item.value : <EloBadge elo={props.item.value} />}
+        {props.item.value}
       </div>
     </div>
   )

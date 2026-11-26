@@ -4,7 +4,7 @@
     "card     history"
     "search   history"
     "actions  history";
-  grid-template-columns: 600px 1fr;
+  grid-template-columns: 500px 1fr;
   grid-template-rows: auto auto 1fr;
   height: calc(95vh - 6em);
   width: 1800px;
@@ -138,7 +138,7 @@
   min-width: 10em;
 }
 
-.profile-actions .elo-tab {
+.profile-actions .record-tab {
   display: grid;
   grid-template-columns: minmax(120px, 42%) 1fr;
   align-items: center;
@@ -148,13 +148,7 @@
   text-align: left;
 }
 
-.elo-tab .elo-rank-icon {
-  width: 100%;
-  max-width: 220px;
-  margin: auto;
-}
-
-.elo-tab .profile-theme-frame {
+.record-tab .profile-theme-frame {
   width: 100%;
   max-width: var(--profile-theme-width);
   margin: 0;
@@ -163,7 +157,7 @@
   gap: 0.6em;
 }
 
-.elo-tab .profile-theme-art {
+.record-tab .profile-theme-art {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -175,13 +169,13 @@
 
 /* The theme paints this through .custom-bg, which is pinned to the whole screen.
    Inside the frame it has to fit the box instead */
-.elo-tab .profile-theme-art.custom-bg {
+.record-tab .profile-theme-art.custom-bg {
   background-attachment: scroll;
   background-size: cover;
   background-position: center;
 }
 
-.elo-tab .profile-theme-frame figcaption {
+.record-tab .profile-theme-frame figcaption {
   text-align: center;
   font-style: italic;
   font-size: 1.1em;
@@ -190,15 +184,15 @@
 
 /* The frame and the stat cards share one width so their edges line up. The screen
    height cap shrinks both on short screens while the art stays 16:9 */
-.elo-tab.no-elo {
+.record-tab.theme-framed {
   --profile-theme-width: min(560px, 44vh);
 }
 
-.profile-actions .react-tabs__tab-panel:has(> .elo-tab.no-elo) {
+.profile-actions .react-tabs__tab-panel:has(> .record-tab.theme-framed) {
   display: flex;
 }
 
-.profile-actions .elo-tab.no-elo {
+.profile-actions .record-tab.theme-framed {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -207,11 +201,11 @@
 
 /* Auto margins centre the stack when it fits and drop to 0 when it doesn't, so a
    panel too short for it scrolls from the top instead of clipping it */
-.elo-tab.no-elo .profile-theme-frame {
+.record-tab.theme-framed .profile-theme-frame {
   margin-top: auto;
 }
 
-.elo-tab.no-elo .elo-summary {
+.record-tab.theme-framed .record-summary {
   align-items: center;
   width: 100%;
   max-width: var(--profile-theme-width);
@@ -219,32 +213,23 @@
 }
 
 /* side by side only while both cards fit their designed 260px, stacked below that */
-.elo-tab.no-elo .profile-stats {
+.record-tab.theme-framed .profile-stats {
   grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   max-width: none;
 }
 
-.elo-tab .elo-summary {
+.record-tab .record-summary {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
 
-.elo-tab .elo-label {
-  color: var(--color-fg-secondary);
-}
 
-.elo-tab .elo-rank-name {
-  margin: 0.1em 0 0.35em;
-  color: var(--color-fg-gold);
-  font-size: 1.5em;
-}
-
-.elo-tab .elo-summary p {
+.record-tab .record-summary p {
   margin: 0.25em 0;
 }
 
-.elo-tab .profile-stats {
+.record-tab .profile-stats {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.5em;
@@ -253,59 +238,11 @@
   margin-top: 0.5em;
 }
 
-.elo-tab .elo-record {
-  display: grid;
-  grid-template-columns: 2em minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 0.5em;
-  min-width: 0;
-  padding: 0.2em 0.75em 0.35em 0.6em;
-}
 
-.elo-tab .elo-record-emblem {
-  display: grid;
-  width: 2em;
-  height: 2em;
-  place-items: center;
-}
 
-.elo-tab .elo-record-emblem img {
-  width: 1.65em;
-  height: 1.65em;
-  object-fit: contain;
-}
 
-.elo-tab .elo-record-label {
-  display: flex;
-  grid-column: 2;
-  grid-row: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.05;
-  text-transform: uppercase;
-}
 
-.elo-tab .elo-record-label small {
-  color: var(--color-fg-secondary);
-  font-size: 0.6em;
-  letter-spacing: 0.08em;
-}
-
-.elo-tab .elo-record-label b {
-  color: var(--color-fg-gold);
-  font-size: 0.72em;
-}
-
-.elo-tab .elo-record-value {
-  grid-column: 3;
-  grid-row: 1;
-  color: var(--color-fg-gold);
-  font-size: 1.55em;
-  line-height: 1;
-  text-align: center;
-}
-
-.elo-tab .profile-stat {
+.record-tab .profile-stat {
   display: grid;
   grid-template-columns: 2em auto 1px minmax(0, 1fr);
   align-items: center;
@@ -319,7 +256,7 @@
   color: var(--color-fg-gold);
 }
 
-.elo-tab .profile-stat::after {
+.record-tab .profile-stat::after {
   grid-column: 3;
   grid-row: 1;
   width: 1px;
@@ -329,7 +266,7 @@
   opacity: 0.45;
 }
 
-.elo-tab .profile-stat-emblem {
+.record-tab .profile-stat-emblem {
   display: grid;
   grid-column: 1;
   grid-row: 1;
@@ -338,13 +275,13 @@
   place-items: center;
 }
 
-.elo-tab .profile-stat-emblem img {
+.record-tab .profile-stat-emblem img {
   width: 1.8em;
   height: 1.8em;
   object-fit: contain;
 }
 
-.elo-tab .profile-stat-count {
+.record-tab .profile-stat-count {
   grid-column: 2;
   grid-row: 1;
   min-width: 1ch;
@@ -353,7 +290,7 @@
   text-align: center;
 }
 
-.elo-tab .profile-stat-label {
+.record-tab .profile-stat-label {
   display: flex;
   grid-column: 4;
   grid-row: 1;
@@ -364,19 +301,19 @@
   white-space: nowrap;
 }
 
-.elo-tab .profile-stat-label small {
+.record-tab .profile-stat-label small {
   color: var(--color-fg-secondary);
   font-size: 0.6em;
   letter-spacing: 0.08em;
 }
 
-.elo-tab .profile-stat-label b {
+.record-tab .profile-stat-label b {
   font-size: 0.72em;
   letter-spacing: 0;
 }
 
 @media (width <= 600px) {
-  .profile-actions .elo-tab {
+  .profile-actions .record-tab {
     grid-template-columns: 100px 1fr;
     gap: 1em;
     min-height: auto;
@@ -712,11 +649,11 @@ ul.titles > li.selected .title-name {
   flex-wrap: wrap;
 }
 
-.profile-modal .elo-tab {
+.profile-modal .record-tab {
   text-align: center;
 }
 
-.profile-modal .elo-tab p {
+.profile-modal .record-tab p {
   margin: 1em 0;
 }
 

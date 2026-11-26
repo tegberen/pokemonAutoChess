@@ -26,7 +26,7 @@ import {
 import { setSearchedUser } from "../../../stores/LobbyStore"
 import { AccountTab } from "./account-tab"
 import { CosmeticsTab } from "./cosmetics-tab"
-import { EloTab } from "./elo-tab"
+import { RecordTab } from "./record-tab"
 import GameHistory from "./game-history"
 import PlayerBox from "./player-box"
 import { ProfileChatHistory } from "./profile-chat-history"
@@ -189,7 +189,7 @@ function MyProfileMenu({
       </TabList>
 
       <TabPanel>
-        <EloTab user={user} gameHistory={gameHistory} />
+        <RecordTab user={user} gameHistory={gameHistory} />
       </TabPanel>
       <TabPanel>
         <TitleTab />
@@ -236,7 +236,7 @@ function OtherProfileActions(props: {
           <Tab>Record</Tab>
         </TabList>
         <TabPanel>
-          <EloTab user={user} gameHistory={props.gameHistory} />
+          <RecordTab user={user} gameHistory={props.gameHistory} />
         </TabPanel>
       </Tabs>
       {hasModeratorRights(role) && (

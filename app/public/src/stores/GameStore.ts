@@ -57,7 +57,6 @@ export interface GameStateStore {
   simulations: ISimulation[]
   stageLevel: number
   pveVariantIndexByStage: { [stage: string]: number }
-  noElo: boolean
   finalistIds: string[]
   specialGameRule: SpecialGameRule | null
   playerIdSpectated: string
@@ -134,7 +133,6 @@ const initialState: GameStateStore = {
   pveVariantIndexByStage: {},
   weather: Weather.NEUTRAL,
   weatherThreshold: 8,
-  noElo: false,
   finalistIds: [],
   playerIdSpectated: "",
   simulationIdSpectated: "",
@@ -216,9 +214,6 @@ export const gameSlice: Slice<GameStateStore> = createSlice({
       action: PayloadAction<{ stage: string; index: number }>
     ) => {
       state.pveVariantIndexByStage[action.payload.stage] = action.payload.index
-    },
-    setNoELO: (state, action: PayloadAction<boolean>) => {
-      state.noElo = action.payload
     },
     setFinalistIds: (state, action: PayloadAction<string[]>) => {
       state.finalistIds = action.payload
@@ -594,7 +589,6 @@ export const {
   setPveVariantIndexByStage,
   setWeather,
   setWeatherThreshold,
-  setNoELO,
   setFinalistIds,
   setSpecialGameRule,
   addPlayer,

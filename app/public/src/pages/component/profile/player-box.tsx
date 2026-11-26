@@ -12,7 +12,6 @@ import { hasModeratorRights } from "../../../../../utils/roles"
 import { useAppSelector } from "../../../hooks"
 import SynergyIcon from "../icons/synergy-icon"
 import PokemonPortrait from "../pokemon-portrait"
-import { EloBadge } from "./elo-badge"
 import { RoleBadge } from "./role-badge"
 
 export default function PlayerBox(props: {
@@ -104,10 +103,7 @@ export default function PlayerBox(props: {
           justifyContent: "space-between"
         }}
       >
-        <div style={{ display: "flex", alignItems: "center" }}>
-          <EloBadge elo={props.user.elo} />
-        </div>
-        <p>
+        <p style={{ flex: 1, textAlign: "center" }}>
           {t("level")} {props.user.level} ({props.user.exp} / 1000)
         </p>
         <p>

@@ -15,7 +15,6 @@ export class TournamentPlayerSchema
 {
   @type("string") name: string
   @type("string") avatar: string
-  @type("number") elo: number
   @type(["number"]) ranks = new ArraySchema<number>()
   @type("boolean") eliminated: boolean
   @type("string") partnerId: string
@@ -24,7 +23,6 @@ export class TournamentPlayerSchema
   constructor(
     name: string,
     avatar: string,
-    elo: number,
     ranks: number[] | ArraySchema<number> = [],
     eliminated: boolean = false,
     partnerId: string = "",
@@ -33,7 +31,6 @@ export class TournamentPlayerSchema
     super()
     this.name = name
     this.avatar = avatar
-    this.elo = elo
     resetArraySchema(this.ranks, ranks)
     this.eliminated = eliminated
     this.partnerId = partnerId
@@ -137,7 +134,6 @@ export class TournamentSchema extends Schema implements ITournament {
           new TournamentPlayerSchema(
             p.name,
             p.avatar,
-            p.elo,
             p.ranks,
             p.eliminated,
             p.partnerId,

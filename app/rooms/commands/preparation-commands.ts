@@ -3,11 +3,7 @@ import { setTimeout } from "node:timers/promises"
 import { Command } from "@colyseus/command"
 import { type Client, matchMaker } from "colyseus"
 import type { UserRecord } from "firebase-admin/lib/auth/user-record"
-import {
-  EloRankThreshold,
-  MAX_PLAYERS_PER_GAME,
-  MIN_HUMAN_PLAYERS
-} from "../../config"
+import { MAX_PLAYERS_PER_GAME, MIN_HUMAN_PLAYERS } from "../../config"
 import { Blessings } from "../../config/game/blessings"
 import { GADGETS } from "../../config/game/gadgets"
 import type { Blessing } from "../../types/enum/Blessing"
@@ -30,7 +26,6 @@ import {
 import UserMetadata from "../../models/mongo-models/user-metadata"
 import { Role } from "../../types"
 import { CloseCodes } from "../../types/enum/CloseCodes"
-import type { EloRank } from "../../types/enum/EloRank"
 import {
   BotDifficulty,
   GameMode,
@@ -39,7 +34,6 @@ import {
 } from "../../types/enum/Game"
 import type { SpecialGameRule } from "../../types/enum/SpecialGameRule"
 import type { IBot } from "../../types/models/bot-v2"
-import { getRank } from "../../utils/elo"
 import { logger } from "../../utils/logger"
 import { max } from "../../utils/number"
 import { cleanProfanity } from "../../utils/profanity-filter"
@@ -153,26 +147,6 @@ export class OnJoinCommand extends Command<
         }
 
         if (
-          this.state.minRank != null &&
-          u.elo < EloRankThreshold[this.state.minRank] &&
-          !isAdmin
-        ) {
-          client.leave(CloseCodes.USER_RANK_TOO_LOW)
-          return
-        }
-
-        if (
-          this.state.maxRank != null &&
-          u.elo &&
-          EloRankThreshold[getRank(u.elo)] >
-            EloRankThreshold[this.state.maxRank] &&
-          !isAdmin
-        ) {
-          client.leave(CloseCodes.USER_RANK_TOO_HIGH)
-          return
-        }
-
-        if (
           this.state.gameMode === GameMode.RANKED &&
           u.level < GADGETS.certificate.levelRequired
         ) {
@@ -185,7 +159,6 @@ export class OnJoinCommand extends Command<
           new GameUser(
             u.uid,
             u.displayName,
-            u.elo,
             u.games,
             u.avatar,
             false,
@@ -439,7 +412,6 @@ export class OnGameStartRequestCommand extends Command<
           name: this.state.name,
           ownerName: this.state.ownerName,
           preparationId: this.room.roomId,
-          noElo: this.state.noElo,
           gameMode: this.state.gameMode,
           specialGameRule: this.state.specialGameRule,
           scribbleExtended: this.state.scribbleExtended,
@@ -448,7 +420,6 @@ export class OnGameStartRequestCommand extends Command<
           whimsy: this.state.whimsy,
           tournamentId: this.room.metadata?.tournamentId,
           bracketId: this.room.metadata?.bracketId,
-          minRank: this.state.minRank,
           guideSynergy: this.state.guideSynergy,
           dailyDuel: this.room.metadata?.dailyDuel ?? false,
           rainbowFinale: this.room.metadata?.rainbowFinale ?? false,
@@ -561,35 +532,6 @@ export class OnRoomPasswordCommand extends Command<
   }
 }
 
-export class OnRoomChangeRankCommand extends Command<
-  PreparationRoom,
-  {
-    client: Client
-    minRank: EloRank | null
-    maxRank: EloRank | null
-  }
-> {
-  execute({ client, minRank, maxRank }) {
-    try {
-      if (
-        client.auth?.uid == this.state.ownerId &&
-        (minRank !== this.state.minRank || maxRank !== this.state.maxRank)
-      ) {
-        if (EloRankThreshold[minRank] > EloRankThreshold[maxRank]) {
-          if (minRank !== this.state.minRank) maxRank = minRank
-          else minRank = maxRank
-        }
-
-        this.room.setMinMaxRanks(minRank, maxRank)
-        this.state.minRank = minRank
-        this.state.maxRank = maxRank
-      }
-    } catch (error) {
-      logger.error(error)
-    }
-  }
-}
-
 export class OnRoomChangeSpecialRule extends Command<
   PreparationRoom,
   {
@@ -636,10 +578,6 @@ export class OnRoomChangeSpecialRule extends Command<
           this.state.whimsy = false
           this.room.setWhimsy(false)
         }
-        if (specialRule != null) {
-          this.state.noElo = true
-          this.room.setNoElo(true)
-        }
         // const leader = this.state.users.get(client.auth.uid)
         // this.room.state.addMessage({
         //   author: "Server",
@@ -649,44 +587,6 @@ export class OnRoomChangeSpecialRule extends Command<
         //   } for this game. Players need to ready again.`,
         //   avatar: leader?.avatar
         // })
-
-        this.state.users.forEach((user) => {
-          if (!user.isBot) user.ready = false
-        })
-      }
-    } catch (error) {
-      logger.error(error)
-    }
-  }
-}
-
-export class OnChangeNoEloCommand extends Command<
-  PreparationRoom,
-  {
-    client: Client
-    message: boolean
-  }
-> {
-  execute({ client, message: noElo }) {
-    try {
-      if (
-        client.auth?.uid === this.state.ownerId &&
-        this.state.noElo != noElo
-      ) {
-        this.state.noElo = noElo
-        if (noElo === false) {
-          this.room.state.specialGameRule = null
-        }
-        this.room.setNoElo(noElo)
-        const leader = this.state.users.get(client.auth.uid)
-        this.room.state.addMessage({
-          author: "Server",
-          authorId: "server",
-          payload: `Elo gain has been ${
-            noElo ? "disabled" : "enabled"
-          } for this game. Players need to ready again.`,
-          avatar: leader?.avatar
-        })
 
         this.state.users.forEach((user) => {
           if (!user.isBot) user.ready = false
@@ -1091,9 +991,7 @@ export class CheckAutoStartRoom extends Command<PreparationRoom, void> {
       if ([GameMode.RANKED, GameMode.SCRIBBLE].includes(this.state.gameMode)) {
         // open another one
         this.room.presence.publish("lobby-full", {
-          gameMode: this.state.gameMode,
-          minRank: this.state.minRank,
-          noElo: this.state.noElo
+          gameMode: this.state.gameMode
         })
       }
 
@@ -1105,51 +1003,6 @@ export class CheckAutoStartRoom extends Command<PreparationRoom, void> {
         authorId: "server",
         payload: "Waiting for the room to fill up."
       })
-    }
-  }
-}
-
-export class InitializeBotsCommand extends Command<
-  PreparationRoom,
-  {
-    ownerId: string
-  }
-> {
-  async execute({ ownerId }) {
-    try {
-      const user = await UserMetadata.findOne({ uid: ownerId })
-      if (user) {
-        const difficulty = { $gt: user.elo - 100, $lt: user.elo + 100 }
-
-        const bots = await BotV2.find(
-          { elo: difficulty, testing: { $ne: true } },
-          "avatar elo name id"
-        ).limit(7)
-
-        if (bots) {
-          bots.forEach((bot) => {
-            this.state.users.set(
-              bot.id,
-              new GameUser(
-                bot.id,
-                bot.name,
-                bot.elo,
-                99, // arbitrary number of games played
-                bot.avatar,
-                true,
-                true,
-                "",
-                Role.BOT,
-                false
-              )
-            )
-            autoAssignPartner(this.state, bot.id)
-          })
-        }
-        this.room.updatePlayersInfo()
-      }
-    } catch (error) {
-      logger.error(error)
     }
   }
 }
@@ -1245,21 +1098,19 @@ export class OnAddBotCommand extends Command<PreparationRoom, OnAddBotPayload> {
   seatBot(bot: IBot) {
     // checked again because of the async request ahead
     if (this.isRoomFull()) return false
-    this.state.users.set(
+    const botUser = new GameUser(
       bot.id,
-      new GameUser(
-        bot.id,
-        bot.name,
-        bot.elo,
-        99, // arbitrary number of games played
-        bot.avatar,
-        true,
-        true,
-        "",
-        Role.BOT,
-        false
-      )
+      bot.name,
+      99, // arbitrary number of games played
+      bot.avatar,
+      true,
+      true,
+      "",
+      Role.BOT,
+      false
     )
+    botUser.elo = bot.elo
+    this.state.users.set(bot.id, botUser)
     this.room.updatePlayersInfo()
     autoAssignPartner(this.state, bot.id)
     return true

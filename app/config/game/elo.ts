@@ -1,6 +1,6 @@
 import { EloRank } from "../../types/enum/EloRank"
 
-// games that finish before level 10 are not counted for XP and ELO gains to avoid potential abuse
+// games that finish before level 10 are not counted for XP to avoid potential abuse
 export const MinStageForGameToCount = process.env.MODE === "dev" ? 1 : 15
 
 export const EloRankThreshold: { [key in EloRank]: number } = {

@@ -171,8 +171,7 @@ export class ParticipateInTournamentCommand extends Command<
         //logger.debug(`${user.uid} participates in tournament ${tournamentId}`)
         const tournamentPlayer = new TournamentPlayerSchema(
           user.displayName,
-          user.avatar,
-          user.elo
+          user.avatar
         )
 
         tournament.players.set(user.uid, tournamentPlayer)
@@ -701,7 +700,6 @@ async function createTournamentLobby(
   const lobby = await matchMaker.createRoom("preparation", {
     gameMode: rules.solo ? GameMode.CUSTOM_LOBBY : GameMode.DOUBLE_UP,
     specialGameRule: rules.specialGameRule,
-    noElo: true,
     ownerId: null,
     roomName: bracket.name,
     autoStartDelayInSeconds: TOURNAMENT_LOBBY_START_DELAY_IN_SECONDS,
@@ -959,8 +957,7 @@ export class AddTournamentTestPlayersCommand extends Command<
           id,
           new TournamentPlayerSchema(
             `Test ${tournament.players.size + 1}`,
-            "0019/Normal",
-            1000
+            "0019/Normal"
           )
         )
       }

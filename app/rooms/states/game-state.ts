@@ -26,7 +26,6 @@ import { MYSTERY_BOXES, type MysteryBox } from "../../models/mystery-box"
 import { PVEStages } from "../../models/pve-stages"
 import Shop from "../../models/shop"
 import type { Blessing, BlessingTier } from "../../types/enum/Blessing"
-import type { EloRank } from "../../types/enum/EloRank"
 import { GameMode, GamePhaseState, type Stat } from "../../types/enum/Game"
 import type { Item } from "../../types/enum/Item"
 import type { Pkm } from "../../types/enum/Pokemon"
@@ -60,7 +59,6 @@ export default class GameState extends Schema {
   @type("uint8") stageLevel = 0
   @type("string") weather: Weather
   @type("boolean") shinyEncounter = false
-  @type("boolean") noElo = false
   @type("string") gameMode: GameMode = GameMode.CUSTOM_LOBBY
   @type({ set: "string" }) spectators = new SetSchema<string>()
   @type({ map: Simulation }) simulations = new MapSchema<Simulation>()
@@ -139,8 +137,6 @@ export default class GameState extends Schema {
   townEncounters: Set<TownEncounter> = new Set<TownEncounter>()
   pveRewards: Item[] = []
   pveRewardsPropositions: Item[] = []
-  minRank: EloRank | null = null
-  maxRank: EloRank | null = null
   outlawStage: number | null = null
   /* Bidoof: both wish selections of the festival are forced to Prismatic. Set
      during the stage 4 carousel, which runs before that stage's own selection */
@@ -157,10 +153,7 @@ export default class GameState extends Schema {
   constructor(
     preparationId: string,
     name: string,
-    noElo: boolean,
     gameMode: GameMode,
-    minRank: EloRank | null,
-    maxRank: EloRank | null,
     specialGameRule: SpecialGameRule | null,
     scribbleExtended = false,
     whimsy = false,
@@ -176,11 +169,8 @@ export default class GameState extends Schema {
     this.preparationId = preparationId
     this.startTime = Date.now()
     this.name = name
-    this.noElo = noElo
     this.gameMode = gameMode
     this.guideSynergy = guideSynergy
-    this.minRank = minRank
-    this.maxRank = maxRank
     this.weather = Weather.NEUTRAL
 
     // a Scribble room that fixed its rule, like Smeargle Pack for a Pack,

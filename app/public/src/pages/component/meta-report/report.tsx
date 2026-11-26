@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { Tab, TabList, TabPanel, Tabs } from "react-tabs"
 import { ActivityReport } from "./activity-report"
+import { DuoGiftReport } from "./duo-gift-report"
 import { ItemPlacementReport } from "./item-placement-report"
 import { PokemonLineReport } from "./pokemon-line-report"
 import { SynergyPlacementReport } from "./synergy-placement-report"
@@ -21,6 +22,7 @@ export function Report() {
           <Tab>{t("report_pokemon")}</Tab>
           <Tab>{t("report_items")}</Tab>
           <Tab>Synergies</Tab>
+          <Tab>Bundles</Tab>
           <Tab>Activity</Tab>
         </TabList>
         <TabPanel>
@@ -34,6 +36,9 @@ export function Report() {
         </TabPanel>
         <TabPanel>
           <SynergyPlacementReport />
+        </TabPanel>
+        <TabPanel>
+          <DuoGiftReport />
         </TabPanel>
         <TabPanel>
           <ActivityReport />

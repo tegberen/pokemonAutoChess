@@ -26,8 +26,6 @@ interface IUserMetadata {
   highestFirstPlaceStreak?: number
   exp: number
   level: number
-  elo: number
-  maxElo: number
   eventPoints: number
   maxEventPoints: number
   eventFinishTime: Date | null

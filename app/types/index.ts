@@ -24,7 +24,6 @@ import type { ArmoryOptions } from "./enum/ArmoryOptions"
 import type { Awakening } from "./enum/Awakening"
 import type { DungeonPMDO } from "./enum/Dungeon"
 import type { EffectEnum } from "./enum/Effect"
-import type { EloRank } from "./enum/EloRank"
 import type { SpecialGameRule } from "./enum/SpecialGameRule"
 import type { Emotion } from "./enum/Emotion"
 import type { FlowerPot } from "./enum/FlowerPot"
@@ -77,7 +76,6 @@ export enum Transfer {
   ADD_BOT = "ADD_BOT",
   REMOVE_BOT = "REMOVE_BOT",
   TOGGLE_READY = "TOGGLE_READY",
-  CHANGE_NO_ELO = "CHANGE_NO_ELO",
   CHANGE_SCRIBBLE_EXTENDED = "CHANGE_SCRIBBLE_EXTENDED",
   CHANGE_BLESSINGS_ENABLED = "CHANGE_BLESSINGS_ENABLED",
   CHANGE_WHIMSY = "CHANGE_WHIMSY",
@@ -98,7 +96,6 @@ export enum Transfer {
   GAME_END = "GAME_END",
   CHANGE_ROOM_NAME = "CHANGE_ROOM_NAME",
   CHANGE_ROOM_PASSWORD = "CHANGE_ROOM_PASSWORD",
-  CHANGE_ROOM_RANKS = "CHANGE_ROOM_RANKS",
   CHANGE_SPECIAL_RULE = "CHANGE_SPECIAL_RULE",
   USER = "USER",
   DRAG_DROP_CANCEL = "DRAG_DROP_CANCEL",
@@ -248,7 +245,6 @@ export interface IDragDropCombineMessage {
 }
 
 export interface ISimplePlayer {
-  elo: number
   games: number
   name: string
   id: string
@@ -343,7 +339,6 @@ export interface IPlayer {
   scarvesItems: ArraySchema<Item>
   fairyWands: ArraySchema<Item>
   rank: number
-  elo: number
   alive: boolean
   history: ArraySchema<HistoryItem>
   pokemonCustoms: PokemonCustoms
@@ -758,11 +753,8 @@ export interface IPreparationMetadata {
   name: string
   ownerName: string
   passwordProtected: boolean
-  noElo: boolean
   type: "preparation"
   gameStartedAt: string | null
-  minRank: EloRank | null
-  maxRank: EloRank | null
   gameMode: GameMode
   whitelist: string[]
   blacklist: string[]
@@ -799,7 +791,6 @@ export interface IGameMetadata {
 
 export interface ISuggestionUser {
   name: string
-  elo: number
   level: number
   id: string
   avatar: string

@@ -89,7 +89,6 @@ import {
   getMetaPokemons,
   getMetaRegions,
   getMetaV2,
-  getPlayerRankDistribution,
   getPokemonItemsReport,
   getPokemonReport,
   getSynergyReport,
@@ -152,7 +151,6 @@ function toVictoryWinner(record: IDetailledStatistic): IVictoryWinner {
     game: new GameRecord(
       record.time,
       record.rank,
-      record.elo,
       record.pokemons,
       record.gameMode,
       record.unholdableItems,
@@ -514,12 +512,6 @@ export const server = defineServer({
       res.send(getMetaV2())
     })
 
-    app.get("/meta/player-rank-distribution", async (req, res) => {
-      // Set Cache-Control header for 24 hours (86400 seconds)
-      setCacheControl(res, 86400)
-      res.send(getPlayerRankDistribution())
-    })
-
     app.get("/meta/game-activity", async (req, res) => {
       // Set Cache-Control header for 24 hours (86400 seconds)
       setCacheControl(res, 86400)
@@ -605,13 +597,6 @@ export const server = defineServer({
       res.send(getLeaderboard()?.botLeaderboard)
     })
 
-    app.get("/leaderboards/elo", async (req, res) => {
-      if (!isDevelopment) {
-        res.set("Cache-Control", "no-cache")
-      }
-      res.send(getLeaderboard()?.leaderboard)
-    })
-
     app.get("/leaderboards/level", async (req, res) => {
       if (!isDevelopment) {
         res.set("Cache-Control", "no-cache")
@@ -637,7 +622,7 @@ export const server = defineServer({
             rank: { $lte: 3 },
             time: { $gte: Date.now() - DAILY_DUEL_RESULTS_WINDOW }
           },
-          "playerId gameId name avatar pokemons time rank nbplayers elo " +
+          "playerId gameId name avatar pokemons time rank nbplayers " +
             "gameMode whimsy unholdableItems blessings",
           { limit: DAILY_DUEL_RESULTS_RETURNED, sort: { time: -1 } }
         )
@@ -737,8 +722,9 @@ export const server = defineServer({
 
       const stats = await DetailledStatistic.find(
         params,
-        "pokemons time rank elo gameMode whimsy specialGameRule dailyDuel " +
-          "tournament rainbowFinale unholdableItems blessings",
+        "pokemons time rank gameMode whimsy specialGameRule dailyDuel " +
+          "tournament rainbowFinale unholdableItems blessings " +
+          "doubleUpGiftsSent doubleUpGiftsReceived",
         { limit: limit, skip: skip, sort: { time: -1 } }
       )
       if (stats) {
@@ -747,7 +733,6 @@ export const server = defineServer({
             new GameRecord(
               record.time,
               record.rank,
-              record.elo,
               record.pokemons,
               record.gameMode,
               record.unholdableItems,
@@ -756,7 +741,9 @@ export const server = defineServer({
               record.specialGameRule,
               record.dailyDuel,
               record.tournament,
-              record.rainbowFinale
+              record.rainbowFinale,
+              record.doubleUpGiftsSent,
+              record.doubleUpGiftsReceived
             )
         )
 
@@ -779,7 +766,7 @@ export const server = defineServer({
              Gazette would be nothing but lessons. The record still exists;
              it is the player's own history that wants it, not the front page. */
           { rank: 1, gameMode: { $ne: GameMode.GUIDE } },
-          "playerId gameId name avatar pokemons time rank nbplayers elo " +
+          "playerId gameId name avatar pokemons time rank nbplayers " +
             "gameMode whimsy unholdableItems blessings",
           { limit: NEWSPAPER_RECORDS_SCANNED, sort: { time: -1 } }
         )
@@ -861,7 +848,7 @@ export const server = defineServer({
             displayName: { $regex: `^${escapedTerm}` }, // ^ makes it a prefix match, enabling index use
             ...(showBanned ? {} : { banned: false })
           },
-          `uid elo displayName level avatar${showBanned ? " banned" : ""}`,
+          `uid displayName level avatar${showBanned ? " banned" : ""}`,
           {
             limit: 100,
             sort: { level: -1 },
@@ -873,7 +860,6 @@ export const server = defineServer({
           const suggestions: Array<ISuggestionUser> = users.map((u) => {
             return {
               id: u.uid,
-              elo: u.elo,
               name: u.displayName,
               level: u.level,
               avatar: u.avatar,

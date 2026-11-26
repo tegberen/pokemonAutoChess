@@ -25,7 +25,6 @@ export default class AfterGamePlayer
   @type("string") avatar: string
   @type("uint8") rank: number
   @type([PokemonRecord]) pokemons = new ArraySchema<IPokemonRecord>()
-  @type("uint16") elo: number
   @type("uint16") games: number
   @type("string") title: Title | ""
   @type("string") role: Role
@@ -46,7 +45,6 @@ export default class AfterGamePlayer
     synergies:
       | Array<{ name: Synergy; value: number }>
       | ArraySchema<{ name: Synergy; value: number }>,
-    elo: number,
     games: number,
     gameStats: GameStats
   ) {
@@ -57,7 +55,6 @@ export default class AfterGamePlayer
     this.rank = rank
     this.title = title
     this.role = role
-    this.elo = elo
     this.games = games
     this.gameStats = new GameStatsSchema(gameStats)
     pokemons.forEach((pkm) => {

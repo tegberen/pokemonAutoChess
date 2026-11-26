@@ -6,5 +6,5 @@ export default function LevelLeaderboard() {
   const infos: ILeaderboardInfo[] = useAppSelector(
     (state) => state.lobby.levelLeaderboard
   )
-  return <Leaderboard isBot={false} infos={infos} noElo={true} />
+  return <Leaderboard isBot={false} infos={infos} />
 }

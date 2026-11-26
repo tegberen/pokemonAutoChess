@@ -14,7 +14,6 @@ import type { SeasonBoosterCard } from "../../types/Booster"
 import type { Pkm } from "../../types/enum/Pokemon"
 import { CloseCodes } from "../../types/enum/CloseCodes"
 import type { Item } from "../../types/enum/Item"
-import type { EloRank } from "../../types/enum/EloRank"
 import type { BotDifficulty, GameModification } from "../../types/enum/Game"
 import type { MaintenanceOrder } from "../../types/enum/MaintenanceOrder"
 import type { SpecialGameRule } from "../../types/enum/SpecialGameRule"
@@ -220,10 +219,6 @@ export function toggleReady(ready: boolean) {
   rooms.preparation?.send(Transfer.TOGGLE_READY, ready)
 }
 
-export function setNoElo(noElo: boolean) {
-  rooms.preparation?.send(Transfer.CHANGE_NO_ELO, noElo)
-}
-
 export function setScribbleExtended(extended: boolean) {
   rooms.preparation?.send(Transfer.CHANGE_SCRIBBLE_EXTENDED, extended)
 }
@@ -305,12 +300,6 @@ export function changeRoomPassword(password: string | null) {
   rooms.preparation?.send(Transfer.CHANGE_ROOM_PASSWORD, password)
 }
 
-export function changeRoomMinMaxRanks(params: {
-  minRank: EloRank | null
-  maxRank: EloRank | null
-}) {
-  rooms.preparation?.send(Transfer.CHANGE_ROOM_RANKS, params)
-}
 
 export function setSpecialRule(rule: SpecialGameRule | null) {
   rooms.preparation?.send(Transfer.CHANGE_SPECIAL_RULE, rule)

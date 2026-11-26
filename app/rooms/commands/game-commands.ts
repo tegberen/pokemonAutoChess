@@ -3158,6 +3158,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
           2
         )
         paidOptions.forEach((op) => armoryChoices.push(op))
+        if (p.alive) p.doubleUpGiftsOffered.push(...armoryChoices)
 
         p.choices.push(
           new PlayerChoice({

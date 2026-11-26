@@ -1,6 +1,8 @@
 import type { IWishReport } from "../../../types/models/wish-report"
 
 export type {
+  IDuoGiftReport,
+  IDuoGiftReportRow,
   IWishReport,
   IWishReportMode,
   IWishReportRow

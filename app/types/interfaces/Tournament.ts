@@ -33,7 +33,6 @@ export interface ITournament {
 export interface ITournamentPlayer {
   name: string
   avatar: string
-  elo: number
   ranks: ArraySchema<number>
   eliminated: boolean
   partnerId: string

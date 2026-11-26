@@ -12,7 +12,6 @@ import type {
 } from "../../../types"
 import { Language } from "../../../types/enum/Language"
 import type {
-  ILeaderboardBotInfo,
   ILeaderboardEventInfo,
   ILeaderboardInfo
 } from "../../../types/interfaces/LeaderboardInfo"
@@ -47,8 +46,6 @@ export interface IEventNpcState {
 
 export interface IUserLobbyState {
   messages: IChatV2[]
-  leaderboard: ILeaderboardInfo[]
-  botLeaderboard: ILeaderboardBotInfo[]
   levelLeaderboard: ILeaderboardInfo[]
   eventLeaderboard: ILeaderboardEventInfo[]
   recentVictories: IRecentVictory[]
@@ -67,8 +64,6 @@ export interface IUserLobbyState {
 const initialState: IUserLobbyState = {
   language: Language.en,
   messages: [],
-  leaderboard: [],
-  botLeaderboard: [],
   levelLeaderboard: [],
   eventLeaderboard: [],
   recentVictories: [],
@@ -120,15 +115,6 @@ const lobbySlice = createSlice({
       state.messages = state.messages.filter(
         (m) => m.payload !== action.payload.payload
       )
-    },
-    setLeaderboard: (state, action: PayloadAction<ILeaderboardInfo[]>) => {
-      state.leaderboard = action.payload
-    },
-    setBotLeaderboard: (
-      state,
-      action: PayloadAction<ILeaderboardBotInfo[]>
-    ) => {
-      state.botLeaderboard = action.payload
     },
     setLevelLeaderboard: (state, action: PayloadAction<ILeaderboardInfo[]>) => {
       state.levelLeaderboard = action.payload
@@ -312,8 +298,6 @@ const lobbySlice = createSlice({
 export const {
   removeMessage,
   pushMessage,
-  setLeaderboard,
-  setBotLeaderboard,
   setLevelLeaderboard,
   setEventLeaderboard,
   setRecentVictories,

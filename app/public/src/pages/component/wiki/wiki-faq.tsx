@@ -59,10 +59,6 @@ export default function WikiFaq() {
         <p>{t("wiki.faq.create_bot_answer")}</p>
       </details>
       <details className="my-box">
-        <summary>{t("wiki.faq.elo")}</summary>
-        <p>{t("wiki.faq.elo_answer")}</p>
-      </details>
-      <details className="my-box">
         <summary>{t("wiki.faq.missing_points")}</summary>
         <p>{t("wiki.faq.missing_points_answer")}</p>
       </details>

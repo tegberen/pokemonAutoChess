@@ -67,7 +67,7 @@ return (
           : undefined
       }
     >
-      <EloBadge elo={props.user?.elo} />
+      {props.user.isBot && <EloBadge elo={props.user.elo} />}
       <InlineAvatar
         avatar={props.user?.avatar}
         name={props.user?.name}

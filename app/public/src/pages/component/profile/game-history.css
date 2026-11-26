@@ -150,18 +150,6 @@
   gap: 0.5em;
 }
 
-.game-history .result .elo.badge {
-  flex-basis: auto;
-  gap: 3px;
-  font-size: 0.85em;
-  color: var(--color-fg-secondary);
-}
-
-.game-history .result .elo.badge img {
-  width: 22px;
-  height: 22px;
-}
-
 .game-history .game-tags .gamemode-badge {
   padding: 0;
   border: none;
@@ -229,6 +217,31 @@
   justify-self: center;
   gap: 2px;
   margin-top: 6px;
+}
+
+.game-history .player-team-after {
+  display: flex;
+  align-items: center;
+}
+
+.game-history .player-gifts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.game-history .player-gift-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.game-history .player-gift-group img {
+  cursor: help;
+}
+
+.blessing-item-description p {
+  margin: 0;
 }
 
 .game-history .player-blessings .blessing-panel-icon {

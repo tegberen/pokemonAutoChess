@@ -6,7 +6,6 @@ import type { Synergy } from "../../../types/enum/Synergy"
 export interface IUserAfterState {
   players: IAfterGamePlayer[]
   eligibleToXP: boolean
-  eligibleToELO: boolean
   gameMode: GameMode
   guideSynergy: Synergy | null
 }
@@ -14,7 +13,6 @@ export interface IUserAfterState {
 const initialState: IUserAfterState = {
   players: new Array<IAfterGamePlayer>(),
   eligibleToXP: false,
-  eligibleToELO: false,
   gameMode: GameMode.CUSTOM_LOBBY,
   guideSynergy: null
 }
@@ -30,9 +28,6 @@ const afterSlice = createSlice({
     setElligibilityToXP: (state, action: PayloadAction<boolean>) => {
       state.eligibleToXP = action.payload
     },
-    setElligibilityToELO: (state, action: PayloadAction<boolean>) => {
-      state.eligibleToELO = action.payload
-    },
     setGameMode: (state, action: PayloadAction<GameMode>) => {
       state.gameMode = action.payload
     },
@@ -46,7 +41,6 @@ export const {
   addPlayer,
   leaveAfter,
   setElligibilityToXP,
-  setElligibilityToELO,
   setGameMode,
   setGuideSynergy
 } = afterSlice.actions

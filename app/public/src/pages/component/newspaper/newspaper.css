@@ -117,17 +117,6 @@
   text-overflow: ellipsis;
 }
 
-.newspaper-result .elo.badge {
-  flex-basis: auto;
-  gap: 3px;
-  font-size: 0.82rem;
-}
-
-.newspaper-result .elo.badge img {
-  width: 30px;
-  height: 30px;
-}
-
 .newspaper-buildup {
   display: flex;
   flex-wrap: wrap;

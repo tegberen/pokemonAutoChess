@@ -9,7 +9,6 @@ import type { Synergy } from "../../../../../types/enum/Synergy"
 import type { IMetaV2 } from "../../../models/meta-v2"
 import SynergyIcon from "../icons/synergy-icon"
 import PokemonPortrait from "../pokemon-portrait"
-import { EloBadge } from "../profile/elo-badge"
 import "./team-comp.css"
 
 export function rankType(
@@ -194,9 +193,6 @@ export default function TeamComp(props: { team: IMetaV2; rank: number }) {
               <div key={idx} className="top-team-entry">
                 <div className="team-rank">
                   Top {topTeam.rank}
-                  <div className="team-elo">
-                    <EloBadge elo={topTeam.elo} />
-                  </div>
                 </div>
                 <div className="team-pokemons">
                   {topTeam.pokemons.map((pokemonData, pokemonIdx) => (

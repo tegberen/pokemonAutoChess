@@ -924,7 +924,6 @@ export default class CustomLobbyRoom extends Room {
     if (alreadyWaiting) return
     await matchMaker.createRoom("preparation", {
       gameMode: GameMode.CUSTOM_LOBBY,
-      noElo: true,
       roomName: SOLO_WISHES_ROOM_NAME,
       blessingsEnabled: true,
       soloWishes: true
@@ -941,7 +940,6 @@ export default class CustomLobbyRoom extends Room {
     if (alreadyWaiting) return
     await matchMaker.createRoom("preparation", {
       gameMode: GameMode.RANKED,
-      noElo: false,
       roomName: DAILY_DUEL_ROOM_NAME,
       blessingsEnabled: true,
       dailyDuel: true
@@ -958,7 +956,6 @@ export default class CustomLobbyRoom extends Room {
     if (alreadyWaiting) return
     await matchMaker.createRoom("preparation", {
       gameMode: GameMode.SCRIBBLE,
-      noElo: true,
       roomName: RAINBOW_FINALE_ROOM_NAME,
       specialGameRule: SpecialGameRule.SMEARGLE_PACK,
       rainbowFinale: true
@@ -975,7 +972,6 @@ export default class CustomLobbyRoom extends Room {
     if (alreadyWaiting) return
     await matchMaker.createRoom("preparation", {
       gameMode: GameMode.SCRIBBLE,
-      noElo: true,
       roomName: WILD_CARD_ROOM_NAME,
       specialGameRule: SpecialGameRule.WILD_CARD
     })

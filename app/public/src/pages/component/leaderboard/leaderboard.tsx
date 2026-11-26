@@ -12,15 +12,13 @@ const ROW_HEIGHT = 58
 type LeaderboardRowProps = {
   infos: (ILeaderboardInfo | ILeaderboardBotInfo)[]
   isBot: boolean
-  noElo: boolean | undefined
 }
 
 function LeaderboardRow({
   index,
   style,
   infos,
-  isBot,
-  noElo
+  isBot
 }: {
   ariaAttributes: object
   index: number
@@ -28,7 +26,7 @@ function LeaderboardRow({
 } & LeaderboardRowProps): ReactElement | null {
   return (
     <div style={{ ...style, paddingBottom: 4 }}>
-      <LeaderboardItem item={infos[index]} isBot={isBot} noElo={noElo} />
+      <LeaderboardItem item={infos[index]} isBot={isBot} />
     </div>
   )
 }
@@ -36,7 +34,6 @@ function LeaderboardRow({
 export default function Leaderboard(props: {
   isBot: boolean
   infos: ILeaderboardInfo[] | ILeaderboardBotInfo[]
-  noElo: boolean | undefined
 }) {
   return (
     <div style={{ flex: 1, minHeight: 0 }}>
@@ -54,8 +51,7 @@ export default function Leaderboard(props: {
                   | ILeaderboardInfo
                   | ILeaderboardBotInfo
                 )[],
-                isBot: props.isBot,
-                noElo: props.noElo
+                isBot: props.isBot
               }}
             />
           )
