@@ -1,8 +1,9 @@
+import { getSeasonPortrait } from "../config/game/season"
 import { CollectionUtils } from "../core/collection"
 import UserMetadata from "../models/mongo-models/user-metadata"
 import { getAvailableEmotions } from "../models/precomputed/precomputed-emotions"
 import { Emotion } from "../types"
-import { PkmByIndex } from "../types/enum/Pokemon"
+import { PkmByIndex, PkmIndex } from "../types/enum/Pokemon"
 import type {
   IPokemonCollectionItemMongo,
   IUserMetadataMongo
@@ -56,7 +57,8 @@ export async function changeSelectedEmotionForUser(
 
   if (
     emotion === mongoItem.selectedEmotion &&
-    shiny === mongoItem.selectedShiny
+    shiny === mongoItem.selectedShiny &&
+    !mongoItem.selectedSeasonPortrait
   ) {
     return { userDoc: mongoUser }
   }
@@ -70,6 +72,46 @@ export async function changeSelectedEmotionForUser(
 
   mongoItem.selectedEmotion = emotion
   mongoItem.selectedShiny = shiny
+  mongoItem.selectedSeasonPortrait = null
+  await mongoUser.save()
+
+  return { userDoc: mongoUser }
+}
+
+export async function changeSelectedSeasonPortraitForUser(
+  uid: string,
+  portraitId: string
+): Promise<CollectionMutationResult | null> {
+  const portrait = getSeasonPortrait(portraitId)
+  if (!portrait) return null
+  const mongoUser = await UserMetadata.findOne({ uid })
+  if (!mongoUser || !mongoUser.seasonPortraits?.includes(portraitId)) {
+    return null
+  }
+
+  const index = PkmIndex[portrait.pokemon]
+  // a season portrait is owned on its own, so its Pokemon may have no
+  // collection entry yet
+  let mongoItem = mongoUser.pokemonCollection.get(index)
+  if (!mongoItem) {
+    mongoItem = {
+      id: index,
+      unlocked: CollectionUtils.getEmotionMask([], []),
+      dust: 0,
+      selectedEmotion: null,
+      selectedShiny: false,
+      played: 0
+    }
+    mongoUser.pokemonCollection.set(index, mongoItem)
+    mongoItem = mongoUser.pokemonCollection.get(index)!
+  }
+  if (mongoItem.selectedSeasonPortrait === portraitId) {
+    return { userDoc: mongoUser }
+  }
+
+  mongoItem.selectedEmotion = null
+  mongoItem.selectedShiny = false
+  mongoItem.selectedSeasonPortrait = portraitId
   await mongoUser.save()
 
   return { userDoc: mongoUser }
@@ -82,9 +124,16 @@ export async function resetSelectedEmotionsForUser(
   if (!mongoUser) return null
   const resets: Record<string, unknown> = {}
   mongoUser.pokemonCollection.forEach((item, index) => {
-    if (item.selectedEmotion === null && !item.selectedShiny) return
+    if (
+      item.selectedEmotion === null &&
+      !item.selectedShiny &&
+      !item.selectedSeasonPortrait
+    ) {
+      return
+    }
     resets[`pokemonCollection.${index}.selectedEmotion`] = null
     resets[`pokemonCollection.${index}.selectedShiny`] = false
+    resets[`pokemonCollection.${index}.selectedSeasonPortrait`] = null
   })
   if (Object.keys(resets).length === 0) return { userDoc: mongoUser }
   const userDoc = await UserMetadata.findOneAndUpdate(

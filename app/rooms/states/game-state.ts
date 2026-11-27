@@ -29,10 +29,7 @@ import type { Blessing, BlessingTier } from "../../types/enum/Blessing"
 import { GameMode, GamePhaseState, type Stat } from "../../types/enum/Game"
 import type { Item } from "../../types/enum/Item"
 import type { Pkm } from "../../types/enum/Pokemon"
-import {
-  ScheduledOnlyRules,
-  SpecialGameRule
-} from "../../types/enum/SpecialGameRule"
+import { SpecialGameRule } from "../../types/enum/SpecialGameRule"
 import { isWishOnlySynergy, Synergy } from "../../types/enum/Synergy"
 import type { TownEncounter } from "../../types/enum/TownEncounter"
 import { Weather } from "../../types/enum/Weather"
@@ -176,11 +173,7 @@ export default class GameState extends Schema {
     // a Scribble room that fixed its rule, like Smeargle Pack for a Pack,
     // keeps it; only an open Scribble rolls one
     if ((gameMode === GameMode.SCRIBBLE && !specialGameRule) || whimsy) {
-      this.specialGameRule = pickRandomIn(
-        Object.values(SpecialGameRule).filter(
-          (rule) => !ScheduledOnlyRules.includes(rule)
-        )
-      )
+      this.specialGameRule = pickRandomIn(Object.values(SpecialGameRule))
     } else {
       this.specialGameRule = specialGameRule
     }

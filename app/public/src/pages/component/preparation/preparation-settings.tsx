@@ -8,10 +8,7 @@ import {
   GameModification,
   getGameModification
 } from "../../../../../types/enum/Game"
-import {
-  ScheduledOnlyRules,
-  SpecialGameRule
-} from "../../../../../types/enum/SpecialGameRule"
+import { SpecialGameRule } from "../../../../../types/enum/SpecialGameRule"
 import { hasModeratorRights } from "../../../../../utils/roles"
 import { getDefaultRoomName } from "../../../../../utils/room-name"
 import { keys } from "../../../../../utils/object"
@@ -259,11 +256,7 @@ export default function PreparationSettings() {
     SpecialGameRule.SMEARGLE_PACK,
     ...[...keys(SpecialGameRule)]
       .reverse()
-      .filter(
-        (rule) =>
-          rule !== SpecialGameRule.SMEARGLE_PACK &&
-          !(ScheduledOnlyRules as string[]).includes(rule)
-      )
+      .filter((rule) => rule !== SpecialGameRule.SMEARGLE_PACK)
   ]
   const filteredRules = orderedRules.filter((rule) => {
     const q = ruleQuery.trim().toLowerCase()

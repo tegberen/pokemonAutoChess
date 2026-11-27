@@ -120,6 +120,8 @@ interface IPokemonCollectionItem {
   id: string
   selectedEmotion: Emotion | null
   selectedShiny: boolean
+  // a season portrait id, which takes the place of the selected emotion
+  selectedSeasonPortrait?: string | null
   dust: number
   played: number
 }

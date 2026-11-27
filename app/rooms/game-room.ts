@@ -49,9 +49,9 @@ import {
 import { GADGETS } from "../config/game/gadgets"
 import { isRainbowHours } from "../config/game/rainbow-hours"
 import {
-  WILD_CARD_REVEAL_DURATION,
-  WILD_CARD_WONDER_PICKS
-} from "../config/game/wild-card"
+  SCHEDULED_SCRIBBLE_WONDER_PICKS
+} from "../config/game/scheduled-scribble"
+import { WILD_CARD_REVEAL_DURATION } from "../config/game/wild-card"
 import { SEASON_MIN_STAGE_FOR_CHALLENGES } from "../config/game/season"
 import {
   getScribbleShapeCellsAt,
@@ -259,6 +259,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
   // players, which must not cost everyone else their Victory Road points
   startedWithEightHumans = false
   startedFromHourlyWishesLobby = false
+  startedFromScheduledScribbleLobby = false
   private dailyDuelPodiumUids: string[] = []
   private dailyDuelPodiumSave: Promise<void> = Promise.resolve()
   private matchAvatarCosmetics = new Map<string, AvatarCosmeticId>()
@@ -293,7 +294,8 @@ export default class GameRoom extends Room<{ state: GameState }> {
     guideSynergy,
     dailyDuel,
     rainbowFinale,
-    soloWishes
+    soloWishes,
+    scheduledScribble
   }: {
     users: Record<string, IGameUser>
     preparationId: string
@@ -311,10 +313,12 @@ export default class GameRoom extends Room<{ state: GameState }> {
     dailyDuel?: boolean
     rainbowFinale?: boolean
     soloWishes?: boolean
+    scheduledScribble?: boolean
   }) {
     logger.info("Create Game ", this.roomId)
     this.dailyDuel = dailyDuel ?? false
     this.rainbowFinale = rainbowFinale ?? false
+    this.startedFromScheduledScribbleLobby = scheduledScribble ?? false
     this.startedFromHourlyWishesLobby = soloWishes ?? false
     this.startedInRainbowHours = isRainbowHours()
 
@@ -1868,13 +1872,13 @@ export default class GameRoom extends Room<{ state: GameState }> {
         countsAsAGame &&
         this.state.players.size >= 2 &&
         stageReached >= SEASON_MIN_STAGE_FOR_CHALLENGES &&
-        this.state.specialGameRule === SpecialGameRule.WILD_CARD
+        this.startedFromScheduledScribbleLobby
       ) {
         await grantCasualPicks(
           { uid: player.id },
-          WILD_CARD_WONDER_PICKS
+          SCHEDULED_SCRIBBLE_WONDER_PICKS
         ).catch((error) =>
-          logger.error("Error granting the Wild Card Wonder Pick", error)
+          logger.error("Error granting the Scribble lobby Wonder Pick", error)
         )
       }
       if (shouldRefetchEventLeaderboard) {

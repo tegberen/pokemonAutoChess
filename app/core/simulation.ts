@@ -402,6 +402,7 @@ import {
   MURKY_GOLD_STOLEN,
   MURKY_PAID_WAVE,
   PRODIGAL_WAVE_RIDERS,
+  TIDAL_FLAVOUR_WAVE_INTERVAL_MS,
   TIDAL_WAVE_INTERVAL_MS,
   TIDE_WAVE_TREASURE_GOLD
 } from "./tide-wave-properties"
@@ -530,7 +531,6 @@ type TideWaveSweep = {
   tidalWaveLevel: number
   healAll: boolean
   waveSynergies: Synergy[]
-  cleanses: boolean
   struckIds: Set<string>
   pushedIds: Set<string>
 }
@@ -575,7 +575,7 @@ export default class Simulation extends Schema implements ISimulation {
   blueAbilitiesCast: Ability[] = []
   redAbilitiesCast: Ability[] = []
   stormLightningTimer = 0
-  tidalWaveTimer = 0
+  tidalWaveTimerByTeam = new Map<Team, number>()
   secondWindTimer = 0
   firstWindTimer = 0
   coreReactorTimer = 0
@@ -594,7 +594,7 @@ export default class Simulation extends Schema implements ISimulation {
   // meteor impacts are queued so the damage lands ~1s after the visual starts,
   // in sync with the on-screen meteor striking down
   meteorStrikeQueue: { x: number; y: number; delay: number }[] = []
-  tidalWaveCounter = 0
+  tidalWaveTicksByTeam = new Map<Team, number>()
   tideWaveCountByTeam = new Map<Team, number>()
   tideWaveRowQueue: { sweep: TideWaveSweep; row: number; delay: number }[] =
     []
@@ -755,15 +755,11 @@ export default class Simulation extends Schema implements ISimulation {
     this.toxicResonanceBeatTimer = TOXIC_RESONANCE_BEAT_INTERVAL
     this.grandIgnitionTickTimer = GRAND_IGNITION_TICK_INTERVAL
     this.stormLightningTimer = randomBetween(4000, 8000)
-    if (
-      SynergyTiers[Synergy.AQUATIC].some(
-        (e) =>
-          this.blueEffects.has(e) ||
-          this.redEffects.has(e) ||
-          this.bluePartnerEffects.has(e)
-      )
-    ) {
-      this.tidalWaveTimer = TIDAL_WAVE_INTERVAL_MS
+    for (const team of [Team.BLUE_TEAM, Team.RED_TEAM]) {
+      const effects = this.getTideWaveEffects(team)
+      if (SynergyTiers[Synergy.AQUATIC].some((e) => effects.has(e))) {
+        this.tidalWaveTimerByTeam.set(team, this.getTidalWaveIntervalMs(team))
+      }
     }
     if (this.weather === Weather.FLOOD) {
       this.floodWaveTimer = 3000
@@ -6827,21 +6823,8 @@ export default class Simulation extends Schema implements ISimulation {
       }
     }
 
-    if (this.tidalWaveTimer > 0) {
-      this.tidalWaveTimer -= dt
-      if (this.tidalWaveTimer <= 0) {
-        this.tidalWaveCounter++
-        this.handleTidalWaveForTeam(Team.BLUE_TEAM)
-        this.handleTidalWaveForTeam(Team.RED_TEAM)
-        if (
-          this.redEffects.has(EffectEnum.SURGE_SURFER) ||
-          this.blueEffects.has(EffectEnum.SURGE_SURFER) ||
-          this.tidalWaveCounter < 2
-        ) {
-          this.tidalWaveTimer = TIDAL_WAVE_INTERVAL_MS
-        }
-      }
-    }
+    this.updateTidalWaveTimer(Team.BLUE_TEAM, dt)
+    this.updateTidalWaveTimer(Team.RED_TEAM, dt)
   }
 
   stop() {
@@ -8031,13 +8014,49 @@ export default class Simulation extends Schema implements ISimulation {
     AbilityStrategies[ability].process(pokemon, this.board, target, false)
   }
 
-  handleTidalWaveForTeam(team: Team) {
-    const effects =
-      team === Team.RED_TEAM
-        ? this.redEffects
-        : this.bluePartnerPlayer
-          ? new Set([...this.blueEffects, ...this.bluePartnerEffects])
-          : this.blueEffects
+  getTideWaveEffects(team: Team): Set<EffectEnum> {
+    return team === Team.RED_TEAM
+      ? this.redEffects
+      : this.bluePartnerPlayer
+        ? new Set([...this.blueEffects, ...this.bluePartnerEffects])
+        : this.blueEffects
+  }
+
+  getTideWaveOwners(team: Team): (Player | undefined)[] {
+    return team === Team.RED_TEAM
+      ? [this.redPlayer]
+      : [this.bluePlayer, this.bluePartnerPlayer]
+  }
+
+  getTidalWaveIntervalMs(team: Team): number {
+    return getTideWaveSynergies(this.getTideWaveOwners(team)).includes(
+      Synergy.AQUATIC
+    )
+      ? TIDAL_FLAVOUR_WAVE_INTERVAL_MS
+      : TIDAL_WAVE_INTERVAL_MS
+  }
+
+  updateTidalWaveTimer(team: Team, dt: number) {
+    const timer = this.tidalWaveTimerByTeam.get(team) ?? 0
+    if (timer <= 0) return
+    if (timer > dt) {
+      this.tidalWaveTimerByTeam.set(team, timer - dt)
+      return
+    }
+    const waveTick = (this.tidalWaveTicksByTeam.get(team) ?? 0) + 1
+    this.tidalWaveTicksByTeam.set(team, waveTick)
+    this.handleTidalWaveForTeam(team, waveTick)
+    const keepsWaving =
+      this.getTideWaveEffects(team).has(EffectEnum.SURGE_SURFER) ||
+      waveTick < 2
+    this.tidalWaveTimerByTeam.set(
+      team,
+      keepsWaving ? this.getTidalWaveIntervalMs(team) : 0
+    )
+  }
+
+  handleTidalWaveForTeam(team: Team, waveTick: number) {
+    const effects = this.getTideWaveEffects(team)
 
     const tidalWaveLevel =
       effects.has(EffectEnum.WATER_VEIL) || effects.has(EffectEnum.SURGE_SURFER)
@@ -8049,13 +8068,13 @@ export default class Simulation extends Schema implements ISimulation {
             : 0
 
     const shouldTrigger =
-      (tidalWaveLevel > 0 && this.tidalWaveCounter === 1) ||
-      (tidalWaveLevel === 3 && this.tidalWaveCounter === 2) ||
+      (tidalWaveLevel > 0 && waveTick === 1) ||
+      (tidalWaveLevel === 3 && waveTick === 2) ||
       effects.has(EffectEnum.SURGE_SURFER)
 
     if (shouldTrigger) {
       this.triggerTidalWave(team, tidalWaveLevel)
-      if (effects.has(EffectEnum.SURGE_SURFER) && this.tidalWaveCounter === 1) {
+      if (effects.has(EffectEnum.SURGE_SURFER) && waveTick === 1) {
         this.sendTideGuardiansIntoBattle(team)
       } else if (effects.has(EffectEnum.SURGE_SURFER)) {
         this.castAbyssalLegendWhirlpools(team)
@@ -8104,9 +8123,7 @@ export default class Simulation extends Schema implements ISimulation {
       onFossilUnlockTidalWave(this.bluePartnerPlayer)
     }
     const orientation = isRed ? Orientation.DOWN : Orientation.UP
-    const waveOwners = isRed
-      ? [this.redPlayer]
-      : [this.bluePlayer, this.bluePartnerPlayer]
+    const waveOwners = this.getTideWaveOwners(team)
     const waveSynergies = getTideWaveSynergies(waveOwners)
     const waveNumber = (this.tideWaveCountByTeam.get(team) ?? 0) + 1
     this.tideWaveCountByTeam.set(team, waveNumber)
@@ -8126,9 +8143,6 @@ export default class Simulation extends Schema implements ISimulation {
       tidalWaveLevel,
       healAll,
       waveSynergies,
-      // only a Tidal wave washes statuses and field effects away, and Unown's
-      // Hidden Power S, whose wave heals everyone, promises the same
-      cleanses: waveSynergies.includes(Synergy.AQUATIC) || healAll,
       struckIds: new Set<string>(),
       pushedIds: new Set<string>()
     }
@@ -8160,15 +8174,15 @@ export default class Simulation extends Schema implements ISimulation {
   // a row is hit when the drawn crest reaches it; each unit is struck once
   // per wave, even if a push or its own step carries it into a later row
   sweepTideWaveRow(sweep: TideWaveSweep, y: number) {
-    const { team, tidalWaveLevel, healAll, waveSynergies, cleanses } = sweep
+    const { team, tidalWaveLevel, healAll, waveSynergies } = sweep
     for (let x = 0; x < this.board.columns; x++) {
       const pokemonHit = this.board.getEntityOnCell(x, y)
-      if (cleanses) this.board.clearBoardEffect(x, y, this)
+      this.board.clearBoardEffect(x, y, this)
       if (!pokemonHit || sweep.struckIds.has(pokemonHit.id)) continue
       sweep.struckIds.add(pokemonHit.id)
       if (pokemonHit.team === team) {
         const hpRatioBeforeWave = pokemonHit.hp / pokemonHit.maxHP
-        if (cleanses) pokemonHit.status.clearNegativeStatus(pokemonHit)
+        pokemonHit.status.clearNegativeStatus(pokemonHit)
         this.castTidalSurgeAbility(pokemonHit)
         this.applyFrozenOceanToWaveRider(pokemonHit)
         if (pokemonHit.types.has(Synergy.AQUATIC) || healAll) {

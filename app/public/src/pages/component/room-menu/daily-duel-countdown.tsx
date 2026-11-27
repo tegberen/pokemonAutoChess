@@ -102,9 +102,9 @@ export function RainbowHoursCountdown() {
 const EVENT_BANNER_STYLES: Partial<
   Record<DailyEvent["id"], { bannerClass: string; titleClass: string }>
 > = {
-  "wild-card": {
-    bannerClass: "wild-card-countdown",
-    titleClass: "wild-card-title"
+  "scheduled-scribble": {
+    bannerClass: "scheduled-scribble-countdown",
+    titleClass: "scheduled-scribble-title"
   },
   "rainbow-hours": {
     bannerClass: "rainbow-hours-countdown",

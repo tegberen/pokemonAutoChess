@@ -17,6 +17,7 @@ import {
   FLOWER_POTS_POSITIONS_RED,
   FlowerMonByPot
 } from "../../../../core/flower-pots"
+import { getPkmWithCustom } from "../../../../models/colyseus-models/pokemon-customs"
 import { getPokemonData } from "../../../../models/precomputed/precomputed-pokemon-data"
 import {
   FlowerPots,
@@ -633,13 +634,21 @@ export default class PokemonSprite extends DraggableObject {
       this.scene.lastPokemonDetail = null
     }
 
+    const owner = this.scene.room?.state.players.get(this.playerId)
+    const seasonPortraitId = this.pokemon.shiny
+      ? undefined
+      : getPkmWithCustom(this.pokemon.index, owner?.pokemonCustoms)
+          .seasonPortraitId
     this.detail = new GamePokemonDetailDOMWrapper(
       this.scene,
       0,
       0,
       this.pokemon,
       this.inBattle ? "battle" : "team",
-      this.playerId === this.scene.uid
+      this.playerId === this.scene.uid,
+      undefined,
+      undefined,
+      seasonPortraitId
     )
     this.detail.setDepth(DEPTH.TOOLTIP).setOrigin(0, 0)
     this.updateTooltipPosition()

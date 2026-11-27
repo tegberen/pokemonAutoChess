@@ -9,7 +9,7 @@ import { getPkmWithCustom } from "../../../../models/colyseus-models/pokemon-cus
 import { DungeonMusic, type DungeonPMDO } from "../../../../types/enum/Dungeon"
 import { GameMode } from "../../../../types/enum/Game"
 import { PkmIndex } from "../../../../types/enum/Pokemon"
-import { getPortraitSrc } from "../../../../utils/avatar"
+import { getCustomPortraitSrc } from "../../../../utils/avatar"
 import { schemaValues } from "../../../../utils/schemas"
 import atlas from "../../assets/atlas.json"
 import { preloadMusic } from "../../pages/utils/audio"
@@ -248,7 +248,7 @@ export function preloadPortraits(scene: Phaser.Scene, player: Player) {
     const pokemonCustom = getPkmWithCustom(index, player.pokemonCustoms)
     scene.load.image(
       `portrait-${index}`,
-      getPortraitSrc(index, pokemonCustom.shiny, pokemonCustom.emotion)
+      getCustomPortraitSrc(index, pokemonCustom)
     )
   })
 }

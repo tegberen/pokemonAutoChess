@@ -14,14 +14,16 @@ import {
   RAINBOW_FINALE_LOBBY_CRON,
   SOLO_WISHES_LOBBY_CRON,
   SOLO_WISHES_ROOM_NAME,
-  WILD_CARD_LOBBY_CRON,
+  SCHEDULED_SCRIBBLE_LOBBY_CRON,
   INACTIVITY_TIMEOUT,
   MAX_CONCURRENT_PLAYERS_ON_LOBBY,
   MAX_CONCURRENT_PLAYERS_ON_SERVER,
   TOURNAMENT_CLEANUP_DELAY
 } from "../config"
 import { RAINBOW_FINALE_ROOM_NAME } from "../config/game/rainbow-hours"
-import { WILD_CARD_ROOM_NAME } from "../config/game/wild-card"
+import {
+  SCHEDULED_SCRIBBLE_ROOM_NAME
+} from "../config/game/scheduled-scribble"
 import { TOURNAMENT_RULES } from "../core/tournament-swiss"
 import Message from "../models/colyseus-models/message"
 import { TournamentSchema } from "../models/colyseus-models/tournament"
@@ -895,13 +897,13 @@ export default class CustomLobbyRoom extends Room {
     })
     this.cleanUpCronJobs.push(rainbowFinaleJob)
 
-    const wildCardJob = CronJob.from({
-      cronTime: WILD_CARD_LOBBY_CRON,
+    const scheduledScribbleJob = CronJob.from({
+      cronTime: SCHEDULED_SCRIBBLE_LOBBY_CRON,
       timeZone: "UTC",
-      onTick: () => this.openWildCardLobby(),
+      onTick: () => this.openScheduledScribbleLobby(),
       start: true
     })
-    this.cleanUpCronJobs.push(wildCardJob)
+    this.cleanUpCronJobs.push(scheduledScribbleJob)
 
     const soloWishesJob = CronJob.from({
       cronTime: SOLO_WISHES_LOBBY_CRON,
@@ -962,18 +964,18 @@ export default class CustomLobbyRoom extends Room {
     })
   }
 
-  async openWildCardLobby() {
+  async openScheduledScribbleLobby() {
     const alreadyWaiting = this.rooms?.some(
       (room) =>
         room.metadata?.type === "preparation" &&
-        room.metadata?.specialGameRule === SpecialGameRule.WILD_CARD &&
+        room.metadata?.scheduledScribble === true &&
         room.metadata?.gameStartedAt == null
     )
     if (alreadyWaiting) return
     await matchMaker.createRoom("preparation", {
       gameMode: GameMode.SCRIBBLE,
-      roomName: WILD_CARD_ROOM_NAME,
-      specialGameRule: SpecialGameRule.WILD_CARD
+      roomName: SCHEDULED_SCRIBBLE_ROOM_NAME,
+      scheduledScribble: true
     })
   }
 }

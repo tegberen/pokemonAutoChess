@@ -23,9 +23,6 @@ export enum SpecialGameRule {
   WILD_CARD = "WILD_CARD"
 }
 
-// only their scheduled lobby plays them: never rolled, never picked by hand
-export const ScheduledOnlyRules: SpecialGameRule[] = [SpecialGameRule.WILD_CARD]
-
 export const RulesWithAllPokemonsAvailable: SpecialGameRule[] = [
   SpecialGameRule.EVOLUTION_LAB
 ]

@@ -1,13 +1,18 @@
 import type React from "react"
 import { useState } from "react"
 import type { Emotion } from "../../../../types"
-import { getAvatarSrc, getPortraitSrc } from "../../../../utils/avatar"
+import {
+  getAvatarSrc,
+  getCustomPortraitSrc,
+  getPortraitSrc
+} from "../../../../utils/avatar"
 import { cc } from "../utils/jsx"
 
 export interface PortraitOptions {
   index: string
   shiny?: boolean
   emotion?: Emotion
+  seasonPortraitId?: string
 }
 
 // the never on the opposite key lets both be destructured out of a union, which
@@ -28,7 +33,7 @@ export default function PokemonPortrait(props: Props) {
   if (portrait === undefined) {
     src = getAvatarSrc(avatar!)
   } else if (typeof portrait === "object") {
-    src = getPortraitSrc(portrait.index, portrait.shiny, portrait.emotion)
+    src = getCustomPortraitSrc(portrait.index, portrait)
   } else {
     src = getPortraitSrc(portrait)
   }

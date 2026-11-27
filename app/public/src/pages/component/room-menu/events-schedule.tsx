@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { formatTimeUntil, useMinuteClock } from "./daily-duel-countdown"
-import { getDailyEvents, HOURLY_WISHES_ICON } from "./daily-events"
+import {
+  getDailyEvents,
+  getSoloFormat,
+  HOURLY_WISHES_ICON
+} from "./daily-events"
+
+function EventFormatLine(props: { format: string }) {
+  return <span className="events-schedule-format">{props.format}</span>
+}
 
 // every recurring event with its time and rewards, one click away from the
 // banner that only names the next one
@@ -65,6 +73,7 @@ export function EventsSchedule() {
                       })
                     )}
                   </span>
+                  <EventFormatLine format={event.format} />
                   <p>
                     <img src="/assets/ui/calendar.svg" alt="" />
                     {event.when}
@@ -103,6 +112,9 @@ export function EventsSchedule() {
                   {t("daily_events.live")}
                 </span>
               </span>
+              <EventFormatLine
+                format={getSoloFormat(t("game_modification.WISHES"))}
+              />
               <p>
                 <img src="/assets/ui/calendar.svg" alt="" />
                 {t("daily_events.every_hour")}

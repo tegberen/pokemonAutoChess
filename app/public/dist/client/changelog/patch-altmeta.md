@@ -589,6 +589,8 @@ things without feeling the pressure to deliver new cool content.*
 - Expeditions | paused
 - ELO | removed
 - Jirachi {{new}} | stage 4 town encounter in Wish lobbies: all players gain 20 max HP and an extra Wish selection at stage 8
+- Wild Card | no longer a scheduled lobby, now a regular Scribble rule
+- Scribble Lobby {{new}} | at 08:00, 12:00 and 16:00 UTC with a random rule: everyone who plays to stage 14 gets 1 Wonder Pick
 
 **Fixes**
 - Convergent Paradox | the OLD_AMBER is taken back when ARTIFICIAL drops below (6), like the other ARTIFICIAL items

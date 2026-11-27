@@ -336,22 +336,18 @@
 .rainbow-hours-countdown .icon {
   object-fit: contain;
 }
-.wild-card-countdown.my-box {
-  background-color: var(--wild-card-bg);
-  background-image: var(--wild-card-stripes);
+
+.scheduled-scribble-countdown.my-box {
+  background-color: var(--color-bg-secondary);
+  background-image: none;
 }
 
-.wild-card-countdown .icon {
-  object-fit: contain;
+.scheduled-scribble-countdown .icon,
+.scheduled-scribble-countdown .daily-duel-countdown-time {
+  background-color: var(--color-bg-tertiary);
 }
 
-.wild-card-countdown .icon,
-.wild-card-countdown .daily-duel-countdown-time {
-  background-color: rgb(8 8 14 / 60%);
-}
-
-.wild-card-title {
-  color: var(--wild-card-yellow);
+.scheduled-scribble-title {
   font-weight: 700;
   font-style: normal;
   white-space: nowrap;
@@ -414,29 +410,4 @@
   );
   font-weight: bold;
   white-space: nowrap;
-}
-
-/* Wild Card: its own stripes and glow, and a flat yellow name */
-.room-folder.wild-card-folder {
-  filter: var(--wild-card-glow);
-}
-
-.room-folder.wild-card-folder .room-folder-tab,
-.room-folder.wild-card-folder > .room-item.daily-duel {
-  background-color: var(--wild-card-bg);
-  background-image: var(--wild-card-stripes);
-}
-
-/* the stripes darkened, so the room name keeps its contrast, and anchored to
-   the viewport so they run on across the seams */
-.room-folder.wild-card-folder .room-mode {
-  background-color: var(--wild-card-bg);
-  background-image:
-    linear-gradient(rgb(0 0 0 / 20%), rgb(0 0 0 / 20%)),
-    var(--wild-card-stripes);
-  background-attachment: fixed;
-}
-
-.room-folder.wild-card-folder .room-name {
-  color: var(--wild-card-yellow);
 }

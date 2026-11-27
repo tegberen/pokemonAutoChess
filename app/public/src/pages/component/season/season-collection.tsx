@@ -34,7 +34,11 @@ import {
   getSeasonPortraitAvatar
 } from "../../../../../utils/avatar"
 import { useAppDispatch, useAppSelector } from "../../../hooks"
-import { changeSelectedEmotion, resetSelectedEmotions } from "../../../network"
+import {
+  changeSelectedEmotion,
+  changeSelectedSeasonPortrait,
+  resetSelectedEmotions
+} from "../../../network"
 import {
   changeAvatar,
   changeAvatarToSeasonPortrait,
@@ -253,7 +257,13 @@ function getChosenEmotions(
   const chosenEmotions: ChosenEmotions = {}
   ownedItems.forEach((item, index) => {
     const pokemon = PkmByIndex[index]
-    if (!pokemon || !item.selectedEmotion) return
+    if (!pokemon) return
+    if (item.selectedSeasonPortrait) {
+      chosenEmotions[getChosenEmotionKey(pokemon, false)] =
+        `${SEASON_PORTRAIT_PREFIX}${item.selectedSeasonPortrait}`
+      return
+    }
+    if (!item.selectedEmotion) return
     if (item.selectedEmotion === Emotion.NORMAL && !item.selectedShiny) return
     const key = getChosenEmotionKey(pokemon, item.selectedShiny)
     chosenEmotions[key] = item.selectedEmotion
@@ -436,6 +446,9 @@ export default function SeasonCollection(props: { onOpenGuild?: () => void }) {
       emotion: emotion ?? null,
       shiny: emotion ? shiny : false
     }).catch(showError)
+  }
+  function chooseSeasonPortrait(portraitId: string) {
+    changeSelectedSeasonPortrait(portraitId).catch(showError)
   }
   const [favorites, updateFavorites] = useLocalStore<Pkm[]>(
     LocalStoreKeys.FAVORITES,
@@ -719,6 +732,7 @@ export default function SeasonCollection(props: { onOpenGuild?: () => void }) {
           onChooseEmotion={(emotion) =>
             chooseEmotion(selected.pokemon, selected.shiny, emotion)
           }
+          onChooseSeasonPortrait={chooseSeasonPortrait}
           onSetAvatar={(choice) => {
             reactInKangaskhanStorage("avatar")
             if (choice.seasonPortraitId) {
@@ -851,15 +865,18 @@ function CollectionCell({
 } & CollectionCellProps) {
   const entry = entries[rowIndex * columnCount + columnIndex]
   if (!entry) return null
+  const chosenEmotion =
+    chosenEmotions[getChosenEmotionKey(entry.pokemon, false)]
   return (
     <div style={style} className="season-collection-cell">
       <SeasonCard
         pokemon={entry.pokemon}
         className={cc({ stacked: entry.forms.length > 1 })}
-        {...resolvePortraitChoice(
-          chosenEmotions[getChosenEmotionKey(entry.pokemon, false)]
-        )}
-        isMissing={entry.totalOwnedEmotions === 0}
+        {...resolvePortraitChoice(chosenEmotion)}
+        isMissing={
+          entry.totalOwnedEmotions === 0 &&
+          !chosenEmotion?.startsWith(SEASON_PORTRAIT_PREFIX)
+        }
         synergyIconSize={synergyIconSize}
         onClick={() => onSelect(entry.pokemon)}
         cornerBadge={
@@ -899,6 +916,7 @@ function SeasonCollectionModal(props: {
   ownedSeasonPortraitIds: string[]
   currentAvatar?: string
   onChooseEmotion: (emotion?: Emotion) => void
+  onChooseSeasonPortrait: (portraitId: string) => void
   onSetAvatar: (choice: AvatarChoice) => void
   isFavorite: boolean
   onToggleFavorite: () => void
@@ -910,7 +928,10 @@ function SeasonCollectionModal(props: {
     ? getAvailableEmotions(entry.index, true)
     : entry.emotions
   const ownedEmotions = shiny ? entry.ownedShinyEmotions : entry.ownedEmotions
-  const [chosenSeasonPortraitId, setChosenSeasonPortraitId] = useState<string>()
+  const chosenSeasonPortraitId =
+    !shiny && props.chosenEmotion?.startsWith(SEASON_PORTRAIT_PREFIX)
+      ? props.chosenEmotion.slice(SEASON_PORTRAIT_PREFIX.length)
+      : undefined
   const shownAvatar = chosenSeasonPortraitId
     ? getSeasonPortraitAvatar(chosenSeasonPortraitId)
     : getAvatarString(
@@ -942,7 +963,7 @@ function SeasonCollectionModal(props: {
             shiny={shiny}
             holo={props.holo}
             {...resolvePortraitChoice(selectedEmotion)}
-            isMissing={ownedEmotions.length === 0}
+            isMissing={ownedEmotions.length === 0 && !chosenSeasonPortraitId}
             synergyIconSize="30px"
           />
           <div className="season-collection-detail-side">
@@ -979,10 +1000,7 @@ function SeasonCollectionModal(props: {
                         selected: form.pokemon === entry.pokemon
                       })}
                       title={t(`pkm.${form.pokemon}`)}
-                      onClick={() => {
-                        setChosenSeasonPortraitId(undefined)
-                        props.onSelectForm(form.pokemon)
-                      }}
+                      onClick={() => props.onSelectForm(form.pokemon)}
                     >
                       <img
                         src={getPortraitSrc(form.index, shiny)}
@@ -1007,14 +1025,13 @@ function SeasonCollectionModal(props: {
                       })}
                       disabled={!isOwned}
                       title={t(`emotion.${emotion}`)}
-                      onClick={() => {
-                        setChosenSeasonPortraitId(undefined)
+                      onClick={() =>
                         props.onChooseEmotion(
                           emotion === Emotion.NORMAL && !shiny
                             ? undefined
                             : emotion
                         )
-                      }}
+                      }
                     >
                       <img
                         src={getPortraitSrc(entry.index, shiny, emotion)}
@@ -1043,7 +1060,7 @@ function SeasonCollectionModal(props: {
                           })}
                           title={portrait.label}
                           onClick={() =>
-                            setChosenSeasonPortraitId(portrait.id)
+                            props.onChooseSeasonPortrait(portrait.id)
                           }
                         >
                           <img
@@ -1063,11 +1080,8 @@ function SeasonCollectionModal(props: {
               <button
                 className="bubbly season-collection-reset"
                 title="Reset to default"
-                disabled={!props.chosenEmotion && !chosenSeasonPortraitId}
-                onClick={() => {
-                  setChosenSeasonPortraitId(undefined)
-                  props.onChooseEmotion(undefined)
-                }}
+                disabled={!props.chosenEmotion}
+                onClick={() => props.onChooseEmotion(undefined)}
               >
                 <img
                   src="assets/ui/refresh.svg"

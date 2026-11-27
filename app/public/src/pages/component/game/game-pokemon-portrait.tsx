@@ -14,7 +14,7 @@ import { EvolutionRuleType } from "../../../../../types/EvolutionRules"
 import { JuggernautStatColor, type Stat } from "../../../../../types/enum/Game"
 import { type Pkm, PkmFamily } from "../../../../../types/enum/Pokemon"
 import { SpecialGameRule } from "../../../../../types/enum/SpecialGameRule"
-import { getPortraitSrc } from "../../../../../utils/avatar"
+import { getCustomPortraitSrc } from "../../../../../utils/avatar"
 import { schemaValues } from "../../../../../utils/schemas"
 import {
   selectConnectedPlayer,
@@ -41,7 +41,8 @@ export function getCachedPortrait(
   customs?: PokemonCustoms
 ): string {
   const pokemonCustom = getPkmWithCustom(index, customs)
-  const cacheKey = `${index}-${pokemonCustom.shiny}-${pokemonCustom.emotion}`
+  const { shiny, emotion, seasonPortraitId } = pokemonCustom
+  const cacheKey = `${index}-${shiny}-${emotion}-${seasonPortraitId}`
   const cached = encodedPortraitCache.get(cacheKey)
   if (cached !== undefined) return cached
 
@@ -50,10 +51,7 @@ export function getCachedPortrait(
      render picks the sprite up as soon as it is available. Only a non-empty
      result is stored — caching a blank would hide the portrait for good */
   if (!encoded) {
-    return (
-      encoded ??
-      getPortraitSrc(index, pokemonCustom.shiny, pokemonCustom.emotion)
-    )
+    return encoded ?? getCustomPortraitSrc(index, pokemonCustom)
   }
 
   encodedPortraitCache.set(cacheKey, encoded)
@@ -259,6 +257,7 @@ export default function GamePokemonPortrait(props: {
           pokemon={pokemonInPortrait}
           emotion={pokemonCustom.emotion}
           shiny={pokemonCustom.shiny}
+          seasonPortraitId={pokemonCustom.seasonPortraitId}
           origin={props.origin}
         />
       </Tooltip>

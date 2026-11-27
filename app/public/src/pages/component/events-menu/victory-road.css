@@ -113,6 +113,8 @@
   position: sticky;
   top: 135px;
   z-index: 20;
+  /* a long player name must ellipsize, not widen the whole Events column */
+  contain: inline-size;
 }
 
 /* outranks the themes' see-through `.events-menu .my-container` */

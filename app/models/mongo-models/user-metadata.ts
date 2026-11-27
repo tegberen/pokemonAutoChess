@@ -259,6 +259,9 @@ const userMetadataSchema = new Schema({
       selectedShiny: {
         type: Boolean
       },
+      selectedSeasonPortrait: {
+        type: String
+      },
       id: {
         type: String
       },

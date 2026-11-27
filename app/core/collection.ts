@@ -52,6 +52,7 @@ export class CollectionUtils {
       played: item.played,
       selectedShiny: item.selectedShiny,
       selectedEmotion: item.selectedEmotion,
+      selectedSeasonPortrait: item.selectedSeasonPortrait ?? null,
       unlockedb64: item.unlocked
         ? CollectionUtils.encodeBase64(item.unlocked)
         : ""

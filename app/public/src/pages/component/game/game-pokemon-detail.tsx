@@ -57,6 +57,7 @@ export function GamePokemonDetail(props: {
     | "after"
   shiny?: boolean
   emotion?: Emotion
+  seasonPortraitId?: string
   isAlly?: boolean
 }) {
   const { t: tBase } = useTranslation()
@@ -265,7 +266,8 @@ export function GamePokemonDetail(props: {
         portrait={{
           index: pokemon.index,
           shiny: props.shiny ?? pokemon.shiny,
-          emotion: props.emotion ?? pokemon.emotion
+          emotion: props.emotion ?? pokemon.emotion,
+          seasonPortraitId: props.seasonPortraitId
         }}
       />
       {pokemon.index === PkmIndex[Pkm.EGG] &&
@@ -483,6 +485,7 @@ export class GamePokemonDetailDOMWrapper extends GameObjects.DOMElement {
   private pokemon: Pkm | IPokemon | IPokemonEntity
   private shiny?: boolean
   private emotion?: Emotion
+  private seasonPortraitId?: string
   private origin: "shop" | "team" | "planner" | "battle" | "wiki"
   isAlly: boolean
 
@@ -494,7 +497,8 @@ export class GamePokemonDetailDOMWrapper extends GameObjects.DOMElement {
     origin: "shop" | "team" | "planner" | "battle" | "wiki",
     isAlly: boolean = true,
     shiny?: boolean,
-    emotion?: Emotion
+    emotion?: Emotion,
+    seasonPortraitId?: string
   ) {
     super(scene, x, y)
     this.dom = document.createElement("div")
@@ -504,6 +508,7 @@ export class GamePokemonDetailDOMWrapper extends GameObjects.DOMElement {
     this.pokemon = pokemon
     this.shiny = shiny
     this.emotion = emotion
+    this.seasonPortraitId = seasonPortraitId
     this.origin = origin
     this.isAlly = isAlly
     this.render()
@@ -515,6 +520,7 @@ export class GamePokemonDetailDOMWrapper extends GameObjects.DOMElement {
         pokemon={this.pokemon}
         shiny={this.shiny}
         emotion={this.emotion}
+        seasonPortraitId={this.seasonPortraitId}
         origin={this.origin}
         isAlly={this.isAlly}
       />

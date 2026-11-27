@@ -9,17 +9,14 @@ import {
   RAINBOW_HOURS_WINDOWS_UTC
 } from "../../../../../config/game/rainbow-hours"
 import {
-  getNextWildCardTime,
-  WILD_CARD_LOBBY_HOURS_UTC,
-  WILD_CARD_ROOM_NAME,
-  WILD_CARD_WONDER_PICKS
-} from "../../../../../config/game/wild-card"
-import { SpecialGameRule } from "../../../../../types/enum/SpecialGameRule"
+  getNextScheduledScribbleTime,
+  SCHEDULED_SCRIBBLE_LOBBY_HOURS_UTC,
+  SCHEDULED_SCRIBBLE_ROOM_NAME,
+  SCHEDULED_SCRIBBLE_WONDER_PICKS
+} from "../../../../../config/game/scheduled-scribble"
 
 export const DAILY_DUEL_HOUR_UTC = 21
-export const WILD_CARD_ICON = "/assets/ui/wild_card_cards.svg"
-// the mascot is kept for the preparation lobby
-export const WILD_CARD_MASCOT = "/assets/ui/game_modes/wild_card.png"
+export const SCRIBBLE_ICON = "/assets/ui/game_modes/scribble_icon.svg"
 export const DAILY_DUEL_ICON = "/assets/ui/daily_duel.svg"
 export const HOURLY_WISHES_ICON = "/assets/ui/star_flag.svg"
 export const RAINBOW_HOURS_ICON = "/assets/ui/rainbow_hours.svg"
@@ -30,10 +27,8 @@ export function getEventRoomIcon(room: {
   dailyDuel?: boolean
   rainbowFinale?: boolean
   soloWishes?: boolean
-  specialGameRule?: SpecialGameRule | null
 }) {
   if (room.rainbowFinale) return SMEARGLE_PACK_ICON
-  if (room.specialGameRule === SpecialGameRule.WILD_CARD) return WILD_CARD_ICON
   if (room.dailyDuel) return DAILY_DUEL_ICON
   if (room.soloWishes) return HOURLY_WISHES_ICON
   return "/assets/icons/fire_week_streak.svg"
@@ -69,14 +64,20 @@ export type RewardPart = {
   winnerOnly?: boolean
 }
 
+// what the event plays, as "Solo · Wishes"
+export function getSoloFormat(format: string) {
+  return `${t("new_game_solo")} · ${format}`
+}
+
 export type DailyEvent = {
-  id: "wild-card" | "daily-duel" | "rainbow-hours" | "rainbow-finale"
+  id: "scheduled-scribble" | "daily-duel" | "rainbow-hours" | "rainbow-finale"
   name: string
   icon: string
   start: Date
   // only Rainbow Hours last: the others are a lobby opening
   end?: Date
   when: string
+  format: string
   reward: string
   rewardParts: RewardPart[]
 }
@@ -86,18 +87,22 @@ export function getDailyEvents(now: Date): DailyEvent[] {
   const everyDay = t("daily_events.every_day")
   const events: DailyEvent[] = [
     {
-      id: "wild-card",
-      name: WILD_CARD_ROOM_NAME,
-      icon: WILD_CARD_ICON,
-      start: getNextWildCardTime(now),
-      when: `${everyDay} · ${WILD_CARD_LOBBY_HOURS_UTC.map(formatUtcHour).join(
-        ", "
-      )}`,
-      reward: t("daily_events.wild_card_reward", {
-        wonderPicks: WILD_CARD_WONDER_PICKS
+      id: "scheduled-scribble",
+      name: SCHEDULED_SCRIBBLE_ROOM_NAME,
+      icon: SCRIBBLE_ICON,
+      start: getNextScheduledScribbleTime(now),
+      format: getSoloFormat(t("random_rule")),
+      when: `${everyDay} · ${SCHEDULED_SCRIBBLE_LOBBY_HOURS_UTC.map(
+        formatUtcHour
+      ).join(", ")}`,
+      reward: t("daily_events.scheduled_scribble_reward", {
+        wonderPicks: SCHEDULED_SCRIBBLE_WONDER_PICKS
       }),
       rewardParts: [
-        { amount: `+${WILD_CARD_WONDER_PICKS}`, icon: WONDER_PICK_ICON }
+        {
+          amount: `+${SCHEDULED_SCRIBBLE_WONDER_PICKS}`,
+          icon: WONDER_PICK_ICON
+        }
       ]
     },
     {
@@ -106,6 +111,7 @@ export function getDailyEvents(now: Date): DailyEvent[] {
       icon: DAILY_DUEL_ICON,
       start: getNextDailyDuel(now),
       when: `${everyDay} · ${formatUtcHour(DAILY_DUEL_HOUR_UTC)}`,
+      format: getSoloFormat(t("game_modification.WISHES")),
       reward: t("daily_events.daily_duel_reward"),
       rewardParts: [{ amount: t("daily_events.podium") }]
     },
@@ -119,6 +125,7 @@ export function getDailyEvents(now: Date): DailyEvent[] {
         (window) =>
           `${formatUtcHour(window.startHour)}–${formatUtcHour(window.endHour)}`
       ).join(", ")}`,
+      format: t("daily_events.any_game"),
       reward: t("daily_events.rainbow_hours_reward", {
         ticketsPerGame: RAINBOW_HOURS_TICKETS_PER_GAME,
         ticketsPerWin: RAINBOW_HOURS_TICKETS_PER_WIN
@@ -140,6 +147,7 @@ export function getDailyEvents(now: Date): DailyEvent[] {
       when: `${everyDay} · ${RAINBOW_HOURS_WINDOWS_UTC.map((window) =>
         formatUtcHour(window.endHour)
       ).join(", ")}`,
+      format: getSoloFormat(t("scribble.SMEARGLE_PACK")),
       reward: t("daily_events.rainbow_finale_reward", {
         wonderPicks: RAINBOW_FINALE_WONDER_PICKS,
         boosters: RAINBOW_FINALE_WINNER_BOOSTERS

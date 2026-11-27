@@ -58,6 +58,7 @@ export default function GamePokemonDuoPortrait(props: {
               pokemon={p.name}
               emotion={duoCustom[i]?.emotion}
               shiny={duoCustom[i]?.shiny}
+              seasonPortraitId={duoCustom[i]?.seasonPortraitId}
               origin={props.origin}
             />
           </Tooltip>

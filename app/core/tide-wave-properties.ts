@@ -10,6 +10,7 @@ import {
 import type { PokemonEntity } from "./pokemon-entity"
 
 export const TIDAL_WAVE_INTERVAL_MS = 8000
+export const TIDAL_FLAVOUR_WAVE_INTERVAL_MS = 7000
 export const CRASHING_DAMAGE_BONUS = 0.5
 export const GOLDEN_DAMAGE_MALUS = 0.5
 export const TROPICAL_HEAL_BONUS = 0.3

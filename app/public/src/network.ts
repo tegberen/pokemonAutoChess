@@ -457,6 +457,29 @@ export async function changeSelectedEmotion(params: {
   return payload
 }
 
+export async function changeSelectedSeasonPortrait(portraitId: string) {
+  const token = await firebase.auth().currentUser?.getIdToken()
+  if (!token) throw new Error("User not authenticated")
+
+  const res = await fetch("/collection/change-selected-season-portrait", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({ portraitId })
+  })
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body.error ?? res.statusText)
+  }
+
+  const payload = (await res.json()) as { user: IUserMetadataJSON }
+  store.dispatch(setProfile(payload.user))
+  return payload
+}
+
 export function showEmote(emote?: string) {
   // Use an explicit payload for animation-only emotes.
   rooms.game?.send(Transfer.SHOW_EMOTE, emote ?? "")

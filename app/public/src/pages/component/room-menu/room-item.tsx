@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next"
 import { MAX_PLAYERS_PER_GAME } from "../../../../../config"
 import { GADGETS } from "../../../../../config/game/gadgets"
 import { type IPreparationMetadata, Role } from "../../../../../types"
-import { SpecialGameRule } from "../../../../../types/enum/SpecialGameRule"
 import {
   GameMode,
   getGameModification
@@ -93,10 +92,9 @@ export default function RoomItem(props: {
   const isScribbleTournament =
     isTournament && metadata?.gameMode === GameMode.CUSTOM_LOBBY
   const isRainbowFinale = metadata?.rainbowFinale === true
-  const isWildCard = metadata?.specialGameRule === SpecialGameRule.WILD_CARD
   const isSoloWishes = metadata?.soloWishes === true
   const isEvent =
-    isDailyDuel || isTournament || isRainbowFinale || isWildCard || isSoloWishes
+    isDailyDuel || isTournament || isRainbowFinale || isSoloWishes
   // the Rainbow Hours finale wears the Scribble tournament's rainbow stripes
   const hasRainbowStripes = isScribbleTournament || isRainbowFinale
   const folderRef = useFolderGlowGeometry<HTMLDivElement>(hasRainbowStripes)
@@ -108,7 +106,6 @@ export default function RoomItem(props: {
         "event-folder": isEvent,
         "tournament-folder": isTournament,
         "scribble-tournament-folder": hasRainbowStripes,
-        "wild-card-folder": isWildCard,
         "solo-wishes-folder": isSoloWishes
       })}
       title={title}

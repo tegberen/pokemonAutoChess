@@ -22,6 +22,17 @@ export function getPortraitSrc(
   return getAvatarSrc(getAvatarString(index, shiny, emotion))
 }
 
+// the portrait a player's collection pick shows: a season portrait replaces
+// the emotion
+export function getCustomPortraitSrc(
+  index: string,
+  custom: { shiny?: boolean; emotion?: Emotion; seasonPortraitId?: string }
+) {
+  return custom.seasonPortraitId
+    ? getAvatarSrc(getSeasonPortraitAvatar(custom.seasonPortraitId))
+    : getPortraitSrc(index, custom.shiny, custom.emotion)
+}
+
 export function getPkmFromPortraitSrc(src: string): PkmWithCustom | null {
   const regex = /\/assets\/portraits\/([\w\/]+)\.png$/
   const match = src.match(regex)

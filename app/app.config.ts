@@ -77,6 +77,7 @@ import {
 } from "./services/bots"
 import {
   changeSelectedEmotionForUser,
+  changeSelectedSeasonPortraitForUser,
   resetSelectedEmotionsForUser
 } from "./services/collection"
 import { getLeaderboard } from "./services/leaderboard"
@@ -1292,6 +1293,38 @@ export const server = defineServer({
         res.status(500).json({ error: "Error changing selected emotion" })
       }
     })
+
+    app.post(
+      "/collection/change-selected-season-portrait",
+      async (req, res) => {
+        try {
+          const userAuth = await authUser(req, res)
+          if (!userAuth) return
+
+          const portraitId = req.body?.portraitId
+          if (!portraitId || typeof portraitId !== "string") {
+            res.status(400).json({ error: "portraitId is required" })
+            return
+          }
+
+          const result = await changeSelectedSeasonPortraitForUser(
+            userAuth.uid,
+            portraitId
+          )
+          if (!result) {
+            res.status(409).json({ error: "Season portrait is not owned" })
+            return
+          }
+
+          res.status(200).json({ user: toUserMetadataJSON(result.userDoc) })
+        } catch (error) {
+          logger.error("Error changing selected season portrait", error)
+          res
+            .status(500)
+            .json({ error: "Error changing selected season portrait" })
+        }
+      }
+    )
 
     app.post("/bots", async (req, res) => {
       try {

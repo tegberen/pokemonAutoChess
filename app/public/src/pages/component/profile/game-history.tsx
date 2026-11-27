@@ -7,7 +7,6 @@ import { AutoSizer } from "react-virtualized-auto-sizer"
 import { List, useDynamicRowHeight } from "react-window"
 import { SynergyTiersThresholds } from "../../../../../config"
 import { Blessings } from "../../../../../config/game/blessings"
-import { WILD_CARD_ROOM_NAME } from "../../../../../config/game/wild-card"
 import type {
   IGameRecord,
   IPokemonRecord
@@ -19,7 +18,6 @@ import {
 import PokemonFactory from "../../../../../models/pokemon-factory"
 import type { ArmoryOptions } from "../../../../../types/enum/ArmoryOptions"
 import type { Blessing } from "../../../../../types/enum/Blessing"
-import { SpecialGameRule } from "../../../../../types/enum/SpecialGameRule"
 import type { Synergy } from "../../../../../types/enum/Synergy"
 import { BundleDetailTooltip } from "../../../game/components/bundle-detail"
 import { ItemDetailTooltip } from "../../../game/components/item-detail"
@@ -180,9 +178,7 @@ function GameHistoryRow({
       ? t("game_event_tag.TOURNAMENT")
       : r.rainbowFinale
         ? t("rainbow_hours.title")
-        : r.specialGameRule === SpecialGameRule.WILD_CARD
-          ? WILD_CARD_ROOM_NAME
-          : null
+        : null
   // Solo tournaments play Smeargle Pack custom games, Duo ones Double Up
   const isScribbleTournament =
     r.tournament === true && r.gameMode === GameMode.CUSTOM_LOBBY
@@ -194,8 +190,7 @@ function GameHistoryRow({
           "event-game": eventTag !== null,
           "tournament-game": r.tournament ?? false,
           "scribble-tournament-game": isScribbleTournament,
-          "rainbow-finale-game": r.rainbowFinale ?? false,
-          "wild-card-game": r.specialGameRule === SpecialGameRule.WILD_CARD
+          "rainbow-finale-game": r.rainbowFinale ?? false
         })}
       >
         <div className="game-meta">

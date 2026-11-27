@@ -5,7 +5,6 @@ import {
   GameMode,
   getGameModification
 } from "../../../../../types/enum/Game"
-import { SpecialGameRule } from "../../../../../types/enum/SpecialGameRule"
 import { hasCustomRoomName } from "../../../../../utils/room-name"
 import { useAppSelector } from "../../../hooks"
 import { cc } from "../../utils/jsx"
@@ -50,11 +49,10 @@ ${metadata?.ownerName ? "Owner: " + metadata.ownerName : ""}\n${metadata?.player
   // Solo tournaments play Smeargle Pack custom games, Duo ones Double Up
   const isScribbleTournament =
     isTournament && metadata?.gameMode === GameMode.CUSTOM_LOBBY
-  const isWildCard = metadata?.specialGameRule === SpecialGameRule.WILD_CARD
   const isRainbowFinale = metadata?.rainbowFinale === true
   const hasEventTag = metadata?.dailyDuel === true || isTournament
   // every event game shares the striped, sheened look of its lobby room
-  const isEvent = hasEventTag || isWildCard || isRainbowFinale
+  const isEvent = hasEventTag || isRainbowFinale
   const hasRainbowStripes = isScribbleTournament || isRainbowFinale
   const folderRef = useFolderGlowGeometry<HTMLDivElement>(hasRainbowStripes)
 
@@ -64,8 +62,7 @@ ${metadata?.ownerName ? "Owner: " + metadata.ownerName : ""}\n${metadata?.player
       className={cc("room-folder", {
         "event-folder": isEvent,
         "tournament-folder": isTournament,
-        "scribble-tournament-folder": hasRainbowStripes,
-        "wild-card-folder": isWildCard
+        "scribble-tournament-folder": hasRainbowStripes
       })}
       title={title}
     >
@@ -84,7 +81,7 @@ ${metadata?.ownerName ? "Owner: " + metadata.ownerName : ""}\n${metadata?.player
           ) : (
             // a scheduled event game has no mode icon: its own icon takes
             // that spot beside the name
-            (isWildCard || isRainbowFinale) && (
+            isRainbowFinale && (
               <img
                 alt=""
                 aria-hidden="true"

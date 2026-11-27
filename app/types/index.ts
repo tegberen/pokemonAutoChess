@@ -52,6 +52,7 @@ export const CDN_URL =
 export type PkmCustom = { shiny?: boolean; emotion?: Emotion }
 export interface PkmWithCustom extends PkmCustom {
   name: Pkm
+  seasonPortraitId?: string
 }
 
 export enum Role {
@@ -769,6 +770,7 @@ export interface IPreparationMetadata {
   dailyDuel: boolean
   rainbowFinale: boolean
   soloWishes: boolean
+  scheduledScribble?: boolean
   // when the lobby starts by itself, so staff can show a countdown
   autoStartAt: string | null
 }
