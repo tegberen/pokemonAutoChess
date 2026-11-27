@@ -480,6 +480,21 @@ Every balance change on this server, newest first.
 
 ### 1 December 2026
 
+*Greetings, everyone! Version 7 is coming to Main soon, and we will migrate it to
+JAC once 7.1 or 7.2 is out. That may take more than half a year, so in the
+meantime, here is a small patch with some balance changes: a little sunshine for
+the winter days ahead, or something fresh and wavy for the summer, depending on
+which side of the globe you're on.*
+
+*Last month I actually managed to turn off my brain and stop thinking about JAC
+for a little while. That said, I can't promise a patch every month. I think it's
+better if we're all prepared for patches to arrive without a set date.
+Of course, there might still be months with back-to-back happy accidents, just
+like regular patches. But with that mindset, it's easier for me to work on
+things without feeling the pressure to deliver new cool content.*
+
+*Cheers, and I hope you enjoy the new content!*
+
 **Synergies**
 - AQUATIC {{new}} | reworked: Aquatic (8) is now the Tide Guardian, see [AQUATIC in the Wiki](#wiki/types/AQUATIC)
 - AQUATIC | waves at 7/14/21… → 8/16/24… seconds
