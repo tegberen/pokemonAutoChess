@@ -7952,7 +7952,7 @@
 			"ritual": {
 				"title": "Ritual Incantation",
 				"intro": "Written at GHOST (6).",
-				"permanent_cap_note": "Each Pokémon can gain up to a third of its base HP, max PP and base SPEED from the \"permanent HP\", \"permanent starting PP\" and \"permanent SPEED\" Bewitchings. When several allies tie on that stat, the STRONGEST one is chosen. Once a Pokémon reaches its cap, the next best ally gains them instead. Example: a Pokémon with 210 base HP, 90 max PP and 60 base SPEED can gain at most 70 HP, 30 starting PP and 20 SPEED. They are only kept after a player fight: against PvE, they last that fight only.",
+				"permanent_cap_note": "Each Pokémon can gain up to a third of its base HP, max PP and base SPEED from the \"permanent HP\", \"permanent starting PP\" and \"permanent SPEED\" Bewitchings. When several allies tie on that stat, the STRONGEST one is chosen. Once a Pokémon reaches its cap, the next best ally gains them instead. Example: a Pokémon with 210 base HP, 90 max PP and 60 base SPEED can gain at most 70 HP, 30 starting PP and 20 SPEED. They are only kept after a player fight. During PvE, permanent gains last that fight only.",
 				"spirit_coin_example": "Example with the \"After enough times, you GAIN SPIRIT_COIN\" Bewitching: the Cause \"Every {{attacks}} attacks by one allied GHOST Pokémon\" has to happen {{every}} times before you GAIN {{coins}} SPIRIT_COIN: {{total}} GHOST attacks ({{attacks}} × {{every}}). Once it is STRONGER, it only has to happen {{strongerEvery}} times: {{strongerTotal}} GHOST attacks ({{attacks}} × {{strongerEvery}}). All your GHOST Pokémon count together. Each Pokémon's attacks restart at 0 every fight, but the times it happened carry over."
 			},
 			"fated": {

@@ -104,10 +104,7 @@ import {
   SynergyEffects
 } from "../../core/effects/synergies"
 import { giveRandomEgg } from "../../core/eggs"
-import {
-  applyHexingIncantations,
-  createIncantationSide
-} from "../../core/ghost-incantations"
+import { createIncantationSide } from "../../core/ghost-incantations"
 import { EvolutionManager } from "../../core/evolution-logic/evolution-manager"
 import {
   canItemGoOnFlowerPot,
@@ -2458,16 +2455,18 @@ export class OnUpdateCommand extends Command<
       reinforcement.axeBlastExecuteChance = entity.axeBlastExecuteChance
       reinforcement.ignited = entity.ignited
     }
+    // only Rituals come along: the Hexings and rewards were already used up in
+    // the winner's own fight
     if (!target.incantationSides.has(winnerPlayer.id)) {
       const partnerSide = createIncantationSide(
         partnerTeam,
         winnerPlayer,
         new Set(survivors.flatMap((survivor) => [...survivor.effects])),
-        true
+        false
       )
       if (partnerSide) {
+        partnerSide.hexings = []
         target.incantationSides.set(winnerPlayer.id, partnerSide)
-        applyHexingIncantations(target, partnerSide)
       }
     }
   }

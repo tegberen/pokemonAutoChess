@@ -403,7 +403,7 @@ export const SEASONS: SeasonDefinition[] = [
     bannerSrc: "/assets/theme/newjourney/custombg.webp",
     // opens with the patch release, two days before its 1 November Patch Log
     startsAt: Date.UTC(2026, 9, 30),
-    endsAt: Date.UTC(2026, 11, 1),
+    endsAt: Date.UTC(2026, 10, 27),
     stepRewards: DEFAULT_STEP_REWARDS,
     exclusiveOffers: [
       createPortraitSetOffer(
@@ -428,7 +428,7 @@ export const SEASONS: SeasonDefinition[] = [
     name: "Sunny Shores",
     mascot: Pkm.PIKACHU_SURFER,
     bannerSrc: "/assets/theme/sunnyshores/custombg.webp",
-    startsAt: Date.UTC(2026, 11, 1),
+    startsAt: Date.UTC(2026, 10, 27),
     endsAt: Date.UTC(2027, 0, 1),
     stepRewards: DEFAULT_STEP_REWARDS,
     exclusiveOffers: [

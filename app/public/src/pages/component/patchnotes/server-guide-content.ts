@@ -448,7 +448,7 @@ const PATCH_LOG_COVERS: {
     credit?: string
   }
 } = {
-  "1 December 2026": {
+  "27 November 2026": {
     name: "Sunny Shores",
     theme: "sunnyshores",
     focus: "55% 72%",

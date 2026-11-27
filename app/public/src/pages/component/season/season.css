@@ -1645,7 +1645,9 @@
 .spinda-guest-column {
   order: -1;
   display: flex;
-  flex: 0 0 520px;
+  /* in em: big screens raise the body font to 22px, and a px width let the
+     title and line run out of the box */
+  flex: 0 0 32.5em;
   flex-direction: column;
   justify-content: flex-end;
   align-self: stretch;

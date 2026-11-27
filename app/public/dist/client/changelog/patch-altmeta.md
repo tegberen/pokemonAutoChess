@@ -478,13 +478,13 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
-### 1 December 2026
+### 27 November 2026
 
 *Greetings, everyone! Version 7 is coming to Main soon, and we will migrate it to
 JAC once 7.1 or 7.2 is out. That may take more than half a year, so in the
 meantime, here is a small patch with some balance changes: a little sunshine for
 the winter days ahead, or something fresh and wavy for the summer, depending on
-which side of the globe you're on.*
+which side of the globe you're living.*
 
 *Last month I actually managed to turn off my brain and stop thinking about JAC
 for a little while. That said, I can't promise a patch every month. I think it's
@@ -499,7 +499,7 @@ things without feeling the pressure to deliver new cool content.*
 - AQUATIC {{new}} | reworked: Aquatic (8) is now the Tide Guardian, see [AQUATIC in the Wiki](#wiki/types/AQUATIC)
 - AQUATIC | waves at 7/14/21… → 8/16/24… seconds
 - GROUND | dig loot pool removed: FIELD_GEM, added: MONSTER_GEM, FOSSIL_GEM
-- GHOST | permanent Ritual Bewitchings at (6) only apply to PvP and not to PvE
+- GHOST | permanent Ritual Bewitchings at (6) only apply to PvP and not to PvE. Double Up reinforcements bring their RITUAL_INCANTATION but no HEXING_INCANTATION and no rewards: a RITUAL_INCANTATION giving PP on cast still buffs them in the partner's fight, but they hex no new enemy and earn no SPIRIT_COIN there
 
 **Pokémon**
 - Pawmi, Pawmo, Pawmot | max PP 100 → 120
