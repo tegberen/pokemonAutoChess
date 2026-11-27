@@ -1,6 +1,10 @@
 import { MapSchema, Schema, type } from "@colyseus/schema"
 import { ARMOR_FACTOR, BENCH_GROUND_HOLES_OFFSET, BOARD_HEIGHT, BOARD_WIDTH, BOARD_SIDE_HEIGHT, getItemCapacity, packBoardCell, ZEN_BALL_DEFENSE } from "../config"
 import {
+  FLOOD_WAVE_WIDTH,
+  getFloodWaveLineReachTime
+} from "../config/game/flood-wave"
+import {
   ScribbleShapeTint,
   ScribbleShapeType
 } from "../config/game/scribble-shapes"
@@ -531,6 +535,12 @@ type TideWaveSweep = {
   pushedIds: Set<string>
 }
 
+type FloodWaveSweep = {
+  orientation: Orientation
+  line: number
+  struckIds: Set<string>
+}
+
 export default class Simulation extends Schema implements ISimulation {
   @type("string") weather: Weather = Weather.NEUTRAL
   @type("string") winnerId = ""
@@ -589,6 +599,11 @@ export default class Simulation extends Schema implements ISimulation {
   tideWaveRowQueue: { sweep: TideWaveSweep; row: number; delay: number }[] =
     []
   tideWaveSweepByTeam = new Map<Team, TideWaveSweep>()
+  floodWaveLineQueue: {
+    sweep: FloodWaveSweep
+    lineCoordinate: number
+    delay: number
+  }[] = []
   entities: IPokemonEntity[] = []
   finishedAt: number = 0
   reinforcementsSent: boolean = false
@@ -6663,6 +6678,24 @@ export default class Simulation extends Schema implements ISimulation {
       }
     }
 
+    // each line of a Flood wave lands when the drawn crest reaches it
+    if (this.floodWaveLineQueue.length > 0) {
+      this.floodWaveLineQueue.forEach((lineHit) => {
+        lineHit.delay -= dt
+      })
+      const dueLines = this.floodWaveLineQueue.filter(
+        (lineHit) => lineHit.delay <= 0
+      )
+      this.floodWaveLineQueue = this.floodWaveLineQueue.filter(
+        (lineHit) => lineHit.delay > 0
+      )
+      if (!this.finished) {
+        dueLines.forEach((lineHit) =>
+          this.sweepFloodWaveLine(lineHit.sweep, lineHit.lineCoordinate)
+        )
+      }
+    }
+
     // apply queued meteor impacts once their fall delay elapses; occupants are
     // re-evaluated at impact time, so it hits whoever stands there on landing
     if (this.meteorStrikeQueue.length > 0) {
@@ -7861,8 +7894,6 @@ export default class Simulation extends Schema implements ISimulation {
   }
 
   handleFloodWave() {
-    const WAVE_KNOCKBACK = 3
-    const WAVE_WIDTH = 2 // tiles, matching the FLOOD_WAVE sprite
     const orientation = pickRandomIn([
       Orientation.UP,
       Orientation.DOWN,
@@ -7882,36 +7913,56 @@ export default class Simulation extends Schema implements ISimulation {
 
     // a 2-tile-wide wave sweeps along a random strip perpendicular to its travel
     const line = horizontal
-      ? randomBetween(0, this.board.rows - WAVE_WIDTH)
-      : randomBetween(0, this.board.columns - WAVE_WIDTH)
+      ? randomBetween(0, this.board.rows - FLOOD_WAVE_WIDTH)
+      : randomBetween(0, this.board.columns - FLOOD_WAVE_WIDTH)
 
     this.room.broadcast(Transfer.ABILITY, {
       id: this.id,
       skill: "FLOOD_WAVE",
       positionX: horizontal ? 0 : line,
       positionY: horizontal ? line : 0,
-      targetX: WAVE_WIDTH,
+      targetX: FLOOD_WAVE_WIDTH,
       targetY: 0,
       orientation: spriteOrientation
     })
 
+    const sweep: FloodWaveSweep = {
+      orientation,
+      line,
+      struckIds: new Set()
+    }
+    const travelSign = horizontal ? dx : dy
+    const lineCount = horizontal ? this.board.columns : this.board.rows
+    for (let step = 0; step < lineCount; step++) {
+      const lineCoordinate = travelSign > 0 ? step : lineCount - 1 - step
+      this.floodWaveLineQueue.push({
+        sweep,
+        lineCoordinate,
+        delay: getFloodWaveLineReachTime(lineCoordinate, travelSign)
+      })
+    }
+  }
+
+  sweepFloodWaveLine(sweep: FloodWaveSweep, lineCoordinate: number) {
+    const WAVE_KNOCKBACK = 3
+    const { orientation, line } = sweep
+    const horizontal = OrientationVector[orientation][0] !== 0
     const entities = this.board.cells.filter(
       (e): e is PokemonEntity =>
         e != null &&
         e.hp > 0 &&
+        !sweep.struckIds.has(e.id) &&
         (horizontal
-          ? e.positionY >= line && e.positionY < line + WAVE_WIDTH
-          : e.positionX >= line && e.positionX < line + WAVE_WIDTH)
-    )
-    // push the Pokémon nearest the wave's leading edge first so they don't
-    // block the ones behind them
-    entities.sort(
-      (a, b) =>
-        b.positionX * dx + b.positionY * dy -
-        (a.positionX * dx + a.positionY * dy)
+          ? e.positionX === lineCoordinate &&
+            e.positionY >= line &&
+            e.positionY < line + FLOOD_WAVE_WIDTH
+          : e.positionY === lineCoordinate &&
+            e.positionX >= line &&
+            e.positionX < line + FLOOD_WAVE_WIDTH)
     )
 
     for (const pkm of entities) {
+      sweep.struckIds.add(pkm.id)
       if (pkm.types.has(Synergy.AQUATIC)) {
         const healRatio = pkm.passive === Passive.SOBBLE ? 0.06 : 0.03
         const heal = healRatio * pkm.maxHP

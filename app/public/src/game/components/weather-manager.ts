@@ -1278,7 +1278,7 @@ export default class WeatherManager {
         3000,
         2000,
         0x1c5a7a,
-        0.28
+        0.2
       ).setDepth(DEPTH.WEATHER_FX)
     )
 

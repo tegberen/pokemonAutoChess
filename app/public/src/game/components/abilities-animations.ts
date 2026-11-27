@@ -11,6 +11,12 @@ import {
   TIDE_WAVE_END_ROW,
   TIDE_WAVE_START_ROW
 } from "../../../../config"
+import {
+  FLOOD_WAVE_DURATION,
+  FLOOD_WAVE_END_CELL,
+  FLOOD_WAVE_START_CELL,
+  FLOOD_WAVE_WIDTH
+} from "../../../../config/game/flood-wave"
 import PokemonFactory from "../../../../models/pokemon-factory"
 import {
   type AbilityAnimation,
@@ -312,13 +318,13 @@ function tidalWaveAnimation(args: AbilityAnimationArgs) {
     flip
   )
   const travelSign = Math.sign(endY - startY)
-  const wave = scene.add
-    .sprite(startX, startY, "abilities", `TIDAL_WAVE/00${targetY}.png`)
-    .setOrigin(0.5, 0.5)
-    .setDepth(DEPTH.ABILITY_MINOR)
-    .setScale(3)
-    .setAlpha(0)
-    .setRotation(travelSign > 0 ? Math.PI : 0)
+  const { wave, strips } = createRipplingWave(
+    scene,
+    startX,
+    startY,
+    `TIDAL_WAVE/00${targetY}.png`,
+    travelSign > 0 ? Math.PI : 0
+  )
 
   const properties = REDUCED_MOTION ? [] : (waveSynergies ?? [])
   const enemyTeam = isRedWave ? Team.BLUE_TEAM : Team.RED_TEAM
@@ -349,6 +355,7 @@ function tidalWaveAnimation(args: AbilityAnimationArgs) {
       } else if (tween.progress > 0.8) {
         wave.setAlpha((1 - tween.progress) * 5)
       }
+      rippleWaveCrest(strips, tween.progress * TIDE_WAVE_DURATION)
       if (properties.length === 0) return
       // checked every frame against where each enemy is now, so a unit the
       // wave pushed is struck by the later bands where it landed
@@ -374,22 +381,24 @@ function tidalWaveAnimation(args: AbilityAnimationArgs) {
 
 function floodWaveAnimation(args: AbilityAnimationArgs) {
   const { scene, positionX, positionY, targetX, orientation, flip } = args
-  const width = targetX || 2
+  const width = targetX || FLOOD_WAVE_WIDTH
   const offset = (width - 1) / 2 // centre the sprite on the strip of columns/rows
+  const first = FLOOD_WAVE_START_CELL
+  const last = FLOOD_WAVE_END_CELL
   let startCoords: number[]
   let endCoords: number[]
   if (orientation === Orientation.DOWN) {
-    startCoords = transformEntityCoordinates(positionX + offset, -2, flip)
-    endCoords = transformEntityCoordinates(positionX + offset, 8, flip)
+    startCoords = transformEntityCoordinates(positionX + offset, first, flip)
+    endCoords = transformEntityCoordinates(positionX + offset, last, flip)
   } else if (orientation === Orientation.UP) {
-    startCoords = transformEntityCoordinates(positionX + offset, 8, flip)
-    endCoords = transformEntityCoordinates(positionX + offset, -2, flip)
+    startCoords = transformEntityCoordinates(positionX + offset, last, flip)
+    endCoords = transformEntityCoordinates(positionX + offset, first, flip)
   } else if (orientation === Orientation.RIGHT) {
-    startCoords = transformEntityCoordinates(-2, positionY + offset, flip)
-    endCoords = transformEntityCoordinates(8, positionY + offset, flip)
+    startCoords = transformEntityCoordinates(first, positionY + offset, flip)
+    endCoords = transformEntityCoordinates(last, positionY + offset, flip)
   } else {
-    startCoords = transformEntityCoordinates(8, positionY + offset, flip)
-    endCoords = transformEntityCoordinates(-2, positionY + offset, flip)
+    startCoords = transformEntityCoordinates(last, positionY + offset, flip)
+    endCoords = transformEntityCoordinates(first, positionY + offset, flip)
   }
   // the sprite's crest is drawn at its top; rotate so the crest leads the
   // actual on-screen travel direction. Deriving it from the start/end pixels
@@ -401,24 +410,19 @@ function floodWaveAnimation(args: AbilityAnimationArgs) {
     ) +
     Math.PI / 2
   const frame = Phaser.Math.Between(0, 2)
-  const wave = scene.add
-    .sprite(
-      startCoords[0],
-      startCoords[1],
-      "abilities",
-      `FLOOD_WAVE/00${frame}.png`
-    )
-    .setOrigin(0.5, 0.5)
-    .setDepth(DEPTH.ABILITY_MINOR)
-    .setScale(3) // FLOOD_WAVE sprite is already trimmed to 2 tiles wide
-    .setAlpha(0)
-    .setRotation(rotation)
+  const { wave, strips } = createRipplingWave(
+    scene,
+    startCoords[0],
+    startCoords[1],
+    `FLOOD_WAVE/00${frame}.png`,
+    rotation
+  )
   scene.tweens.add({
     targets: wave,
     x: endCoords[0],
     y: endCoords[1],
     ease: "linear",
-    duration: 1200,
+    duration: FLOOD_WAVE_DURATION,
     onComplete: () => {
       wave.destroy()
     },
@@ -428,9 +432,56 @@ function floodWaveAnimation(args: AbilityAnimationArgs) {
       } else if (tween.progress > 0.8) {
         wave.setAlpha((1 - tween.progress) * 5)
       }
+      rippleWaveCrest(strips, tween.progress * FLOOD_WAVE_DURATION)
     }
   })
+}
+
+const WAVE_STRIP_WIDTH = 16
+
+type WaveStrip = {
+  sprite: GameObjects.Sprite
+  swellPhase: number
+}
+
+// the wave is cut into vertical strips that lift one pixel slightly out of
+// step with each other, so a slow swell rolls along the crest
+function createRipplingWave(
+  scene: GameScene | DebugScene,
+  x: number,
+  y: number,
+  frameKey: string,
+  rotation: number
+) {
+  const wave = scene.add
+    .container(x, y)
+    .setDepth(DEPTH.ABILITY_MINOR)
+    .setScale(3)
+    .setAlpha(0)
+    .setRotation(rotation)
+  const frame = scene.textures.getFrame("abilities", frameKey)
+  const strips: WaveStrip[] = []
+  for (let left = 0; left < frame.realWidth; left += WAVE_STRIP_WIDTH) {
+    const sprite = scene.add
+      .sprite(0, 0, "abilities", frameKey)
+      .setCrop(left, 0, WAVE_STRIP_WIDTH, frame.realHeight)
+    wave.add(sprite)
+    strips.push({
+      sprite,
+      swellPhase: (left / WAVE_STRIP_WIDTH) * 0.5
+    })
+  }
   scene.abilitiesVfxGroup?.add(wave)
+  return { wave, strips }
+}
+
+function rippleWaveCrest(strips: WaveStrip[], elapsedMs: number) {
+  if (REDUCED_MOTION) return
+  const swellTime = Math.floor(elapsedMs / VFX_FRAME_MS) * VFX_FRAME_MS
+  strips.forEach((strip) => {
+    const lifted = Math.sin(swellTime / 260 + strip.swellPhase) > 0.3
+    strip.sprite.setY(lifted ? -1 : 0)
+  })
 }
 
 const UNOWNS_PER_ABILITY = new Map([
