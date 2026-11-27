@@ -520,6 +520,7 @@ things without feeling the pressure to deliver new cool content.*
 **Wishes**
 - Wish selection | extra pick phase time 30s → 40s, cards can only be picked 1s after they appear
 - Hieroglyphs | Unown max PP reduction 50% → 20%
+- Jolly Roger | gift Totodile → Croconaw
 - Adventure Bag I {{new}} | {{wish:ADVENTURE_BAG_I}}
 - Adventure Bag II {{new}} | {{wish:ADVENTURE_BAG_II}}
 - Loan Shark {{new}} | {{wish:LOAN_SHARK}}

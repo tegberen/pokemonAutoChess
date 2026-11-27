@@ -1590,7 +1590,7 @@ export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
   [Blessing.ROYAL_ROMANCE]: Pkm.NIDORANM,
   [Blessing.CAPTAINS_BOUNTY]: Pkm.RABOOT,
   [Blessing.INFILTRATOR]: Pkm.GOLBAT,
-  [Blessing.JOLLY_ROGER]: Pkm.TOTODILE,
+  [Blessing.JOLLY_ROGER]: Pkm.CROCONAW,
   [Blessing.BUBBLE_RESCUE]: Pkm.MARILL,
   [Blessing.ANCIENT_POWER]: Pkm.PILOSWINE,
   [Blessing.OCEAN_KING]: Pkm.GOLDEEN

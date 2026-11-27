@@ -1,9 +1,17 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import {
+  SEASON_PORTRAITS,
+  type SeasonPortrait
+} from "../../../../../config/game/season"
 import { getAvailableEmotions } from "../../../../../models/precomputed/precomputed-emotions"
 import { AvatarEmotions, type Emotion } from "../../../../../types/enum/Emotion"
 import { PkmIndex } from "../../../../../types/enum/Pokemon"
-import { getPokemonCustomFromAvatar } from "../../../../../utils/avatar"
+import {
+  getPokemonCustomFromAvatar,
+  getSeasonEmoteMessage,
+  getSeasonPortraitAvatar
+} from "../../../../../utils/avatar"
 import { useAppSelector } from "../../../hooks"
 import { type ChatRoom, sendMessage } from "../../../network"
 import { cc } from "../../utils/jsx"
@@ -12,6 +20,8 @@ import ChatHistory from "./chat-history"
 import "./chat.css"
 
 const MAX_MESSAGE_LENGTH = 250
+// above a 3x3 grid, the emotes switch to smaller tiles to fit the chat
+const MAX_EMOTES_AT_FULL_SIZE = 9
 
 export default function Chat(props: { source: ChatRoom; canWrite: boolean }) {
   const { t } = useTranslation()
@@ -23,13 +33,14 @@ export default function Chat(props: { source: ChatRoom; canWrite: boolean }) {
     props.source === "lobby" ? state.lobby.messages : state.preparation.messages
   )
 
-  const { emotions, unlockedSet, avatarIndex, shiny } = (() => {
+  const { emotions, unlockedSet, avatarIndex, shiny, seasonEmotes } = (() => {
     if (!profile)
       return {
         emotions: [] as Emotion[],
         unlockedSet: new Set<Emotion>(),
         avatarIndex: "",
-        shiny: false
+        shiny: false,
+        seasonEmotes: [] as SeasonPortrait[]
       }
     const { name, shiny: isShiny } = getPokemonCustomFromAvatar(profile.avatar)
     const index = PkmIndex[name]
@@ -41,16 +52,22 @@ export default function Chat(props: { source: ChatRoom; canWrite: boolean }) {
     const emotions = AvatarEmotions.filter((emotion) =>
       allEmotions.includes(emotion)
     )
+    const seasonEmotes = SEASON_PORTRAITS.filter(
+      (portrait) =>
+        portrait.pokemon === name &&
+        (profile.seasonPortraits ?? []).includes(portrait.id)
+    )
     return {
       emotions,
       unlockedSet: new Set(unlockedEmotions),
       avatarIndex: index,
-      shiny: isShiny
+      shiny: isShiny,
+      seasonEmotes
     }
   })()
 
-  const sendEmote = (emotion: Emotion) => {
-    sendMessage(`${emotion}`, props.source)
+  const sendEmote = (emote: string) => {
+    sendMessage(emote, props.source)
     setShowEmotes(false)
   }
 
@@ -59,10 +76,14 @@ export default function Chat(props: { source: ChatRoom; canWrite: boolean }) {
       <ChatHistory messages={messages} source={props.source} />
       {props.canWrite && (
         <div className="chat-input-area">
-          {showEmotes && emotions.length > 0 && (
+          {showEmotes && emotions.length + seasonEmotes.length > 0 && (
             <div className="my-container emote-menu">
               <ul
-                className="chat-emote-menu"
+                className={cc("chat-emote-menu", {
+                  compact:
+                    emotions.length + seasonEmotes.length >
+                    MAX_EMOTES_AT_FULL_SIZE
+                })}
                 onClick={() => setShowEmotes(false)}
               >
                 {emotions.map((emotion, i) => {
@@ -81,6 +102,18 @@ export default function Chat(props: { source: ChatRoom; canWrite: boolean }) {
                     </li>
                   )
                 })}
+                {seasonEmotes.map((portrait) => (
+                  <li key={portrait.id}>
+                    <PokemonPortrait
+                      avatar={getSeasonPortraitAvatar(portrait.id)}
+                      title={portrait.label}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        sendEmote(getSeasonEmoteMessage(portrait.id))
+                      }}
+                    />
+                  </li>
+                ))}
               </ul>
             </div>
           )}

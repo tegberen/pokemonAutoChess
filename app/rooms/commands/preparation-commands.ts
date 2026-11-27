@@ -36,6 +36,11 @@ import type { SpecialGameRule } from "../../types/enum/SpecialGameRule"
 import type { IBot } from "../../types/models/bot-v2"
 import { logger } from "../../utils/logger"
 import { max } from "../../utils/number"
+import {
+  getSeasonEmotePortrait,
+  isSeasonEmoteAllowed,
+  SEASON_EMOTE_PREFIX
+} from "../../utils/avatar"
 import { cleanProfanity } from "../../utils/profanity-filter"
 import { pickRandomIn, shuffleArray } from "../../utils/random"
 import { hasModeratorRights } from "../../utils/roles"
@@ -446,13 +451,35 @@ export class OnNewMessageCommand extends Command<
   PreparationRoom,
   { client: Client; message: string }
 > {
-  execute({ client, message }: { client: Client; message: string }) {
+  async execute({ client, message }: { client: Client; message: string }) {
     try {
+      const user = this.state.users.get(client.auth.uid)
+      if (!user || user.anonymous) return
+
+      if (message.startsWith(SEASON_EMOTE_PREFIX)) {
+        const portrait = getSeasonEmotePortrait(message)
+        if (!portrait) return
+        const owner = await UserMetadata.findOne(
+          { uid: user.uid },
+          "seasonPortraits"
+        )
+        if (
+          !isSeasonEmoteAllowed(portrait, owner?.seasonPortraits, user.avatar)
+        ) {
+          return
+        }
+        this.state.addMessage({
+          author: user.name,
+          authorId: user.uid,
+          avatar: user.avatar,
+          payload: message
+        })
+        return
+      }
+
       const MAX_MESSAGE_LENGTH = 250
       message = cleanProfanity(message.substring(0, MAX_MESSAGE_LENGTH))
-
-      const user = this.state.users.get(client.auth.uid)
-      if (user && !user.anonymous && message != "") {
+      if (message != "") {
         this.state.addMessage({
           author: user.name,
           authorId: user.uid,

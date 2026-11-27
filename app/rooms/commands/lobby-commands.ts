@@ -36,7 +36,13 @@ import type {
   IPokemonCollectionItemMongo,
   IUserMetadataMongo
 } from "../../types/interfaces/UserMetadata"
-import { getPortraitSrc, getSeasonPortraitAvatar } from "../../utils/avatar"
+import {
+  getPortraitSrc,
+  getSeasonEmotePortrait,
+  getSeasonPortraitAvatar,
+  isSeasonEmoteAllowed,
+  SEASON_EMOTE_PREFIX
+} from "../../utils/avatar"
 import { logger } from "../../utils/logger"
 import { generateRandomName } from "../../utils/name-generation"
 import { cleanProfanity } from "../../utils/profanity-filter"
@@ -466,17 +472,36 @@ export class OnNewMessageCommand extends Command<
   CustomLobbyRoom,
   { client: Client; message: string }
 > {
-  execute({ client, message }: { client: Client; message: string }) {
+  async execute({ client, message }: { client: Client; message: string }) {
     try {
-      const MAX_MESSAGE_LENGTH = 250
-      message = cleanProfanity(message.substring(0, MAX_MESSAGE_LENGTH))
-
       const user = this.room.users.get(client.auth.uid)
       if (
-        user &&
-        (hasModeratorRights(user.role) || user.role === Role.BASIC) &&
-        message != ""
+        !user ||
+        !(hasModeratorRights(user.role) || user.role === Role.BASIC)
       ) {
+        return
+      }
+
+      if (message.startsWith(SEASON_EMOTE_PREFIX)) {
+        const portrait = getSeasonEmotePortrait(message)
+        if (!portrait) return
+        // read fresh: a portrait bought since joining the lobby counts
+        const owner = await UserMetadata.findOne(
+          { uid: user.uid },
+          "seasonPortraits"
+        )
+        if (
+          !isSeasonEmoteAllowed(portrait, owner?.seasonPortraits, user.avatar)
+        ) {
+          return
+        }
+        this.state.addMessage(message, user.uid, user.displayName, user.avatar)
+        return
+      }
+
+      const MAX_MESSAGE_LENGTH = 250
+      message = cleanProfanity(message.substring(0, MAX_MESSAGE_LENGTH))
+      if (message != "") {
         this.state.addMessage(message, user.uid, user.displayName, user.avatar)
       }
     } catch (error) {

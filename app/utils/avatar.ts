@@ -1,4 +1,4 @@
-import { getSeasonPortrait } from "../config/game/season"
+import { getSeasonPortrait, type SeasonPortrait } from "../config/game/season"
 import { Emotion, type PkmWithCustom } from "../types"
 import { Pkm, PkmByIndex, PkmIndex } from "../types/enum/Pokemon"
 
@@ -31,6 +31,29 @@ export function getCustomPortraitSrc(
   return custom.seasonPortraitId
     ? getAvatarSrc(getSeasonPortraitAvatar(custom.seasonPortraitId))
     : getPortraitSrc(index, custom.shiny, custom.emotion)
+}
+
+export const SEASON_EMOTE_PREFIX = "season:"
+
+export function getSeasonEmoteMessage(portraitId: string) {
+  return `${SEASON_EMOTE_PREFIX}${portraitId}`
+}
+
+export function getSeasonEmotePortrait(message: string) {
+  if (!message.startsWith(SEASON_EMOTE_PREFIX)) return undefined
+  return getSeasonPortrait(message.slice(SEASON_EMOTE_PREFIX.length))
+}
+
+// like the regular emotes, a season emote shows the avatar's own Pokemon
+export function isSeasonEmoteAllowed(
+  portrait: SeasonPortrait,
+  ownedPortraitIds: string[] | undefined,
+  avatar: string
+) {
+  return (
+    (ownedPortraitIds ?? []).includes(portrait.id) &&
+    getPokemonCustomFromAvatar(avatar).name === portrait.pokemon
+  )
 }
 
 export function getPkmFromPortraitSrc(src: string): PkmWithCustom | null {

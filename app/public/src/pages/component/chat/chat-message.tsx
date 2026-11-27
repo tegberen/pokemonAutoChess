@@ -6,7 +6,11 @@ import { cc } from "../../utils/jsx"
 import PokemonPortrait from "../pokemon-portrait"
 import { Emotion } from "../../../../../types/enum/Emotion"
 import { PkmIndex } from "../../../../../types/enum/Pokemon"
-import { getPokemonCustomFromAvatar } from "../../../../../utils/avatar"
+import {
+  getPokemonCustomFromAvatar,
+  getSeasonEmotePortrait,
+  getSeasonPortraitAvatar
+} from "../../../../../utils/avatar"
 
 export default function ChatMessage(props: {
   message: IChatV2
@@ -18,7 +22,10 @@ export default function ChatMessage(props: {
     timeStyle: "short"
   })
   const isServerMessage = props.message.authorId === "server"
-  const isEmote = Object.values(Emotion).includes(props.message.payload as Emotion)
+  const seasonEmote = getSeasonEmotePortrait(props.message.payload)
+  const isEmote =
+    seasonEmote !== undefined ||
+    Object.values(Emotion).includes(props.message.payload as Emotion)
   const emoteData = isEmote ? getPokemonCustomFromAvatar(props.message.avatar) : null
 
   return (
@@ -57,7 +64,13 @@ export default function ChatMessage(props: {
           )}
         </div>
       )}
-      {isEmote && emoteData ? (
+      {seasonEmote ? (
+        <PokemonPortrait
+          avatar={getSeasonPortraitAvatar(seasonEmote.id)}
+          title={seasonEmote.label}
+          className="chat-emote-message"
+        />
+      ) : isEmote && emoteData ? (
         <PokemonPortrait
           portrait={{ index: PkmIndex[emoteData.name], shiny: emoteData.shiny, emotion: props.message.payload as Emotion }}
           className="chat-emote-message"
