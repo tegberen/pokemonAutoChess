@@ -1555,11 +1555,11 @@ const ANCIENT_POWER_BOB_MS = 600
 const ANCIENT_POWER_SPARKLES = 22
 const ANCIENT_POWER_ARC_LIFT = 30
 const ANCIENT_POWER_ARC_SPREAD = 44
-const ANCIENT_POWER_TRAIL_LENGTH = 9
+const ANCIENT_POWER_CHIP_SHED_AT = [0.3, 0.5, 0.7, 0.85]
+const ANCIENT_POWER_CHIP_MS = 240
 const ANCIENT_POWER_WHITE = 0xffffff
 const ANCIENT_POWER_PALE = 0xfff4c0
 const ANCIENT_POWER_GOLD = 0xffd65a
-const ANCIENT_POWER_AMBER = 0xe0902c
 const ANCIENT_POWER_SPARK_CYAN = 0xbff6ff
 const ANCIENT_POWER_DIRT = 0x8a5a2b
 const ANCIENT_POWER_DIRT_LIGHT = 0xc08a4a
@@ -1779,36 +1779,6 @@ function playAncientPowerRunes(cast: AncientPowerCast) {
   })
 }
 
-function playAncientPowerAura(cast: AncientPowerCast) {
-  const { scene } = cast
-  const aura = scene.add
-    .graphics()
-    .setDepth(DEPTH.ABILITY_BELOW_POKEMON)
-    .setBlendMode(Phaser.BlendModes.ADD)
-    .setAlpha(0)
-  fillPixelDisc(aura, 40, 6, ANCIENT_POWER_AMBER, 0.18)
-  fillPixelDisc(aura, 29, 6, ANCIENT_POWER_GOLD, 0.22)
-  fillPixelDisc(aura, 16, 3, ANCIENT_POWER_PALE, 0.3)
-  scene.abilitiesVfxGroup?.add(aura)
-  followEveryFrame(scene, aura, cast.chestPosition)
-  scene.tweens.add({
-    targets: aura,
-    alpha: 1,
-    delay: 150,
-    duration: ANCIENT_POWER_CHARGE_MS - 150,
-    ease: "Sine.easeIn",
-    onComplete: () =>
-      scene.tweens.add({
-        targets: aura,
-        alpha: 0,
-        scale: REDUCED_MOTION ? 1 : 1.6,
-        duration: 300,
-        ease: "Cubic.easeOut",
-        onComplete: () => aura.destroy()
-      })
-  })
-}
-
 function playAncientPowerSparkles(cast: AncientPowerCast) {
   if (REDUCED_MOTION) return
   const { scene } = cast
@@ -1922,24 +1892,6 @@ function playAncientPowerDebris(
       },
       onComplete: () => chip.destroy()
     })
-  }
-}
-
-function drawAncientPowerTrail(
-  graphics: Phaser.GameObjects.Graphics,
-  history: Point[]
-) {
-  graphics.clear()
-  const samples =
-    history.length > 1 ? samplePolyline(history, VFX_PIXEL) : history
-  const last = Math.max(1, samples.length - 1)
-  for (let index = samples.length - 1; index >= 0; index--) {
-    const along = index / last
-    const size = Math.max(VFX_PIXEL, snapToVfxPixel(10 - 8 * along))
-    const x = snapToVfxPixel(samples[index].x)
-    const y = snapToVfxPixel(samples[index].y)
-    graphics.fillStyle(ANCIENT_POWER_DUST, 0.5 * (1 - along))
-    graphics.fillRect(x - size / 2, y - size / 2, size, size)
   }
 }
 
@@ -2149,7 +2101,7 @@ function playAncientPowerImpact(
 ) {
   const { x, y } = impact.position()
   const burst = addAbilitySprite(scene, "ANCIENT_POWER_BURST", 0, [x, y], {
-    scale: isHeavyHit ? 0.8 : 0.55,
+    scale: isHeavyHit ? 1 : 0.7,
     animOptions: {
       frameRate: ANCIENT_POWER_BURST_FRAME_RATE,
       startFrame: isHeavyHit ? 0 : ANCIENT_POWER_DUST_START_FRAME
@@ -2194,6 +2146,43 @@ function playAncientPowerImpact(
   )
 }
 
+// a rock about to land cracks: chips drop off it and shrink away
+function shedAncientPowerChip(
+  scene: AbilityAnimationArgs["scene"],
+  from: Point,
+  chipIndex: number
+) {
+  const startX = from.x + (Math.random() - 0.5) * 10
+  const startY = from.y + (Math.random() - 0.5) * 10
+  const drop = 8 + Math.random() * 6
+  const chip = scene.add
+    .rectangle(
+      snapToVfxPixel(startX),
+      snapToVfxPixel(startY),
+      VFX_PIXEL * 2,
+      VFX_PIXEL * 2,
+      chipIndex % 2 === 0 ? ANCIENT_POWER_STONE : ANCIENT_POWER_STONE_DARK
+    )
+    .setDepth(DEPTH.ABILITY)
+  scene.abilitiesVfxGroup?.add(chip)
+  scene.tweens.addCounter({
+    from: 0,
+    to: 1,
+    duration: ANCIENT_POWER_CHIP_MS,
+    onUpdate: (tween) => {
+      if (!chip.active) return
+      const progress = tween.getValue() ?? 0
+      chip
+        .setPosition(
+          snapToVfxPixel(startX),
+          snapToVfxPixel(startY + drop * progress * progress)
+        )
+        .setScale(progress > 0.5 ? 0.5 : 1)
+    },
+    onComplete: () => chip.destroy()
+  })
+}
+
 // rocks on the left of the caster bow out to the left, and the other way round
 function launchAncientPowerRock(
   scene: AbilityAnimationArgs["scene"],
@@ -2205,17 +2194,14 @@ function launchAncientPowerRock(
   const from = { x: rock.container.x, y: rock.container.y }
   rock.container.setDepth(DEPTH.ABILITY)
   scene.tweens.add({ targets: rock.glow, alpha: 0.6, duration: 120 })
-  // not additive: on bright maps an additive tail turns into a white bar
-  const trail = scene.add.graphics().setDepth(DEPTH.ABILITY)
-  scene.abilitiesVfxGroup?.add(trail)
-  const history: Point[] = []
+  let shedChips = 0
   scene.tweens.addCounter({
     from: 0,
     to: 1,
     duration: ANCIENT_POWER_ROCK_FLIGHT_MS,
     ease: "Quad.easeIn",
     onUpdate: (tween) => {
-      if (!rock.container.active || !trail.active) return
+      if (!rock.container.active) return
       const t = tween.getValue() ?? 0
       const to = impact.position()
       const length = Math.hypot(to.x - from.x, to.y - from.y) || 1
@@ -2231,22 +2217,17 @@ function launchAncientPowerRock(
       }
       const point = quadraticBezierPoint(from, control, to, t)
       rock.container.setPosition(point.x, point.y)
-      history.unshift(point)
-      if (history.length > ANCIENT_POWER_TRAIL_LENGTH) history.pop()
-      drawAncientPowerTrail(trail, history)
+      while (
+        shedChips < ANCIENT_POWER_CHIP_SHED_AT.length &&
+        t >= ANCIENT_POWER_CHIP_SHED_AT[shedChips]
+      ) {
+        shedAncientPowerChip(scene, point, shedChips)
+        shedChips++
+      }
     },
     onComplete: () => {
-      if (!rock.container.active) {
-        trail.destroy()
-        return
-      }
+      if (!rock.container.active) return
       rock.container.destroy()
-      scene.tweens.add({
-        targets: trail,
-        alpha: 0,
-        duration: 140,
-        onComplete: () => trail.destroy()
-      })
       playAncientPowerImpact(scene, impact, isHeavyHit)
     }
   })
@@ -2466,7 +2447,6 @@ function ancientPowerAnimation(args: AbilityAnimationArgs) {
     ANCIENT_POWER_POP_START_MS,
     ANCIENT_POWER_CHARGE_MS - 200
   )
-  playAncientPowerAura(cast)
   playAncientPowerSparkles(cast)
   playAncientPowerArcs(cast)
   for (let index = 0; index < rockCount; index++) {
