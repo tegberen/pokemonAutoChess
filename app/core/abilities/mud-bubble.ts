@@ -10,7 +10,7 @@ export class MudBubbleStrategy extends AbilityStrategy {
     super.process(pokemon, board, target, crit)
     const heal = [15, 30, 60, 120][pokemon.stars - 1] ?? 120
     const blindDuration = [1000, 2000, 4000, 8000][pokemon.stars - 1] ?? 8000
-    const damage = [15, 30, 60, 120][pokemon.stars - 1] ?? 120
+    const damage = [10, 20, 40, 80][pokemon.stars - 1] ?? 80
 
     pokemon.handleHeal(heal, pokemon, 1, crit)
     pokemon.resetCooldown(250, pokemon.speed)

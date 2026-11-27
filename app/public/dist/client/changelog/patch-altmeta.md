@@ -500,6 +500,7 @@ Every balance change on this server, newest first.
 
 **Abilities**
 - Double Shock | 50/100/200/400 → 100/200/300/600% of SPEED
+- Mud Splash | damage 15/30/60 → 10/20/40
 
 **Wishes**
 - Wish selection | extra pick phase time 30s → 40s, cards can only be picked 1s after they appear
