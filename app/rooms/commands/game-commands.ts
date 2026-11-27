@@ -877,13 +877,13 @@ export class OnDragDropPokemonCommand extends Command<
         isTideGuardianSlot(x, y) &&
         isTideGuardianSlotUnlocked(player.synergies)
       // from fight start the chair is fixed, so the guardian cannot be picked
-      // after seeing the opponent's board
-      const touchesChairDuringFight =
-        this.state.phase === GamePhaseState.FIGHT &&
+      // after seeing the opponent's board; it stays fixed through the carousel
+      const touchesChairOutsidePreparation =
+        this.state.phase !== GamePhaseState.PICK &&
         (isTideGuardianSlot(x, y) ||
           (pokemon !== undefined &&
             isTideGuardianSlot(pokemon.positionX, pokemon.positionY)))
-      if (pokemon && touchesChairDuringFight) {
+      if (pokemon && touchesChairOutsidePreparation) {
         client.send(Transfer.DRAG_DROP_CANCEL, {
           ...message,
           text: "preparation_phase_only" satisfies DisplayText,

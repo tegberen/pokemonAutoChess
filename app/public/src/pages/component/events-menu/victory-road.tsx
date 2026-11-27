@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 import { VictoryRoadPointsPerRank } from "../../../../../config"
 import type { ILeaderboardInfo } from "../../../../../types/interfaces/LeaderboardInfo"
 import { getRankLabel } from "../../../../../types/strings/Strings"

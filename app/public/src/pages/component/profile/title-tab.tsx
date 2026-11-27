@@ -62,7 +62,7 @@ const JAC_TITLES = new Set<Title>([
   Title.BEACH_BUM
 ])
 
-export function TitleTab() {
+export function TitleTab({ canPickTitle }: { canPickTitle: boolean }) {
   const [showUnlocked, setShowUnlocked] = useState<boolean>(true)
   const [showUltraHeroes, setShowUltraHeroes] = useState<boolean>(false)
   const [showScholarSynergies, setShowScholarSynergies] =
@@ -118,12 +118,13 @@ export function TitleTab() {
             title.rarity * 100
           }%, var(--color-bg-secondary) ${title.rarity * 100}% 100%)`
         }}
-        className={cc("clickable", "my-box", {
+        className={cc("my-box", {
+          clickable: canPickTitle,
           unlocked,
           selected: user?.title === title.name
         })}
         onClick={() => {
-          if (unlocked) dispatch(setTitle(title.name))
+          if (unlocked && canPickTitle) dispatch(setTitle(title.name))
         }}
       >
         <span className="title-name">{t(`title.${title.name}`)}</span>
@@ -349,23 +350,25 @@ export function TitleTab() {
           })}
         </p>
       </div>
-      <ul className="titles title-current">
-        <li
-          key="no-title"
-          className={cc("clickable", "my-box", {
-            unlocked: true,
-            selected: user.title === ""
-          })}
-          onClick={() => dispatch(setTitle(""))}
-        >
-          <span className="title-name">{t("title.no_title")}</span>
-          <span className="title-description">
-            {t("profile.titles.clear_hint", {
-              defaultValue: "Display your name without a title"
+      {canPickTitle && (
+        <ul className="titles title-current">
+          <li
+            key="no-title"
+            className={cc("clickable", "my-box", {
+              unlocked: true,
+              selected: user.title === ""
             })}
-          </span>
-        </li>
-      </ul>
+            onClick={() => dispatch(setTitle(""))}
+          >
+            <span className="title-name">{t("title.no_title")}</span>
+            <span className="title-description">
+              {t("profile.titles.clear_hint", {
+                defaultValue: "Display your name without a title"
+              })}
+            </span>
+          </li>
+        </ul>
+      )}
       {titleGroups.map(
         (group) =>
           group.titles.length > 0 && (

@@ -1,6 +1,6 @@
 import { useState } from "react"
 import ReactDOM from "react-dom"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 import { sortSynergiesForDisplay } from "../../../../../models/colyseus-models/synergies"
 import type { Synergy } from "../../../../../types/enum/Synergy"
 import BlessingsPanel from "./blessings-panel"

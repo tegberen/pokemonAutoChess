@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 import {
   getWonderMailBlessing,
   WONDER_MAIL_GOLD_PER_ACTION,

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 import { BattleResult, GameMode } from "../../../../../types/enum/Game"
 import { max } from "../../../../../utils/number"
 import { selectSpectatedPlayer, useAppSelector } from "../../../hooks"

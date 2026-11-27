@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 import { getLevelUpCost } from "../../../../../models/colyseus-models/experience-manager"
 import { Blessing } from "../../../../../types/enum/Blessing"
 import {

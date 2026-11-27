@@ -1,7 +1,7 @@
 import type React from "react"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 import { Blessings } from "../../../../../config/game/blessings"
 import {
   SynergyTiers,

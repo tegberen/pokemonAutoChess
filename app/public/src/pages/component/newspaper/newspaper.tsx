@@ -12,7 +12,6 @@ import { useAppSelector } from "../../../hooks"
 import { searchById } from "../../../network"
 import { formatRelativeDate } from "../../utils/date"
 import Team from "../after/team"
-import { GamePokemonDetailTooltip } from "../game/game-pokemon-detail"
 import { GameModeIcon } from "../icons/game-mode-icon"
 import SynergyIcon from "../icons/synergy-icon"
 import PokemonPortrait from "../pokemon-portrait"
@@ -62,7 +61,6 @@ export default function Newspaper() {
         ))
       )}
 
-      <GamePokemonDetailTooltip origin="history" portalRoot={tooltipPortal} />
       <ItemDetailTooltip portalRoot={tooltipPortal} />
       <BlessingHistoryTooltip portalRoot={tooltipPortal} />
     </div>
@@ -129,7 +127,7 @@ function WinnerBoard({ winner }: { winner: IVictoryWinner }) {
           </ul>
         )}
       </div>
-      <Team team={winner.game.pokemons} />
+      <Team team={winner.game.pokemons} showPokemonDetail={false} />
     </div>
   )
 }

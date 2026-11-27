@@ -24,6 +24,7 @@ import {
   unban
 } from "../../../network"
 import { setSearchedUser } from "../../../stores/LobbyStore"
+import { cc } from "../../utils/jsx"
 import { AccountTab } from "./account-tab"
 import { CosmeticsTab } from "./cosmetics-tab"
 import { RecordTab } from "./record-tab"
@@ -43,10 +44,14 @@ const GIVABLE_ROLES = [
   Role.BOT_MANAGER
 ]
 
+// outside the main lobby there is no lobby connection, so renaming, picking a
+// title or searching players would silently do nothing: only titles are shown
 export default function Profile({
-  openOnTitles = false
+  openOnTitles = false,
+  lobbyActionsAvailable = true
 }: {
   openOnTitles?: boolean
+  lobbyActionsAvailable?: boolean
 }) {
   const { t } = useTranslation()
   const dispatch = useAppDispatch()
@@ -117,18 +122,26 @@ export default function Profile({
   )
 
   return (
-    <div className="profile-modal">
-      <div className="profile-box">
-        <h2>
-          {profile?.displayName ?? ""} {t("profile.title")}
-        </h2>
-        {profile && <PlayerBox user={profile} history={gameHistory} />}
-      </div>
+    <div
+      className={cc("profile-modal", {
+        "titles-only": !lobbyActionsAvailable
+      })}
+    >
+      {lobbyActionsAvailable && (
+        <div className="profile-box">
+          <h2>
+            {profile?.displayName ?? ""} {t("profile.title")}
+          </h2>
+          {profile && <PlayerBox user={profile} history={gameHistory} />}
+        </div>
+      )}
 
-      <SearchBar onChange={onSearchQueryChange} />
+      {lobbyActionsAvailable && <SearchBar onChange={onSearchQueryChange} />}
 
       <div className="profile-actions">
-        {loading ? (
+        {!lobbyActionsAvailable ? (
+          <TitleTab canPickTitle={false} />
+        ) : loading ? (
           <div className="loading">{t("loading")}</div>
         ) : error ? (
           <div className="error">{error}</div>
@@ -157,10 +170,10 @@ export default function Profile({
         )}
       </div>
 
-      {rightPanel === "game" && profile && (
+      {lobbyActionsAvailable && rightPanel === "game" && profile && (
         <GameHistory uid={profile.uid} onUpdate={setGameHistory} />
       )}
-      {rightPanel === "chat" && profile && (
+      {lobbyActionsAvailable && rightPanel === "chat" && profile && (
         <ProfileChatHistory uid={profile.uid} />
       )}
     </div>
@@ -192,7 +205,7 @@ function MyProfileMenu({
         <RecordTab user={user} gameHistory={gameHistory} />
       </TabPanel>
       <TabPanel>
-        <TitleTab />
+        <TitleTab canPickTitle />
       </TabPanel>
       <TabPanel>
         <CosmeticsTab />

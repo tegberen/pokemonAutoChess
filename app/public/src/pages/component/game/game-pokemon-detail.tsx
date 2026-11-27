@@ -3,7 +3,7 @@ import { GameObjects } from "phaser"
 import { useMemo } from "react"
 import ReactDOM from "react-dom/client"
 import { useTranslation } from "react-i18next"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 import { ItemStats, RarityColor } from "../../../../../config"
 import { InimitableAbilities } from "../../../../../config/game/abilities"
 import { DishByPkm } from "../../../../../config/game/dishes"
@@ -55,7 +55,6 @@ export function GamePokemonDetail(props: {
     | "wiki"
     | "patchnotes"
     | "after"
-    | "history"
   shiny?: boolean
   emotion?: Emotion
   isAlly?: boolean
@@ -540,7 +539,7 @@ export class GamePokemonDetailDOMWrapper extends GameObjects.DOMElement {
 }
 
 export function GamePokemonDetailTooltip(props: {
-  origin: "wiki" | "patchnotes" | "after" | "planner" | "history"
+  origin: "wiki" | "patchnotes" | "after" | "planner"
   isOpen?: boolean
   portalRoot?: Element | null
 }) {

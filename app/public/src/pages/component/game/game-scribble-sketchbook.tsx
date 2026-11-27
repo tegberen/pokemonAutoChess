@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useState } from "react"
 import { createPortal } from "react-dom"
 import { useTranslation } from "react-i18next"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 import { BOARD_SIDE_HEIGHT, BOARD_WIDTH } from "../../../../../config"
 import {
   SCRIBBLE_PAINTING_EVENT,

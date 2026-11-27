@@ -1,5 +1,5 @@
 import React from "react"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 import { RarityColor } from "../../../../../config"
 import { getPkmWithCustom } from "../../../../../models/colyseus-models/pokemon-customs"
 import { getPokemonData } from "../../../../../models/precomputed/precomputed-pokemon-data"

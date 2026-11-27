@@ -185,7 +185,7 @@ export function MainSidebar(props: MainSidebarProps) {
           Server Changes
         </NavLink>
 
-        {page === "main_lobby" && (
+        {(page === "main_lobby" || page === "preparation") && (
           <NavLink location="profile" svg="profile" handleClick={changeModal}>
             {t("profile.title")}
           </NavLink>
@@ -601,11 +601,16 @@ function Modals({
           dispatch(setSearchedUser(undefined))
         }}
         show={modal === "profile"}
-        header={t("profile.title")}
+        header={
+          page === "main_lobby"
+            ? t("profile.title")
+            : t("profile.titles.title")
+        }
       >
         <Profile
           key={profileOnTitles ? "titles" : "default"}
           openOnTitles={profileOnTitles}
+          lobbyActionsAvailable={page === "main_lobby"}
         />
       </Modal>
       <Modal

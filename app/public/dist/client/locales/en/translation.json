@@ -8637,6 +8637,7 @@
 			"play_more_games_hint": "Open boosters to unlock new avatars !"
 		},
 		"titles": {
+			"title": "Titles",
 			"jac": "JAC Titles",
 			"jac_hint": "Special titles from community events and challenges",
 			"unlocked": "Unlocked Titles",

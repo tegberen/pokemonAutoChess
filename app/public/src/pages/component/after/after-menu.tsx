@@ -1,6 +1,6 @@
 import React from "react"
 import { useTranslation } from "react-i18next"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 import { getRankLabel } from "../../../../../../app/types/strings/Strings"
 import { ExpPlace, SynergyTiersThresholds } from "../../../../../config"
 import type { IAfterGamePlayer } from "../../../../../types"

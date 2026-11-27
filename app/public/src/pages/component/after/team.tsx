@@ -7,7 +7,9 @@ import "./team.css"
 export default function Team(props: {
   team: IPokemonRecord[] | ArraySchema<IPokemonRecord>
   afterTeam?: React.ReactNode
+  showPokemonDetail?: boolean
 }) {
+  const showPokemonDetail = props.showPokemonDetail ?? true
   return (
     <ul className="player-team-pokemons">
       {props.team.map((p, index) => {
@@ -15,8 +17,10 @@ export default function Team(props: {
           <li key={index}>
             <PokemonPortrait
               avatar={p.avatar}
-              data-tooltip-id="game-pokemon-detail-tooltip"
-              data-tooltip-content={p.name}
+              data-tooltip-id={
+                showPokemonDetail ? "game-pokemon-detail-tooltip" : undefined
+              }
+              data-tooltip-content={showPokemonDetail ? p.name : undefined}
             />
             <div className="pokemon-items">
               {p.items.map((item, i) => (

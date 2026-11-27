@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 import { BattleResult } from "../../../../../types/enum/Game"
 import { selectSpectatedPlayer, useAppSelector } from "../../../hooks"
 import "./game-streak-info.css"

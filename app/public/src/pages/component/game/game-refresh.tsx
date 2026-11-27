@@ -1,6 +1,6 @@
 import { useEffect, useReducer } from "react"
 import { useTranslation } from "react-i18next"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 import {
   getRerollCostForBlessings,
   SynergyTiersThresholds,

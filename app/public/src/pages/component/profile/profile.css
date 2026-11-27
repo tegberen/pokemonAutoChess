@@ -12,6 +12,14 @@
   padding-top: 0;
 }
 
+.profile-modal.titles-only {
+  grid-template-areas: "actions";
+  grid-template-columns: 500px;
+  grid-template-rows: 1fr;
+  width: auto;
+  padding-top: 0.5em;
+}
+
 .profile-modal h2 {
   font-size: 2rem;
   margin: 0 0 0.25em 0;

@@ -1,6 +1,6 @@
 import type React from "react"
 import { useEffect, useMemo, useState } from "react"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 import { RarityColor } from "../../../../../config"
 import { EvolutionManager } from "../../../../../core/evolution-logic/evolution-manager"
 import type { Pokemon } from "../../../../../models/colyseus-models/pokemon"

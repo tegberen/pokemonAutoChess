@@ -625,6 +625,7 @@ export default class GameScene extends Scene {
   canSeatTideGuardian(pokemonSprite: PokemonSprite): boolean {
     const pkm = pokemonSprite.name as Pkm
     return (
+      this.room?.state.phase === GamePhaseState.PICK &&
       pokemonSprite.positionY === 0 &&
       isTideGuardianSlotUnlocked(
         this.room?.state.players.get(this.uid!)?.synergies

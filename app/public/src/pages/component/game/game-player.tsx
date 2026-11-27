@@ -1,5 +1,5 @@
 import { CircularProgressbarWithChildren } from "react-circular-progressbar"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 
 import type { IPlayer } from "../../../../../types"
 import { getAvatarSrc } from "../../../../../utils/avatar"

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../tooltip/tooltip"
 import { Emotion, type PkmWithCustom } from "../../../../../types"
 import { Blessing } from "../../../../../types/enum/Blessing"
 import type { Item } from "../../../../../types/enum/Item"

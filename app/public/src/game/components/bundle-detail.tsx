@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { Tooltip } from "react-tooltip"
+import { Tooltip } from "../../pages/component/tooltip/tooltip"
 import {
   type ArmoryOptions,
   ArmoryOptionsPrice
