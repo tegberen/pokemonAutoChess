@@ -9,9 +9,14 @@ import {
 } from "../../../models/wish-report"
 import { cc } from "../../utils/jsx"
 import { SearchInput } from "../search-input/search-input"
+import { ReportScatter } from "./wish-scatter"
 import "./wish-report.css"
+import "./item-placement-report.css"
 
 type SortKey = "averagePlace" | "pickRate" | "firstRate"
+type View = "table" | "chart"
+
+const DOUBLE_UP_TEAM_PLACES = 4
 
 const SORTED_COLUMNS: { label: string; sortKey: SortKey }[] = [
   { label: "Pick rate", sortKey: "pickRate" },
@@ -23,11 +28,63 @@ function percent(value: number) {
   return `${(value * 100).toFixed(1)}%`
 }
 
+function renderBundlePoint(row: IDuoGiftReportRow) {
+  return (
+    <img
+      src={`assets/item/${row.gift}.png`}
+      width={24}
+      height={24}
+      alt={row.gift}
+    />
+  )
+}
+
+function BundleTooltip({ row }: { row: IDuoGiftReportRow }) {
+  const { t } = useTranslation()
+  return (
+    <div className="item-placement-tooltip">
+      <img src={`assets/item/${row.gift}.png`} width={32} height={32} />
+      <strong>{t(`armory.${row.gift}` as any)}</strong>
+      <dl className="wish-scatter-stats">
+        <div>
+          <dt>Price</dt>
+          <dd>{ArmoryOptionsPrice[row.gift]}</dd>
+        </div>
+        <div>
+          <dt>Offered</dt>
+          <dd>{row.offers}</dd>
+        </div>
+        <div>
+          <dt>Count</dt>
+          <dd>{row.picks}</dd>
+        </div>
+        <div>
+          <dt>Pick rate</dt>
+          <dd>{percent(row.pickRate)}</dd>
+        </div>
+        <div>
+          <dt>Top</dt>
+          <dd>{row.averagePlace.toFixed(2)}</dd>
+        </div>
+        <div>
+          <dt>Winrate</dt>
+          <dd>{percent(row.firstRate)}</dd>
+        </div>
+      </dl>
+    </div>
+  )
+}
+
+const renderBundleTooltip = (row: IDuoGiftReportRow) => (
+  <BundleTooltip row={row} />
+)
+
 export function DuoGiftReport() {
   const { t } = useTranslation()
   const [report, setReport] = useState<IDuoGiftReport | null>(null)
   const [error, setError] = useState("")
   const [sortKey, setSortKey] = useState<SortKey>("averagePlace")
+  const [view, setView] = useState<View>("table")
   const [query, setQuery] = useState("")
   const deferredQuery = useDeferredValue(query)
 
@@ -62,19 +119,28 @@ export function DuoGiftReport() {
     <div id="wish-report">
       <header>
         <select
-          value={sortKey}
-          onChange={(e) => setSortKey(e.target.value as SortKey)}
+          value={view}
+          onChange={(e) => setView(e.target.value as View)}
         >
-          <option value="averagePlace">
-            {t("rank")} {t("by_average_place")}
-          </option>
-          <option value="pickRate">
-            {t("rank")} {t("by_popularity")}
-          </option>
-          <option value="firstRate">
-            {t("rank")} {t("by_winrate")}
-          </option>
+          <option value="table">Table</option>
+          <option value="chart">Chart</option>
         </select>
+        {view === "table" && (
+          <select
+            value={sortKey}
+            onChange={(e) => setSortKey(e.target.value as SortKey)}
+          >
+            <option value="averagePlace">
+              {t("rank")} {t("by_average_place")}
+            </option>
+            <option value="pickRate">
+              {t("rank")} {t("by_popularity")}
+            </option>
+            <option value="firstRate">
+              {t("rank")} {t("by_winrate")}
+            </option>
+          </select>
+        )}
         {report && (
           <span className="wish-report-count">
             {report.players} players, {Math.round(report.lostGifts)} gifts lost
@@ -87,7 +153,10 @@ export function DuoGiftReport() {
         {error && <p className="error">{error}</p>}
         {!report && !error && <p>Loading</p>}
         {report && report.players === 0 && <p>No data available</p>}
-        {report && report.players > 0 && (
+        {report && report.players > 0 && view === "chart" && (
+          <BundleChart rows={rows} />
+        )}
+        {report && report.players > 0 && view === "table" && (
           <table>
             <thead>
               <tr>
@@ -134,6 +203,20 @@ export function DuoGiftReport() {
       </div>
       <BundleDetailTooltip />
     </div>
+  )
+}
+
+function BundleChart({ rows }: { rows: IDuoGiftReportRow[] }) {
+  // a bundle nobody picked has no place to plot
+  const pickedRows = rows.filter((row) => row.picks > 0)
+  if (pickedRows.length === 0) return <p>No data available</p>
+  return (
+    <ReportScatter
+      rows={pickedRows}
+      places={DOUBLE_UP_TEAM_PLACES}
+      renderPoint={renderBundlePoint}
+      renderTooltip={renderBundleTooltip}
+    />
   )
 }
 

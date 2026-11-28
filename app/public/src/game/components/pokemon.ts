@@ -155,13 +155,18 @@ type IgniteFlameLayer = {
   alpha: number
   add?: boolean
 }
-const KI_AURA_PHASES = [
-  { from: 0.1, strength: 1, pulse: 0.5, simmerSpeed: 1 },
-  { from: 0.4, strength: 2, pulse: 1, simmerSpeed: 1.6 },
-  { from: 0.7, strength: 3, pulse: 1.5, simmerSpeed: 2.6 }
+const KI_AURA_CLOAK_PHASES = [
+  { from: 0.1, reach: 1.5, tipHeight: 0, hasShadeBand: false },
+  { from: 0.4, reach: 3, tipHeight: 4, hasShadeBand: false },
+  { from: 0.7, reach: 3.6, tipHeight: 9, hasShadeBand: true }
 ]
-const KI_AURA_RESIDUAL = { strength: 0.8, pulse: 0.4, simmerSpeed: 0.8 }
-const KI_AURA_COLOR = 0x73cda5
+type KiAuraCloakPhase = (typeof KI_AURA_CLOAK_PHASES)[number]
+const KI_AURA_PALETTE = {
+  edge: 0x1f6b4f,
+  shade: 0x3e9e78,
+  main: 0x73cda5,
+  light: 0xd2f7e3
+}
 const FEAR_TINT = 0xb070ff
 const ROYAL_AURA_COLOR = 0xffd35a
 const ROYAL_AURA_STRENGTH = 10
@@ -177,20 +182,16 @@ const STONE_SADDLE_RIDER_ANIMATION_ROLES = [
   "sleep",
   "eat"
 ] as const
-const KI_AURA_SHADE_COLOR = 0x1f6b4f
-const KI_AURA_SHADE_ALPHA = 0.45
-const KI_AURA_GLOW_SCALE = 0.15
-const KI_AURA_SIMMER_DURATION = 1400
-const KI_AURA_RELEASE_DURATION = 1000
-const KI_AURA_FLAMES_ALPHA = 0.6
-const KI_AURA_FLAMES_PIXEL_SIZE = 2
+const KI_AURA_SHOW_DURATION = 300
+const KI_AURA_RELEASE_DURATION = 300
+const KI_AURA_RELEASE_STRETCH = 1.5
+const KI_AURA_CLOAK_LIGHT_RIM = 1.5
+const KI_AURA_CLOAK_SIDE_PADDING = 6
+const KI_AURA_CLOAK_TOP_PADDING = 16
+const KI_AURA_CLOAK_TIP_SPACING = 3
 const KI_AURA_FLAMES_FRAMES = 3
 const KI_AURA_FLAMES_FRAME_DURATION = 110
 const KI_AURA_FLAMES_GROUND_Y = IGNITE_FLAME_GROUND_Y - 14
-const KI_AURA_STREAK_INTERVAL = 140
-const KI_AURA_STREAK_DURATION = 420
-const KI_AURA_STREAK_RISE = 26
-const KI_AURA_STREAK_TEXTURE = "ki-aura-streak"
 const IGNITE_SPARKS_X_OFFSET = -3
 const IGNITE_SPARKS_Y_OFFSET = 18
 const IGNITE_SPARKS_FRAME_RATE = 24
@@ -257,15 +258,13 @@ export default class PokemonSprite extends DraggableObject {
   reflectShield: GameObjects.Sprite | undefined
   electricField: GameObjects.Sprite | undefined
   igniteFlames: GameObjects.Sprite[] = []
-  kiAuraGlow: Phaser.Filters.Glow | undefined
-  kiAuraSimmerTween: Phaser.Tweens.Tween | undefined
-  kiAuraHeat = { strength: 0, pulse: 0 }
   kiAuraFlames: GameObjects.Container | undefined
+  kiAuraCloak: GameObjects.Image | undefined
+  kiAuraCloakWobble = 0
   kiAuraFlickerTimer: Phaser.Time.TimerEvent | undefined
-  kiAuraStreakTimer: Phaser.Time.TimerEvent | undefined
   kiAuraPhase = 0
+  kiAuraDrawnPhase = 1
   kiAuraCharge = 0
-  kiAuraHasReleased = false
   psychicField: GameObjects.Sprite | undefined
   grassField: GameObjects.Sprite | undefined
   fairyField: GameObjects.Sprite | undefined
@@ -606,10 +605,7 @@ export default class PokemonSprite extends DraggableObject {
     this.awakeningGlowTween = undefined
     this.awakeningSurgeTimer?.remove()
     this.awakeningSurgeTimer = undefined
-    this.kiAuraSimmerTween?.remove()
     this.kiAuraFlickerTimer?.remove()
-    this.kiAuraStreakTimer?.remove()
-    this.scene?.tweens.killTweensOf(this.kiAuraHeat)
     super.destroy(fromScene)
     this.closeDetail()
     this.unloadAnimations(
@@ -1455,7 +1451,6 @@ export default class PokemonSprite extends DraggableObject {
   }
 
   updateKiAura(throwCharge: number) {
-    if (!this.kiAuraGlow) this.createKiAura()
     const hasThrown = throwCharge < this.kiAuraCharge
     this.kiAuraCharge = throwCharge
     if (hasThrown) {
@@ -1463,179 +1458,102 @@ export default class PokemonSprite extends DraggableObject {
       return
     }
     const progress = throwCharge / FIGHTING_BLOCKS_PER_THROW
-    const phase = KI_AURA_PHASES.filter((p) => progress >= p.from).length
-    if (phase !== this.kiAuraPhase) this.setKiAuraPhase(phase)
-  }
-
-  createKiAura() {
-    this.sprite.enableFilters()
-    this.kiAuraGlow =
-      this.sprite.filters?.internal.addGlow(
-        KI_AURA_COLOR,
-        0,
-        0,
-        KI_AURA_GLOW_SCALE
-      ) ?? undefined
-    const glow = this.kiAuraGlow
-    if (!glow) return
-    this.kiAuraSimmerTween = this.scene.tweens.addCounter({
-      from: 0,
-      to: 1,
-      duration: KI_AURA_SIMMER_DURATION,
-      yoyo: true,
-      repeat: -1,
-      ease: "Sine.easeInOut",
-      onUpdate: (tween) => {
-        const simmer = tween.getValue(0) ?? 0
-        glow.outerStrength =
-          this.kiAuraHeat.strength + simmer * this.kiAuraHeat.pulse
-      }
-    })
-  }
-
-  setKiAuraPhase(phase: number) {
+    const phase = KI_AURA_CLOAK_PHASES.filter((p) => progress >= p.from).length
+    if (phase === this.kiAuraPhase) return
+    const wasShown = this.kiAuraPhase > 0
     this.kiAuraPhase = phase
-    const heat =
-      phase > 0
-        ? KI_AURA_PHASES[phase - 1]
-        : this.kiAuraHasReleased
-          ? KI_AURA_RESIDUAL
-          : { strength: 0, pulse: 0, simmerSpeed: 1 }
-    this.heatKiAura(heat, 400)
-    this.showKiAuraFlames(phase === KI_AURA_PHASES.length)
-  }
-
-  heatKiAura(
-    heat: { strength: number; pulse: number; simmerSpeed: number },
-    duration: number,
-    onComplete?: () => void
-  ) {
-    this.scene.tweens.killTweensOf(this.kiAuraHeat)
-    if (this.kiAuraSimmerTween) {
-      this.kiAuraSimmerTween.timeScale = heat.simmerSpeed
-    }
-    this.scene.tweens.add({
-      targets: this.kiAuraHeat,
-      strength: heat.strength,
-      pulse: heat.pulse,
-      duration,
-      ease: "sine.inOut",
-      onComplete
-    })
+    if (phase > 0) this.kiAuraDrawnPhase = phase
+    if (wasShown && phase > 0) this.syncKiAuraCloak()
+    else this.showKiAuraFlames(phase > 0)
   }
 
   releaseKiAura() {
-    this.kiAuraHasReleased = true
+    if (this.kiAuraPhase === 0) return
     this.kiAuraPhase = 0
     this.releaseKiAuraFlames()
-    this.heatKiAura(KI_AURA_RESIDUAL, KI_AURA_RELEASE_DURATION)
   }
 
+  // the cloak grows up from the ground and sinks back into it, never fades
   showKiAuraFlames(visible: boolean) {
     if (visible && !this.kiAuraFlames) this.createKiAuraFlames()
     const flames = this.kiAuraFlames
     if (!flames) return
     this.scene.tweens.killTweensOf(flames)
-    flames.setScale(1)
+    flames.setScale(1, visible ? 0 : flames.scaleY).setVisible(true)
+    this.syncKiAuraCloak()
     this.scene.tweens.add({
       targets: flames,
-      alpha: visible ? KI_AURA_FLAMES_ALPHA : 0,
-      duration: 300,
-      ease: "sine.out"
+      scaleY: visible ? 1 : 0,
+      duration: KI_AURA_SHOW_DURATION,
+      ease: "sine.out",
+      onComplete: () => flames.setVisible(visible)
     })
   }
 
   createKiAuraFlames() {
-    createKiAuraFlameTextures(this.scene)
-    const layers = [
-      { key: "ki-aura-base", y: 8, scale: 1, alpha: 0.8, frameOffset: 2 },
-      { key: "ki-aura-middle", y: 4, scale: 1, alpha: 0.85, frameOffset: 1 },
-      { key: "ki-aura-flame", y: 0, scale: 1, alpha: 1, frameOffset: 0 },
-      { key: "ki-aura-flame", y: -4, scale: 0.6, alpha: 1, frameOffset: 1 }
-    ]
-    const createLayerImages = (tint: number, alpha: number) =>
-      layers.map((layer) =>
-        this.scene.add
-          .image(0, layer.y, `${layer.key}-${layer.frameOffset}`)
-          .setOrigin(0.5, 1)
-          .setScale(KI_AURA_FLAMES_PIXEL_SIZE * layer.scale)
-          .setTint(tint)
-          .setAlpha(layer.alpha * alpha)
-      )
-    // additive glow washes out to white on bright maps, the shade underneath keeps the shape readable
-    const shades = createLayerImages(KI_AURA_SHADE_COLOR, KI_AURA_SHADE_ALPHA)
-    const glows = createLayerImages(KI_AURA_COLOR, 1)
-    glows.forEach((glow) => glow.setBlendMode(Phaser.BlendModes.ADD))
-    this.kiAuraFlames = this.scene.add
-      .container(IGNITE_FLAME_X_OFFSET, KI_AURA_FLAMES_GROUND_Y, [
-        ...shades,
-        ...glows
-      ])
-      .setAlpha(0)
+    this.kiAuraCloak = this.scene.add.image(0, 0, "__DEFAULT")
+    this.kiAuraFlames = this.scene.add.container(0, KI_AURA_FLAMES_GROUND_Y, [
+      this.kiAuraCloak
+    ])
     this.addAt(this.kiAuraFlames, 0)
-    this.kiAuraStreakTimer = this.scene.time.addEvent({
-      delay: KI_AURA_STREAK_INTERVAL,
-      loop: true,
-      callback: () => this.spawnKiAuraStreak()
-    })
-
-    let frame = 0
     this.kiAuraFlickerTimer = this.scene.time.addEvent({
       delay: KI_AURA_FLAMES_FRAME_DURATION,
       loop: true,
       callback: () => {
-        frame = (frame + 1) % KI_AURA_FLAMES_FRAMES
-        layers.forEach((layer, index) => {
-          const texture = `${layer.key}-${(frame + layer.frameOffset) % KI_AURA_FLAMES_FRAMES}`
-          shades[index].setTexture(texture)
-          glows[index].setTexture(texture)
-        })
+        this.kiAuraCloakWobble =
+          (this.kiAuraCloakWobble + 1) % KI_AURA_FLAMES_FRAMES
+        this.syncKiAuraCloak()
       }
     })
+    this.sprite.on(
+      Phaser.Animations.Events.ANIMATION_UPDATE,
+      this.syncKiAuraCloak
+    )
+    this.sprite.on(
+      Phaser.Animations.Events.ANIMATION_START,
+      this.syncKiAuraCloak
+    )
   }
 
-  spawnKiAuraStreak() {
-    const flames = this.kiAuraFlames
-    if (!flames || flames.alpha < 0.3 || !this.exists(this.sprite)) return
-    const streak = this.scene.add
-      .image(
-        IGNITE_FLAME_X_OFFSET + Phaser.Math.Between(-18, 18),
-        KI_AURA_FLAMES_GROUND_Y - Phaser.Math.Between(4, 36),
-        KI_AURA_STREAK_TEXTURE
+  // the cloak is grown from the frame the unit shows, so it wraps its body
+  syncKiAuraCloak = () => {
+    const cloak = this.kiAuraCloak
+    if (!cloak || !this.kiAuraFlames?.visible) return
+    const frame = this.sprite.frame
+    const texture = getKiAuraCloakTexture(
+      this.scene,
+      frame,
+      this.kiAuraCloakWobble,
+      this.kiAuraDrawnPhase
+    )
+    if (!texture) {
+      cloak.setVisible(false)
+      return
+    }
+    cloak
+      .setTexture(texture)
+      .setVisible(this.sprite.visible && this.sprite.alpha > 0)
+      .setDisplayOrigin(
+        KI_AURA_CLOAK_SIDE_PADDING + this.sprite.originX * frame.realWidth,
+        KI_AURA_CLOAK_TOP_PADDING + this.sprite.originY * frame.realHeight
       )
-      .setScale(KI_AURA_FLAMES_PIXEL_SIZE)
-      .setTint(KI_AURA_COLOR)
-      .setAlpha(0)
-    this.add(streak)
-    if (Math.random() < 0.5) this.moveBelow(streak, this.sprite)
-    else this.moveAbove(streak, this.sprite)
-    this.scene.tweens.add({
-      targets: streak,
-      y: streak.y - KI_AURA_STREAK_RISE,
-      duration: KI_AURA_STREAK_DURATION,
-      ease: "sine.in",
-      onComplete: () => streak.destroy()
-    })
-    this.scene.tweens.add({
-      targets: streak,
-      alpha: 0.8,
-      duration: KI_AURA_STREAK_DURATION / 2,
-      yoyo: true
-    })
+      .setPosition(this.sprite.x, this.sprite.y - KI_AURA_FLAMES_GROUND_Y)
+      .setScale(this.sprite.scaleX, this.sprite.scaleY)
+      .setFlipX(this.sprite.flipX)
   }
 
+  // the ki bursts out: the cloak shoots up into a thin column and vanishes
   releaseKiAuraFlames() {
     const flames = this.kiAuraFlames
     if (!flames) return
     this.scene.tweens.killTweensOf(flames)
     this.scene.tweens.add({
       targets: flames,
-      scaleX: 0.9,
-      scaleY: 1.2,
-      alpha: 0,
+      scaleX: 0,
+      scaleY: KI_AURA_RELEASE_STRETCH,
       duration: KI_AURA_RELEASE_DURATION,
-      ease: "sine.inOut",
-      onComplete: () => flames.setScale(1)
+      ease: "quad.in",
+      onComplete: () => flames.setScale(1).setVisible(false)
     })
   }
 
@@ -3228,99 +3146,164 @@ export function loadCompressedAtlas(
   return lazyLoadingRequests[index]
 }
 
-function createKiAuraFlameTextures(scene: Phaser.Scene) {
-  if (!scene.textures.exists(KI_AURA_STREAK_TEXTURE)) {
-    const streak = scene.textures.createCanvas(KI_AURA_STREAK_TEXTURE, 1, 5)
-    if (streak) {
-      const context = streak.getContext()
-      context.fillStyle = "#ffffff"
-      context.fillRect(0, 0, 1, 5)
-      streak.refresh()
-      streak.setFilter(Phaser.Textures.FilterMode.NEAREST)
+// one texture per sprite frame, charge step and wobble step, built once: the
+// body mask is grown by a few pixels, with a wobbling edge and flame tips
+function getKiAuraCloakTexture(
+  scene: Phaser.Scene,
+  frame: Phaser.Textures.Frame,
+  wobble: number,
+  phase: number
+): string | undefined {
+  const {
+    reach,
+    tipHeight: maxTipHeight,
+    hasShadeBand
+  }: KiAuraCloakPhase = KI_AURA_CLOAK_PHASES[phase - 1]
+  const key = [
+    "ki-aura-cloak",
+    frame.texture.key,
+    frame.name,
+    phase,
+    wobble
+  ].join("/")
+  if (scene.textures.exists(key)) return key
+  const source = frame.source.image
+  const isDrawable =
+    source instanceof HTMLImageElement || source instanceof HTMLCanvasElement
+  if (!isDrawable || frame.rotated) return undefined
+  const width = frame.realWidth + KI_AURA_CLOAK_SIDE_PADDING * 2
+  const height =
+    frame.realHeight + KI_AURA_CLOAK_TOP_PADDING + KI_AURA_CLOAK_SIDE_PADDING
+  const texture = scene.textures.createCanvas(key, width, height)
+  if (!texture) return undefined
+  const context = texture.getContext()
+  context.drawImage(
+    source,
+    frame.cutX,
+    frame.cutY,
+    frame.cutWidth,
+    frame.cutHeight,
+    KI_AURA_CLOAK_SIDE_PADDING + frame.x,
+    KI_AURA_CLOAK_TOP_PADDING + frame.y,
+    frame.cutWidth,
+    frame.cutHeight
+  )
+  const image = context.getImageData(0, 0, width, height)
+  const distanceToBody = new Float32Array(width * height).fill(
+    Number.POSITIVE_INFINITY
+  )
+  for (let pixel = 0; pixel < width * height; pixel++) {
+    if (image.data[pixel * 4 + 3] > 127) distanceToBody[pixel] = 0
+  }
+  const relax = (pixel: number, from: number, step: number) => {
+    if (distanceToBody[from] + step < distanceToBody[pixel]) {
+      distanceToBody[pixel] = distanceToBody[from] + step
     }
   }
-  for (let frame = 0; frame < KI_AURA_FLAMES_FRAMES; frame++) {
-    drawKiAuraFlameTexture(scene, `ki-aura-flame-${frame}`, 17 + frame * 31, {
-      width: 36,
-      height: 60,
-      radiusX: 14,
-      radiusY: 21,
-      nbPoints: 32,
-      spikeMin: 4,
-      spikeRange: 9
-    })
-    drawKiAuraFlameTexture(scene, `ki-aura-middle-${frame}`, 41 + frame * 23, {
-      width: 50,
-      height: 44,
-      radiusX: 20,
-      radiusY: 12,
-      nbPoints: 40,
-      spikeMin: 4,
-      spikeRange: 7
-    })
-    drawKiAuraFlameTexture(scene, `ki-aura-base-${frame}`, 53 + frame * 29, {
-      width: 60,
-      height: 28,
-      radiusX: 26,
-      radiusY: 6,
-      nbPoints: 44,
-      spikeMin: 3,
-      spikeRange: 6
-    })
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const pixel = y * width + x
+      if (x > 0) relax(pixel, pixel - 1, 1)
+      if (y > 0) relax(pixel, pixel - width, 1)
+      if (x > 0 && y > 0) relax(pixel, pixel - width - 1, Math.SQRT2)
+      if (x < width - 1 && y > 0) relax(pixel, pixel - width + 1, Math.SQRT2)
+    }
   }
-}
-
-function drawKiAuraFlameTexture(
-  scene: Phaser.Scene,
-  key: string,
-  seed: number,
-  shape: {
-    width: number
-    height: number
-    radiusX: number
-    radiusY: number
-    nbPoints: number
-    spikeMin: number
-    spikeRange: number
+  for (let y = height - 1; y >= 0; y--) {
+    for (let x = width - 1; x >= 0; x--) {
+      const pixel = y * width + x
+      if (x < width - 1) relax(pixel, pixel + 1, 1)
+      if (y < height - 1) relax(pixel, pixel + width, 1)
+      if (x < width - 1 && y < height - 1) {
+        relax(pixel, pixel + width + 1, Math.SQRT2)
+      }
+      if (x > 0 && y < height - 1) relax(pixel, pixel + width - 1, Math.SQRT2)
+    }
   }
-) {
-  if (scene.textures.exists(key)) return
-  const { width, height, radiusX, radiusY, nbPoints, spikeMin, spikeRange } =
-    shape
-  const texture = scene.textures.createCanvas(key, width, height)
-  if (!texture) return
-  const random = () => {
-    seed = (seed * 16807) % 2147483647
-    return seed / 2147483647
+  const inCloak = new Uint8Array(width * height)
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const pixel = y * width + x
+      const bulge =
+        kiAuraNoise(
+          Math.floor(x / 2) * 7 + Math.floor(y / 2) * 131 + wobble * 977
+        ) > 0.55
+          ? 1
+          : 0
+      if (distanceToBody[pixel] <= reach + bulge) {
+        inCloak[pixel] = 1
+      }
+    }
   }
-  const context = texture.getContext()
-  const centerX = width / 2
-  const centerY = height - radiusY - 3
-  context.beginPath()
-  for (let point = 0; point <= nbPoints; point++) {
-    const angle = (point / nbPoints) * 2 * Math.PI
-    const isUpperHalf = Math.sin(angle) < 0
-    const spike =
-      isUpperHalf && point % 2 === 0
-        ? spikeMin + random() * spikeRange
-        : random() * 1.5
-    const x = centerX + Math.cos(angle) * (radiusX + spike * 0.4)
-    const y = centerY + Math.sin(angle) * (radiusY + spike)
-    if (point === 0) context.moveTo(x, y)
-    else context.lineTo(x, y)
+  const tipPeaks = Array.from(
+    { length: Math.ceil(width / KI_AURA_CLOAK_TIP_SPACING) },
+    (_, tip) => {
+      const roll = kiAuraNoise(tip * 53 + wobble * 311 + 1)
+      if (roll <= 0.45 || maxTipHeight === 0) return 0
+      const strength = (roll - 0.45) / 0.55
+      return Math.round(2 + strength * (maxTipHeight - 2))
+    }
+  )
+  for (let x = 0; x < width; x++) {
+    const tipHeight = Math.max(
+      0,
+      ...tipPeaks.map(
+        (peak, tip) =>
+          peak -
+          2 *
+            Math.abs(
+              x -
+                (tip * KI_AURA_CLOAK_TIP_SPACING +
+                  Math.floor(KI_AURA_CLOAK_TIP_SPACING / 2))
+            )
+      )
+    )
+    let top = 0
+    while (top < height && !inCloak[top * width + x]) top++
+    if (top === height) continue
+    for (let rise = 1; rise <= tipHeight && top - rise >= 0; rise++) {
+      inCloak[(top - rise) * width + x] = 1
+    }
   }
-  context.closePath()
-  context.fillStyle = "rgba(255,255,255,0.3)"
-  context.fill()
-  context.lineWidth = 2
-  context.strokeStyle = "rgba(255,255,255,1)"
-  context.stroke()
-  const image = context.getImageData(0, 0, width, height)
-  for (let i = 3; i < image.data.length; i += 4) {
-    const alpha = image.data[i]
-    image.data[i] = alpha > 150 ? 255 : alpha > 40 ? 110 : 0
+  const isCloakAt = (x: number, y: number) =>
+    x >= 0 && y >= 0 && x < width && y < height && inCloak[y * width + x] === 1
+  const touches = (
+    x: number,
+    y: number,
+    test: (x: number, y: number) => boolean
+  ) => test(x - 1, y) || test(x + 1, y) || test(x, y - 1) || test(x, y + 1)
+  const isEdgeAt = (x: number, y: number) =>
+    isCloakAt(x, y) && touches(x, y, (nx, ny) => !isCloakAt(nx, ny))
+  // dark edge outside, light rim against the body, mid tone in between; the
+  // full cloak adds a shade band inside its edge
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const pixel = y * width + x
+      const isEdge = isEdgeAt(x, y)
+      const isShadeBand =
+        hasShadeBand && !isEdge && touches(x, y, isEdgeAt)
+      const tone = !inCloak[pixel]
+        ? undefined
+        : isEdge
+          ? KI_AURA_PALETTE.edge
+          : distanceToBody[pixel] <= KI_AURA_CLOAK_LIGHT_RIM
+            ? KI_AURA_PALETTE.light
+            : isShadeBand
+              ? KI_AURA_PALETTE.shade
+              : KI_AURA_PALETTE.main
+      image.data[pixel * 4] = tone === undefined ? 0 : (tone >> 16) & 0xff
+      image.data[pixel * 4 + 1] = tone === undefined ? 0 : (tone >> 8) & 0xff
+      image.data[pixel * 4 + 2] = tone === undefined ? 0 : tone & 0xff
+      image.data[pixel * 4 + 3] = tone === undefined ? 0 : 255
+    }
   }
   context.putImageData(image, 0, 0)
   texture.refresh()
   texture.setFilter(Phaser.Textures.FilterMode.NEAREST)
+  return key
+}
+
+function kiAuraNoise(seed: number) {
+  const value = Math.sin(seed * 12.9898) * 43758.5453
+  return value - Math.floor(value)
 }
