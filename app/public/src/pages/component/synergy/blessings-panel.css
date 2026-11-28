@@ -6,11 +6,18 @@
 }
 
 .blessings-panel-recent {
+  display: grid;
+  grid-auto-flow: column;
   justify-content: center;
   margin: 4px 4px 6px;
   padding: 0.4em;
   border-radius: 10px;
   background-color: color-mix(in srgb, black 18%, transparent);
+}
+
+.blessings-panel-recent:has(> :nth-child(5)) {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(4, auto);
 }
 
 .blessings-panel-empty {

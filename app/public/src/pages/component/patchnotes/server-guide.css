@@ -209,7 +209,7 @@
   margin: 1em 0 0.5em;
   padding: 0.25em 0;
   color: var(--color-fg-primary);
-  border-bottom: 4px solid currentColor;
+  border-bottom: var(--divider);
   scroll-margin-top: 0.5em;
 }
 
@@ -224,10 +224,8 @@
   margin-top: 0;
 }
 
-/* Synergies keep their icon-led headings and understated native divider. */
 .server-guide .guide-article-synergies > h3 {
   padding-top: 0;
-  border-bottom: var(--border-thin);
 }
 
 .server-guide .guide-article h4 {
@@ -330,8 +328,20 @@
   border-bottom: 0;
 }
 
-.server-guide .guide-item-entry blockquote p::before,
-.server-guide .guide-item-entry blockquote p::after {
+/* the patch-notes modal boxes its quotes with a tint and curly marks; a
+   guide quote is plain italic text */
+.server-guide .guide-article blockquote,
+.patchnotes .modal-body .server-guide .guide-article blockquote {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--color-fg-secondary);
+  font-style: italic;
+}
+
+.patchnotes .modal-body .server-guide .guide-article blockquote p::before,
+.patchnotes .modal-body .server-guide .guide-article blockquote p::after {
   content: none;
 }
 
@@ -363,7 +373,7 @@
 .server-guide .guide-pokemon-table td {
   padding: 0.5em;
   vertical-align: middle;
-  border-bottom: var(--border-extra-thin);
+  border-bottom: var(--divider);
 }
 
 .server-guide .guide-pokemon-table thead {
@@ -403,7 +413,7 @@
 .server-guide :is(.guide-item-table, .guide-weather-table, .guide-synergy-table) td {
   padding: 0.5em;
   vertical-align: top;
-  border-bottom: var(--border-extra-thin);
+  border-bottom: var(--divider);
 }
 
 .server-guide :is(.guide-item-table, .guide-weather-table, .guide-synergy-table) thead {
@@ -509,16 +519,21 @@
   min-width: 1em;
   border-bottom: 1px dotted var(--color-fg-secondary);
 }
-.server-guide .guide-section-nav {
-  padding: 0.5em;
-  border: var(--border-thin);
-  border-radius: 12px;
-  background: var(--color-bg-secondary);
+/* the Wiki's topic row (Synergies, Items...): tabs on a 2px #aaa line */
+.server-guide .react-tabs__tab-list.guide-section-nav {
+  gap: 0;
+  margin: 0 0 0.5em;
+  padding: 0.25em 0 0;
+  border-bottom: 2px solid #aaa;
 }
 .server-guide .guide-patchlog-nav {
   flex-direction: column;
   align-items: stretch;
   gap: 0.35em;
+  padding: 0.5em;
+  border: var(--border-thin);
+  border-radius: 12px;
+  background: var(--color-bg-secondary);
 }
 .server-guide .guide-patchlog-month {
   display: flex;
@@ -546,43 +561,25 @@
   cursor: var(--cursor-hover);
 }
 .server-guide .guide-patchlog-day:hover {
-  background: color-mix(in srgb, var(--color-bg-primary) 50%, transparent);
+  background: var(--color-bg-accent);
 }
 .server-guide .guide-patchlog-day[aria-pressed="true"] {
   background: var(--color-bg-primary);
-  border: var(--border-thin);
-  box-shadow: 0 2px 0 #00000050;
 }
 .server-guide .guide-patchlog-day:focus-visible {
   outline: 2px solid var(--color-fg-primary);
   outline-offset: 1px;
 }
-/* the Wiki's rarity tabs: coloured text, with a raised pill once selected */
-.server-guide .guide-section-button {
+.server-guide .react-tabs__tab.guide-section-button {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 0.35em;
-  margin: 0;
-  padding: 0.3em 0.75em;
-  background: transparent;
-  border: var(--border-thin);
-  border-color: transparent;
-  border-radius: 10px;
-  color: var(--guide-section-color);
   font: inherit;
   font-size: 1rem;
   font-weight: 600;
-  text-shadow: 1px 1px 0 #000000a0;
+  text-transform: uppercase;
   white-space: nowrap;
-  cursor: var(--cursor-hover);
-}
-.server-guide .guide-section-button:hover {
-  background: color-mix(in srgb, var(--color-bg-primary) 50%, transparent);
-}
-.server-guide .guide-section-button[aria-pressed="true"] {
-  background: var(--color-bg-primary);
-  border: var(--border-thin);
-  box-shadow: 0 2px 0 #00000050;
 }
 .server-guide .guide-section-button:focus-visible {
   outline: 2px solid var(--color-fg-primary);
@@ -649,13 +646,7 @@
 
 .server-guide .guide-item-entry blockquote {
   margin: 0.75em 0 0;
-  padding: 0.5em 0.75em;
-  background: var(--color-bg-tertiary);
-  border-left: var(--border-thin);
-  color: var(--color-fg-secondary);
   font-size: 0.95em;
-  border-radius: 0;
-  font-style: normal;
 }
 
 @media (width <= 800px) {
@@ -725,7 +716,7 @@
 .server-guide .guide-patchlog-table td {
   padding: 0.45em 0.7em;
   vertical-align: middle;
-  border-bottom: var(--border-extra-thin);
+  border-bottom: var(--divider);
   line-height: 1.45;
 }
 

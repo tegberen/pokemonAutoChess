@@ -46,8 +46,6 @@ import "./blessings-panel.css"
 // blessings: a fresh [] would re-render this panel on every dispatch in the game
 const NO_BLESSINGS: Blessing[] = []
 
-const RECENT_BLESSINGS_SHOWN = 3
-
 export default function BlessingsPanel(props: { recentOnly?: boolean }) {
   const { t } = useTranslation()
   const [tooltipPlace, setTooltipPlace] = useState<PlacesType>("left")
@@ -260,19 +258,15 @@ export default function BlessingsPanel(props: { recentOnly?: boolean }) {
     return <p className="blessings-panel-empty">{t("no_blessing_yet")}</p>
   }
 
-  const displayedBlessings = props.recentOnly
-    ? blessings.slice(-RECENT_BLESSINGS_SHOWN)
-    : blessings
-
   return (
     <div className={cc("blessings-panel", { "blessings-panel-recent": !!props.recentOnly })}>
-      {displayedBlessings.map((blessing, index) => (
+      {blessings.map((blessing, index) => (
         <div
           key={`${blessing}-${index}`}
           className={cc("blessing-panel-slot", {
             // both lists run in acquisition order, so the newest sits last
             "blessing-panel-acquired":
-              justAcquired && index === displayedBlessings.length - 1
+              justAcquired && index === blessings.length - 1
           })}
         >
           <img

@@ -1,14 +1,11 @@
 import { t as translate } from "i18next"
 import { useTranslation } from "react-i18next"
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Tab, TabList, TabPanel, Tabs } from "react-tabs"
 import {
   SynergyTiers,
-  type SynergyTier,
-  SYNERGY_COLORS
+  type SynergyTier
 } from "../../../../../config/game/synergies"
-import { Rarity } from "../../../../../types/enum/Game"
-import { RarityColor } from "../../../../../config/game/shop"
 import { SynergyTiersThresholds } from "../../../../../config"
 import { Blessings } from "../../../../../config/game/blessings"
 import { Ability } from "../../../../../types/enum/Ability"
@@ -552,17 +549,10 @@ export default function ServerGuide({
                       </nav>
                     ) : subsections.length > 1 && (
                       <nav
-                        className="guide-section-nav"
+                        className="react-tabs__tab-list guide-section-nav"
                         aria-label={`${chapter?.title} sections`}
                       >
                         {subsections.map((section) => {
-                          const rarity =
-                            selected === "pokemon"
-                              ? Object.values(Rarity).find(
-                                  (value) =>
-                                    value === section.title.toUpperCase()
-                                )
-                              : undefined
                           const synergy =
                             selected === "synergies"
                               ? Object.values(Synergy).find(
@@ -570,21 +560,17 @@ export default function ServerGuide({
                                     value === section.title.toUpperCase()
                                 )
                               : undefined
-                          const color = rarity
-                            ? RarityColor[rarity]
-                            : synergy
-                              ? SYNERGY_COLORS[synergy]
-                              : "var(--color-fg-primary)"
+                          const isActiveSection =
+                            activeSection === section.id
                           return (
                             <button
-                              className="guide-section-button"
-                              key={section.id}
-                              style={
-                                {
-                                  "--guide-section-color": color
-                                } as CSSProperties
+                              className={
+                                isActiveSection
+                                  ? "react-tabs__tab react-tabs__tab--selected guide-section-button"
+                                  : "react-tabs__tab guide-section-button"
                               }
-                              aria-pressed={activeSection === section.id}
+                              key={section.id}
+                              aria-pressed={isActiveSection}
                               onClick={() =>
                                 jumpToChapter(selected, section.id)
                               }

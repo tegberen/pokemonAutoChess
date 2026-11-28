@@ -141,6 +141,12 @@ each tile of gap.
 
 [Ghost in the Wiki](#wiki/types/GHOST)
 
+### Aquatic
+
+{{synergy:AQUATIC}}
+
+[Aquatic in the Wiki](#wiki/types/AQUATIC)
+
 ## Weather
 
 [See weather effects, setters and matching items](#wiki/weather).
@@ -163,11 +169,11 @@ each tile of gap.
 
 ## Items
 
-[Browse item effects and recipes](#wiki/items).
+[Browse item effects and recipes](#wiki/items)
 
 ### Binding Band
 
-This chapter is the short version: what each item does, plus a line of advice. The long version — why the component exists, and the design reasoning behind every single item — is a separate read.
+Each item, with a line of advice. The extended guide explains why each one exists.
 
 [Read the extended Binding Band guide](#meta/binding-band-guide)
 
