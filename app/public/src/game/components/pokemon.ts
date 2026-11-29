@@ -189,6 +189,7 @@ const KI_AURA_CLOAK_LIGHT_RIM = 1.5
 const KI_AURA_CLOAK_SIDE_PADDING = 6
 const KI_AURA_CLOAK_TOP_PADDING = 16
 const KI_AURA_CLOAK_TIP_SPACING = 3
+const KI_AURA_CLOAK_TEXTURE_LIMIT = 1024
 const KI_AURA_FLAMES_FRAMES = 3
 const KI_AURA_FLAMES_FRAME_DURATION = 110
 const KI_AURA_FLAMES_GROUND_Y = IGNITE_FLAME_GROUND_Y - 14
@@ -265,6 +266,7 @@ export default class PokemonSprite extends DraggableObject {
   kiAuraPhase = 0
   kiAuraDrawnPhase = 1
   kiAuraCharge = 0
+  hasBalmMushroomEffect = false
   psychicField: GameObjects.Sprite | undefined
   grassField: GameObjects.Sprite | undefined
   fairyField: GameObjects.Sprite | undefined
@@ -2696,7 +2698,10 @@ export default class PokemonSprite extends DraggableObject {
     this.sprite.setTint(0xff0000)
   }
 
+  // called on every effect change while the unit holds the mushroom
   addBalmMushroomEffect() {
+    if (this.hasBalmMushroomEffect) return
+    this.hasBalmMushroomEffect = true
     let i = 0
     const hsv = Phaser.Display.Color.HSVColorWheel(0.7, 1)
     const updateBalmMushroomEffect = () => {
@@ -3146,8 +3151,29 @@ export function loadCompressedAtlas(
   return lazyLoadingRequests[index]
 }
 
-// one texture per sprite frame, charge step and wobble step, built once: the
-// body mask is grown by a few pixels, with a wobbling edge and flame tips
+// least recently shown first: a shown cloak touches its key every wobble
+// tick, so only textures no unit shows any more are evicted
+const kiAuraCloakTextureKeys = new Set<string>()
+
+export function removeKiAuraCloakTextures(scene: Phaser.Scene) {
+  kiAuraCloakTextureKeys.forEach((key) => scene.textures.remove(key))
+  kiAuraCloakTextureKeys.clear()
+  kiAuraAtlasAlphas.clear()
+}
+
+function rememberKiAuraCloakTexture(scene: Phaser.Scene, key: string) {
+  kiAuraCloakTextureKeys.delete(key)
+  kiAuraCloakTextureKeys.add(key)
+  if (kiAuraCloakTextureKeys.size <= KI_AURA_CLOAK_TEXTURE_LIMIT) return
+  const leastRecentlyShownKey = kiAuraCloakTextureKeys.values().next().value
+  if (leastRecentlyShownKey === undefined) return
+  kiAuraCloakTextureKeys.delete(leastRecentlyShownKey)
+  scene.textures.remove(leastRecentlyShownKey)
+}
+
+// one texture per sprite frame, charge step and wobble step, at most
+// KI_AURA_CLOAK_TEXTURE_LIMIT at once: the body mask is grown by a few
+// pixels, with a wobbling edge and flame tips
 function getKiAuraCloakTexture(
   scene: Phaser.Scene,
   frame: Phaser.Textures.Frame,
@@ -3166,7 +3192,10 @@ function getKiAuraCloakTexture(
     phase,
     wobble
   ].join("/")
-  if (scene.textures.exists(key)) return key
+  if (scene.textures.exists(key)) {
+    rememberKiAuraCloakTexture(scene, key)
+    return key
+  }
   const source = frame.source.image
   const isDrawable =
     source instanceof HTMLImageElement || source instanceof HTMLCanvasElement
@@ -3176,28 +3205,25 @@ function getKiAuraCloakTexture(
     frame.realHeight + KI_AURA_CLOAK_TOP_PADDING + KI_AURA_CLOAK_SIDE_PADDING
   const texture = scene.textures.createCanvas(key, width, height)
   if (!texture) return undefined
-  const context = texture.getContext()
-  context.drawImage(
-    source,
-    frame.cutX,
-    frame.cutY,
-    frame.cutWidth,
-    frame.cutHeight,
-    KI_AURA_CLOAK_SIDE_PADDING + frame.x,
-    KI_AURA_CLOAK_TOP_PADDING + frame.y,
-    frame.cutWidth,
-    frame.cutHeight
-  )
-  const image = context.getImageData(0, 0, width, height)
+  rememberKiAuraCloakTexture(scene, key)
+  const atlasAlpha = getKiAuraAtlasAlpha(source)
+  const atlasWidth = source.width
+  const bodyLeft = KI_AURA_CLOAK_SIDE_PADDING + frame.x
+  const bodyTop = KI_AURA_CLOAK_TOP_PADDING + frame.y
   const distanceToBody = new Float32Array(width * height).fill(
     Number.POSITIVE_INFINITY
   )
-  for (let pixel = 0; pixel < width * height; pixel++) {
-    if (image.data[pixel * 4 + 3] > 127) distanceToBody[pixel] = 0
+  for (let y = 0; y < frame.cutHeight; y++) {
+    const atlasRow = (frame.cutY + y) * atlasWidth + frame.cutX
+    const cloakRow = (bodyTop + y) * width + bodyLeft
+    for (let x = 0; x < frame.cutWidth; x++) {
+      if (atlasAlpha[atlasRow + x] > 127) distanceToBody[cloakRow + x] = 0
+    }
   }
   const relax = (pixel: number, from: number, step: number) => {
-    if (distanceToBody[from] + step < distanceToBody[pixel]) {
-      distanceToBody[pixel] = distanceToBody[from] + step
+    const throughNeighbour = distanceToBody[from] + step
+    if (throughNeighbour < distanceToBody[pixel]) {
+      distanceToBody[pixel] = throughNeighbour
     }
   }
   for (let y = 0; y < height; y++) {
@@ -3224,15 +3250,15 @@ function getKiAuraCloakTexture(
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const pixel = y * width + x
+      const distance = distanceToBody[pixel]
+      if (distance > reach + 1) continue
       const bulge =
         kiAuraNoise(
           Math.floor(x / 2) * 7 + Math.floor(y / 2) * 131 + wobble * 977
         ) > 0.55
           ? 1
           : 0
-      if (distanceToBody[pixel] <= reach + bulge) {
-        inCloak[pixel] = 1
-      }
+      if (distance <= reach + bulge) inCloak[pixel] = 1
     }
   }
   const tipPeaks = Array.from(
@@ -3245,19 +3271,13 @@ function getKiAuraCloakTexture(
     }
   )
   for (let x = 0; x < width; x++) {
-    const tipHeight = Math.max(
-      0,
-      ...tipPeaks.map(
-        (peak, tip) =>
-          peak -
-          2 *
-            Math.abs(
-              x -
-                (tip * KI_AURA_CLOAK_TIP_SPACING +
-                  Math.floor(KI_AURA_CLOAK_TIP_SPACING / 2))
-            )
-      )
-    )
+    let tipHeight = 0
+    tipPeaks.forEach((peak, tip) => {
+      const tipCenterX =
+        tip * KI_AURA_CLOAK_TIP_SPACING +
+        Math.floor(KI_AURA_CLOAK_TIP_SPACING / 2)
+      tipHeight = Math.max(tipHeight, peak - 2 * Math.abs(x - tipCenterX))
+    })
     let top = 0
     while (top < height && !inCloak[top * width + x]) top++
     if (top === height) continue
@@ -3267,40 +3287,74 @@ function getKiAuraCloakTexture(
   }
   const isCloakAt = (x: number, y: number) =>
     x >= 0 && y >= 0 && x < width && y < height && inCloak[y * width + x] === 1
-  const touches = (
-    x: number,
-    y: number,
-    test: (x: number, y: number) => boolean
-  ) => test(x - 1, y) || test(x + 1, y) || test(x, y - 1) || test(x, y + 1)
+  const isEdge = new Uint8Array(width * height)
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (!inCloak[y * width + x]) continue
+      const touchesOutside =
+        !isCloakAt(x - 1, y) ||
+        !isCloakAt(x + 1, y) ||
+        !isCloakAt(x, y - 1) ||
+        !isCloakAt(x, y + 1)
+      if (touchesOutside) isEdge[y * width + x] = 1
+    }
+  }
   const isEdgeAt = (x: number, y: number) =>
-    isCloakAt(x, y) && touches(x, y, (nx, ny) => !isCloakAt(nx, ny))
+    x >= 0 && y >= 0 && x < width && y < height && isEdge[y * width + x] === 1
+  const image = new ImageData(width, height)
   // dark edge outside, light rim against the body, mid tone in between; the
   // full cloak adds a shade band inside its edge
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const pixel = y * width + x
-      const isEdge = isEdgeAt(x, y)
+      if (!inCloak[pixel]) continue
       const isShadeBand =
-        hasShadeBand && !isEdge && touches(x, y, isEdgeAt)
-      const tone = !inCloak[pixel]
-        ? undefined
-        : isEdge
-          ? KI_AURA_PALETTE.edge
-          : distanceToBody[pixel] <= KI_AURA_CLOAK_LIGHT_RIM
-            ? KI_AURA_PALETTE.light
-            : isShadeBand
-              ? KI_AURA_PALETTE.shade
-              : KI_AURA_PALETTE.main
-      image.data[pixel * 4] = tone === undefined ? 0 : (tone >> 16) & 0xff
-      image.data[pixel * 4 + 1] = tone === undefined ? 0 : (tone >> 8) & 0xff
-      image.data[pixel * 4 + 2] = tone === undefined ? 0 : tone & 0xff
-      image.data[pixel * 4 + 3] = tone === undefined ? 0 : 255
+        hasShadeBand &&
+        !isEdge[pixel] &&
+        (isEdgeAt(x - 1, y) ||
+          isEdgeAt(x + 1, y) ||
+          isEdgeAt(x, y - 1) ||
+          isEdgeAt(x, y + 1))
+      const tone = isEdge[pixel]
+        ? KI_AURA_PALETTE.edge
+        : distanceToBody[pixel] <= KI_AURA_CLOAK_LIGHT_RIM
+          ? KI_AURA_PALETTE.light
+          : isShadeBand
+            ? KI_AURA_PALETTE.shade
+            : KI_AURA_PALETTE.main
+      image.data[pixel * 4] = (tone >> 16) & 0xff
+      image.data[pixel * 4 + 1] = (tone >> 8) & 0xff
+      image.data[pixel * 4 + 2] = tone & 0xff
+      image.data[pixel * 4 + 3] = 255
     }
   }
-  context.putImageData(image, 0, 0)
+  texture.getContext().putImageData(image, 0, 0)
   texture.refresh()
   texture.setFilter(Phaser.Textures.FilterMode.NEAREST)
   return key
+}
+
+// reading a frame back from a GPU canvas stalls for milliseconds, so each
+// atlas is read once and only its alpha is kept
+const kiAuraAtlasAlphas = new Map<CanvasImageSource, Uint8Array>()
+
+function getKiAuraAtlasAlpha(source: HTMLImageElement | HTMLCanvasElement) {
+  const cachedAlpha = kiAuraAtlasAlphas.get(source)
+  if (cachedAlpha) return cachedAlpha
+  const canvas = document.createElement("canvas")
+  canvas.width = source.width
+  canvas.height = source.height
+  const context = canvas.getContext("2d", { willReadFrequently: true })
+  const alpha = new Uint8Array(source.width * source.height)
+  if (context) {
+    context.drawImage(source, 0, 0)
+    const pixels = context.getImageData(0, 0, source.width, source.height).data
+    for (let pixel = 0; pixel < alpha.length; pixel++) {
+      alpha[pixel] = pixels[pixel * 4 + 3]
+    }
+  }
+  kiAuraAtlasAlphas.set(source, alpha)
+  return alpha
 }
 
 function kiAuraNoise(seed: number) {
