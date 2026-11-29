@@ -6613,7 +6613,7 @@
 		},
 		"CRYSTAL_GUARDIAN": {
 			"name": "Crystal Guardian",
-			"description": "Your STRONGEST Onix can crystallise again with other weather rocks: only its first crystal grants an awakening effect, each further one adds its synergy. It permanently gains 40 max HP for every crystallisation it completes. The first time you get a Steelix, gain 3 random weather rocks. Gain an Onix."
+			"description": "Your STRONGEST Onix can crystallise again with other weather rocks: only its first crystal grants an awakening effect, each further one adds its synergy. It permanently gains 40 max HP for every crystallisation it completes. The first time you get a Steelix, gain random weather rocks up to 3, held while ROCK is active. Gain an Onix."
 		},
 		"GOOEY_GLOBULES": {
 			"name": "Gooey Globules",

@@ -133,13 +133,17 @@
   margin-left: 0;
 }
 
+/* shrinks and wraps between words, so the buttons stay inside the card */
 .room-folder > .room-item .room-info {
-  flex: none;
+  flex: 0 1 auto;
   font-size: 1.1em;
   font-weight: bold;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+}
+
+.room-item > .bubbly.room-delete-button {
+  font-size: 100%;
 }
 
 .room-folder.event-folder .room-mode {

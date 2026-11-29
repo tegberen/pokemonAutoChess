@@ -126,6 +126,7 @@ ${metadata?.ownerName ? "Owner: " + metadata.ownerName : ""}\n${metadata?.player
         </span>
         {isAdmin && (
           <button
+            className="bubbly red room-delete-button"
             title={t("delete_room")}
             onClick={() => {
               props.click("delete")

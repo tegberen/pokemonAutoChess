@@ -170,6 +170,7 @@ export default function RoomItem(props: {
         )}
         {isAdmin && (
           <button
+            className="bubbly red room-delete-button"
             title={t("delete_room")}
             onClick={() => {
               props.click("delete")

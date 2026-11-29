@@ -51,6 +51,37 @@ section.room-menu .room-menu > ul {
   padding: 4px;
 }
 
+/* the row sits on the background art, so its text takes the room cards'
+   shadow to stay readable */
+.room-menu .game-rooms-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: 0.5em;
+  text-shadow: 1px 1px 2px #05090f;
+}
+
+.room-menu .game-rooms-controls > p {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.room-menu .game-rooms-controls > label {
+  flex: none;
+}
+
+.room-menu .game-rooms-controls > select {
+  flex: none;
+  padding: 0.2em 0.5em;
+}
+
+.room-menu .game-rooms-controls > input {
+  flex: 0 1 14em;
+  min-width: 8em;
+  padding: 0.2em 0.5em;
+}
+
 .room-menu .room-list {
   display: grid;
   grid-template-columns: 1fr 1fr;

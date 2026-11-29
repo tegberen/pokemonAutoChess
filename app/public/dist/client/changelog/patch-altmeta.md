@@ -499,6 +499,7 @@ Every balance change on this server, newest first.
 
 **Fixes**
 - Focus Glove | ranged holders no longer jump into the target's tile
+- Crystal Guardian | the first Steelix fills your weather rocks up to 3 and no longer replaces held ones
 
 ### 27 November 2026
 

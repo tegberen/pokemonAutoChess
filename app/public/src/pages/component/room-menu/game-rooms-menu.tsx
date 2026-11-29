@@ -113,23 +113,13 @@ export function IngameRoomsList({
 
   return (
     <div>
-      <div
-        className="controls"
-        style={{
-          display: "flex",
-          gap: "10px",
-          alignItems: "center",
-          marginBottom: "10px"
-        }}
-      >
+      <div className="game-rooms-controls">
         <p>{t("games_in_progress", { count: filteredGameRooms.length })}</p>
-        <div className="spacer"></div>
         <label htmlFor="sort-select">Sort by:</label>
         <select
           id="sort-select"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as "stage" | "name")}
-          style={{ padding: "4px 8px" }}
         >
           <option value="stage">{t("stage")}</option>
           <option value="name">{t("name")}</option>
@@ -141,7 +131,6 @@ export function IngameRoomsList({
           placeholder={t("search_player")}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          style={{ padding: "4px 8px", minWidth: "150px", maxWidth: "300px" }}
         />
       </div>
       <ul className="hidden-scrollable room-list">

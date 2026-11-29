@@ -155,9 +155,13 @@ export const EvolutionManager = {
       !player.crystalGuardianRocksGranted
     ) {
       player.crystalGuardianRocksGranted = true
-      // collected rocks show up in the inventory as far as the ROCK tier allows
-      for (let i = 0; i < CRYSTAL_GUARDIAN_ROCKS_GRANTED; i++) {
-        player.weatherRocks.push(pickRandomIn(WeatherRocks))
+      // gifted rocks go in as the oldest, so they never push out a held rock
+      const missingRocks = Math.max(
+        0,
+        CRYSTAL_GUARDIAN_ROCKS_GRANTED - player.weatherRocks.length
+      )
+      for (let i = 0; i < missingRocks; i++) {
+        player.weatherRocks.unshift(pickRandomIn(WeatherRocks))
       }
       player.updateWeatherRocks()
     }
