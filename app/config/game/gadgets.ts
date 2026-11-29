@@ -1,3 +1,4 @@
+import { Role } from "../../types"
 import { BOTS_ENABLED } from "./game"
 
 export const GADGETS_NAMES = [
@@ -22,6 +23,7 @@ export type Gadget = {
   name: GadgetName
   icon: string
   levelRequired: number
+  rolesRequired?: Role[]
   disabled?: boolean
 }
 
@@ -74,7 +76,8 @@ export const GADGETS: Record<GadgetName, Gadget> = {
   bot_builder: {
     name: "bot_builder",
     icon: "bot",
-    levelRequired: 20,
+    levelRequired: 0,
+    rolesRequired: [Role.ADMIN, Role.BOT_MANAGER],
     disabled: !BOTS_ENABLED
   },
   tier_list_maker: {
@@ -94,7 +97,27 @@ export const GADGETS: Record<GadgetName, Gadget> = {
   }
 } as const
 
+export function isGadgetUnlocked(
+  gadget: Gadget,
+  level: number,
+  role: Role | undefined
+): boolean {
+  if (gadget.rolesRequired) {
+    return role !== undefined && gadget.rolesRequired.includes(role)
+  }
+  return level >= gadget.levelRequired
+}
+
+export function isGadgetListedFor(gadget: Gadget, role: Role | undefined) {
+  return (
+    !gadget.disabled &&
+    (!gadget.rolesRequired || isGadgetUnlocked(gadget, 0, role))
+  )
+}
+
 export const GADGETS_UNLOCKED_BY_LEVEL: Record<number, Gadget> =
   Object.fromEntries(
-    Object.values(GADGETS).map((gadget) => [gadget.levelRequired, gadget])
+    Object.values(GADGETS)
+      .filter((gadget) => !gadget.rolesRequired)
+      .map((gadget) => [gadget.levelRequired, gadget])
   ) as Record<number, Gadget>

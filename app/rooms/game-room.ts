@@ -1511,7 +1511,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
       }
       if (usr.level >= 20) {
         player.titles.add(Title.AMATEUR)
-        player.titles.add(Title.BOT_BUILDER)
       }
       if (usr.level >= 30) {
         player.titles.add(Title.VETERAN)

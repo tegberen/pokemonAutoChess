@@ -1331,7 +1331,13 @@ export const server = defineServer({
         const userAuth = await authUser(req, res)
         if (!userAuth) return
         const user = await UserMetadata.findOne({ uid: userAuth.uid })
-        if (!user) return
+        if (
+          !user ||
+          (user.role !== Role.BOT_MANAGER && user.role !== Role.ADMIN)
+        ) {
+          res.status(403).send("Unauthorized")
+          return
+        }
         const bot = req.body
         bot.author = user.displayName
         const botAdded = addBotToDatabase(bot)

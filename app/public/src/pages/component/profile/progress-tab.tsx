@@ -1,7 +1,11 @@
 import type React from "react"
 import { useTranslation } from "react-i18next"
 import { PkmAltForms } from "../../../../../config"
-import { GADGETS } from "../../../../../config/game/gadgets"
+import {
+  GADGETS,
+  isGadgetListedFor,
+  isGadgetUnlocked
+} from "../../../../../config/game/gadgets"
 import { precomputedPokemonsImplemented } from "../../../../../models/precomputed/precomputed-pokemons"
 import { Title } from "../../../../../types"
 import { NonPkm } from "../../../../../types/enum/Pokemon"
@@ -36,9 +40,11 @@ export function ProgressTab() {
     : 0
   const nbTitlesTotal = Object.keys(Title).length
   const level = user?.level ?? 0
-  const gadgets = Object.values(GADGETS).filter((g) => !g.disabled)
-  const nbGadgetsUnlocked = gadgets.filter(
-    (g) => g.levelRequired <= level
+  const gadgets = Object.values(GADGETS).filter((g) =>
+    isGadgetListedFor(g, user?.role)
+  )
+  const nbGadgetsUnlocked = gadgets.filter((g) =>
+    isGadgetUnlocked(g, level, user?.role)
   ).length
 
   return (

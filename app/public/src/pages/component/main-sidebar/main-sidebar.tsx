@@ -2,7 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Menu, MenuItem, type MenuItemProps, Sidebar } from "react-pro-sidebar"
 import { useNavigate } from "react-router"
-import { GADGETS } from "../../../../../config/game/gadgets"
+import {
+  GADGETS,
+  isGadgetUnlocked
+} from "../../../../../config/game/gadgets"
 import { Role } from "../../../../../types"
 import {
   canManageTournaments,
@@ -292,7 +295,7 @@ export function MainSidebar(props: MainSidebarProps) {
 
         {page !== "game" &&
           ((!GADGETS.bot_builder.disabled &&
-            profileLevel >= GADGETS.bot_builder.levelRequired) ||
+            isGadgetUnlocked(GADGETS.bot_builder, profileLevel, profileRole)) ||
             profileRole === Role.ADMIN) && (
             <NavLink svg="bot" onClick={() => navigate("/bot-builder")}>
               {t("bot_builder")}

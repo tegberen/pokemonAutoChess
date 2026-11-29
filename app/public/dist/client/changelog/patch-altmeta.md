@@ -490,6 +490,9 @@ Every balance change on this server, newest first.
 - Scribble Lobby | removed
 - Scribble for a Pack | replaces Smeargle Pack for a Pack, with a random Scribble rule
 
+**Misc**
+- Bot Builder | removed
+
 ### 28 November 2026
 
 **Wishes**

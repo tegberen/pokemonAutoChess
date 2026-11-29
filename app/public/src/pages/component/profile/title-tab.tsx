@@ -32,7 +32,8 @@ const HIDDEN_TITLES = new Set<Title>([
   Title.VANQUISHER,
   Title.DENTIST,
   Title.ARCHEOLOGIST,
-  Title.BOTANIST
+  Title.BOTANIST,
+  Title.BOT_BUILDER
 ])
 
 const EASTER_EGG_TITLES = new Set<Title>([Title.SHADY])

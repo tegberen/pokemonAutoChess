@@ -1,5 +1,9 @@
 import { useTranslation } from "react-i18next"
-import { GADGETS } from "../../../../../config/game/gadgets"
+import {
+  GADGETS,
+  isGadgetListedFor,
+  isGadgetUnlocked
+} from "../../../../../config/game/gadgets"
 import { useAppSelector } from "../../../hooks"
 import { cc } from "../../utils/jsx"
 
@@ -7,9 +11,11 @@ export function GadgetsTab() {
   const { t } = useTranslation()
   const user = useAppSelector((state) => state.network.profile)
   const level = user?.level ?? 0
-  const gadgets = Object.values(GADGETS).filter((g) => !g.disabled)
-  const nbGadgetsUnlocked = gadgets.filter(
-    (g) => g.levelRequired <= level
+  const gadgets = Object.values(GADGETS).filter((g) =>
+    isGadgetListedFor(g, user?.role)
+  )
+  const nbGadgetsUnlocked = gadgets.filter((g) =>
+    isGadgetUnlocked(g, level, user?.role)
   ).length
 
   return user ? (
@@ -25,12 +31,12 @@ export function GadgetsTab() {
           <li
             key={g.name}
             className={cc("gadget", "my-container", {
-              locked: g.levelRequired > level
+              locked: !isGadgetUnlocked(g, level, user.role)
             })}
           >
             <img src={`/assets/ui/${g.icon}.svg`} alt={t(`gadget.${g.name}`)} />
             <span>{t(`gadget.${g.name}`)}</span>
-            {g.levelRequired > level && (
+            {!isGadgetUnlocked(g, level, user.role) && (
               <small>
                 {t("level_required")}: {g.levelRequired}
               </small>
