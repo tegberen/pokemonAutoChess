@@ -1,3 +1,4 @@
+import { getPokemonData } from "../../models/precomputed/precomputed-pokemon-data"
 import { AttackType } from "../../types/enum/Game"
 import type { Board, Cell } from "../board"
 import { effectInOrientation } from "../board"
@@ -77,7 +78,9 @@ export class FocusPunchStrategy extends AbilityStrategy {
             const initialTargetX = target.positionX
             const initialTargetY = target.positionY
             target.moveTo(x, y, board, true)
-            pokemon.moveTo(initialTargetX, initialTargetY, board, true)
+            if (getPokemonData(pokemon.name).range <= 1) {
+              pokemon.moveTo(initialTargetX, initialTargetY, board, true)
+            }
           }
         }
       }, 900)

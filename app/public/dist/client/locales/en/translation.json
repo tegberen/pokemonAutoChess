@@ -6697,11 +6697,11 @@
 		},
 		"STICKY_BARB_BLESSING": {
 			"name": "Sticky Thorns",
-			"description": "Gain a STICKY_BARB. The first enemy with a free item slot that attacks the holder receives it. Its new holder deals 150% of its ATK as TRUE to itself and all ADJACENT allies ON_ATTACK. When a holder is KO'd, the barb passes to an ADJACENT ally with a free item slot."
+			"description": "Gain a STICKY_BARB. Its retaliation also hits every enemy ADJACENT to the holder."
 		},
 		"MAX_REVIVE_BLESSING": {
 			"name": "Revival Pulse",
-			"description": "Gain a MAX_REVIVE. When a MAX_REVIVE triggers, grant 30 SPEED to all allies within a 2-tile radius."
+			"description": "Gain a MAX_REVIVE. When the holder revives, it and all allies within 2 tiles gain 35 SPEED."
 		},
 		"PROTECTIVE_PADS_BLESSING": {
 			"name": "Counter Pads",
@@ -6709,7 +6709,7 @@
 		},
 		"GRACIDEA_FLOWER_BLESSING": {
 			"name": "Gracidea Garden",
-			"description": "Gain a GRACIDEA_FLOWER. At the start of combat, allies a GRACIDEA_FLOWER affects blossom and restore 10% of their max HP every 2 seconds."
+			"description": "Gain a GRACIDEA_FLOWER. In the front row, a GRACIDEA_FLOWER's holder and allies ADJACENT_IN_THE_SAME_ROW restore 20 HP every 2 seconds. In other rows, they gain 5 SPEED every 2 seconds instead."
 		},
 		"SMOKE_BALL_BLESSING": {
 			"name": "Shuriken",
@@ -6737,7 +6737,7 @@
 		},
 		"SCOPE_LENS_BLESSING": {
 			"name": "Lock-On Lens",
-			"description": "Gain a SCOPE_LENS. On a critical attack, mark the target for 4 seconds. Attacks against marked enemies are guaranteed to critically strike."
+			"description": "Gain a SCOPE_LENS. Its critical attacks steal 15 PP instead of 10. The holder always critically strikes enemies with less PP than itself."
 		},
 		"EXP_CHARM_BLESSING": {
 			"name": "Exp Book",
@@ -6772,8 +6772,8 @@
 			"description": "Gain a POWER_LENS. The holder gains 10 AP whenever it is hit by an attack, and the damage it reflects scales with its AP."
 		},
 		"CLEAR_AMULET_BLESSING": {
-			"name": "Clear Diamond",
-			"description": "Gain a CLEAR_AMULET. A CLEAR_AMULET's effect radius is increased to 2 tiles around the holder."
+			"name": "Diamond Forming",
+			"description": "Gain a CLEAR_AMULET. When a CLEAR_AMULET triggers, its holder gains 3 DEF, 3 SPE_DEF and 10 SHIELD every 2 seconds during its RUNE_PROTECT."
 		},
 		"PUNCHING_GLOVE_BLESSING": {
 			"name": "Focus Glove",
@@ -6793,7 +6793,7 @@
 		},
 		"XRAY_VISION_BLESSING": {
 			"name": "Vision of Truth",
-			"description": "Gain an XRAY_VISION. After attacking the same target 2 times, expose it for 4 seconds. All damage dealt to exposed enemies is converted to TRUE."
+			"description": "Gain an XRAY_VISION. The holder gains 1 RANGE. Its attacks expose the target for 2 seconds. All damage dealt to exposed enemies is converted to TRUE."
 		},
 		"RAZOR_FANG_BLESSING": {
 			"name": "Quick Fang",
@@ -6805,7 +6805,7 @@
 		},
 		"LUCKY_PUNCH_BLESSING": {
 			"name": "Knock Off Punch",
-			"description": "Gain a LUCKY_PUNCH. Items the holder knocks away are destroyed instead."
+			"description": "Gain a LUCKY_PUNCH. Knocked-off items hit the enemy they land on for 200% of the holder's ATK as PHYSICAL, and the knocked-off enemy is always inflicted with CONFUSION."
 		},
 		"WONDER_BOX_BLESSING": {
 			"name": "President Box",
@@ -6813,7 +6813,7 @@
 		},
 		"REAPER_CLOTH_BLESSING": {
 			"name": "Haunted Cloth",
-			"description": "Gain a REAPER_CLOTH. The first time the holder KO an enemy, summon a Ghost on the target's tile with its base HP, ATK, DEF and SPE_DEF. The Ghost cannot be targeted for 8 seconds."
+			"description": "Gain a REAPER_CLOTH. Each time the holder KOs an enemy, it gains 50 AP."
 		},
 		"GRIP_CLAW_BLESSING": {
 			"name": "Seizing Claw",
@@ -6825,7 +6825,7 @@
 		},
 		"COVERT_CLOAK_BLESSING": {
 			"name": "Mist Cloak",
-			"description": "Gain a COVERT_CLOAK. Every time a COVERT_CLOAK steals AP, the holder becomes untargettable for 1 second."
+			"description": "Gain a COVERT_CLOAK. It steals AP every 3 seconds, and each steal makes the holder untargettable for 1 second."
 		},
 		"SHINY_CHARM_BLESSING": {
 			"name": "Charm of Truth",
@@ -6837,7 +6837,7 @@
 		},
 		"LUCKY_DICE_BLESSING": {
 			"name": "Lucky Ward",
-			"description": "Gain a LOADED_DICE. A LOADED_DICE keeps bouncing to ADJACENT enemies after the first, with the chance halving every time. It cannot bounce to the same enemy twice."
+			"description": "Gain a LOADED_DICE. After its first bounce, a LOADED_DICE keeps bouncing to ADJACENT enemies with [25,LK]% chance, halving every time, for 75% of the previous hit. It cannot bounce to the same enemy twice."
 		},
 		"SHELL_ARMOR_BLESSING": {
 			"name": "Shell Armor",

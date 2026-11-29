@@ -201,7 +201,6 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   @type("uint8") icyReflectionCharge: number = 0
   @type("boolean") centerStageSpotlight: boolean = false
   @type("uint8") combatBlessingTimer: number = 0
-  @type("uint8") critMarkTimer: number = 0
   @type("uint8") focusPunchCharge: number = 0
   @type("uint8") trueDamageMarkTimer: number = 0
   @type("boolean") isOnCriticalPath: boolean = false
@@ -256,9 +255,8 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   darkSubstituteTriggered: boolean = false
   darkSubstituteEligible: boolean = false
   hasFallenBelowHalfHp: boolean = false
-  stickyBarbCursed: boolean = false
-  critMarkRemainingMs: number = 0
   trueDamageMarkRemainingMs: number = 0
+  trueDamageMarkDurationMs: number = 1
   fluffyTailSummon: PokemonEntity | null = null
   isStrongestAllyThisFight: boolean = false
   isDoomSeedTarget: boolean = false
@@ -2199,6 +2197,12 @@ flyAway(
       case Stat.RANGE:
         this.range = min(1)(this.range + value)
     }
+  }
+
+  applyTrueDamageMark(durationMs: number) {
+    this.trueDamageMarkRemainingMs = durationMs
+    this.trueDamageMarkDurationMs = durationMs
+    this.trueDamageMarkTimer = 100
   }
 
   resurrect() {

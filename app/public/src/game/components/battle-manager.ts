@@ -930,10 +930,6 @@ export default class BattleManager {
           pkmSprite.lifebar?.setCombatBlessingTimer(pokemon.combatBlessingTimer)
           break
 
-        case "critMarkTimer":
-          pkmSprite.lifebar?.setCritMarkTimer(pokemon.critMarkTimer)
-          break
-
         case "focusPunchCharge":
           pkmSprite.lifebar?.setFocusPunchCharge(pokemon.focusPunchCharge)
           break

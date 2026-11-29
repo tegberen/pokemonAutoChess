@@ -1896,12 +1896,12 @@ export const ITEM_BLESSING_STAGES_OVERRIDE: { [blessing in Blessing]?: number[] 
 export const KINGS_ROCK_FLINCH_DURATION = 3000
 export const PROTECTIVE_PADS_ATTACK_VS_SHIELDED = 5
 export const PROTECTIVE_PADS_ABILITY_POWER_VS_SHIELDED = 40
-export const STICKY_BARB_SELF_DAMAGE_ATTACK_RATIO = 1.5
 export const GRACIDEA_FLOWER_HEAL_INTERVAL = 2000
-export const GRACIDEA_FLOWER_HEAL_MAX_HP_RATIO = 0.1
+export const GRACIDEA_FLOWER_FRONT_ROW_HEAL = 20
+export const GRACIDEA_FLOWER_BACK_ROW_SPEED = 5
 export const SMOKE_BALL_SPIKES_LOCK_DURATION = 2000
 export const MAX_REVIVE_RALLY_RADIUS = 2
-export const MAX_REVIVE_RALLY_SPEED = 30
+export const MAX_REVIVE_RALLY_SPEED = 35
 export const CHOICE_SPECS_ALLY_MIN_MAX_PP = 100
 export const SOOTHE_BELL_MAX_PP_RATIO = 0.2
 export const AQUA_EGG_PHIONE_ALLY_PP = 2
@@ -1910,13 +1910,13 @@ export const STAR_DUST_ADJACENT_SHIELD_RATIO = 0.5
 export const DEEP_SEA_TOOTH_EXECUTE_HP_RATIO = 0.5
 export const DEEP_SEA_TOOTH_DAMAGE_MULTIPLIER = 2
 export const DEEP_SEA_TOOTH_PP_ON_KILL = 30
-export const SCOPE_LENS_MARK_DURATION = 4000
+export const SCOPE_LENS_BLESSED_PP_STEAL = 15
 export const SHINY_CHARM_MARK_DURATION = 4000
 // XRAY_VISION exposes with the same true damage mark SHINY_CHARM applies, so
 // the two read as the same effect earned two different ways
-export const XRAY_VISION_HITS_TO_EXPOSE = 2
+export const XRAY_VISION_BLESSED_RANGE = 1
 export const XRAY_VISION_FLINCH_DURATION = 2000
-export const XRAY_VISION_EXPOSE_DURATION = 4000
+export const XRAY_VISION_EXPOSE_DURATION = 2000
 // the wild summons stay ordinary until the late game
 // the stage each rarity of decoy becomes reachable, so a 3 STAR summon stays in
 // line with what a wild stage of that level fields
@@ -1932,7 +1932,11 @@ export const SHELL_BELL_TIDAL_WAVE_DELAY = 12000
 export const SHELL_BELL_TIDAL_WAVE_LEVEL = 2
 export const WIDE_LENS_BLESSED_RANGE = 8
 export const POWER_LENS_ABILITY_POWER_WHEN_HIT = 10
-export const CLEAR_AMULET_BLESSED_RADIUS = 2
+export const CLEAR_AMULET_HARDENING_DEFENSE = 3
+export const CLEAR_AMULET_HARDENING_INTERVAL = 2000
+export const CLEAR_AMULET_HARDENING_SHIELD = 10
+// one tick per interval of the amulet's 10 s RUNE_PROTECT
+export const CLEAR_AMULET_HARDENING_TICKS = 5
 export const PUNCHING_GLOVE_ATTACKS_PER_FOCUS_PUNCH = 10
 export const RAZOR_CLAW_ATTACK_ON_CRIT = 2
 export const POKEMONOMICON_WOUND_DURATION = 3000
@@ -1945,7 +1949,9 @@ export const GRIP_CLAW_CRIT_POWER = 5
 // a target down to this has no crit bonus left to give
 export const GRIP_CLAW_MIN_TARGET_CRIT_POWER = 1
 export const COVERT_CLOAK_VANISH_DURATION = 1000
-export const REAPER_CLOTH_GHOST_VANISH_DURATION = 8000
+export const REAPER_CLOTH_AP_ON_KILL = 50
+export const COVERT_CLOAK_BLESSED_INTERVAL = 3000
+export const LUCKY_PUNCH_THROWN_ITEM_ATTACK_RATIO = 2
 export const PLUSHIFY_SUBSTITUTE_PROTECT_DURATION = 1500
 
 export interface ScheduledBlessingGrant {

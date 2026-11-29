@@ -690,7 +690,6 @@ export interface IPokemonEntity {
   icyReflectionCharge: number
   centerStageSpotlight: boolean
   combatBlessingTimer: number
-  critMarkTimer: number
   focusPunchCharge: number
   trueDamageMarkTimer: number
   isSpawn: boolean

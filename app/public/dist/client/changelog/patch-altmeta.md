@@ -484,6 +484,22 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 28 November 2026
+
+**Wishes**
+- Sticky Thorns | reworked: {{wish:STICKY_BARB_BLESSING}}
+- Lock-On Lens | reworked: {{wish:SCOPE_LENS_BLESSING}}
+- Clear Diamond → Diamond Forming | reworked: {{wish:CLEAR_AMULET_BLESSING}}
+- Haunted Cloth | reworked: {{wish:REAPER_CLOTH_BLESSING}}
+- Gracidea Garden | reworked: {{wish:GRACIDEA_FLOWER_BLESSING}}
+- Vision of Truth | reworked: {{wish:XRAY_VISION_BLESSING}}
+- Knock Off Punch | reworked: {{wish:LUCKY_PUNCH_BLESSING}}
+- Mist Cloak | reworked: {{wish:COVERT_CLOAK_BLESSING}}
+- Revival Pulse | reworked: {{wish:MAX_REVIVE_BLESSING}}
+
+**Fixes**
+- Focus Glove | ranged holders no longer jump into the target's tile
+
 ### 27 November 2026
 
 *Greetings, everyone! Version 7 is coming to Main soon, and we will migrate it to

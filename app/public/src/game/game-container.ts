@@ -198,7 +198,6 @@ class GameContainer {
       "icyReflectionCharge",
       "centerStageSpotlight",
       "combatBlessingTimer",
-      "critMarkTimer",
       "focusPunchCharge",
       "trueDamageMarkTimer",
       "isOnCriticalPath"

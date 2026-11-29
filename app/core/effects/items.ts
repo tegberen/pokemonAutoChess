@@ -57,7 +57,11 @@ import { Weather } from "../../types/enum/Weather"
 import {
   AQUA_EGG_PHIONE_ALLY_PP,
   Blessing,
-  CLEAR_AMULET_BLESSED_RADIUS,
+  CLEAR_AMULET_HARDENING_DEFENSE,
+  CLEAR_AMULET_HARDENING_INTERVAL,
+  CLEAR_AMULET_HARDENING_SHIELD,
+  CLEAR_AMULET_HARDENING_TICKS,
+  COVERT_CLOAK_BLESSED_INTERVAL,
   COVERT_CLOAK_VANISH_DURATION,
   CRYSTAL_CLUSTERS_SIMULTANEOUS,
   DEEP_SEA_TOOTH_PP_ON_KILL,
@@ -72,14 +76,16 @@ import {
   FIRE_SHARD_SPEED,
   CHAMPIONS_MASK_CRIT_PER_FIGHTING_TIER,
   CHAMPIONS_MASK_SHIELD_PER_FIGHTING_TIER,
+  GRACIDEA_FLOWER_BACK_ROW_SPEED,
+  GRACIDEA_FLOWER_FRONT_ROW_HEAL,
   GRACIDEA_FLOWER_HEAL_INTERVAL,
-  REAPER_CLOTH_GHOST_VANISH_DURATION,
-  GRACIDEA_FLOWER_HEAL_MAX_HP_RATIO,
+  REAPER_CLOTH_AP_ON_KILL,
   GRIP_CLAW_ADDITIONAL_ATTACK_CHANCE,
   GRIP_CLAW_CRIT_POWER,
   GRIP_CLAW_MIN_TARGET_CRIT_POWER,
   KINGS_ROCK_FLINCH_DURATION,
   LUCKY_DICE_BOUNCE_DAMAGE_RATIO,
+  LUCKY_PUNCH_THROWN_ITEM_ATTACK_RATIO,
   MAX_REVIVE_RALLY_RADIUS,
   MAX_REVIVE_RALLY_SPEED,
   MOVE_TUTOR_MAX_PP,
@@ -94,21 +100,20 @@ import {
   RUBY_ORB_ERUPTION_INTERVAL,
   SAPPHIRE_ORB_ARMOR_BREAK_DURATION,
   SAPPHIRE_ORB_BOUNCES,
-  SCOPE_LENS_MARK_DURATION,
+  SCOPE_LENS_BLESSED_PP_STEAL,
   SHELL_BELL_TIDAL_WAVE_DELAY,
   SHELL_BELL_TIDAL_WAVE_LEVEL,
   SMOKE_BALL_SPIKES_LOCK_DURATION,
   SOOTHE_BELL_MAX_PP_RATIO,
   RAZOR_FANG_FOLLOW_UP_ATTACK_RATIO,
   STAR_DUST_ADJACENT_SHIELD_RATIO,
-  STICKY_BARB_SELF_DAMAGE_ATTACK_RATIO,
   TRUFFLE_COTTAGE_DISHES_PER_STAGE,
   UPGRADE_BLESSED_SPEED_RATIO,
   UPGRADE_BLESSED_STACKS_REQUIRED,
   WIDE_LENS_BLESSED_RANGE,
+  XRAY_VISION_BLESSED_RANGE,
   XRAY_VISION_EXPOSE_DURATION,
   XRAY_VISION_FLINCH_DURATION,
-  XRAY_VISION_HITS_TO_EXPOSE,
   hasGluttonGrowth
 } from "../../types/enum/Blessing"
 import { isIn, removeInArray } from "../../utils/array"
@@ -180,20 +185,45 @@ export function hasBlessing(
 // granted at combat start to each ally the flower reaches, so the healing rides
 // on the Pokemon rather than on the tile it happened to be standing on
 export class GracideaBlossomEffect extends PeriodicEffect {
-  constructor() {
+  constructor(isHolderInFrontRow: boolean) {
     super(
       (pokemon) => {
-        pokemon.handleHeal(
-          GRACIDEA_FLOWER_HEAL_MAX_HP_RATIO * pokemon.maxHP,
-          pokemon,
-          0,
-          false
-        )
+        if (isHolderInFrontRow) {
+          pokemon.handleHeal(GRACIDEA_FLOWER_FRONT_ROW_HEAL, pokemon, 0, false)
+        } else {
+          pokemon.addSpeed(GRACIDEA_FLOWER_BACK_ROW_SPEED, pokemon, 0, false)
+        }
         pokemon.broadcastAbility({ skill: "GRACIDEA_BLOSSOM", ap: 0 })
       },
       Item.GRACIDEA_FLOWER,
       GRACIDEA_FLOWER_HEAL_INTERVAL
     )
+  }
+}
+
+export class ClearAmuletHardeningEffect extends PeriodicEffect {
+  constructor() {
+    super(
+      (pokemon) => {
+        pokemon.addDefense(CLEAR_AMULET_HARDENING_DEFENSE, pokemon, 0, false)
+        pokemon.addSpecialDefense(
+          CLEAR_AMULET_HARDENING_DEFENSE,
+          pokemon,
+          0,
+          false
+        )
+        pokemon.addShield(CLEAR_AMULET_HARDENING_SHIELD, pokemon, 0, false)
+      },
+      Item.CLEAR_AMULET,
+      CLEAR_AMULET_HARDENING_INTERVAL
+    )
+  }
+
+  update(dt: number, entity: PokemonEntity, board: Board) {
+    super.update(dt, entity, board)
+    if (this.count >= CLEAR_AMULET_HARDENING_TICKS) {
+      entity.effectsSet.delete(this)
+    }
   }
 }
 
@@ -920,7 +950,7 @@ export class SootheBellEffect extends PeriodicEffect {
 }
 
 export class CovertCloakEffect extends PeriodicEffect {
-  constructor() {
+  constructor(interval: number) {
     super(
       (pokemon) => {
         const board = pokemon.simulation.board
@@ -966,7 +996,7 @@ export class CovertCloakEffect extends PeriodicEffect {
         }
       },
       Item.COVERT_CLOAK,
-      4000
+      interval
     )
   }
 }
@@ -1174,21 +1204,34 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
     new OnItemRemovedEffect((pokemon) => {
       pokemon.status.resurrection = false
     }),
-    // the revive itself is what triggers the blessing's rally
     new OnResurrectEffect(({ pokemon, board }) => {
       if (!hasBlessing(pokemon, Blessing.MAX_REVIVE_BLESSING)) return
-      board
-        .getCellsInRadius(
-          pokemon.positionX,
-          pokemon.positionY,
-          MAX_REVIVE_RALLY_RADIUS,
-          true
+      // resurrect() rebuilds the holder's stats when the revive ends, which
+      // would wipe a speed buff given earlier
+      const rallyOnceRevived = () => {
+        if (pokemon.status.resurrecting) {
+          pokemon.commands.push(new DelayedCommand(rallyOnceRevived, 0))
+          return
+        }
+        board
+          .getCellsInRadius(
+            pokemon.positionX,
+            pokemon.positionY,
+            MAX_REVIVE_RALLY_RADIUS,
+            true
+          )
+          .forEach((cell) => {
+            if (cell.value && cell.value.team === pokemon.team) {
+              cell.value.addSpeed(MAX_REVIVE_RALLY_SPEED, pokemon, 0, false)
+            }
+          })
+      }
+      pokemon.commands.push(
+        new DelayedCommand(
+          rallyOnceRevived,
+          pokemon.status.resurrectingCooldown
         )
-        .forEach((cell) => {
-          if (cell.value && cell.value.team === pokemon.team) {
-            cell.value.addSpeed(MAX_REVIVE_RALLY_SPEED, pokemon, 0, false)
-          }
-        })
+      )
     })
   ],
 
@@ -1271,25 +1314,21 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
     new OnHitEffect(({ attacker, target }) => {
       target.status.triggerFlinch(XRAY_VISION_FLINCH_DURATION, target, attacker)
     }),
-    // the count is per target, so switching away resets it: exposing something
-    // is meant to reward staying on it
-    () => {
-      let exposedTargetId = ""
-      let hitsOnTarget = 0
-      return new OnAttackEffect(({ pokemon, target }) => {
-        if (!target || !hasBlessing(pokemon, Blessing.XRAY_VISION_BLESSING))
-          return
-        if (target.id !== exposedTargetId) {
-          exposedTargetId = target.id
-          hitsOnTarget = 0
-        }
-        hitsOnTarget++
-        if (hitsOnTarget < XRAY_VISION_HITS_TO_EXPOSE) return
-        hitsOnTarget = 0
-        target.trueDamageMarkRemainingMs = XRAY_VISION_EXPOSE_DURATION
-        target.trueDamageMarkTimer = 100
-      })
-    }
+    new OnItemGainedEffect((pokemon) => {
+      if (hasBlessing(pokemon, Blessing.XRAY_VISION_BLESSING)) {
+        pokemon.range += XRAY_VISION_BLESSED_RANGE
+      }
+    }),
+    new OnItemRemovedEffect((pokemon) => {
+      if (hasBlessing(pokemon, Blessing.XRAY_VISION_BLESSING)) {
+        pokemon.range = min(1)(pokemon.range - XRAY_VISION_BLESSED_RANGE)
+      }
+    }),
+    new OnAttackEffect(({ pokemon, target }) => {
+      if (!target || !hasBlessing(pokemon, Blessing.XRAY_VISION_BLESSING))
+        return
+      target.applyTrueDamageMark(XRAY_VISION_EXPOSE_DURATION)
+    })
   ],
 
   [Item.POKERUS_VIAL]: [
@@ -1670,38 +1709,10 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
         pokemon.addCritPower(-50, pokemon, 0, false)
       }
     }),
-    () => {
-      let hasRaisedGhost = false
-      return new OnKillEffect(({ attacker, target }) => {
-        if (
-          hasRaisedGhost ||
-          !hasBlessing(attacker, Blessing.REAPER_CLOTH_BLESSING)
-        )
-          return
-        hasRaisedGhost = true
-        const ghost = attacker.simulation.addPokemon(
-          PokemonFactory.createPokemonFromName(Pkm.GHOST, attacker.player),
-          target.positionX,
-          target.positionY,
-          attacker.team,
-          true
-        )
-        // the ghost rises as the unit it replaces, before any of its buffs
-        ghost.maxHP = target.baseHP
-        ghost.hp = ghost.maxHP
-        ghost.atk = target.baseAtk
-        ghost.def = target.baseDef
-        ghost.speDef = target.baseSpeDef
-        // it rises mid-fight with nothing protecting it, so it gets a grace
-        // period before the enemy board can turn on it
-        ghost.status.untargettable = true
-        ghost.commands.push(
-          new DelayedCommand(() => {
-            ghost.status.untargettable = false
-          }, REAPER_CLOTH_GHOST_VANISH_DURATION)
-        )
-      })
-    }
+    new OnKillEffect(({ attacker }) => {
+      if (!hasBlessing(attacker, Blessing.REAPER_CLOTH_BLESSING)) return
+      attacker.addAbilityPower(REAPER_CLOTH_AP_ON_KILL, attacker, 0, false)
+    })
   ],
 
   [Item.BLUE_ORB]: [blueOrbOnAttackEffect],
@@ -1758,80 +1769,34 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
           attacker.positionY
         ) === 1
       ) {
+        const board = pokemon.simulation.board
         const damage = Math.round(3 + 0.15 * pokemon.def)
-        attacker.handleDamage({
-          damage,
-          board: pokemon.simulation.board,
-          attackType: AttackType.TRUE,
-          attacker: pokemon,
-          shouldTargetGainMana: true
-        })
-        attacker.status.triggerWound(3000, attacker, pokemon)
-
-        if (
-          hasBlessing(pokemon, Blessing.STICKY_BARB_BLESSING) &&
-          attacker.items.size < 3
-        ) {
-          pokemon.removeItem(Item.STICKY_BARB)
-          attacker.addItem(Item.STICKY_BARB)
-          attacker.stickyBarbCursed = true
-        }
-      }
-    }),
-    // a blessed barb outlives its carrier: on KO it latches onto a neighbour
-    // that has room for it and is not already cursed
-    new OnDeathEffect(({ pokemon, board }) => {
-      if (
-        !pokemon.stickyBarbCursed &&
-        !hasBlessing(pokemon, Blessing.STICKY_BARB_BLESSING)
-      ) {
-        return
-      }
-      const heir = board
-        .getAdjacentCells(pokemon.positionX, pokemon.positionY)
-        .map((cell) => cell.value)
-        .find(
-          (ally): ally is PokemonEntity =>
-            ally != null &&
-            ally.team === pokemon.team &&
-            ally.hp > 0 &&
-            ally.items.size < 3 &&
-            !ally.items.has(Item.STICKY_BARB)
+        const otherAdjacentEnemies = hasBlessing(
+          pokemon,
+          Blessing.STICKY_BARB_BLESSING
         )
-      if (!heir) return
-      pokemon.removeItem(Item.STICKY_BARB)
-      heir.addItem(Item.STICKY_BARB)
-      heir.stickyBarbCursed = true
-    }),
-    // the barb hurts whoever carries it once blessed, which is what makes
-    // handing it to an enemy worth doing
-    new OnAttackEffect(({ pokemon, board }) => {
-      const carriesBlessedBarb =
-        pokemon.stickyBarbCursed ||
-        hasBlessing(pokemon, Blessing.STICKY_BARB_BLESSING)
-      if (!carriesBlessedBarb) return
-      const damage = Math.round(
-        STICKY_BARB_SELF_DAMAGE_ATTACK_RATIO * pokemon.atk
-      )
-      const victims = [
-        pokemon,
-        ...board
-          .getAdjacentCells(pokemon.positionX, pokemon.positionY)
-          .map((cell) => cell.value)
-          .filter(
-            (ally): ally is PokemonEntity =>
-              ally != null && ally.team === pokemon.team
-          )
-      ]
-      victims.forEach((victim) =>
-        victim.handleDamage({
-          damage,
-          board,
-          attackType: AttackType.TRUE,
-          attacker: pokemon,
-          shouldTargetGainMana: false
+          ? board
+              .getAdjacentCells(pokemon.positionX, pokemon.positionY)
+              .map((cell) => cell.value)
+              .filter(
+                (enemy): enemy is PokemonEntity =>
+                  enemy != null &&
+                  enemy !== attacker &&
+                  enemy.team !== pokemon.team &&
+                  enemy.items.has(Item.PROTECTIVE_PADS) === false
+              )
+          : []
+        ;[attacker, ...otherAdjacentEnemies].forEach((enemy) => {
+          enemy.handleDamage({
+            damage,
+            board,
+            attackType: AttackType.TRUE,
+            attacker: pokemon,
+            shouldTargetGainMana: true
+          })
+          enemy.status.triggerWound(3000, enemy, pokemon)
         })
-      )
+      }
     })
   ],
 
@@ -1874,14 +1839,14 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
   [Item.SCOPE_LENS]: [
     new OnAttackEffect(({ pokemon, target, crit }) => {
       if (crit && target) {
-        const ppStolen = max(target.pp)(10)
+        const ppStolen = max(target.pp)(
+          hasBlessing(pokemon, Blessing.SCOPE_LENS_BLESSING)
+            ? SCOPE_LENS_BLESSED_PP_STEAL
+            : 10
+        )
         pokemon.addPP(ppStolen, pokemon, 0, false)
         target.addPP(-ppStolen, pokemon, 0, false)
         target.count.manaBurnCount++
-        if (hasBlessing(pokemon, Blessing.SCOPE_LENS_BLESSING)) {
-          target.critMarkRemainingMs = SCOPE_LENS_MARK_DURATION
-          target.critMarkTimer = 100
-        }
       }
     })
   ],
@@ -2541,6 +2506,9 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
 
               if (effect.storedStatus) {
                 pokemon.status.triggerRuneProtect(10000, pokemon, pokemon)
+                if (hasBlessing(pokemon, Blessing.CLEAR_AMULET_BLESSING)) {
+                  pokemon.effectsSet.add(new ClearAmuletHardeningEffect())
+                }
                 if (effect.storedStatus === "possessed") {
                   pokemon.status.possessedCooldown = 0
                   pokemon.team =
@@ -2568,14 +2536,7 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
       })
       pokemon.effects.add(EffectEnum.CLEAR_AMULET_TRIGGERED)
 
-      const cells = hasBlessing(pokemon, Blessing.CLEAR_AMULET_BLESSING)
-        ? board.getCellsInRadius(
-            pokemon.positionX,
-            pokemon.positionY,
-            CLEAR_AMULET_BLESSED_RADIUS,
-            false
-          )
-        : board.getAdjacentCells(pokemon.positionX, pokemon.positionY)
+      const cells = board.getAdjacentCells(pokemon.positionX, pokemon.positionY)
       cells.forEach((cell) => {
         if (!cell.value || cell.value.team === pokemon.team) return
         const enemy = cell.value
@@ -2637,6 +2598,11 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
     }),
     new OnItemRemovedEffect((pokemon) => {
       pokemon.effects.delete(EffectEnum.CLEAR_AMULET_TRIGGERED)
+      pokemon.effectsSet.forEach((effect) => {
+        if (effect instanceof ClearAmuletHardeningEffect) {
+          pokemon.effectsSet.delete(effect)
+        }
+      })
     })
   ],
   [Item.DESTINY_KNOT]: [
@@ -2665,23 +2631,31 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
       if (target.items.size === 0) return
 
       const item = schemaValues(target.items)[0]!
+      const dx = Math.sign(target.positionX - pokemon.positionX)
+      const dy = Math.sign(target.positionY - pokemon.positionY)
+      const behindEntity = board.getEntityOnCell(
+        target.positionX + dx,
+        target.positionY + dy
+      )
+      if (!behindEntity || behindEntity.team !== target.team) return
+      if (behindEntity.items.size >= 3) return
+      target.removeItem(item)
+      behindEntity.addItem(item)
 
-      if (hasBlessing(pokemon, Blessing.LUCKY_PUNCH_BLESSING)) {
-        target.removeItem(item)
-      } else {
-        const dx = Math.sign(target.positionX - pokemon.positionX)
-        const dy = Math.sign(target.positionY - pokemon.positionY)
-        const behindEntity = board.getEntityOnCell(
-          target.positionX + dx,
-          target.positionY + dy
+      const isBlessed = hasBlessing(pokemon, Blessing.LUCKY_PUNCH_BLESSING)
+      if (isBlessed) {
+        const thrownItemDamage = Math.round(
+          LUCKY_PUNCH_THROWN_ITEM_ATTACK_RATIO * pokemon.atk
         )
-        if (!behindEntity || behindEntity.team !== target.team) return
-        if (behindEntity.items.size >= 3) return
-        target.removeItem(item)
-        behindEntity.addItem(item)
+        behindEntity.handleDamage({
+          damage: thrownItemDamage,
+          board,
+          attackType: AttackType.PHYSICAL,
+          attacker: pokemon,
+          shouldTargetGainMana: true
+        })
       }
-
-      if (chance(0.3, pokemon)) {
+      if (isBlessed || chance(0.3, pokemon)) {
         target.status.triggerConfusion(2000, target, pokemon)
       }
     })
@@ -2728,7 +2702,13 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
 
   [Item.COVERT_CLOAK]: [
     new OnItemGainedEffect((pokemon) => {
-      pokemon.effectsSet.add(new CovertCloakEffect())
+      pokemon.effectsSet.add(
+        new CovertCloakEffect(
+          hasBlessing(pokemon, Blessing.COVERT_CLOAK_BLESSING)
+            ? COVERT_CLOAK_BLESSED_INTERVAL
+            : 4000
+        )
+      )
     }),
     new OnItemRemovedEffect((pokemon) => {
       for (const effect of pokemon.effectsSet) {

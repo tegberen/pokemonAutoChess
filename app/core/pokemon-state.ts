@@ -44,7 +44,6 @@ import {
   SHELL_ARMOR_SPE_DEF_BY_STARS,
   DEEP_SEA_TOOTH_DAMAGE_MULTIPLIER,
   DEEP_SEA_TOOTH_EXECUTE_HP_RATIO,
-  SCOPE_LENS_MARK_DURATION,
   SHINY_CHARM_MARK_DURATION,
   FLUFFY_TAIL_RARITY_STAGE,
   SYMBIOTIC_SYMPHONY_SOUND_PP_PER_HEAL
@@ -97,16 +96,16 @@ import {
 import { steelTrueDamageRatio, type PokemonEntity } from "./pokemon-entity"
 import { healWindySandsFromSandstorm } from "./windy-sands"
 
-function tickBlessingMark(
-  pokemon: PokemonEntity,
-  dt: number,
-  remaining: "critMarkRemainingMs" | "trueDamageMarkRemainingMs",
-  timer: "critMarkTimer" | "trueDamageMarkTimer",
-  duration: number
-) {
-  if (pokemon[remaining] <= 0) return
-  pokemon[remaining] = Math.max(0, pokemon[remaining] - dt)
-  pokemon[timer] = Math.round((pokemon[remaining] / duration) * 100)
+function tickTrueDamageMark(pokemon: PokemonEntity, dt: number) {
+  if (pokemon.trueDamageMarkRemainingMs <= 0) return
+  pokemon.trueDamageMarkRemainingMs = Math.max(
+    0,
+    pokemon.trueDamageMarkRemainingMs - dt
+  )
+  pokemon.trueDamageMarkTimer = Math.round(
+    (pokemon.trueDamageMarkRemainingMs / pokemon.trueDamageMarkDurationMs) *
+      100
+  )
 }
 
 function summonFluffyTailDecoy(pokemon: PokemonEntity, board: Board) {
@@ -186,10 +185,14 @@ export default abstract class PokemonState {
       }
       const hasAbsoluteDarkness =
         target.status.blinded && hasAbsoluteDarknessBlessing
+      const hasLockOnLens =
+        pokemon.items.has(Item.SCOPE_LENS) &&
+        pokemon.player?.blessings?.includes(Blessing.SCOPE_LENS_BLESSING) ===
+          true
       const crit =
         pokemon.shodanCritReady ||
         chance(critChance, pokemon) ||
-        target.critMarkRemainingMs > 0 ||
+        (hasLockOnLens && target.pp < pokemon.pp) ||
         (target.status.sleep && pokemon.passive === Passive.BAD_DREAMS) ||
         (pokemon.status.confusion &&
           target !== pokemon &&
@@ -1068,8 +1071,7 @@ export default abstract class PokemonState {
             .getAdjacentCells(pokemon.positionX, pokemon.positionY)
             .forEach((cell) => {
               if (cell.value && cell.value.team !== pokemon.team) {
-                cell.value.trueDamageMarkRemainingMs = SHINY_CHARM_MARK_DURATION
-                cell.value.trueDamageMarkTimer = 100
+                cell.value.applyTrueDamageMark(SHINY_CHARM_MARK_DURATION)
               }
             })
         }
@@ -1403,20 +1405,7 @@ export default abstract class PokemonState {
     this.updateCommands(pokemon, dt)
     pokemon.status.updateAllStatus(dt, pokemon, board)
 
-    tickBlessingMark(
-      pokemon,
-      dt,
-      "trueDamageMarkRemainingMs",
-      "trueDamageMarkTimer",
-      SHINY_CHARM_MARK_DURATION
-    )
-    tickBlessingMark(
-      pokemon,
-      dt,
-      "critMarkRemainingMs",
-      "critMarkTimer",
-      SCOPE_LENS_MARK_DURATION
-    )
+    tickTrueDamageMark(pokemon, dt)
 
     pokemon.effectsSet.forEach((effect) => {
       if (effect instanceof PeriodicEffect) {

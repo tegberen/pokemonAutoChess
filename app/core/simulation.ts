@@ -2091,6 +2091,8 @@ export default class Simulation extends Schema implements ISimulation {
           const blossoms = pokemon.player?.blessings?.includes(
             Blessing.GRACIDEA_FLOWER_BLESSING
           )
+          const isHolderInFrontRow =
+            pokemon.positionY === (pokemon.team === Team.RED_TEAM ? 3 : 2)
           ;[-1, 0, 1].forEach((offset) => {
             const value = this.board.getEntityOnCell(
               pokemon.positionX + offset,
@@ -2099,7 +2101,9 @@ export default class Simulation extends Schema implements ISimulation {
             if (!value) return
             value.addSpeed(20, pokemon, 0, false)
             if (blossoms && value.team === pokemon.team) {
-              value.effectsSet.add(new GracideaBlossomEffect())
+              value.effectsSet.add(
+                new GracideaBlossomEffect(isHolderInFrontRow)
+              )
             }
           })
         }

@@ -13,8 +13,6 @@ export default class LifeBar extends GameObjects.Graphics {
   // ICY_REFLECTION: 0-100% towards this unit's next recast
   icyReflectionCharge = 0
   combatBlessingTimer = 0
-  // SCOPE_LENS blessing crit mark
-  critMarkTimer = 0
   // PUNCHING_GLOVE blessing charge towards the next Focus Punch
   focusPunchCharge = 0
   // SHINY_CHARM blessing true damage mark
@@ -54,7 +52,6 @@ export default class LifeBar extends GameObjects.Graphics {
     const ppColor = 0x209cee
     const icyReflectionColor = 0x8ef6ff
     const combatBlessingColor = 0xf7d51d
-    const critMarkColor = 0xede354
     const focusPunchColor = 0xc93130
     const trueDamageMarkColor = 0xffffff
     const hpPerSegment = 25
@@ -65,16 +62,14 @@ export default class LifeBar extends GameObjects.Graphics {
         ? { progress: this.combatBlessingTimer, color: combatBlessingColor }
         : this.trueDamageMarkTimer > 0
           ? { progress: this.trueDamageMarkTimer, color: trueDamageMarkColor }
-          : this.critMarkTimer > 0
-            ? { progress: this.critMarkTimer, color: critMarkColor }
-            : this.focusPunchCharge > 0
-              ? { progress: this.focusPunchCharge, color: focusPunchColor }
-              : this.icyReflectionCharge > 0
-                ? {
-                    progress: this.icyReflectionCharge,
-                    color: icyReflectionColor
-                  }
-                : null
+          : this.focusPunchCharge > 0
+            ? { progress: this.focusPunchCharge, color: focusPunchColor }
+            : this.icyReflectionCharge > 0
+              ? {
+                  progress: this.icyReflectionCharge,
+                  color: icyReflectionColor
+                }
+              : null
     const hasExtraBar = extraBar !== null
 
     this.clear()
@@ -201,16 +196,6 @@ export default class LifeBar extends GameObjects.Graphics {
     this.scene.tweens.add({
       targets: this,
       combatBlessingTimer: value,
-      duration: 150,
-      onUpdate: this.draw.bind(this),
-      ease: "Sine.easeOut"
-    })
-  }
-
-  setCritMarkTimer(value: number) {
-    this.scene.tweens.add({
-      targets: this,
-      critMarkTimer: value,
       duration: 150,
       onUpdate: this.draw.bind(this),
       ease: "Sine.easeOut"
