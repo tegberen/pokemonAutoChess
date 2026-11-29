@@ -341,22 +341,6 @@
   object-fit: contain;
 }
 
-.scheduled-scribble-countdown.my-box {
-  background-color: var(--color-bg-secondary);
-  background-image: none;
-}
-
-.scheduled-scribble-countdown .icon,
-.scheduled-scribble-countdown .daily-duel-countdown-time {
-  background-color: var(--color-bg-tertiary);
-}
-
-.scheduled-scribble-title {
-  font-weight: 700;
-  font-style: normal;
-  white-space: nowrap;
-}
-
 .rainbow-hours-rewards {
   display: flex;
   align-items: center;

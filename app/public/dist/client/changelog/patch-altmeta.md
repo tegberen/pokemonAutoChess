@@ -484,6 +484,12 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 29 November 2026
+
+**Events**
+- Scribble Lobby | removed
+- Scribble for a Pack | replaces Smeargle Pack for a Pack, with a random Scribble rule
+
 ### 28 November 2026
 
 **Wishes**

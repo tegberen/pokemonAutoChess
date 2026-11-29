@@ -129,7 +129,6 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
     dailyDuel?: boolean
     rainbowFinale?: boolean
     soloWishes?: boolean
-    scheduledScribble?: boolean
   }) {
     logger.info("create Preparation ", this.roomId)
     // logger.debug(options);
@@ -165,7 +164,6 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
       dailyDuel: options.dailyDuel ?? false,
       rainbowFinale: options.rainbowFinale ?? false,
       soloWishes: options.soloWishes ?? false,
-      scheduledScribble: options.scheduledScribble ?? false,
       autoStartAt: options.autoStartDelayInSeconds
         ? new Date(
             Date.now() + options.autoStartDelayInSeconds * 1000
@@ -178,8 +176,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
       options.tournamentId ||
       options.dailyDuel ||
       options.rainbowFinale ||
-      options.soloWishes ||
-      options.scheduledScribble
+      options.soloWishes
     ) {
       this.autoDispose = false
     }

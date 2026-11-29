@@ -8,15 +8,8 @@ import {
   RAINBOW_HOURS_TICKETS_PER_WIN,
   RAINBOW_HOURS_WINDOWS_UTC
 } from "../../../../../config/game/rainbow-hours"
-import {
-  getNextScheduledScribbleTime,
-  SCHEDULED_SCRIBBLE_LOBBY_HOURS_UTC,
-  SCHEDULED_SCRIBBLE_ROOM_NAME,
-  SCHEDULED_SCRIBBLE_WONDER_PICKS
-} from "../../../../../config/game/scheduled-scribble"
 
 export const DAILY_DUEL_HOUR_UTC = 21
-export const SCRIBBLE_ICON = "/assets/ui/game_modes/scribble_icon.svg"
 export const DAILY_DUEL_ICON = "/assets/ui/daily_duel.svg"
 export const HOURLY_WISHES_ICON = "/assets/ui/star_flag.svg"
 export const RAINBOW_HOURS_ICON = "/assets/ui/rainbow_hours.svg"
@@ -70,7 +63,7 @@ export function getSoloFormat(format: string) {
 }
 
 export type DailyEvent = {
-  id: "scheduled-scribble" | "daily-duel" | "rainbow-hours" | "rainbow-finale"
+  id: "daily-duel" | "rainbow-hours" | "rainbow-finale"
   name: string
   icon: string
   start: Date
@@ -86,25 +79,6 @@ export function getDailyEvents(now: Date): DailyEvent[] {
   const rainbowHours = getNextRainbowHours(now)
   const everyDay = t("daily_events.every_day")
   const events: DailyEvent[] = [
-    {
-      id: "scheduled-scribble",
-      name: SCHEDULED_SCRIBBLE_ROOM_NAME,
-      icon: SCRIBBLE_ICON,
-      start: getNextScheduledScribbleTime(now),
-      format: getSoloFormat(t("random_rule")),
-      when: `${everyDay} · ${SCHEDULED_SCRIBBLE_LOBBY_HOURS_UTC.map(
-        formatUtcHour
-      ).join(", ")}`,
-      reward: t("daily_events.scheduled_scribble_reward", {
-        wonderPicks: SCHEDULED_SCRIBBLE_WONDER_PICKS
-      }),
-      rewardParts: [
-        {
-          amount: `+${SCHEDULED_SCRIBBLE_WONDER_PICKS}`,
-          icon: WONDER_PICK_ICON
-        }
-      ]
-    },
     {
       id: "daily-duel",
       name: "Daily Duel",
@@ -147,7 +121,7 @@ export function getDailyEvents(now: Date): DailyEvent[] {
       when: `${everyDay} · ${RAINBOW_HOURS_WINDOWS_UTC.map((window) =>
         formatUtcHour(window.endHour)
       ).join(", ")}`,
-      format: getSoloFormat(t("scribble.SMEARGLE_PACK")),
+      format: getSoloFormat(t("random_rule")),
       reward: t("daily_events.rainbow_finale_reward", {
         wonderPicks: RAINBOW_FINALE_WONDER_PICKS,
         boosters: RAINBOW_FINALE_WINNER_BOOSTERS

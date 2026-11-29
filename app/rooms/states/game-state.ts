@@ -170,8 +170,8 @@ export default class GameState extends Schema {
     this.guideSynergy = guideSynergy
     this.weather = Weather.NEUTRAL
 
-    // a Scribble room that fixed its rule, like Smeargle Pack for a Pack,
-    // keeps it; only an open Scribble rolls one
+    // a Scribble room that fixed its rule keeps it; only an open Scribble
+    // rolls one
     if ((gameMode === GameMode.SCRIBBLE && !specialGameRule) || whimsy) {
       this.specialGameRule = pickRandomIn(Object.values(SpecialGameRule))
     } else {

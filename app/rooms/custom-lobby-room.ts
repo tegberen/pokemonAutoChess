@@ -14,16 +14,12 @@ import {
   RAINBOW_FINALE_LOBBY_CRON,
   SOLO_WISHES_LOBBY_CRON,
   SOLO_WISHES_ROOM_NAME,
-  SCHEDULED_SCRIBBLE_LOBBY_CRON,
   INACTIVITY_TIMEOUT,
   MAX_CONCURRENT_PLAYERS_ON_LOBBY,
   MAX_CONCURRENT_PLAYERS_ON_SERVER,
   TOURNAMENT_CLEANUP_DELAY
 } from "../config"
 import { RAINBOW_FINALE_ROOM_NAME } from "../config/game/rainbow-hours"
-import {
-  SCHEDULED_SCRIBBLE_ROOM_NAME
-} from "../config/game/scheduled-scribble"
 import { TOURNAMENT_RULES } from "../core/tournament-swiss"
 import Message from "../models/colyseus-models/message"
 import { TournamentSchema } from "../models/colyseus-models/tournament"
@@ -38,7 +34,6 @@ import { CloseCodes } from "../types/enum/CloseCodes"
 import { GameMode, type RoomRequest } from "../types/enum/Game"
 import type { Language } from "../types/enum/Language"
 import { MaintenanceOrder } from "../types/enum/MaintenanceOrder"
-import { SpecialGameRule } from "../types/enum/SpecialGameRule"
 import type { TournamentFormat } from "../types/interfaces/Tournament"
 import type { IUserMetadataMongo } from "../types/interfaces/UserMetadata"
 import { logger } from "../utils/logger"
@@ -897,14 +892,6 @@ export default class CustomLobbyRoom extends Room {
     })
     this.cleanUpCronJobs.push(rainbowFinaleJob)
 
-    const scheduledScribbleJob = CronJob.from({
-      cronTime: SCHEDULED_SCRIBBLE_LOBBY_CRON,
-      timeZone: "UTC",
-      onTick: () => this.openScheduledScribbleLobby(),
-      start: true
-    })
-    this.cleanUpCronJobs.push(scheduledScribbleJob)
-
     const soloWishesJob = CronJob.from({
       cronTime: SOLO_WISHES_LOBBY_CRON,
       timeZone: "UTC",
@@ -959,23 +946,7 @@ export default class CustomLobbyRoom extends Room {
     await matchMaker.createRoom("preparation", {
       gameMode: GameMode.SCRIBBLE,
       roomName: RAINBOW_FINALE_ROOM_NAME,
-      specialGameRule: SpecialGameRule.SMEARGLE_PACK,
       rainbowFinale: true
-    })
-  }
-
-  async openScheduledScribbleLobby() {
-    const alreadyWaiting = this.rooms?.some(
-      (room) =>
-        room.metadata?.type === "preparation" &&
-        room.metadata?.scheduledScribble === true &&
-        room.metadata?.gameStartedAt == null
-    )
-    if (alreadyWaiting) return
-    await matchMaker.createRoom("preparation", {
-      gameMode: GameMode.SCRIBBLE,
-      roomName: SCHEDULED_SCRIBBLE_ROOM_NAME,
-      scheduledScribble: true
     })
   }
 }

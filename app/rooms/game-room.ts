@@ -48,9 +48,6 @@ import {
 } from "../types/enum/Blessing"
 import { GADGETS } from "../config/game/gadgets"
 import { isRainbowHours } from "../config/game/rainbow-hours"
-import {
-  SCHEDULED_SCRIBBLE_WONDER_PICKS
-} from "../config/game/scheduled-scribble"
 import { WILD_CARD_REVEAL_DURATION } from "../config/game/wild-card"
 import { SEASON_MIN_STAGE_FOR_CHALLENGES } from "../config/game/season"
 import {
@@ -97,7 +94,6 @@ import { getSellPrice } from "../models/shop"
 import { updatePlayerTitlesAfterGame } from "../models/titles"
 import { fetchEventLeaderboard } from "../services/leaderboard"
 import { syncLevelRewards } from "../services/level-rewards"
-import { grantCasualPicks } from "../services/casual-pick"
 import { grantRainbowHoursRewards } from "../services/rainbow-hours"
 import { notificationsService } from "../services/notifications"
 import { recordSeasonGame } from "../services/season"
@@ -259,7 +255,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
   // players, which must not cost everyone else their Victory Road points
   startedWithEightHumans = false
   startedFromHourlyWishesLobby = false
-  startedFromScheduledScribbleLobby = false
   private dailyDuelPodiumUids: string[] = []
   private dailyDuelPodiumSave: Promise<void> = Promise.resolve()
   private matchAvatarCosmetics = new Map<string, AvatarCosmeticId>()
@@ -294,8 +289,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
     guideSynergy,
     dailyDuel,
     rainbowFinale,
-    soloWishes,
-    scheduledScribble
+    soloWishes
   }: {
     users: Record<string, IGameUser>
     preparationId: string
@@ -313,12 +307,10 @@ export default class GameRoom extends Room<{ state: GameState }> {
     dailyDuel?: boolean
     rainbowFinale?: boolean
     soloWishes?: boolean
-    scheduledScribble?: boolean
   }) {
     logger.info("Create Game ", this.roomId)
     this.dailyDuel = dailyDuel ?? false
     this.rainbowFinale = rainbowFinale ?? false
-    this.startedFromScheduledScribbleLobby = scheduledScribble ?? false
     this.startedFromHourlyWishesLobby = soloWishes ?? false
     this.startedInRainbowHours = isRainbowHours()
 
@@ -1866,19 +1858,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
           gameStartedAt: this.state.startTime
         }).catch((error) =>
           logger.error("Error granting Rainbow Hours rewards", error)
-        )
-      }
-      if (
-        countsAsAGame &&
-        this.state.players.size >= 2 &&
-        stageReached >= SEASON_MIN_STAGE_FOR_CHALLENGES &&
-        this.startedFromScheduledScribbleLobby
-      ) {
-        await grantCasualPicks(
-          { uid: player.id },
-          SCHEDULED_SCRIBBLE_WONDER_PICKS
-        ).catch((error) =>
-          logger.error("Error granting the Scribble lobby Wonder Pick", error)
         )
       }
       if (shouldRefetchEventLeaderboard) {

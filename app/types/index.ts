@@ -769,7 +769,6 @@ export interface IPreparationMetadata {
   dailyDuel: boolean
   rainbowFinale: boolean
   soloWishes: boolean
-  scheduledScribble?: boolean
   // when the lobby starts by itself, so staff can show a countdown
   autoStartAt: string | null
 }

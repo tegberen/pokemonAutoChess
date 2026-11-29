@@ -428,8 +428,7 @@ export class OnGameStartRequestCommand extends Command<
           guideSynergy: this.state.guideSynergy,
           dailyDuel: this.room.metadata?.dailyDuel ?? false,
           rainbowFinale: this.room.metadata?.rainbowFinale ?? false,
-          soloWishes: this.room.isSoloWishesLobby,
-          scheduledScribble: this.room.metadata?.scheduledScribble ?? false
+          soloWishes: this.room.isSoloWishesLobby
         })
 
         this.state.users.forEach((user) => {

@@ -4551,7 +4551,6 @@
 		"points": "Points",
 		"podium": "Podium",
 		"win": "Win",
-		"scheduled_scribble_reward": "Everyone gets {{wonderPicks}} Wonder Pick.",
 		"rainbow_hours_reward": "Every game pays {{ticketsPerGame}} Tickets, a win {{ticketsPerWin}} more.",
 		"rainbow_finale_reward": "Everyone gets {{wonderPicks}} Wonder Pick, the winner {{boosters}} booster.",
 		"daily_duel_reward": "The top 3 take the town podium."
