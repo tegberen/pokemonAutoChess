@@ -477,6 +477,7 @@ Smeargle Scribbles do not change your Elo.
 
 - Calendar news card art by tintinteal.
 - Sunny Shores theme and season art by cuzilla00 (Kura).
+- Crystallization crown based on "normal type terastal sprite parts" by userweak666.
 - Sunglasses Eeveelution portraits by Cuadrupl, Washed Spinda portraits by BobTheBobCatt and Gust, from NotSpriteCollab.
 - Entei, Raikou, Suicune and Melmetal card backgrounds are cropped from official Pokémon TCG illustrations. Entei by Shigenori Negishi, Suicune by Atsushi Furusawa.
 

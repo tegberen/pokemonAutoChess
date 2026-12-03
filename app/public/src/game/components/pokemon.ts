@@ -1735,8 +1735,8 @@ export default class PokemonSprite extends DraggableObject {
     [Item.CLOUD_ORB]: 0x9d8cff
   }
 
-  // drawn from a Normal Terastal crown sprite, lit from the top left:
-  // k outline, W white, y g o gold, w b s d gem tones recolored per rock
+  // drawn from userweak666's normal type Terastal sprite, lit from top left:
+  // k outline, W white, y g o metal, w b s d gem tones recolored per rock
   static readonly AWAKENED_CROWN_PIXELS = [
     ".....ssssssssssss.....",
     "....ssWWwwkkwwwwss....",
@@ -1760,10 +1760,26 @@ export default class PokemonSprite extends DraggableObject {
 
   static readonly AWAKENED_CROWN_FIXED_COLORS: Record<string, number> = {
     k: 0x181010,
-    W: 0xffffff,
-    y: 0xfff2a0,
-    g: 0xf0c838,
-    o: 0xc08420
+    W: 0xffffff
+  }
+
+  static readonly AWAKENED_CROWN_GOLD = {
+    y: 0xf8c848,
+    g: 0xc5a620,
+    o: 0x956900
+  }
+  static readonly AWAKENED_CROWN_SILVER = {
+    y: 0xe0e9e6,
+    g: 0xb1bfc4,
+    o: 0x698084
+  }
+
+  // warm gems sit in a gold frame, cool gems in a silver one
+  static awakenedCrownMetal(gemColor: number) {
+    const { red, blue } = Phaser.Display.Color.IntegerToColor(gemColor)
+    return red > blue
+      ? PokemonSprite.AWAKENED_CROWN_GOLD
+      : PokemonSprite.AWAKENED_CROWN_SILVER
   }
 
   // the crown floats this many sprite pixels above the unit, like a Terastal
@@ -1937,6 +1953,7 @@ export default class PokemonSprite extends DraggableObject {
     if (!texture || !context) return key
     const colorOfPixel: Record<string, number> = {
       ...PokemonSprite.AWAKENED_CROWN_FIXED_COLORS,
+      ...PokemonSprite.awakenedCrownMetal(tones.b),
       ...tones
     }
     rows.forEach((row, y) =>
