@@ -283,7 +283,14 @@ export default class PokemonSprite extends DraggableObject {
   megaCooldownBadge: GameObjects.Container | undefined
   awakeningGlow: Phaser.Filters.Glow | undefined
   awakeningGlowTween: Phaser.Tweens.Tween | undefined
-  awakenedCrystalShellLayers: GameObjects.Sprite[] | undefined
+  awakenedCrystalCrown: GameObjects.Image | undefined
+  awakenedCrystalCrownGlow: Phaser.Filters.Glow | undefined
+  awakenedCrownBobPixels = 0
+  awakenedCrownBobTimer: Phaser.Time.TimerEvent | undefined
+  awakenedCrystalBodyTint: Phaser.Filters.ColorMatrix | undefined
+  awakenedCrystalStars: GameObjects.Particles.ParticleEmitter | undefined
+  awakenedCrystalShimmerTone = 0xffffff
+  awakenedCrystalShimmerTint: { top: number; bottom: number } | undefined
   awakenedCrystalShellRock: Item | undefined
   awakeningCrystal: GameObjects.Sprite | undefined
   awakeningSurgeTimer: Phaser.Time.TimerEvent | undefined
@@ -607,6 +614,7 @@ export default class PokemonSprite extends DraggableObject {
     this.awakeningGlowTween = undefined
     this.awakeningSurgeTimer?.remove()
     this.awakeningSurgeTimer = undefined
+    this.removeAwakenedCrystalShell()
     this.kiAuraFlickerTimer?.remove()
     super.destroy(fromScene)
     this.closeDetail()
@@ -1616,11 +1624,9 @@ export default class PokemonSprite extends DraggableObject {
     // the charging bar takes priority over the awakened look until it completes
     const awakened = awakening !== Awakening.NONE && rock === ""
     if (awakened) {
-      const color =
-        PokemonSprite.AWAKENING_COLORS[awakening as Item] ?? 0x8ef6ff
       this.removeAwakeningCharge()
       this.applyAwakenedCrystalShell(awakening as Item)
-      this.showAwakeningGlow(color, 3, 0.25)
+      this.showAwakeningGlow(0xffffff, 2, 0.4)
       return
     }
     if (rock === "") {
@@ -1667,11 +1673,19 @@ export default class PokemonSprite extends DraggableObject {
       this.awakeningGlow.outerStrength = outerStrength
       this.awakeningGlow.scale = scale
     }
+    const crownGlow = this.awakenedCrystalCrownGlow
+    if (crownGlow) {
+      crownGlow.color = color
+      crownGlow.outerStrength = outerStrength
+      crownGlow.scale = scale
+    }
 
-    // Dynamic aura: pulse + shimmer of Pokémon
+    // Dynamic aura: pulse + shimmer of Pokémon and its crown
     this.awakeningGlowTween?.remove()
     if (this.awakeningGlow) {
-      const glow = this.awakeningGlow
+      const glows = crownGlow
+        ? [this.awakeningGlow, crownGlow]
+        : [this.awakeningGlow]
       const base = Phaser.Display.Color.IntegerToColor(color)
       const light = Phaser.Display.Color.IntegerToColor(
         Phaser.Display.Color.GetColor(
@@ -1696,20 +1710,18 @@ export default class PokemonSprite extends DraggableObject {
             100,
             t
           )
-          glow.color = Phaser.Display.Color.GetColor(c.r, c.g, c.b)
-          glow.outerStrength = outerStrength + f * 2
-          glow.scale = scale + f * 0.06
+          glows.forEach((glow) => {
+            glow.color = Phaser.Display.Color.GetColor(c.r, c.g, c.b)
+            glow.outerStrength = outerStrength + f * 2
+            glow.scale = scale + f * 0.06
+          })
         }
       })
     }
   }
 
-  // each glow color keeps its own hue and brightness, but strong ones like
-  // purple stop here so the crystal never overpowers the unit inside it
-  static readonly AWAKENED_CRYSTAL_MAX_SATURATION = 0.5
-
-  // these rocks' glow colors turn olive, dull or washed out as crystal, so they
-  // get a hand-picked gem color that skips the saturation cap
+  // these rocks' glow colors turn olive, dull or washed out as crystal, so
+  // they get a hand-picked gem color
   static readonly AWAKENED_CRYSTAL_COLORS: Partial<Record<Item, number>> = {
     [Item.SMOOTH_ROCK]: 0xffbb55,
     [Item.ELECTRIC_QUARTZ]: 0xfff38a,
@@ -1723,106 +1735,304 @@ export default class PokemonSprite extends DraggableObject {
     [Item.CLOUD_ORB]: 0x9d8cff
   }
 
-  // a different tint for the unit inside the crystal, like Electric Quartz's
-  // dark royal-blue core inside a luminous pale yellow crystal
-  static readonly AWAKENED_CRYSTAL_INNER_COLORS: Partial<Record<Item, number>> =
-    {
-      [Item.ELECTRIC_QUARTZ]: 0x1c3fae
+  // drawn from a Normal Terastal crown sprite, lit from the top left:
+  // k outline, W white, y g o gold, w b s d gem tones recolored per rock
+  static readonly AWAKENED_CROWN_PIXELS = [
+    ".....ssssssssssss.....",
+    "....ssWWwwkkwwwwss....",
+    "..kkswWwwkWgkwwwwskk..",
+    ".kWgkWwbskygksdbbkgok.",
+    "kyggkwbbskygksdddkggok",
+    "kygkwbbsbkygkbsdddkgok",
+    "kygkwbsbbkygkbbsddkgok",
+    "kyggkwsbbkygkbbsdkggok",
+    ".kygkwsbbkygkbbsdkgok.",
+    "..kygkwsbkygkbsdkgok..",
+    "...kygkbskygksdkgok...",
+    "...kygkbskygksdkgok...",
+    "....kygkskygkskgok....",
+    "....kyggkkygkkggok....",
+    ".....kkwbkygkddkk.....",
+    ".....kyggggggggok.....",
+    "......kkooooookk......",
+    "........kkkkkk........"
+  ]
+
+  static readonly AWAKENED_CROWN_FIXED_COLORS: Record<string, number> = {
+    k: 0x181010,
+    W: 0xffffff,
+    y: 0xfff2a0,
+    g: 0xf0c838,
+    o: 0xc08420
+  }
+
+  // the crown floats this many sprite pixels above the unit, like a Terastal
+  // jewel, so horns and ears never decide whether it sits or hovers
+  static readonly AWAKENED_CROWN_HOVER_PIXELS = 2
+
+  // how much of the crystal recolor replaces the unit's own colors: eyes and
+  // markings still show through, as on a Terastallized Pokemon
+  static readonly AWAKENED_CRYSTAL_BODY_MIX = 0.4
+
+  // lifts mid tones to the gem color itself: grey rock bodies would
+  // otherwise come out as a muddy dark shade of it
+  static readonly AWAKENED_CRYSTAL_BODY_GAIN = 1.6
+
+  static readonly AWAKENED_CRYSTAL_STAR_DELAY_MS = 300
+  static readonly AWAKENED_CRYSTAL_STAR_MAX_ALIVE = 6
+  static readonly AWAKENED_CRYSTAL_SHIMMER_PERIOD_MS = 3000
+
+  // a twinkle shrinking from a sparkle to a dot as it rises: W white core,
+  // L light tone, D the dark gem edge
+  static readonly AWAKENED_CRYSTAL_SPARKLE_FRAMES = [
+    [
+      "...D...",
+      "..DLD..",
+      ".DDWDD.",
+      "DLWWWLD",
+      ".DDWDD.",
+      "..DLD..",
+      "...D..."
+    ],
+    [
+      ".......",
+      "...D...",
+      "..DLD..",
+      ".DLWLD.",
+      "..DLD..",
+      "...D...",
+      "......."
+    ],
+    [
+      ".......",
+      ".......",
+      "...D...",
+      "..DWD..",
+      "...D...",
+      ".......",
+      "......."
+    ]
+  ]
+  static readonly AWAKENED_CRYSTAL_SPARKLE_FRAME_MS = [600, 300, 300]
+
+  static readonly AWAKENED_CROWN_BOB_DELAY_MS = 1400
+
+  // the glow filter draws only inside its object's bounds, so the crown
+  // texture keeps a transparent margin for its aura
+  static readonly AWAKENED_CROWN_GLOW_MARGIN = 8
+
+  static awakenedCrystalTones(awakening: Item) {
+    const gem = Phaser.Display.Color.IntegerToColor(
+      PokemonSprite.AWAKENED_CRYSTAL_COLORS[awakening] ??
+        PokemonSprite.AWAKENING_COLORS[awakening] ??
+        0x8ef6ff
+    )
+    const mixToward = (target: number, amount: number) =>
+      Phaser.Display.Color.GetColor(
+        Math.round(gem.red + (target - gem.red) * amount),
+        Math.round(gem.green + (target - gem.green) * amount),
+        Math.round(gem.blue + (target - gem.blue) * amount)
+      )
+    return {
+      w: mixToward(255, 0.55),
+      b: gem.color,
+      s: mixToward(0, 0.4),
+      d: mixToward(0, 0.55)
     }
+  }
 
-  // hard light also lightens the sprite's dark outline under a bright color,
-  // so these shells use overlay, which keeps dark pixels dark: the inner lines
-  // and the shell's edge stay sharp
-  static readonly AWAKENED_CRYSTAL_OVERLAY_SHELL_ROCKS: Item[] = [
-    Item.ELECTRIC_QUARTZ,
-    Item.STICKY_GLOB,
-    Item.SMOOTH_ROCK,
-    Item.FLOAT_STONE,
-    Item.BLOSSOM_SHARD
-  ]
+  // each pixel keeps its brightness in the gem color, so outlines stay dark
+  // and faces stay readable
+  static crystalBodyColorMatrix(gemColor: number): number[] {
+    const { red, green, blue } = Phaser.Display.Color.IntegerToColor(gemColor)
+    const luminanceRow = (channel: number) =>
+      [0.3, 0.59, 0.11].map(
+        (weight) =>
+          (weight * channel * PokemonSprite.AWAKENED_CRYSTAL_BODY_GAIN) / 255
+      )
+    return [
+      ...luminanceRow(red),
+      0,
+      0,
+      ...luminanceRow(green),
+      0,
+      0,
+      ...luminanceRow(blue),
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ]
+  }
 
-  // a hard light tint colors the shell like gem glass but keeps the sprite's
-  // light and dark, which reads as facets; a faint same-size copy over the
-  // unit makes it read as inside the crystal without touching its own tint
-  static readonly AWAKENED_CRYSTAL_SHELL_LAYERS = [
-    { scale: 1.45, alpha: 0.45, whiteness: 0.15, overUnit: false },
-    { scale: 1, alpha: 0.3, whiteness: 0, overUnit: true }
-  ]
+  static mixColors(from: number, to: number, amount: number): number {
+    const a = Phaser.Display.Color.IntegerToColor(from)
+    const b = Phaser.Display.Color.IntegerToColor(to)
+    return Phaser.Display.Color.GetColor(
+      Math.round(a.red + (b.red - a.red) * amount),
+      Math.round(a.green + (b.green - a.green) * amount),
+      Math.round(a.blue + (b.blue - a.blue) * amount)
+    )
+  }
 
-  // a larger crystal copy of the unit stands behind it, like a Terastal or a
-  // Susanoo; it copies every animation frame so it moves with the unit
+  awakenedCrystalSparkleAnimationKey(awakening: Item): string {
+    const tones = PokemonSprite.awakenedCrystalTones(awakening)
+    const key = `awakened-sparkle-${tones.b.toString(16)}`
+    if (this.scene.anims.exists(key)) return key
+    const frames = PokemonSprite.AWAKENED_CRYSTAL_SPARKLE_FRAMES
+    const size = frames[0].length
+    const texture = this.scene.textures.exists(key)
+      ? undefined
+      : this.scene.textures.createCanvas(key, size * frames.length, size)
+    const context = texture?.getContext()
+    if (texture && context) {
+      const colorOfPixel: Record<string, number> = {
+        W: 0xffffff,
+        L: tones.w,
+        D: tones.d
+      }
+      frames.forEach((rows, frameIndex) => {
+        rows.forEach((row, y) =>
+          [...row].forEach((pixel, x) => {
+            if (pixel === ".") return
+            const hex = colorOfPixel[pixel].toString(16).padStart(6, "0")
+            context.fillStyle = `#${hex}`
+            context.fillRect(frameIndex * size + x, y, 1, 1)
+          })
+        )
+        texture.add(String(frameIndex), 0, frameIndex * size, 0, size, size)
+      })
+      texture.refresh()
+    }
+    this.scene.anims.create({
+      key,
+      frames: PokemonSprite.AWAKENED_CRYSTAL_SPARKLE_FRAME_MS.map(
+        (duration, frameIndex) => ({
+          key,
+          frame: String(frameIndex),
+          duration
+        })
+      ),
+      frameRate: 1000,
+      repeat: 0
+    })
+    return key
+  }
+
+  awakenedCrownTextureKey(awakening: Item): string {
+    const tones = PokemonSprite.awakenedCrystalTones(awakening)
+    const key = `awakened-crown-${tones.b.toString(16)}`
+    if (this.scene.textures.exists(key)) return key
+    const rows = PokemonSprite.AWAKENED_CROWN_PIXELS
+    const margin = PokemonSprite.AWAKENED_CROWN_GLOW_MARGIN
+    const texture = this.scene.textures.createCanvas(
+      key,
+      rows[0].length + margin * 2,
+      rows.length + margin * 2
+    )
+    const context = texture?.getContext()
+    if (!texture || !context) return key
+    const colorOfPixel: Record<string, number> = {
+      ...PokemonSprite.AWAKENED_CROWN_FIXED_COLORS,
+      ...tones
+    }
+    rows.forEach((row, y) =>
+      [...row].forEach((pixel, x) => {
+        if (pixel === ".") return
+        const hex = colorOfPixel[pixel].toString(16).padStart(6, "0")
+        context.fillStyle = `#${hex}`
+        context.fillRect(x + margin, y + margin, 1, 1)
+      })
+    )
+    texture.refresh()
+    return key
+  }
+
+  // a Terastal look: the unit itself turns to gem, a crown hovers over it and
+  // small stars rise off its facets
   applyAwakenedCrystalShell(awakening: Item) {
     if (
-      this.awakenedCrystalShellLayers &&
+      this.awakenedCrystalCrown &&
       this.awakenedCrystalShellRock === awakening
     ) {
       return
     }
     this.removeAwakenedCrystalShell()
-    const handPickedColor = PokemonSprite.AWAKENED_CRYSTAL_COLORS[awakening]
-    const rock = Phaser.Display.Color.IntegerToColor(
-      handPickedColor ?? PokemonSprite.AWAKENING_COLORS[awakening] ?? 0x8ef6ff
+    const tones = PokemonSprite.awakenedCrystalTones(awakening)
+    this.sprite.enableFilters()
+    const bodyTint = this.sprite.filters?.internal.addColorMatrix()
+    if (bodyTint) {
+      bodyTint.colorMatrix.set(PokemonSprite.crystalBodyColorMatrix(tones.b))
+      bodyTint.colorMatrix.alpha = PokemonSprite.AWAKENED_CRYSTAL_BODY_MIX
+    }
+    this.awakenedCrystalBodyTint = bodyTint ?? undefined
+    const crownRows = PokemonSprite.AWAKENED_CROWN_PIXELS
+    const margin = PokemonSprite.AWAKENED_CROWN_GLOW_MARGIN
+    const crown = new GameObjects.Image(
+      this.scene,
+      0,
+      0,
+      this.awakenedCrownTextureKey(awakening)
+    ).setOrigin(
+      0.5,
+      (crownRows.length + margin) / (crownRows.length + margin * 2)
     )
-    const crystalColor =
-      handPickedColor !== undefined
-        ? rock
-        : (Phaser.Display.Color.HSVToRGB(
-            rock.h,
-            Math.min(PokemonSprite.AWAKENED_CRYSTAL_MAX_SATURATION, rock.s),
-            rock.v,
-            new Phaser.Display.Color()
-          ) as Phaser.Display.Color)
-    const towardWhite = (amount: number) =>
-      Phaser.Display.Color.GetColor(
-        Math.round(crystalColor.red + (255 - crystalColor.red) * amount),
-        Math.round(crystalColor.green + (255 - crystalColor.green) * amount),
-        Math.round(crystalColor.blue + (255 - crystalColor.blue) * amount)
-      )
-    // tints, unlike filters, stay pixel-crisp when the shell is scaled up
-    this.awakenedCrystalShellLayers =
-      PokemonSprite.AWAKENED_CRYSTAL_SHELL_LAYERS.map(
-        ({ scale, alpha, whiteness, overUnit }) => {
-          const layer = new GameObjects.Sprite(
-            this.scene,
-            0,
-            0,
-            this.sprite.texture.key,
-            this.sprite.frame.name
-          )
-            .setTint(
-              (overUnit &&
-                PokemonSprite.AWAKENED_CRYSTAL_INNER_COLORS[awakening]) ||
-                towardWhite(whiteness)
-            )
-            .setTintMode(
-              !overUnit &&
-                PokemonSprite.AWAKENED_CRYSTAL_OVERLAY_SHELL_ROCKS.includes(
-                  awakening
-                )
-                ? Phaser.TintModes.OVERLAY
-                : Phaser.TintModes.HARD_LIGHT
-            )
-            .setAlpha(alpha)
-            .setData("shellScale", scale)
-          this.addAt(layer, this.getIndex(this.sprite) + (overUnit ? 1 : 0))
-          return layer
-        }
-      )
+    crown.enableFilters()
+    this.awakenedCrystalCrownGlow =
+      crown.filters?.internal.addGlow(0xffffff, 0, 0, 0) ?? undefined
+    this.awakenedCrystalCrown = crown
+    this.addAt(crown, this.getIndex(this.sprite) + 1)
+    this.awakenedCrystalShimmerTone = tones.w
     this.awakenedCrystalShellRock = awakening
     this.syncAwakenedCrystalShell()
-    this.sprite.on(
-      Phaser.Animations.Events.ANIMATION_UPDATE,
+    this.scene.events.on(
+      Phaser.Scenes.Events.POST_UPDATE,
       this.syncAwakenedCrystalShell
     )
-    this.sprite.on(
-      Phaser.Animations.Events.ANIMATION_START,
-      this.syncAwakenedCrystalShell
-    )
+    if (!REDUCED_MOTION) {
+      const sparkleKey = this.awakenedCrystalSparkleAnimationKey(awakening)
+      const stars = this.scene.add.particles(0, 0, sparkleKey, {
+        emitZone: {
+          type: "random",
+          source: {
+            getRandomPoint: (point: Phaser.Types.Math.Vector2Like) => {
+              const bodyPixel = this.randomAwakenedUpperBodyPixel()
+              point.x = bodyPixel?.x ?? this.sprite.x
+              point.y = bodyPixel?.y ?? this.sprite.y
+              return point
+            }
+          }
+        },
+        anim: sparkleKey,
+        speedX: { min: -4, max: 4 },
+        speedY: { min: -25, max: -15 },
+        lifespan: PokemonSprite.AWAKENED_CRYSTAL_SPARKLE_FRAME_MS.reduce(
+          (total, duration) => total + duration
+        ),
+        scale: { onEmit: () => this.sprite.scaleX },
+        frequency: PokemonSprite.AWAKENED_CRYSTAL_STAR_DELAY_MS,
+        maxAliveParticles: PokemonSprite.AWAKENED_CRYSTAL_STAR_MAX_ALIVE
+      })
+      this.addAt(stars, this.getIndex(crown) + 1)
+      this.awakenedCrystalStars = stars
+      this.awakenedCrownBobTimer = this.scene.time.addEvent({
+        delay: PokemonSprite.AWAKENED_CROWN_BOB_DELAY_MS,
+        loop: true,
+        callback: () => {
+          this.awakenedCrownBobPixels = 1 - this.awakenedCrownBobPixels
+        }
+      })
+    }
   }
 
   // frames are trimmed atlas entries whose body sits off-center in a padded
-  // frame, so each layer grows around the body box instead of the frame
+  // frame, so the crown is centred on the body box instead of the frame
   syncAwakenedCrystalShell = () => {
+    const crown = this.awakenedCrystalCrown
+    if (!crown) return
     const frame = this.sprite.frame
     const bodyCenterX = frame.x + frame.width / 2
     const facingBodyCenterX = this.sprite.flipX
@@ -1831,38 +2041,144 @@ export default class PokemonSprite extends DraggableObject {
     const bodyOffsetX =
       (facingBodyCenterX - this.sprite.originX * frame.realWidth) *
       this.sprite.scaleX
-    const bodyOffsetY =
-      (frame.y + frame.height / 2 - this.sprite.originY * frame.realHeight) *
+    const crownLift =
+      PokemonSprite.AWAKENED_CROWN_HOVER_PIXELS + this.awakenedCrownBobPixels
+    const bodyTopY = this.firstOpaqueRowOfFrame(frame)
+    const crownBottomY =
+      (bodyTopY - this.sprite.originY * frame.realHeight - crownLift) *
       this.sprite.scaleY
-    // a dig hides only the body, so the crystal must not hover over the hole
+    // a dig hides only the body, so the crown must not hover over the hole
     const bodyShown = this.sprite.visible && this.sprite.alpha > 0
-    this.awakenedCrystalShellLayers?.forEach((layer) => {
-      const scale: number = layer.getData("shellScale")
-      layer
-        .setVisible(bodyShown)
-        .setTexture(this.sprite.texture.key, frame.name)
-        .setFlipX(this.sprite.flipX)
-        .setOrigin(this.sprite.originX, this.sprite.originY)
-        .setScale(this.sprite.scaleX * scale, this.sprite.scaleY * scale)
-        .setPosition(
-          this.sprite.x + bodyOffsetX * (1 - scale),
-          this.sprite.y + bodyOffsetY * (1 - scale)
+    crown
+      .setVisible(bodyShown)
+      .setScale(this.sprite.scaleX, this.sprite.scaleY)
+      .setPosition(this.sprite.x + bodyOffsetX, this.sprite.y + crownBottomY)
+    this.awakenedCrystalStars?.setVisible(bodyShown)
+    const shimmer = REDUCED_MOTION
+      ? 0
+      : (Math.sin(
+          (this.scene.time.now /
+            PokemonSprite.AWAKENED_CRYSTAL_SHIMMER_PERIOD_MS) *
+            Math.PI *
+            2
+        ) +
+          1) /
+        2
+    const light = this.awakenedCrystalShimmerTone
+    this.setAwakenedCrystalShimmerTint(
+      PokemonSprite.mixColors(light, 0xffffff, shimmer),
+      PokemonSprite.mixColors(0xffffff, light, shimmer)
+    )
+  }
+
+  // rage, Trick Room, the Tera Orb and other effects tint the sprite too: the
+  // shimmer steps aside while one of them holds the tint
+  spriteTintedByAnotherEffect(): boolean {
+    const ownTint = this.awakenedCrystalShimmerTint
+    const isOwnTint =
+      ownTint !== undefined &&
+      this.sprite.tintMode === Phaser.TintModes.MULTIPLY &&
+      this.sprite.tintTopLeft === ownTint.top &&
+      this.sprite.tintBottomLeft === ownTint.bottom
+    return this.sprite.isTinted && !isOwnTint
+  }
+
+  setAwakenedCrystalShimmerTint(top: number, bottom: number) {
+    if (this.spriteTintedByAnotherEffect()) return
+    this.sprite.setTint(top, top, bottom, bottom)
+    this.awakenedCrystalShimmerTint = { top, bottom }
+  }
+
+  // atlas frames are trimmed to the whole animation, not to each frame, so
+  // the body can start rows below the trimmed top. getPixelAlpha reads
+  // untrimmed coordinates, so rows and columns are offset by the trim
+  static readonly FIRST_OPAQUE_ROW_BY_FRAME = new Map<string, number>()
+
+  firstOpaqueRowOfFrame(frame: Phaser.Textures.Frame): number {
+    const cacheKey = `${frame.texture.key}/${frame.name}`
+    const cached = PokemonSprite.FIRST_OPAQUE_ROW_BY_FRAME.get(cacheKey)
+    if (cached !== undefined) return cached
+    const rowIsOpaque = (y: number) =>
+      Array.from({ length: frame.cutWidth }, (_, x) => frame.x + x).some(
+        (x) =>
+          this.scene.textures.getPixelAlpha(
+            x,
+            y,
+            frame.texture.key,
+            frame.name
+          )
+      )
+    let firstOpaqueRow = frame.y
+    while (
+      firstOpaqueRow < frame.y + frame.cutHeight - 1 &&
+      !rowIsOpaque(firstOpaqueRow)
+    ) {
+      firstOpaqueRow++
+    }
+    PokemonSprite.FIRST_OPAQUE_ROW_BY_FRAME.set(cacheKey, firstOpaqueRow)
+    return firstOpaqueRow
+  }
+
+  randomAwakenedUpperBodyPixel(): { x: number; y: number } | undefined {
+    let bodyPixel = this.randomAwakenedBodyPixel()
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (bodyPixel && bodyPixel.y <= this.sprite.y) return bodyPixel
+      bodyPixel = this.randomAwakenedBodyPixel()
+    }
+    return bodyPixel
+  }
+
+  randomAwakenedBodyPixel(): { x: number; y: number } | undefined {
+    const frame = this.sprite.frame
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const pixelX = frame.x + Math.floor(Math.random() * frame.cutWidth)
+      const pixelY = frame.y + Math.floor(Math.random() * frame.cutHeight)
+      const alpha = this.scene.textures.getPixelAlpha(
+        pixelX,
+        pixelY,
+        this.sprite.texture.key,
+        frame.name
+      )
+      if (!alpha) continue
+      const facingPixelX = this.sprite.flipX
+        ? frame.realWidth - 1 - pixelX
+        : pixelX
+      return {
+        x: Math.round(
+          this.sprite.x +
+            (facingPixelX - this.sprite.originX * frame.realWidth) *
+              this.sprite.scaleX
+        ),
+        y: Math.round(
+          this.sprite.y +
+            (pixelY - this.sprite.originY * frame.realHeight) *
+              this.sprite.scaleY
         )
-    })
+      }
+    }
+    return undefined
   }
 
   removeAwakenedCrystalShell() {
-    if (!this.awakenedCrystalShellLayers) return
-    this.sprite.off(
-      Phaser.Animations.Events.ANIMATION_UPDATE,
+    if (!this.awakenedCrystalCrown) return
+    this.scene?.events.off(
+      Phaser.Scenes.Events.POST_UPDATE,
       this.syncAwakenedCrystalShell
     )
-    this.sprite.off(
-      Phaser.Animations.Events.ANIMATION_START,
-      this.syncAwakenedCrystalShell
-    )
-    this.awakenedCrystalShellLayers.forEach((layer) => layer.destroy())
-    this.awakenedCrystalShellLayers = undefined
+    if (!this.spriteTintedByAnotherEffect()) this.sprite.clearTint()
+    this.awakenedCrystalShimmerTint = undefined
+    this.awakenedCrownBobTimer?.remove()
+    this.awakenedCrownBobTimer = undefined
+    this.awakenedCrownBobPixels = 0
+    if (this.awakenedCrystalBodyTint) {
+      this.sprite.filters?.internal.remove(this.awakenedCrystalBodyTint)
+    }
+    this.awakenedCrystalBodyTint = undefined
+    this.awakenedCrystalCrown.destroy()
+    this.awakenedCrystalCrown = undefined
+    this.awakenedCrystalCrownGlow = undefined
+    this.awakenedCrystalStars?.destroy()
+    this.awakenedCrystalStars = undefined
     this.awakenedCrystalShellRock = undefined
   }
 

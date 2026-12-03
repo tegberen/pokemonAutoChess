@@ -432,13 +432,13 @@ export function GamePokemonDetail(props: {
         </div>
       )}
 
-      {/* Crystallisation in progress — prep board only */}
+      {/* Crystallization in progress — prep board only */}
       {!isEntity(pokemon) && pokemon.awakeningRock !== "" && (
         <div className="game-pokemon-detail-passive">
           <p>
             {t("awakening.charging", {
               rock: t(`item.${pokemon.awakeningRock}`),
-              defaultValue: "Crystallising with {{rock}}…"
+              defaultValue: "Crystallizing with {{rock}}…"
             })}
           </p>
           <div className="game-pokemon-detail-passive-bar">
