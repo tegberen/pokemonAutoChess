@@ -1220,3 +1220,76 @@
 :is(.wish-season-halloween, .wish-season-christmas) .blessing-grant {
   opacity: 1;
 }
+
+/* Sunny Shores: the buoy or porthole holds the icon above each card, so the
+   list makes room for it on top and for the hull between the cards */
+:is(.sunny-shores-frame-lifebuoy, .sunny-shores-frame-porthole) {
+  padding-top: 78px;
+  gap: calc(1vw + 28px);
+}
+
+:is(.sunny-shores-frame-lifebuoy, .sunny-shores-frame-porthole)
+  .game-choice-blessing-slot {
+  position: relative;
+}
+
+:is(.sunny-shores-frame-lifebuoy, .sunny-shores-frame-porthole)
+  .game-choice-blessing-slot
+  > .my-box {
+  max-height: calc(100vh - 328px);
+}
+
+.sunny-shores-frame-lifebuoy .game-choice-blessing-slot > .my-box {
+  padding: 80px 13px 13px;
+  border-radius: 24px;
+}
+
+.sunny-shores-frame-porthole .game-choice-blessing-slot > .my-box {
+  padding: 64px 17px 17px;
+  border-radius: 16px;
+}
+
+:is(.sunny-shores-frame-lifebuoy, .sunny-shores-frame-porthole)
+  .blessing-body
+  > .blessing-icon {
+  display: none;
+}
+
+.sunny-shores-wish-frame {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.sunny-shores-wish-frame > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.sunny-shores-wish-icon {
+  position: absolute;
+}
+
+.sunny-shores-socket-tint {
+  fill: color-mix(
+    in srgb,
+    var(--blessing-hue) var(--blessing-mix),
+    var(--color-blessing-card)
+  );
+}
+
+/* the frame is beside the card, not in it, so it lifts with the pick itself */
+.game-choice-blessing-slot
+  > .my-box.blessing-picked
+  + .sunny-shores-wish-frame {
+  animation: blessing-pick-lift 420ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-choice-blessing-slot
+    > .my-box.blessing-picked
+    + .sunny-shores-wish-frame {
+    animation: none;
+  }
+}

@@ -52,6 +52,11 @@ import GamePokemonDuoPortrait from "./game-pokemon-duo-portrait"
 import GamePokemonPortrait, { getCachedPortrait } from "./game-pokemon-portrait"
 import GameSmearglePack from "./game-smeargle-pack"
 import GameWildCardPick from "./game-wild-card-pick"
+import {
+  getSunnyShoresWishFrameKind,
+  SunnyShoresWishFrame,
+  type SunnyShoresWishFrameKind
+} from "./sunny-shores-wish-frame"
 import "./game-choice.css"
 import { ArmoryOptions, ArmoryOptionsPrice } from "../../../../../types/enum/ArmoryOptions"
 
@@ -327,6 +332,10 @@ export default function GameChoice() {
   const [visible, setVisible] = useState(true)
   const [showBlessingGlow] = usePreference("showBlessingGlow")
   const previousBlessings = useRef<Blessing[]>([])
+  const sunnyShoresFrame = useRef<{
+    choiceId: string
+    kind: SunnyShoresWishFrameKind | null
+  } | null>(null)
   /* the pick is held back for one animation beat, so the burst is seen before
      the server answers and unmounts the panel */
   const [pickedBlessingIndex, setPickedBlessingIndex] = useState<number | null>(
@@ -418,6 +427,21 @@ export default function GameChoice() {
     choice.blessings
   )
 
+  // a reroll sends the selection under a new id, and it keeps its frame
+  if (sunnyShoresFrame.current?.choiceId !== choice.id) {
+    sunnyShoresFrame.current = {
+      choiceId: choice.id,
+      kind:
+        isSingleSlotChange && sunnyShoresFrame.current
+          ? sunnyShoresFrame.current.kind
+          : choice.type === "blessing"
+            ? getSunnyShoresWishFrameKind(choice.id)
+            : null
+    }
+  }
+  const sunnyShoresFrameKind = sunnyShoresFrame.current.kind
+  const wishCardScene = sunnyShoresFrameKind ? null : wishCardSeason
+
   if (
     choice.type === "starter" &&
     choice.pokemons.length > 0 &&
@@ -495,7 +519,11 @@ export default function GameChoice() {
           <div
             className={cc(
               "game-choice-items-list game-choice-blessings-list",
-              { [`wish-season-${wishCardSeason}`]: wishCardSeason !== null }
+              {
+                [`wish-season-${wishCardScene}`]: wishCardScene !== null,
+                [`sunny-shores-frame-${sunnyShoresFrameKind}`]:
+                  sunnyShoresFrameKind !== null
+              }
             )}
           >
             {choice.blessings.map((blessing, index) => {
@@ -560,8 +588,8 @@ export default function GameChoice() {
                   )
                 }}
               >
-                {wishCardSeason === "halloween" && <HalloweenWishScene />}
-                {wishCardSeason === "christmas" && <ChristmasWishScene />}
+                {wishCardScene === "halloween" && <HalloweenWishScene />}
+                {wishCardScene === "christmas" && <ChristmasWishScene />}
                 <div
                   className={cc("blessing-body", {
                     "blessing-body-flip": wasRerolled
@@ -591,6 +619,14 @@ export default function GameChoice() {
                   />
                 )}
               </div>
+              {sunnyShoresFrameKind && (
+                <SunnyShoresWishFrame
+                  kind={sunnyShoresFrameKind}
+                  tier={blessingDefinition.tier}
+                  icon={blessingDefinition.icon}
+                  iconIsFlipping={wasRerolled}
+                />
+              )}
               <button
                 className="bubbly blue blessing-reroll-button"
                 disabled={choice.rerollableSlots[index] !== true}
