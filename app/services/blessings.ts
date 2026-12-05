@@ -1541,7 +1541,7 @@ function applyRainbowKey(
           (evolution) =>
             PkmFamily[evolution] === PkmFamily[pkm] &&
             getPokemonData(evolution).stars === pokemon.stars
-        ) && player.canFindRegionalPokemon(pkm)
+        ) && player.canFindPokemonOnMap(pkm)
     )
     if (candidates.length === 0) return []
     return [{ pokemon, replacement: pickRandomIn(candidates) }]
@@ -1602,7 +1602,7 @@ function grantMissionOrderQuest(player: Player, missionOrder: Item): boolean {
   player.items.push(missionOrder)
   const commons = PRECOMPUTED_POKEMONS_PER_RARITY.COMMON.filter(
     (pkm) =>
-      getPokemonData(pkm).stars === 2 && player.canFindRegionalPokemon(pkm)
+      getPokemonData(pkm).stars === 2 && player.canFindPokemonOnMap(pkm)
   )
   if (commons.length > 0) {
     giftPokemonIfBenchHasRoom(player, pickRandomIn(commons))
@@ -2036,7 +2036,7 @@ function wishGiftCandidates(
     (pkm: Pkm) =>
       getPokemonData(pkm).stars === stars &&
       !isMegaEvolutionLocked(pkm) &&
-      player.canFindRegionalPokemon(pkm)
+      player.canFindPokemonOnMap(pkm)
   )
 }
 
@@ -3610,7 +3610,7 @@ export const blessingEffectService: {
       return (
         data.stars === 1 &&
         data.stagesWithoutLockedMegas >= 3 &&
-        player.canFindRegionalPokemon(pkm)
+        player.canFindPokemonOnMap(pkm)
       )
     })
     if (commons.length === 0) return false

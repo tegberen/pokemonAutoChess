@@ -668,7 +668,7 @@ export default class Player extends Schema implements IPlayer {
               : Rarity.COMMON
     const candidates = PRECOMPUTED_POKEMONS_PER_RARITY[rarity].filter(
       (pkm) =>
-        getPokemonData(pkm).stars === 2 && this.canFindRegionalPokemon(pkm)
+        getPokemonData(pkm).stars === 2 && this.canFindPokemonOnMap(pkm)
     )
     const benchX = getFirstAvailablePositionInBench(this.board, getBenchSize(this.blessings))
     if (candidates.length > 0 && benchX !== null) {
@@ -1821,6 +1821,12 @@ export default class Player extends Schema implements IPlayer {
     } else if (nest && !hasBugNest) {
       this.board.delete(nest.id)
     }
+  }
+
+  // isInRegion answers "shares a synergy with this map", which only gates
+  // regional Pokemon
+  canFindPokemonOnMap(pkm: Pkm): boolean {
+    return !getPokemonData(pkm).regional || this.canFindRegionalPokemon(pkm)
   }
 
   /* Single source of truth for "can this player encounter this regional mon".

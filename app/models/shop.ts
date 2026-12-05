@@ -1080,11 +1080,8 @@ export default class Shop {
         paradoxRoster.includes(proposition as Pkm)
       )
     ) {
-      /* canFindRegionalPokemon answers "shares a synergy with this map" for a
-         non-regional Pokemon, so it may only gate the regional ones */
-      const offerable = paradoxRoster.filter(
-        (pkm) =>
-          !getPokemonData(pkm).regional || player.canFindRegionalPokemon(pkm)
+      const offerable = paradoxRoster.filter((pkm) =>
+        player.canFindPokemonOnMap(pkm)
       )
       if (offerable.length > 0) {
         pokemonsProposed[pokemonsProposed.length - 1] = pickRandomIn(offerable)
