@@ -19,7 +19,6 @@ export enum SpecialGameRule {
   BAZAAR = "BAZAAR",
   QUEST_BOARD = "QUEST_BOARD",
   MISFITS = "MISFITS",
-  MEGA_EVOLUTION = "MEGA_EVOLUTION",
   WILD_CARD = "WILD_CARD"
 }
 
@@ -35,7 +34,7 @@ export const MISFITS_EXCLUDED_ENCOUNTERS: TownEncounter[] = [
   TownEncounters.SABLEYE
 ]
 
-// Megas only appear through the Key Stone, except Mega Rayquaza, which keeps
+// Megas only appear through their hero Wish, except Mega Rayquaza, which keeps
 // its Green Orb evolution in every game
 export function isMegaEvolutionLocked(evolution: Pkm): boolean {
   return evolution.startsWith("MEGA_") && evolution !== Pkm.MEGA_RAYQUAZA

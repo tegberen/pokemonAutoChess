@@ -14,7 +14,6 @@ import { Ability } from "../../../../../types/enum/Ability"
 import { Awakening } from "../../../../../types/enum/Awakening"
 import {
   getOwnedMegaWishes,
-  isWishMega,
   MEGA_TEAM_SLOTS,
   MEGA_WISHES
 } from "../../../../../types/enum/Blessing"
@@ -29,8 +28,7 @@ import { Passive } from "../../../../../types/enum/Passive"
 import { Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
 import {
   isMegaEvolutionLocked,
-  isMegaStackPassiveHidden,
-  SpecialGameRule
+  isMegaStackPassiveHidden
 } from "../../../../../types/enum/SpecialGameRule"
 import { Synergy } from "../../../../../types/enum/Synergy"
 import { getPortraitSrc } from "../../../../../utils/avatar"
@@ -59,19 +57,15 @@ function getMegaMarkers(
   isInMatch: boolean
 ): { canMegaEvolve: boolean; teamSlots?: number } {
   const scene = isInMatch ? getGameScene() : undefined
-  const state = scene?.room?.state
-  const blessings = state?.blessingsByPlayerId.get(
+  const blessings = scene?.room?.state.blessingsByPlayerId.get(
     scene?.board?.player.id ?? ""
   )?.blessings
   const canMegaEvolve = getOwnedMegaWishes(blessings).some(
     ({ base }) => base === pokemon.name
   )
-  const isKeyStoneMega =
-    state?.specialGameRule === SpecialGameRule.MEGA_EVOLUTION &&
-    !isWishMega(pokemon.name, blessings)
-  const takesMegaSlots =
-    !isKeyStoneMega &&
-    Object.values(MEGA_WISHES).some(({ mega }) => mega === pokemon.name)
+  const takesMegaSlots = Object.values(MEGA_WISHES).some(
+    ({ mega }) => mega === pokemon.name
+  )
   if (!takesMegaSlots) return { canMegaEvolve }
   return {
     canMegaEvolve,

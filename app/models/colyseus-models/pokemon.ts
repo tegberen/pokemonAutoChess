@@ -134,8 +134,6 @@ export class Pokemon extends Schema implements IPokemon {
   @type("uint8") trashToTreasureRounds: number = 0
   @type("boolean") ignited: boolean = false
   @type("uint8") ignitionCooldown: number = 0
-  // MEGA_EVOLUTION: fights left before the Key Stone works on it again
-  @type("uint8") megaCooldown: number = 0
   // SILVER_SPOON: only the server counts the bend down, nothing renders it
   silverSpoonRounds: number = 0
   motherYarnStages: number = 0
@@ -146,8 +144,7 @@ export class Pokemon extends Schema implements IPokemon {
   ghostRitualSpeedGained: number = 0
   // HONEY_EXPLORATION: a friend keeps WILD for good
   @type("boolean") honeyExplorationFriend: boolean = false
-  // HONEY_EXPLORATION friends and MEGA_EVOLUTION carousel Pokemon; synced for
-  // the sell price shown
+  // HONEY_EXPLORATION friends; synced for the sell price shown
   @type("boolean") sellsForFree: boolean = false
   @type("boolean") wildCardLeader: boolean = false
   @type("boolean") truffleCottagePet: boolean = false

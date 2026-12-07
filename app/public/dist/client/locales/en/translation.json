@@ -3077,7 +3077,6 @@
 		"BRONZE_DOJO_TICKET": "Bronze Dojo Ticket",
 		"SILVER_DOJO_TICKET": "Silver Dojo Ticket",
 		"GOLD_DOJO_TICKET": "Gold Dojo Ticket",
-		"KEY_STONE": "Key Stone",
 		"DELPHOXITE": "Delphoxite",
 		"CAMERUPTITE": "Cameruptite",
 		"MEMORY_DISCS": "Memory Discs",
@@ -3508,7 +3507,6 @@
 		"BRONZE_DOJO_TICKET": "Use it on a Pokémon to send them to the Dojo for 3 stages, returning with +50 max HP, +5 ATK and +15 AP. A substitute takes their place in the meantime.",
 		"SILVER_DOJO_TICKET": "Use it on a Pokémon to send them to the Dojo for 3 stages, returning with +100 max HP, +10 ATK and +30 AP. A substitute takes their place in the meantime.",
 		"GOLD_DOJO_TICKET": "Use it on a Pokémon to send them to the Dojo for 3 stages, returning with +150 max HP, +15 ATK and +45 AP. A substitute takes their place in the meantime.",
-		"KEY_STONE": "Once per fight, Mega Evolve one Pokemon. It gains 150 HP and 15 ATK, then is on cooldown for 3 to 10 fights, depending on its rarity and stars.",
 		"DELPHOXITE": "Drop it on Delphox to Mega Evolve it.",
 		"CAMERUPTITE": "Drop it on Camerupt to Mega Evolve it.",
 		"MEMORY_DISCS": "Can be equipped on $t(pkm.SILVALLY) to get a previously used type.",
@@ -4470,7 +4468,7 @@
 		"required_wish": "(with the {wish} Wish).",
 		"drop_stone": "Drop {{stone}} on {{pokemon}} to Mega Evolve it.",
 		"how_to": {
-			"DELPHOX": "Reduce enemies' AP by a total of 1000 to gain DELPHOXITE.",
+			"DELPHOX": "Reduce enemies' AP by a total of 2000 to gain DELPHOXITE.",
 			"CAMERUPT": "Cast 4 times above 50% HP and 4 times below 50% HP to gain CAMERUPTITE."
 		},
 		"goal": {
@@ -7825,7 +7823,6 @@
 		"BAZAAR": "The Bazaar visits the town! Shops have a chance to contain Hatch at stages 0-10, Unique at stages 10-20 and Legendary after stage 20.",
 		"QUEST_BOARD": "The Explorers Guild is here! Everyone gets a Quest Panel and keeps every reward they earn.",
 		"MISFITS": "At the start of each fight, units with no active synergy gain a very strong bonus, scaling with each STAR. Gain a surprise haul of {{gold}} GOLD.",
-		"MEGA_EVOLUTION": "Start with a KEY_STONE. The first carousel offers Pokemon that can Mega Evolve.",
 		"WILD_CARD": "Wonder Pick your leader. It stays on your board all game, takes no slot and cannot be sold. Everyone draws from the same rarity."
 	},
 	"scribble_shape": {
@@ -7901,7 +7898,6 @@
 		"KINGAMBIT": "Kingambit has given the player in first place the LEADERS_CREST. Beat them in battle to earn extra GOLD!",
 		"LAPRAS": "Lapras offers a ride to go to a different region.",
 		"CHIMECHO": "Chimecho recruits a Pokemon onto every carousel item, now and for the rest of the game",
-		"CHIMECHO_MEGA_EVOLUTION": "Chimecho recruits a Pokemon that can Mega Evolve",
 		"LUDICOLO": "Ludicolo grants a melodic treasure to every player",
 		"BIDOOF": "Both Wish selections are Prismatic.",
 		"JIRACHI": "Jirachi grants all players 20 max HP and an extra Wish selection at stage 8."

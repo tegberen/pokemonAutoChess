@@ -427,7 +427,6 @@ export interface IPokemon {
   aura: boolean
   ignited: boolean
   ignitionCooldown: number
-  megaCooldown: number
   awakening: Awakening
   awakeningRock: string
   awakeningCharge: number

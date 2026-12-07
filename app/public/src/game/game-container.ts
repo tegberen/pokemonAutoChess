@@ -533,7 +533,6 @@ class GameContainer {
         "supercharged",
         "ignited",
         "ignitionCooldown",
-        "megaCooldown",
         "aura",
         "awakening",
         "awakeningRock",
@@ -901,8 +900,6 @@ class GameContainer {
       } else if (hasMegaEvolutionAnimation(pokemon.name)) {
         pokemonUI.megaEvolutionAnimation(removedLook)
         playSound(SOUNDS.MEGA_EVOLUTION)
-      } else if (removedLook?.name.startsWith("MEGA_")) {
-        // a Mega reverting after its fight is not an evolution
       } else if (pokemon.stars > 1) {
         pokemonUI.evolutionAnimation()
         playSound(

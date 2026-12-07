@@ -1450,7 +1450,7 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
     base: Pkm.DELPHOX,
     mega: Pkm.MEGA_DELPHOX,
     stone: Item.DELPHOXITE,
-    questGoals: [{ progressKey: Blessing.GRAND_IGNITION, target: 1000 }]
+    questGoals: [{ progressKey: Blessing.GRAND_IGNITION, target: 2000 }]
   },
   [Blessing.UNSTABLE_VOLCANO]: {
     base: Pkm.CAMERUPT,
@@ -1485,7 +1485,6 @@ export function getFormBeforeWishMega(name: Pkm): Pkm | undefined {
   return Object.values(MEGA_WISHES).find(({ mega }) => mega === name)?.base
 }
 
-// a Mega reached with the Key Stone is not one: its owner lacks the Wish
 export function isWishMega(
   name: Pkm,
   blessings: readonly Blessing[] | undefined

@@ -456,7 +456,6 @@ Selectable in Custom Lobbies.
 Smeargle Scribbles do not change your Elo.
 
 - **Misfits**: {{scribble:MISFITS}}
-- **Mega Evolution**: {{scribble:MEGA_EVOLUTION}}
 - **Six Pack**: {{scribble:SIX_PACK}}
 - **Evolution Lab**: {{scribble:EVOLUTION_LAB}}
 - **The Bazaar**: {{scribble:BAZAAR}}
@@ -487,10 +486,22 @@ Every balance change on this server, newest first.
 
 ### 6 December 2026
 
+**Items**
+- REVEAL_GLASS {{new}} | {{item:REVEAL_GLASS}}
+- TINKAGEAR {{new}} | {{item:TINKAGEAR}}
+- AMORPHOUS_MEMORY {{new}} | {{item:AMORPHOUS_MEMORY}}
+- SOOTHE_BELL | no longer consumable, Recycle can't eat it
+
 **Wishes**
 - Mega Evolution {{new}} | some hero Wishes unlock a quest to gain a Mega Stone. A Mega takes 2 TEAM_SLOTS
 - Grand Ignition | ignition applies BURN for 30 seconds instead of 10% max HP as TRUE every second, max PP loss per torch and damage on lit corners removed, unlocks the MEGA Delphox Quest
 - Unstable Volcano {{new}} | {{wish:UNSTABLE_VOLCANO}}
+- AMORPHOUS Crown, AMORPHOUS Crest | AMORPHOUS_GEM → REVEAL_GLASS
+- ARTIFICIAL Crown, ARTIFICIAL Crest | ARTIFICIAL_GEM → TINKAGEAR
+- Hydrated Cells | 2 WATER_STONE → a REVEAL_GLASS and a WATER_STONE
+
+**Game Mode**
+- Mega Evolution Scribble | removed
 
 **Pokémon**
 - Fennekin, Braixen, Delphox | max PP 70 → 80
@@ -501,17 +512,6 @@ Every balance change on this server, newest first.
 - Mystical Fire | flames 4 → 3, damage per hit 40% → 50% ATK, hits now land one after another, starting 0.4 seconds after the cast
 
 ### 29 November 2026
-
-**Items**
-- REVEAL_GLASS {{new}} | {{item:REVEAL_GLASS}}
-- TINKAGEAR {{new}} | {{item:TINKAGEAR}}
-- AMORPHOUS_MEMORY {{new}} | {{item:AMORPHOUS_MEMORY}}
-- SOOTHE_BELL | no longer consumable, Recycle can't eat it
-
-**Wishes**
-- AMORPHOUS Crown, AMORPHOUS Crest | AMORPHOUS_GEM → REVEAL_GLASS
-- ARTIFICIAL Crown, ARTIFICIAL Crest | ARTIFICIAL_GEM → TINKAGEAR
-- Hydrated Cells | 2 WATER_STONE → a REVEAL_GLASS and a WATER_STONE
 
 **Events**
 - Scribble Lobby | removed
@@ -1183,7 +1183,7 @@ Some people would like to play but can't find a lobby. The hope is that this giv
 - Gotta catch'em all! | removed, now a Gold Wish
 - Regional Specialties | removed, now a Prismatic Wish
 - Kaiju Battle | merged into Avatar
-- Mega Evolution {{new}} | new Scribble: {{scribble:MEGA_EVOLUTION}}
+- Mega Evolution {{new}} | new Scribble: Start with a Key Stone. The first carousel offers Pokemon that can Mega Evolve.
 - | Mega Pokémon removed from the base game
 - | Mega Pokémon base stats now match the form before them, plus 150 HP and 15 ATK
 - | added animation

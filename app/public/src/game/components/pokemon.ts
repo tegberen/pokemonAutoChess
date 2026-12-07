@@ -141,8 +141,6 @@ const IGNITION_COOLDOWN_ICON_SCALE = 0.42
 const IGNITION_COOLDOWN_BADGE_X = 0
 const IGNITION_COOLDOWN_BADGE_GAP = 6
 const IGNITION_COOLDOWN_ICON_TEXT_GAP = 2
-const MEGA_COOLDOWN_ICON_SCALE = 0.26
-const MEGA_COOLDOWN_BADGE_STACK_GAP = 24
 const IGNITE_FLAME_SIZE = 5
 const IGNITE_FLAME_GROUND_Y = 10 + IGNITE_FLAME_SIZE * 8
 const IGNITE_FLAME_X_OFFSET = 3
@@ -280,7 +278,6 @@ export default class PokemonSprite extends DraggableObject {
   criticalPathMark: GameObjects.Image | undefined
   stoneSaddleRider: GameObjects.Sprite | undefined
   ignitionCooldownBadge: GameObjects.Container | undefined
-  megaCooldownBadge: GameObjects.Container | undefined
   awakeningGlow: Phaser.Filters.Glow | undefined
   awakeningGlowTween: Phaser.Tweens.Tween | undefined
   awakenedCrystalCrown: GameObjects.Image | undefined
@@ -479,9 +476,6 @@ export default class PokemonSprite extends DraggableObject {
       }
       if (!isEntity(pokemon) && pokemon.ignitionCooldown > 0) {
         this.setIgnitionCooldown(pokemon.ignitionCooldown)
-      }
-      if (!isEntity(pokemon) && pokemon.megaCooldown > 0) {
-        this.setMegaCooldown(pokemon.megaCooldown)
       }
       if (
         !isEntity(pokemon) &&
@@ -3125,7 +3119,6 @@ export default class PokemonSprite extends DraggableObject {
       ),
       roundsLeft
     )
-    this.placeMegaCooldownBadge()
   }
 
   removeIgnitionCooldownBadge() {
@@ -3133,35 +3126,6 @@ export default class PokemonSprite extends DraggableObject {
       this.remove(this.ignitionCooldownBadge, true)
       this.ignitionCooldownBadge = undefined
     }
-    this.placeMegaCooldownBadge()
-  }
-
-  setMegaCooldown(fightsLeft: number) {
-    if (this.megaCooldownBadge) {
-      this.remove(this.megaCooldownBadge, true)
-      this.megaCooldownBadge = undefined
-    }
-    if (fightsLeft <= 0) return
-    this.megaCooldownBadge = this.createCooldownBadge(
-      new GameObjects.Image(
-        this.scene,
-        0,
-        0,
-        "item",
-        `${Item.KEY_STONE}.png`
-      ).setScale(MEGA_COOLDOWN_ICON_SCALE),
-      fightsLeft
-    )
-    this.placeMegaCooldownBadge()
-  }
-
-  // stacked above the ignition badge when a FIRE pre-Mega waits on both
-  placeMegaCooldownBadge() {
-    if (!this.megaCooldownBadge) return
-    this.megaCooldownBadge.y =
-      -this.sprite.displayHeight / 2 -
-      IGNITION_COOLDOWN_BADGE_GAP -
-      (this.ignitionCooldownBadge ? MEGA_COOLDOWN_BADGE_STACK_GAP : 0)
   }
 
   createCooldownBadge(icon: GameObjects.Image, count: number) {

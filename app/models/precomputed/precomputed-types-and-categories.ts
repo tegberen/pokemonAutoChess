@@ -22,7 +22,7 @@ const data: Partial<
 > = {}
 
 precomputedPokemonsImplemented.forEach((pokemon) => {
-  // only the Key Stone makes these, so a family must not be listed under a
+  // only a hero Wish makes these, so a family must not be listed under a
   // synergy that only its Mega has (Slowpoke under ROCK through Mega Slowbro)
   if (isMegaEvolutionLocked(pokemon.name)) return
   const types: Synergy[] = [...pokemon.types]

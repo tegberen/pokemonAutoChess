@@ -2517,10 +2517,6 @@ export default class BoardManager {
           pokemonSprite.setIgnitionCooldown(value as number)
           break
 
-        case "megaCooldown":
-          pokemonSprite.setMegaCooldown(value as number)
-          break
-
         case "awakeningCharge":
         case "awakeningRock":
         case "awakening":

@@ -28,7 +28,6 @@ import { DungeonPMDO } from "../../types/enum/Dungeon"
 import { EffectEnum } from "../../types/enum/Effect"
 import {
   AttackType,
-  GamePhaseState,
   PokemonActionState,
   Team
 } from "../../types/enum/Game"
@@ -144,10 +143,6 @@ import { AbilityStrategies } from "../abilities/abilities"
 import { Board, Cell, effectInOrientation } from "../board"
 import { EvolutionManager } from "../evolution-logic/evolution-manager"
 import { FlowerPotMons } from "../flower-pots"
-import {
-  canMegaEvolveWithKeyStone,
-  megaEvolveWithKeyStone
-} from "../mega-evolution"
 import type { PokemonEntity } from "../pokemon-entity"
 import { DelayedCommand } from "../simulation-command"
 import {
@@ -2035,18 +2030,6 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
         player.transformPokemon(pokemon, Pkm.KYUREM_BLACK)
       } else if (pokemon?.name === Pkm.KYUREM_BLACK) {
         player.transformPokemon(pokemon, Pkm.KYUREM_WHITE)
-      }
-      return false
-    })
-  ],
-  [Item.KEY_STONE]: [
-    new OnItemDroppedEffect(({ pokemon, player, room, item }) => {
-      if (
-        room.state.phase === GamePhaseState.PICK &&
-        canMegaEvolveWithKeyStone(player, pokemon)
-      ) {
-        removeInArray(player.items, item)
-        megaEvolveWithKeyStone(player, pokemon)
       }
       return false
     })
