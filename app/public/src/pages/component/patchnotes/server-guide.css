@@ -247,37 +247,29 @@
   margin: 0;
 }
 
-.server-guide .guide-article .description-icon.synergy {
+/* Every token sits on the text baseline like a plain word, and only its icon
+   is lowered to centre on the letters. Any vertical-align or flex centring on
+   the token itself moves its label off the line of the text around it. */
+.server-guide .guide-article .description-icon {
   display: inline;
   vertical-align: baseline;
   white-space: nowrap;
 }
 
-.server-guide .guide-article .description-icon.item > img,
-.server-guide .guide-article .description-icon.synergy > img {
+.server-guide .guide-article .description-icon > img,
+.server-guide .guide-article img.description-icon {
+  display: inline-block;
   width: 1.15em;
   height: 1.15em;
+  margin-right: 3px;
   object-fit: contain;
-}
-
-/* The synergy token writes its size as an inline style, which beats the rule
-   above. The icon stayed 1.5em and lifted its label off the text baseline */
-.server-guide .guide-article .description-icon.synergy > img {
-  width: 1.15em !important;
-  height: 1.15em !important;
   vertical-align: -0.25em;
 }
 
-.server-guide .guide-article .description-icon {
-  display: inline-flex;
-  align-items: center;
-  vertical-align: middle;
-}
-
-.server-guide .guide-article .description-icon > img {
-  display: inline-block;
-  margin-right: 3px;
-  vertical-align: bottom;
+/* The synergy token writes its size as an inline style */
+.server-guide .guide-article .description-icon.synergy > img {
+  width: 1.15em !important;
+  height: 1.15em !important;
 }
 
 /* Keep long descriptions readable instead of filling the entire modal width. */
@@ -345,14 +337,7 @@
   content: none;
 }
 
-.server-guide .guide-article .description-icon > img,
-.server-guide .guide-article img.description-icon {
-  width: 1.15em;
-  height: 1.15em;
-}
-
 .server-guide .guide-article .description-icon.item {
-  display: inline;
   white-space: normal;
 }
 

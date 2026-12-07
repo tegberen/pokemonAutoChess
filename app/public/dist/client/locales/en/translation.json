@@ -3106,6 +3106,7 @@
 		"FLORA_MEMORY": "Flora Memory",
 		"HUMAN_MEMORY": "Human Memory",
 		"WILD_MEMORY": "Wild Memory",
+		"AMORPHOUS_MEMORY": "Amorphous Memory",
 		"MISSION_ORDER_BLUE": "Mission Order - Level up!",
 		"MISSION_ORDER_RED": "Mission Order - Destroy!",
 		"MISSION_ORDER_GREEN": "Mission Order - Diversify!",
@@ -3179,7 +3180,9 @@
 		"STAR_PIECE": "Star Piece",
 		"TM_SUBSTITUTE": "TM11 - $t(ability.SUBSTITUTE)",
 		"BALL": "Ball",
-		"WHITE_FLUTE": "White Flute"
+		"WHITE_FLUTE": "White Flute",
+		"TINKAGEAR": "Tinkagear",
+		"REVEAL_GLASS": "Reveal Glass"
 	},
 	"armory_description": {
 		"POTION": "A potion that heals 10 player HP of the team",
@@ -3315,6 +3318,8 @@
 		"PROTECTOR": "Gives ROCK synergy.",
 		"EXPLORER_KIT": "Gives GROUND synergy. Increase the [LK] chance to find gold buried in the ground.",
 		"INCENSE": "Gives FLORA synergy. Each Pokémon in shop has an additional 5% chance to share a common synergy with the holder.",
+		"TINKAGEAR": "Gives ARTIFICIAL synergy. At the start of the fight, the holder gains 10% base SPEED and 10 PP per held item.",
+		"REVEAL_GLASS": "Gives AMORPHOUS synergy. The holder can't gain SPEED. Bonus SPEED is converted into HP (10 SPEED: 30 HP).",
 		"WISE_GLASSES": "Gives HUMAN synergy, but not the ability to learn TMs. The holder gains +1 RANGE, and its basic attacks deal SPECIAL and scale with AP.",
 		"TERRAIN_EXTENDER": "At the start of the fight, holder gains either ELECTRIC_FIELD, GRASS_FIELD, PSYCHIC_FIELD or FAIRY_FIELD based on its synergies. When casting its ability, spread the field effect to all allies sharing the field's synergy.",
 		"EXP_SHARE": "Get the best ATK, AP, DEF and SPE_DEF values of allies ADJACENT_IN_THE_SAME_ROW.",
@@ -3530,6 +3535,7 @@
 		"FLORA_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FLORA type.",
 		"HUMAN_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get HUMAN type.",
 		"WILD_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get WILD type.",
+		"AMORPHOUS_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get AMORPHOUS type.",
 		"MISSION_ORDER_PINK": "Complete this mission to earn 30 GOLD:\n get 4 STAR STAR STAR Pokémon on board",
 		"MISSION_ORDER_RED": "Complete this mission to earn 30 GOLD:\n inflict 100 damage to other players (80 in Double Up)",
 		"MISSION_ORDER_BLUE": "Complete this mission to earn 30 GOLD:\n reach level 9",
@@ -4976,7 +4982,7 @@
 		},
 		"AMORPHOUS_CREST_BLESSING": {
 			"name": "AMORPHOUS Crest",
-			"description": "Gain an AMORPHOUS_GEM, a random 1 STAR Uncommon and a random 1 STAR Rare AMORPHOUS Pokémon. (If you have no AMORPHOUS Pokémon, gain 5 GOLD.)"
+			"description": "Gain a REVEAL_GLASS, a random 1 STAR Uncommon and a random 1 STAR Rare AMORPHOUS Pokémon. (If you have no AMORPHOUS Pokémon, gain 5 GOLD.)"
 		},
 		"WILD_BADGE_BLESSING": {
 			"name": "WILD Badge",
@@ -5072,7 +5078,7 @@
 		},
 		"ARTIFICIAL_CREST_BLESSING": {
 			"name": "ARTIFICIAL Crest",
-			"description": "Gain an ARTIFICIAL_GEM, a random 1 STAR Uncommon and a random 1 STAR Rare ARTIFICIAL Pokémon. (If you have no ARTIFICIAL Pokémon, gain 5 GOLD.)"
+			"description": "Gain a TINKAGEAR, a random 1 STAR Uncommon and a random 1 STAR Rare ARTIFICIAL Pokémon. (If you have no ARTIFICIAL Pokémon, gain 5 GOLD.)"
 		},
 		"NORMAL_CROWN_BLESSING": {
 			"name": "NORMAL Crown",
@@ -5144,7 +5150,7 @@
 		},
 		"AMORPHOUS_CROWN_BLESSING": {
 			"name": "AMORPHOUS Crown",
-			"description": "Gain an AMORPHOUS_GEM, a PUNCHING_GLOVE, a LAPRAS_PASSPORT and a Palossand. (If you have no AMORPHOUS Pokémon, gain 5 GOLD.)"
+			"description": "Gain a REVEAL_GLASS, a PUNCHING_GLOVE, a LAPRAS_PASSPORT and a Palossand. (If you have no AMORPHOUS Pokémon, gain 5 GOLD.)"
 		},
 		"WILD_CROWN_BLESSING": {
 			"name": "WILD Crown",
@@ -5192,7 +5198,7 @@
 		},
 		"ARTIFICIAL_CROWN_BLESSING": {
 			"name": "ARTIFICIAL Crown",
-			"description": "Gain an ARTIFICIAL_GEM, a WONDER_BOX, a LAPRAS_PASSPORT and a Magneton. (If you have no ARTIFICIAL Pokémon, gain 5 GOLD.)"
+			"description": "Gain a TINKAGEAR, a WONDER_BOX, a LAPRAS_PASSPORT and a Magneton. (If you have no ARTIFICIAL Pokémon, gain 5 GOLD.)"
 		},
 		"CHARGING_UP": {
 			"name": "Charging Up",
@@ -5372,7 +5378,7 @@
 		},
 		"HYDRATED_CELLS": {
 			"name": "Hydrated Cells",
-			"description": "Gain 2 WATER_STONE. Your WATER Pokémon gain AP equal to the HP they gain from AMORPHOUS synergy. Your AMORPHOUS Pokémon gain 50% of the PP per second from the active WATER synergy."
+			"description": "Gain a REVEAL_GLASS and a WATER_STONE. Your WATER Pokémon gain AP equal to the HP they gain from AMORPHOUS synergy. Your AMORPHOUS Pokémon gain 50% of the PP per second from the active WATER synergy."
 		},
 		"SYMBIOTIC_SYMPHONY": {
 			"name": "Symbiotic Symphony",

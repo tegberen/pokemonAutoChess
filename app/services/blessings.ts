@@ -590,7 +590,7 @@ const COMBO_BLESSING_ITEMS: { [blessing in Blessing]?: [Item, Item] } = {
   [Blessing.MAGICAL_METAL]: [Item.METAL_COAT, Item.MOON_STONE],
   [Blessing.FURY_UNLEASHED]: [Item.WHITE_FLUTE, Item.MACHO_BRACE],
   [Blessing.HUMAN_HORROR]: [Item.SPELL_TAG, Item.WISE_GLASSES],
-  [Blessing.HYDRATED_CELLS]: [Item.WATER_STONE, Item.WATER_STONE],
+  [Blessing.HYDRATED_CELLS]: [Item.REVEAL_GLASS, Item.WATER_STONE],
   [Blessing.SYMBIOTIC_SYMPHONY]: [Item.LEAF_STONE, Item.METRONOME],
   [Blessing.EARTHEN_BARRIER]: [Item.EXPLORER_KIT, Item.FRIEND_BOW],
   [Blessing.MIND_RUSH]: [Item.DAWN_STONE, Item.RUNNING_SHOES]
@@ -868,7 +868,7 @@ const CrownBlessingContent: {
     pokemon: Pkm.GROVYLE
   },
   [Blessing.AMORPHOUS_CROWN_BLESSING]: {
-    items: [Item.AMORPHOUS_GEM, Item.PUNCHING_GLOVE],
+    items: [Item.REVEAL_GLASS, Item.PUNCHING_GLOVE],
     pokemon: Pkm.PALOSSAND
   },
   [Blessing.WILD_CROWN_BLESSING]: {
@@ -916,7 +916,7 @@ const CrownBlessingContent: {
     pokemon: Pkm.PILOSWINE
   },
   [Blessing.ARTIFICIAL_CROWN_BLESSING]: {
-    items: [Item.ARTIFICIAL_GEM, Item.WONDER_BOX],
+    items: [Item.TINKAGEAR, Item.WONDER_BOX],
     pokemon: Pkm.MAGNETON
   }
 }

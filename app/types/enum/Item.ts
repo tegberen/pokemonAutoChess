@@ -142,6 +142,8 @@ export enum Item {
   EVIOLITE = "EVIOLITE",
   RED_SCALE = "RED_SCALE",
   WHITE_FLUTE = "WHITE_FLUTE",
+  TINKAGEAR = "TINKAGEAR",
+  REVEAL_GLASS = "REVEAL_GLASS",
   GOLD_MASK = "GOLD_MASK",
   CHAMPIONS_MASK = "CHAMPIONS_MASK",
   GOLD_BOTTLE_CAP = "GOLD_BOTTLE_CAP",
@@ -334,6 +336,7 @@ export enum Item {
   FLORA_MEMORY = "FLORA_MEMORY",
   HUMAN_MEMORY = "HUMAN_MEMORY",
   WILD_MEMORY = "WILD_MEMORY",
+  AMORPHOUS_MEMORY = "AMORPHOUS_MEMORY",
   MISSION_ORDER_PINK = "MISSION_ORDER_PINK",
   MISSION_ORDER_RED = "MISSION_ORDER_RED",
   MISSION_ORDER_BLUE = "MISSION_ORDER_BLUE",
@@ -432,7 +435,8 @@ export const MemoryDiscs = [
   Item.DRAGON_MEMORY,
   Item.FLORA_MEMORY,
   Item.HUMAN_MEMORY,
-  Item.WILD_MEMORY
+  Item.WILD_MEMORY,
+  Item.AMORPHOUS_MEMORY
 ] satisfies Item[]
 
 export const MemoryDiscsBySynergy: {
@@ -465,7 +469,8 @@ export const MemoryDiscsBySynergy: {
   [Synergy.DRAGON]: Item.DRAGON_MEMORY,
   [Synergy.FLORA]: Item.FLORA_MEMORY,
   [Synergy.HUMAN]: Item.HUMAN_MEMORY,
-  [Synergy.WILD]: Item.WILD_MEMORY
+  [Synergy.WILD]: Item.WILD_MEMORY,
+  [Synergy.AMORPHOUS]: Item.AMORPHOUS_MEMORY
 }
 
 export const MissionOrders = [
@@ -745,7 +750,9 @@ export const Tools = [
   Item.TERRAIN_EXTENDER,
   Item.WISE_GLASSES,
   Item.WHITE_FLUTE,
-  Item.HEAVY_DUTY_BOOTS
+  Item.HEAVY_DUTY_BOOTS,
+  Item.REVEAL_GLASS,
+  Item.TINKAGEAR
 ] satisfies Item[]
 
 
@@ -966,7 +973,9 @@ export const SynergyItemsNoSpecial = [
   Item.INCENSE,
   Item.FRIEND_BOW,
   Item.WHITE_FLUTE,
-  Item.WISE_GLASSES
+  Item.WISE_GLASSES,
+  Item.REVEAL_GLASS,
+  Item.TINKAGEAR
 ] satisfies Item[]
 
 export const SynergyItems = [
@@ -1034,7 +1043,10 @@ export const SynergyGivenByItem = {
   [Item.FLORA_MEMORY]: Synergy.FLORA,
   [Item.HUMAN_MEMORY]: Synergy.HUMAN,
   [Item.WILD_MEMORY]: Synergy.WILD,
-  [Item.WHITE_FLUTE]: Synergy.WILD
+  [Item.AMORPHOUS_MEMORY]: Synergy.AMORPHOUS,
+  [Item.WHITE_FLUTE]: Synergy.WILD,
+  [Item.REVEAL_GLASS]: Synergy.AMORPHOUS,
+  [Item.TINKAGEAR]: Synergy.ARTIFICIAL
 } satisfies Record<(typeof SynergyItems)[number], Synergy>
 
 export const SynergyGivenByGem: Record<(typeof SynergyGems)[number], Synergy> =
@@ -1380,8 +1392,7 @@ export const ConsumableItems = [
   Item.SCROLL_OF_DARKNESS,
   Item.SCROLL_OF_WATERS,
   Item.AUSPICIOUS_ARMOR,
-  Item.MALICIOUS_ARMOR,
-  Item.SOOTHE_BELL
+  Item.MALICIOUS_ARMOR
 ] satisfies Item[]
 
 export const RemovableItems = [

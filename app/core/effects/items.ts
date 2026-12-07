@@ -1,4 +1,10 @@
-import { ARMOR_FACTOR, getItemCapacity, RegionDetails } from "../../config"
+import {
+  ARMOR_FACTOR,
+  getItemCapacity,
+  RegionDetails,
+  TINKAGEAR_BASE_SPEED_RATIO_PER_ITEM,
+  TINKAGEAR_PP_PER_ITEM
+} from "../../config"
 import { DishesWithPermanentEffects } from "../../config/game/dishes"
 import { canIgniteEveryRound, isIgnitionActive } from "./synergies"
 import { getSynergyTier } from "../../models/colyseus-models/synergies"
@@ -2758,6 +2764,18 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
       if (target && pokemon.speed > target.speed && chance(0.3, pokemon)) {
         target.status.triggerArmorReduction(3000, target)
       }
+    })
+  ],
+  [Item.TINKAGEAR]: [
+    new OnSimulationStartEffect(({ entity }) => {
+      const heldItemCount = entity.items.size
+      entity.addSpeed(
+        TINKAGEAR_BASE_SPEED_RATIO_PER_ITEM * entity.baseSpeed * heldItemCount,
+        entity,
+        0,
+        false
+      )
+      entity.addPP(TINKAGEAR_PP_PER_ITEM * heldItemCount, entity, 0, false)
     })
   ],
   [Item.FAIRY_FEATHER]: [

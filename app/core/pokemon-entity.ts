@@ -7,7 +7,8 @@ import {
   getItemCapacity,
   ItemStats,
   MAX_SPEED,
-  ON_ATTACK_MANA
+  ON_ATTACK_MANA,
+  REVEAL_GLASS_HP_PER_SPEED
 } from "../config"
 import {
   type HexingStatus,
@@ -1027,6 +1028,22 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
     crit: boolean,
     permanent = false
   ) {
+    if (
+      this.passive !== Passive.MELMETAL &&
+      this.items.has(Item.REVEAL_GLASS)
+    ) {
+      // addMaxHP applies Big Eater Belt and Twist Band itself; Twist Band is
+      // applied here first only to keep its "environment" debuff flip
+      this.addMaxHP(
+        applyTwistBandBuff(this, value, caster) * REVEAL_GLASS_HP_PER_SPEED,
+        caster === "environment" ? this : caster,
+        apBoost,
+        crit,
+        permanent
+      )
+      return
+    }
+
     value = applyBigEaterBeltStatBuff(this, value, caster)
     value = applyTwistBandBuff(this, value, caster)
 

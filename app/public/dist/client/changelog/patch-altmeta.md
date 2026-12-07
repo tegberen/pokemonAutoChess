@@ -487,6 +487,17 @@ Every balance change on this server, newest first.
 
 ### 29 November 2026
 
+**Items**
+- REVEAL_GLASS {{new}} | {{item:REVEAL_GLASS}}
+- TINKAGEAR {{new}} | {{item:TINKAGEAR}}
+- AMORPHOUS_MEMORY {{new}} | {{item:AMORPHOUS_MEMORY}}
+- SOOTHE_BELL | no longer consumable, Recycle can't eat it
+
+**Wishes**
+- AMORPHOUS Crown, AMORPHOUS Crest | AMORPHOUS_GEM → REVEAL_GLASS
+- ARTIFICIAL Crown, ARTIFICIAL Crest | ARTIFICIAL_GEM → TINKAGEAR
+- Hydrated Cells | 2 WATER_STONE → a REVEAL_GLASS and a WATER_STONE
+
 **Events**
 - Scribble Lobby | removed
 - Scribble for a Pack | replaces Smeargle Pack for a Pack, with a random Scribble rule

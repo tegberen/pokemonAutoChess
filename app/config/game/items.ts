@@ -6,6 +6,10 @@ import { SpecialGameRule } from "../../types/enum/SpecialGameRule"
 export const MAX_ITEMS_HELD = 3
 export const SIX_PACK_ITEMS_HELD = 6
 
+export const REVEAL_GLASS_HP_PER_SPEED = 3
+export const TINKAGEAR_BASE_SPEED_RATIO_PER_ITEM = 0.1
+export const TINKAGEAR_PP_PER_ITEM = 10
+
 export function getItemCapacity(
   specialGameRule?: SpecialGameRule | null
 ): number {
@@ -104,6 +108,7 @@ export const ItemStats: { [item in Item]?: { [stat in Stat]?: number } } = {
   [Item.COOKING_POT]: { [Stat.DEF]: 10 },
   [Item.RUNNING_SHOES]: { [Stat.SPEED]: 15 },
   [Item.WHITE_FLUTE]: { [Stat.SPEED]: 5 },
+  [Item.TINKAGEAR]: { [Stat.ATK]: 5, [Stat.AP]: 25 },
   [Item.EVIOLITE]: {
     [Stat.HP]: 100,
     [Stat.ATK]: 10,
