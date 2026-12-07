@@ -12,6 +12,12 @@ import { getPokemonData } from "../../../../../models/precomputed/precomputed-po
 import type { Emotion, IPokemon, IPokemonEntity } from "../../../../../types"
 import { Ability } from "../../../../../types/enum/Ability"
 import { Awakening } from "../../../../../types/enum/Awakening"
+import {
+  getOwnedMegaWishes,
+  isWishMega,
+  MEGA_TEAM_SLOTS,
+  MEGA_WISHES
+} from "../../../../../types/enum/Blessing"
 import { Stat } from "../../../../../types/enum/Game"
 import {
   AbilityPerTM,
@@ -23,12 +29,14 @@ import { Passive } from "../../../../../types/enum/Passive"
 import { Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
 import {
   isMegaEvolutionLocked,
-  isMegaStackPassiveHidden
+  isMegaStackPassiveHidden,
+  SpecialGameRule
 } from "../../../../../types/enum/SpecialGameRule"
 import { Synergy } from "../../../../../types/enum/Synergy"
 import { getPortraitSrc } from "../../../../../utils/avatar"
 import { roundToNDigits } from "../../../../../utils/number"
 import { schemaValues } from "../../../../../utils/schemas"
+import { getGameScene } from "../../game"
 import { addIconsToDescription } from "../../utils/descriptions"
 import { cc } from "../../utils/jsx"
 import { AbilityTooltip } from "../ability/ability-tooltip"
@@ -42,6 +50,35 @@ interface StatInfo {
   value: number
   baseValue: number
   formatter?: (value: number) => string
+}
+
+// read from the scene, not the store: the tooltip over the board renders
+// outside of the store's provider
+function getMegaMarkers(
+  pokemon: IPokemon | IPokemonEntity,
+  isInMatch: boolean
+): { canMegaEvolve: boolean; teamSlots?: number } {
+  const scene = isInMatch ? getGameScene() : undefined
+  const state = scene?.room?.state
+  const blessings = state?.blessingsByPlayerId.get(
+    scene?.board?.player.id ?? ""
+  )?.blessings
+  const canMegaEvolve = getOwnedMegaWishes(blessings).some(
+    ({ base }) => base === pokemon.name
+  )
+  const isKeyStoneMega =
+    state?.specialGameRule === SpecialGameRule.MEGA_EVOLUTION &&
+    !isWishMega(pokemon.name, blessings)
+  const takesMegaSlots =
+    !isKeyStoneMega &&
+    Object.values(MEGA_WISHES).some(({ mega }) => mega === pokemon.name)
+  if (!takesMegaSlots) return { canMegaEvolve }
+  return {
+    canMegaEvolve,
+    teamSlots: pokemon.items.has(Item.GOLD_BOW)
+      ? MEGA_TEAM_SLOTS - 1
+      : MEGA_TEAM_SLOTS
+  }
 }
 
 export function GamePokemonDetail(props: {
@@ -257,6 +294,10 @@ export function GamePokemonDetail(props: {
   const stages = isMegaEvolutionLocked(pokemon.name)
     ? pokemonData.stages
     : pokemonData.stagesWithoutLockedMegas
+  const megaMarkers = getMegaMarkers(
+    pokemon,
+    ["shop", "proposition", "team", "battle"].includes(props.origin)
+  )
 
   return (
     <div className="game-pokemon-detail">
@@ -270,6 +311,13 @@ export function GamePokemonDetail(props: {
           seasonPortraitId: props.seasonPortraitId
         }}
       />
+      {pokemon.name.startsWith("MEGA_") && (
+        <img
+          className="game-pokemon-detail-mega-icon"
+          src="assets/ui/mega.png"
+          alt=""
+        />
+      )}
       {pokemon.index === PkmIndex[Pkm.EGG] &&
         "evolution" in pokemon &&
         pokemon.evolution != null && (
@@ -302,6 +350,9 @@ export function GamePokemonDetail(props: {
               <img key={index} src="assets/ui/star_empty.svg" height="16"></img>
             )
           )}
+          {megaMarkers.canMegaEvolve && (
+            <img src="assets/ui/mega-star.png" alt="" width="16" height="16" />
+          )}
         </p>
       </div>
       <div className="game-pokemon-detail-types">
@@ -321,7 +372,11 @@ export function GamePokemonDetail(props: {
           <GameTooltipBar type="PP" value={pp} maxValue={pokemon.maxPP} />
         )}
       </div>
-      <div className="game-pokemon-detail-stats">
+      <div
+        className={cc("game-pokemon-detail-stats", {
+          "with-team-slots": megaMarkers.teamSlots !== undefined
+        })}
+      >
         {pokemonStats.map(({ stat, value, baseValue, formatter }) => (
           <div
             key={stat}
@@ -342,6 +397,16 @@ export function GamePokemonDetail(props: {
             </span>
           </div>
         ))}
+        {megaMarkers.teamSlots !== undefined && (
+          <div className="game-pokemon-detail-team-slots">
+            <img
+              src="assets/ui/pokeball.svg"
+              alt={t("mega.team_slots")}
+              title={t("mega.team_slots")}
+            />
+            <span>{megaMarkers.teamSlots}</span>
+          </div>
+        )}
       </div>
       <div className="game-pokemon-detail-abilities">
       {dish && (
@@ -416,6 +481,12 @@ export function GamePokemonDetail(props: {
               }
             )}
           </p>
+        </div>
+      )}
+
+      {megaMarkers.canMegaEvolve && (
+        <div className="game-pokemon-detail-passive">
+          <p>{addIconsToDescription(t(`mega.how_to.${pokemon.name}`))}</p>
         </div>
       )}
 

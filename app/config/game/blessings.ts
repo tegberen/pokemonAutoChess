@@ -2346,6 +2346,12 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "swamp_father",
     grantsPokemonImmediately: true
   },
+  [Blessing.UNSTABLE_VOLCANO]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [12],
+    icon: "unstable_volcano",
+    grantsPokemonImmediately: true
+  },
   [Blessing.BONEMERANG_RANGER]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [12],

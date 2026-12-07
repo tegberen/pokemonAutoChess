@@ -11,6 +11,7 @@ interface GameTooltipBarProps {
   maxValue: number
   extraValue?: number
   type: BarType
+  label?: string
   graduationStep?: number
 }
 
@@ -36,6 +37,7 @@ export const GameTooltipBar: React.FC<GameTooltipBarProps> = ({
   maxValue,
   extraValue,
   type,
+  label,
   graduationStep
 }) => {
   const { t } = useTranslation()
@@ -54,6 +56,7 @@ export const GameTooltipBar: React.FC<GameTooltipBarProps> = ({
       <div className="game-tooltip-bar-text">
         {BAR_LABELS[type] ? t(BAR_LABELS[type]) : ""}
         {BAR_LABELS[type] ? ": " : ""}
+        {label ? `${label} ` : ""}
         {value === undefined ? maxValue : `${value} / ${maxValue}`}{" "}
         {extraValue ? `(+${extraValue})` : ""}
       </div>

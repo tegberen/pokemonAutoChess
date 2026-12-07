@@ -1362,15 +1362,16 @@ export class MegaCamerupt extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.FIRE, Synergy.GROUND])
   rarity = Rarity.EPIC
   stars = 3
-  hp = 360
-  atk = 30
+  hp = 330
+  atk = 26
   speed = 38
-  def = 7
-  speDef = 7
+  def = 20
+  speDef = 20
   maxPP = 120
-  range = 2
+  range = 1
   skill = Ability.ERUPTION
   regional = true
+  passive = Passive.MEGA_CAMERUPT
 }
 
 export class Meditite extends Pokemon {
@@ -9549,7 +9550,7 @@ export class Fennekin extends Pokemon {
   speed = 58
   def = 4
   speDef = 4
-  maxPP = 70
+  maxPP = 80
   range = 2
   skill = Ability.MYSTICAL_FIRE
   passive = Passive.HATCH
@@ -9565,7 +9566,7 @@ export class Braixen extends Pokemon {
   speed = 58
   def = 6
   speDef = 6
-  maxPP = 70
+  maxPP = 80
   range = 2
   skill = Ability.MYSTICAL_FIRE
   passive = Passive.HATCH
@@ -9579,9 +9580,24 @@ export class Delphox extends Pokemon {
   speed = 58
   def = 8
   speDef = 8
-  maxPP = 70
+  maxPP = 80
   range = 2
   skill = Ability.MYSTICAL_FIRE
+}
+
+export class MegaDelphox extends Pokemon {
+  types = new SetSchema<Synergy>([Synergy.FIRE, Synergy.PSYCHIC, Synergy.HUMAN])
+  rarity = Rarity.HATCH
+  stars = 4
+  hp = 300
+  atk = 30
+  speed = 58
+  def = 5
+  speDef = 15
+  maxPP = 80
+  range = 2
+  skill = Ability.MYSTICAL_FIRE
+  passive = Passive.MEGA_DELPHOX
 }
 
 export class Regieleki extends Pokemon {
@@ -23047,6 +23063,7 @@ export const PokemonClasses: Record<
   [Pkm.FENNEKIN]: Fennekin,
   [Pkm.BRAIXEN]: Braixen,
   [Pkm.DELPHOX]: Delphox,
+  [Pkm.MEGA_DELPHOX]: MegaDelphox,
   [Pkm.MAKUHITA]: Makuhita,
   [Pkm.HARIYAMA]: Hariyama,
   [Pkm.REGIELEKI]: Regieleki,

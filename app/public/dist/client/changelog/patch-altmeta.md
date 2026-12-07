@@ -485,6 +485,21 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 6 December 2026
+
+**Wishes**
+- Mega Evolution {{new}} | some hero Wishes unlock a quest to gain a Mega Stone. A Mega takes 2 TEAM_SLOTS
+- Grand Ignition | ignition applies BURN for 30 seconds instead of 10% max HP as TRUE every second, max PP loss per torch and damage on lit corners removed, unlocks the MEGA Delphox Quest
+- Unstable Volcano {{new}} | {{wish:UNSTABLE_VOLCANO}}
+
+**Pokémon**
+- Fennekin, Braixen, Delphox | max PP 70 → 80
+- Mega Delphox {{new}} | reduces the target's AP by 5 ON_ATTACK. When the battlefield ignites, all allies gain 50 SPEED
+- Mega Camerupt | HP 360 → 330, ATK 30 → 26, DEF and SPE_DEF 7 → 20, RANGE 2 → 1, new passive: allies above 50% HP gain 3 AP per second, allies below 50% HP gain 3 PP per second
+
+**Abilities**
+- Mystical Fire | flames 4 → 3, damage per hit 40% → 50% ATK, hits now land one after another, starting 0.4 seconds after the cast
+
 ### 29 November 2026
 
 **Items**
@@ -1168,7 +1183,7 @@ Some people would like to play but can't find a lobby. The hope is that this giv
 - Gotta catch'em all! | removed, now a Gold Wish
 - Regional Specialties | removed, now a Prismatic Wish
 - Kaiju Battle | merged into Avatar
-- Mega Evolution {{new}} | new Scribble: {{scribble:MEGA_EVOLUTION}} [Mega Evolutions in the Wiki](#wiki/mega-evolutions)
+- Mega Evolution {{new}} | new Scribble: {{scribble:MEGA_EVOLUTION}}
 - | Mega Pokémon removed from the base game
 - | Mega Pokémon base stats now match the form before them, plus 150 HP and 15 ATK
 - | added animation

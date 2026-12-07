@@ -2,6 +2,7 @@ import type Player from "../models/colyseus-models/player"
 import type { Pokemon } from "../models/colyseus-models/pokemon"
 import { getPokemonData } from "../models/precomputed/precomputed-pokemon-data"
 import { Ability } from "../types/enum/Ability"
+import type { MegaWish } from "../types/enum/Blessing"
 import { Rarity } from "../types/enum/Game"
 import { Item } from "../types/enum/Item"
 import { Pkm, PkmDuos } from "../types/enum/Pokemon"
@@ -77,7 +78,7 @@ function getMegaDuo(preMega: Pkm): Pkm[] | undefined {
 // COMMON), so it sits out one fight more; every UNIQUE and LEGENDARY Mega is
 // 4 STAR, so their rarity alone sets it. A duo Mega Evolves two UNIQUE at
 // once, so it waits for both
-export function getKeyStoneCooldown(mega: Pkm) {
+function getKeyStoneCooldown(mega: Pkm) {
   const { rarity, stars } = getPokemonData(mega)
   const preMega = getPreMegaPool().find(
     (pkm) => getPokemonData(pkm).evolution === mega
@@ -102,6 +103,17 @@ export function megaEvolveWithKeyStone(player: Player, pokemon: Pokemon) {
     const mega = player.transformPokemon(preMega, preMega.evolution)
     player.activeMegas.push({ id: mega.id, preMega: preMega.name })
   }
+}
+
+// never reverts, unlike the Key Stone
+export function megaEvolveWithMegaStone(
+  player: Player,
+  pokemon: Pokemon,
+  megaWish: MegaWish
+) {
+  const mega = player.transformPokemon(pokemon, megaWish.mega)
+  mega.supercharged = pokemon.supercharged
+  mega.chosenOne = pokemon.chosenOne
 }
 
 // runs after every fight: cooldowns tick first, so the Mega that just fought

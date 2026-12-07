@@ -64,6 +64,7 @@ export const POWER_SCORE_BY_CATEGORY = {
   "HATCH T1": 1.5,
   "HATCH 3S T2": 3,
   "HATCH 3S T3": 5,
+  "HATCH 3S T4": 7,
   "EPIC T1": 2,
   "EPIC 2S T2": 5,
   "EPIC 2S T3": 7,

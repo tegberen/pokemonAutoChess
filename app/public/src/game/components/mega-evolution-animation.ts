@@ -1,5 +1,6 @@
 import Phaser, { GameObjects } from "phaser"
 import { getPokemonData } from "../../../../models/precomputed/precomputed-pokemon-data"
+import { getFormBeforeWishMega } from "../../../../types/enum/Blessing"
 import { Pkm, PkmFamily } from "../../../../types/enum/Pokemon"
 import { DEPTH } from "../depths"
 
@@ -744,6 +745,61 @@ const MEGA_DARKRAI_PALETTE: MegaAnimationPalette = {
     [208, 128, 255]
   ],
   thickFilaments: ["#1a1420"]
+}
+
+const MEGA_DELPHOX_PALETTE: MegaAnimationPalette = {
+  swirlArcs: [
+    ["#ffc830", "#e02830"],
+    ["#4a3c98", "#1c1840"],
+    ["#b858f0", "#5a20a0"],
+    ["#ff6a28", "#1c1840"],
+    ["#38b0e8", "#2c2468"]
+  ],
+  swirlFilaments: ["#fff0a0", "#1c1840", "#b858f0", "#58c8f0"],
+  revealRibbons: [
+    ["#ffc830", "#e02830"],
+    ["#b858f0", "#5a20a0"],
+    ["#38b0e8", "#2c2468"]
+  ],
+  bands: ["#2c2468", "#e02830", "#ffc830", "#1c1840", "#38b0e8", "#b858f0"],
+  bandRim: "#ffc830",
+  orbit: [
+    ["#fff0a0", "#e02830"],
+    ["#f0d8ff", "#b858f0"],
+    ["#d0f0ff", "#38b0e8"]
+  ],
+  shatterSparks: [0xfff0a0, 0xffc830, 0xe02830, 0xb858f0, 0x38b0e8],
+  lightRays: ["#fff0a0", "#ffc830", "#ff6a28", "#b858f0", "#58c8f0"],
+  aura: [
+    [224, 40, 48],
+    [255, 200, 48],
+    [44, 36, 104],
+    [56, 176, 232]
+  ],
+  seams: [
+    [255, 200, 48],
+    [255, 106, 40],
+    [240, 64, 128]
+  ],
+  crack: [255, 244, 200],
+  shells: [
+    [44, 36, 92],
+    [34, 28, 72],
+    [56, 46, 112]
+  ],
+  halo: [255, 106, 40],
+  rim: [224, 40, 48],
+  coreCenter: "#fff0a0",
+  coreEdge: [
+    [255, 200, 48],
+    [224, 40, 48]
+  ],
+  boltCore: [255, 244, 200],
+  boltEdges: [
+    [255, 106, 40],
+    [240, 64, 128]
+  ],
+  thickFilaments: ["#1c1840"]
 }
 
 const MEGA_DIANCIE_PALETTE: MegaAnimationPalette = {
@@ -2151,6 +2207,7 @@ const PALETTE_BY_MEGA: Partial<Record<Pkm, MegaAnimationPalette>> = {
   [Pkm.MEGA_CAMERUPT]: MEGA_CAMERUPT_PALETTE,
   [Pkm.MEGA_CHARIZARD_X]: MEGA_CHARIZARD_X_PALETTE,
   [Pkm.MEGA_DARKRAI]: MEGA_DARKRAI_PALETTE,
+  [Pkm.MEGA_DELPHOX]: MEGA_DELPHOX_PALETTE,
   [Pkm.MEGA_DIANCIE]: MEGA_DIANCIE_PALETTE,
   [Pkm.MEGA_DRAGALGE]: MEGA_DRAGALGE_PALETTE,
   [Pkm.MEGA_DRAMPA]: MEGA_DRAMPA_PALETTE,
@@ -2201,8 +2258,9 @@ export function hasMegaEvolutionAnimation(pkm: Pkm) {
 // the regular form a Mega or Primal comes from, like Kyogre for Primal Kyogre
 export function getFormBeforeMegaEvolution(pkm: Pkm): Pkm | undefined {
   if (!hasMegaEvolutionAnimation(pkm)) return undefined
-  return Object.values(Pkm).find(
-    (other) => getPokemonData(other).evolution === pkm
+  return (
+    getFormBeforeWishMega(pkm) ??
+    Object.values(Pkm).find((other) => getPokemonData(other).evolution === pkm)
   )
 }
 

@@ -74,6 +74,8 @@ import WeatherManager from "../components/weather-manager"
 import { DEPTH } from "../depths"
 import PlayerAvatarsManager from "../components/player-avatars-manager"
 
+const OVER_TEAM_SIZE_CELL_COLOR = 0x9a3a3a
+
 export default class GameScene extends Scene {
   tilemaps: Map<DungeonPMDO, DesignTiled> = new Map<DungeonPMDO, DesignTiled>()
   room: Room<GameState> | undefined
@@ -646,6 +648,18 @@ export default class GameScene extends Scene {
     )
   }
 
+  resetDropSpot(spot: Phaser.GameObjects.Image) {
+    const player = this.room?.state.players.get(this.uid!)
+    const isOverTeamSize =
+      player !== undefined && player.boardSize > player.experienceManager.level
+    spot.setFrame(0).clearTint()
+    if (isOverTeamSize && spot.getData("y") > 0) {
+      spot
+        .setTint(OVER_TEAM_SIZE_CELL_COLOR)
+        .setTintMode(Phaser.TintModes.FILL)
+    }
+  }
+
   setupMouseEvents() {
     this.sellZone = new SellZone(this)
     this.dropSpots = []
@@ -798,7 +812,8 @@ export default class GameScene extends Scene {
                 spot.getData("y") === 0) &&
               this.isDropSpotUnlocked(spot)
             ) {
-              spot.setFrame(0).setVisible(true)
+              this.resetDropSpot(spot)
+              spot.setVisible(true)
             }
           })
           this.tideGuardianDropArea?.setVisible(
@@ -1054,7 +1069,7 @@ export default class GameScene extends Scene {
           gameObject instanceof PokemonSprite
         ) {
           // pokemon dragged above board zone: highlight the cell
-          dropZone.getData("sprite")?.setFrame(1)
+          dropZone.getData("sprite")?.setFrame(1).clearTint()
 
           // JUGGERNAUT: highlight the champion when a feed-copy is dragged over it
           const player = this.room?.state.players.get(this.uid!)
@@ -1151,7 +1166,7 @@ export default class GameScene extends Scene {
           dropZone.name === "board-zone" &&
           gameObject instanceof PokemonSprite
         ) {
-          dropZone.getData("sprite")?.setFrame(0)
+          this.resetDropSpot(dropZone.getData("sprite"))
           // JUGGERNAUT: clear the champion feed-target highlight on the left cell
           if (
             this.room?.state.specialGameRule === SpecialGameRule.JUGGERNAUT &&

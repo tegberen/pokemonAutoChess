@@ -40,7 +40,8 @@ import {
   Blessing,
   BLESSINGS_WITH_PICK_SONG,
   PRISMATIC_ULTRA_HEROES,
-  countsForTeamSize,
+  getTeamSlots,
+  isWishMega,
   GOLDEN_FLIP_LANDED_PAUSE_MS,
   GOLDEN_FLIP_TOSS_MS,
   STARTER_CHOICE_EXTRA_ROUNDS,
@@ -2011,12 +2012,30 @@ export default class GameRoom extends Room<{ state: GameState }> {
     let size = 0
 
     board.forEach((pokemon, key) => {
-      if (pokemon.positionY != 0 && countsForTeamSize(pokemon, blessings)) {
-        size++
+      if (pokemon.positionY != 0) {
+        size += getTeamSlots(pokemon, blessings)
       }
     })
 
     return size
+  }
+
+  // only a Mega may push the team over its size: the extra units leave the
+  // board when the fight starts
+  hasTeamRoomFor(
+    player: Player,
+    pokemonEntering: Pokemon,
+    pokemonLeaving?: Pokemon
+  ): boolean {
+    if (isWishMega(pokemonEntering.name, player.blessings)) return true
+    const teamSize = this.getTeamSize(player.board, player.blessings)
+    const newTeamSize =
+      teamSize +
+      getTeamSlots(pokemonEntering, player.blessings) -
+      (pokemonLeaving ? getTeamSlots(pokemonLeaving, player.blessings) : 0)
+    return (
+      newTeamSize <= teamSize || newTeamSize <= player.experienceManager.level
+    )
   }
 
   pickGift(

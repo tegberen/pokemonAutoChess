@@ -290,6 +290,10 @@
   background-size: 70px 40px;
 }
 
+#game-team-info .over-team-size {
+  color: var(--color-fg-red);
+}
+
 #toast-life .toast-player-damage {
   color: red;
   font-weight: bold;

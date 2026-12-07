@@ -112,10 +112,14 @@ import {
   getWishItemOnPot
 } from "../../core/flower-pots"
 import { selectDoubleUpMatchups, selectMatchups } from "../../core/matchmaking"
-import { revertMegaEvolution } from "../../core/mega-evolution"
+import {
+  megaEvolveWithMegaStone,
+  revertMegaEvolution
+} from "../../core/mega-evolution"
 import { canSell, PokemonEntity } from "../../core/pokemon-entity"
 import { rollExplorerBonusReward } from "../../core/seeds"
 import Simulation from "../../core/simulation"
+import { getUnitScore } from "../../core/unit-score"
 import { getLevelUpCost } from "../../models/colyseus-models/experience-manager"
 import type Player from "../../models/colyseus-models/player"
 import {
@@ -170,7 +174,9 @@ import {
   FAST_DELIVERY_RETURN_DELAY,
   BlessingTier,
   BlessingTrigger,
-  countsForTeamSize,
+  getMegaWishOfStone,
+  getTeamSlots,
+  isWishMega,
   isBlessingSelectionStage,
   JIRACHI_WISH_SELECTION_STAGE,
   PRISMATIC_REROLL_CHANCE,
@@ -1014,14 +1020,7 @@ export class OnDragDropPokemonCommand extends Command<
           success = this.swapPokemonPositions(player, pokemon, x, y)
         } else if (this.state.phase == GamePhaseState.PICK) {
           // On pick, allow to drop on / from board
-          const teamSize = this.room.getTeamSize(player.board, player.blessings)
-          const isBoardFull = teamSize >= player.experienceManager.level
-          const dropToEmptyPlace = isPositionEmpty(x, y, player.board)
           const target = player.getPokemonAt(x, y)
-          // swapping onto a unit that is free to field would raise the count by one
-          const targetIsExemptFromTeamSize =
-            target != null &&
-            countsForTeamSize(target, player.blessings) === false
 
           if (dropOnBench) {
             if (
@@ -1029,12 +1028,8 @@ export class OnDragDropPokemonCommand extends Command<
               (!target ||
                 (target.canBePlaced &&
                   !isPokemonManifestationLocked(player, target.id) &&
-                  !isUniqueFieldCapReached(player, target, pokemon))) &&
-              !(
-                isBoardFull &&
-                target &&
-                countsForTeamSize(pokemon, player.blessings) === false
-              )
+                  !isUniqueFieldCapReached(player, target, pokemon) &&
+                  this.room.hasTeamRoomFor(player, target, pokemon)))
             ) {
               // From board to bench (bench to bench is already handled)
               success = this.swapPokemonPositions(player, pokemon, x, y)
@@ -1044,15 +1039,9 @@ export class OnDragDropPokemonCommand extends Command<
             !isPokemonManifestationLocked(player, pokemon.id) &&
             !isUniqueFieldCapReached(player, pokemon, target ?? undefined) &&
             (!target || target.canBeBenched) &&
-            !(
-              dropFromBench &&
-              dropToEmptyPlace &&
-              isBoardFull &&
-              countsForTeamSize(pokemon, player.blessings)
-            ) &&
-            !(dropFromBench && isBoardFull && targetIsExemptFromTeamSize)
+            (!dropFromBench ||
+              this.room.hasTeamRoomFor(player, pokemon, target ?? undefined))
           ) {
-            // Prevents a pokemon to go on the board only if it's adding a pokemon from the bench on a full board
             success = this.swapPokemonPositions(player, pokemon, x, y)
           }
         }
@@ -1148,8 +1137,6 @@ export class OnSwitchBenchAndBoardCommand extends Command<
 
     if (pokemon.positionY === 0) {
       // pokemon is on bench, switch to board
-      const teamSize = this.room.getTeamSize(player.board, player.blessings)
-      const isBoardFull = teamSize >= player.experienceManager.level
       const destination = getFirstAvailablePositionOnBoard(
         player.board,
         pokemon.range
@@ -1159,7 +1146,7 @@ export class OnSwitchBenchAndBoardCommand extends Command<
         !isPokemonManifestationLocked(player, pokemon.id) &&
         !isUniqueFieldCapReached(player, pokemon) &&
         destination &&
-        !(isBoardFull && countsForTeamSize(pokemon, player.blessings))
+        this.room.hasTeamRoomFor(player, pokemon)
       ) {
         const [x, y] = destination
         const oldX = pokemon.positionX
@@ -1602,6 +1589,28 @@ export class OnDragDropItemCommand extends Command<
       return
     }
 
+    const megaWish = getMegaWishOfStone(item)
+    if (megaWish) {
+      const canUseStone =
+        pokemon.name === megaWish.base &&
+        !isPokemonManifestationLocked(player, pokemon.id)
+      if (canUseStone && this.state.phase !== GamePhaseState.PICK) {
+        client.send(Transfer.DRAG_DROP_CANCEL, {
+          ...message,
+          text: "preparation_phase_only" satisfies DisplayText,
+          pokemonId: pokemon.id
+        })
+        return
+      }
+      if (canUseStone) {
+        removeInArray(player.items, item)
+        megaEvolveWithMegaStone(player, pokemon, megaWish)
+        player.boardSize = this.room.getTeamSize(player.board, player.blessings)
+      }
+      client.send(Transfer.DRAG_DROP_CANCEL, message)
+      return
+    }
+
     const onItemDroppedEffects: OnItemDroppedEffect[] = [
       ...(ItemEffects[item]?.filter(
         (effect) => effect instanceof OnItemDroppedEffect
@@ -1703,6 +1712,7 @@ export class OnDragDropItemCommand extends Command<
         pokemon.name === Pkm.GLACEON ||
         pokemon.name === Pkm.SYLVEON ||
         pokemon.items.has(Item.RARE_CANDY) ||
+        isWishMega(pokemon.name, player.blessings) ||
         /* the generic check below is never reached: this branch returns first,
            and a manifestation must not leave the player it is bound to */
         isPokemonManifestationLocked(player, pokemon.id)
@@ -1884,22 +1894,7 @@ export class OnSellPokemonCommand extends Command<
       return
     }
 
-    if (
-      pokemon.supportiveSoul ||
-      pokemon.wildCardLeader ||
-      pokemon.truffleCottagePet ||
-      pokemon.chosenOne ||
-      canSell(pokemon.name) === false
-    ) {
-      return
-    }
-
-    if (
-      isGrudgeSubstitute(pokemon) &&
-      player.money < GRUDGE_SUBSTITUTE_SELL_COST
-    ) {
-      return // getting rid of it has to be paid for
-    }
+    if (!canPlayerSell(player, pokemon)) return
 
     const lesson = getGuideLesson(this.state)
     if (
@@ -1913,42 +1908,61 @@ export class OnSellPokemonCommand extends Command<
       return
     }
 
-    const isManifested = isPokemonManifestationLocked(player, pokemonId)
-    if (isManifested) {
-      removeInArray(player.manifestedPokemonIds, pokemonId)
-    }
-
-    player.board.delete(pokemonId)
-    this.state.shop.releasePokemon(pokemon.name, player, this.state)
-
-    const sellPrice =
-      isManifested ||
-      (getUniqueFieldCap(player) !== null && pokemon.rarity === Rarity.UNIQUE)
-        ? 0
-        : getSellPrice(
-            pokemon,
-            this.state.specialGameRule,
-            false,
-            player.blessings,
-            player.board
-          )
-    player.addMoney(sellPrice, false, null)
-    pokemon.items.forEach((it) => {
-      player.items.push(it)
-    })
-    countSeaCrystalSale(player, this.state, pokemon, sellPrice)
-
-    player.updateSynergies()
-    if (pokemon.awakeningRock !== "") {
-      // sold mid-crystallisation: hand the weather rock straight back to the
-      // bench now (the Pokémon is already off the board, so it no longer counts
-      // as "charging").
-      player.updateWeatherRocks()
-    }
-    player.boardSize = this.room.getTeamSize(player.board, player.blessings)
-    pokemon.afterSell(player)
+    sellPokemon(this.room, player, pokemon)
     advanceWonderMail(player, WonderMailAction.SELL)
   }
+}
+
+function canPlayerSell(player: Player, pokemon: Pokemon): boolean {
+  // getting rid of a Grudge substitute has to be paid for
+  const canPaySale =
+    !isGrudgeSubstitute(pokemon) || player.money >= GRUDGE_SUBSTITUTE_SELL_COST
+  return (
+    canPaySale &&
+    !pokemon.supportiveSoul &&
+    !pokemon.wildCardLeader &&
+    !pokemon.truffleCottagePet &&
+    !pokemon.chosenOne &&
+    canSell(pokemon.name)
+  )
+}
+
+function sellPokemon(room: GameRoom, player: Player, pokemon: Pokemon) {
+  const state = room.state
+  const isManifested = isPokemonManifestationLocked(player, pokemon.id)
+  if (isManifested) {
+    removeInArray(player.manifestedPokemonIds, pokemon.id)
+  }
+
+  player.board.delete(pokemon.id)
+  state.shop.releasePokemon(pokemon.name, player, state)
+
+  const sellPrice =
+    isManifested ||
+    (getUniqueFieldCap(player) !== null && pokemon.rarity === Rarity.UNIQUE)
+      ? 0
+      : getSellPrice(
+          pokemon,
+          state.specialGameRule,
+          false,
+          player.blessings,
+          player.board
+        )
+  player.addMoney(sellPrice, false, null)
+  pokemon.items.forEach((it) => {
+    player.items.push(it)
+  })
+  countSeaCrystalSale(player, state, pokemon, sellPrice)
+
+  player.updateSynergies()
+  if (pokemon.awakeningRock !== "") {
+    // sold mid-crystallisation: hand the weather rock straight back to the
+    // bench now (the Pokémon is already off the board, so it no longer counts
+    // as "charging").
+    player.updateWeatherRocks()
+  }
+  player.boardSize = room.getTeamSize(player.board, player.blessings)
+  pokemon.afterSell(player)
 }
 
 export class OnShopRerollCommand extends Command<GameRoom, string> {
@@ -2520,6 +2534,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       this.initializePickingPhase()
     } else if (this.state.phase == GamePhaseState.PICK) {
       this.stopPickingPhase()
+      this.removeUnitsOverTeamSize()
       this.checkForLazyTeam()
       this.initializeFightingPhase()
     } else if (this.state.phase == GamePhaseState.FIGHT) {
@@ -3545,6 +3560,58 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
     })
   }
 
+  removeUnitsOverTeamSize() {
+    this.state.players.forEach((player) => {
+      if (player.isBot || !player.alive) return
+      const fieldedUnits = schemaValues(player.board).filter(
+        (pokemon) => pokemon.positionY !== 0
+      )
+      const isMega = (pokemon: Pokemon) =>
+        isWishMega(pokemon.name, player.blessings)
+      if (!fieldedUnits.some(isMega)) return
+
+      const isOverTeamSize = () =>
+        this.room.getTeamSize(player.board, player.blessings) >
+        player.experienceManager.level
+      const weakestFirst = fieldedUnits
+        .filter(
+          (pokemon) =>
+            !isMega(pokemon) &&
+            pokemon.canBeBenched &&
+            getTeamSlots(pokemon, player.blessings) > 0
+        )
+        .sort((a, b) => getUnitScore(a) - getUnitScore(b))
+
+      for (const pokemon of weakestFirst) {
+        if (!isOverTeamSize()) break
+        const benchX = getFirstAvailablePositionInBench(
+          player.board,
+          getBenchSize(player.blessings)
+        )
+        if (benchX !== null) {
+          const oldX = pokemon.positionX
+          const oldY = pokemon.positionY
+          pokemon.positionX = benchX
+          pokemon.positionY = 0
+          onPokemonChangePosition({
+            pokemon,
+            newX: benchX,
+            newY: 0,
+            oldX,
+            oldY,
+            player,
+            state: this.state,
+            room: this.room
+          })
+        } else if (canPlayerSell(player, pokemon)) {
+          sellPokemon(this.room, player, pokemon)
+        }
+      }
+      player.updateSynergies()
+      player.boardSize = this.room.getTeamSize(player.board, player.blessings)
+    })
+  }
+
   checkForLazyTeam() {
     // force move on board some units if room available
     this.state.players.forEach((player, key) => {
@@ -3555,6 +3622,8 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       if (teamSize < maxTeamSize) {
         const numberOfPokemonsToMove = maxTeamSize - teamSize
         for (let i = 0; i < numberOfPokemonsToMove; i++) {
+          const freeSlots =
+            maxTeamSize - this.room.getTeamSize(player.board, player.blessings)
           const pokemon = schemaValues(player.board)
             .filter(
               (p) =>
@@ -3568,7 +3637,8 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
                 ].includes(p.action) &&
                 /* TEMPLE_OF_LANGUAGE Unown are free to field, so autofill would
                    otherwise dump every one of them onto the board */
-                countsForTeamSize(p, player.blessings)
+                getTeamSlots(p, player.blessings) > 0 &&
+                getTeamSlots(p, player.blessings) <= freeSlots
             )
             .sort((a, b) => a.positionX - b.positionX)[0]
           if (pokemon) {

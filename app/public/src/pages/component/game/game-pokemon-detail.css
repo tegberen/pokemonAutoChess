@@ -61,6 +61,14 @@
   filter: grayscale(1) contrast(0.2) brightness(1.8);
 }
 
+.game-pokemon-detail-mega-icon {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+}
+
 .game-pokemon-detail-types {
   display: flex;
   flex-wrap: wrap;
@@ -127,6 +135,32 @@
 .game-pokemon-detail-stats .game-pokemon-detail-stat-range img + span {
   display: inline-block;
   font-size: 150%;
+}
+
+/* a Mega shows its team slots under its range */
+.game-pokemon-detail-stats.with-team-slots .game-pokemon-detail-stat-range {
+  grid-row: auto;
+  display: block;
+}
+
+.game-pokemon-detail-stats.with-team-slots .game-pokemon-detail-stat-range img {
+  width: 28px;
+  height: 28px;
+  margin: 2px 2px 2px 0;
+}
+
+.game-pokemon-detail-stats.with-team-slots
+  .game-pokemon-detail-stat-range
+  img
+  + span {
+  font-size: 90%;
+}
+
+/* the pokeball has no empty edge like the stat icons, so it is drawn smaller */
+.game-pokemon-detail-stats .game-pokemon-detail-team-slots img {
+  width: 22px;
+  height: 22px;
+  margin: 5px 5px 5px 3px;
 }
 
 .game-pokemon-detail-stats .negative {

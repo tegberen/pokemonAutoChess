@@ -3787,6 +3787,8 @@ export const blessingEffectService: {
 
   [Blessing.SWAMP_FATHER]: (player, state, room) =>
     heroBlessingEffect(Blessing.SWAMP_FATHER, player, state, room),
+  [Blessing.UNSTABLE_VOLCANO]: (player, state, room) =>
+    heroBlessingEffect(Blessing.UNSTABLE_VOLCANO, player, state, room),
 
   [Blessing.BONEMERANG_RANGER]: (player, state, room) =>
     heroBlessingEffect(Blessing.BONEMERANG_RANGER, player, state, room),

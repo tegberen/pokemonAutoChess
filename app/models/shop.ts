@@ -81,6 +81,7 @@ import {
   CURSOLA_SELL_PRICE,
   FOGBOUND_LAKE_CAROUSEL_STAGE,
   getCarouselLockForStage,
+  getFormBeforeWishMega,
   GRUDGE_SUBSTITUTE_SELL_COST,
   isGrudgeSubstitute,
   MIND_RUSH_UNOWN_GUARANTEE_TIER,
@@ -424,7 +425,9 @@ export default class Shop {
       // champion copies are pool-independent; never return them to the pool
       return
     }
-    const { stars, rarity, regional } = getPokemonData(pkm)
+    const { rarity, regional } = getPokemonData(pkm)
+    // a mega stone adds a star without using up more copies
+    const { stars } = getPokemonData(getFormBeforeWishMega(pkm) ?? pkm)
     const baseline = getPokemonBaseline(pkm)
     let entityNumber = stars >= 3 ? 9 : stars === 2 ? 3 : 1
     const duo = Object.entries(PkmDuos).find(([_key, duo]) => duo.includes(pkm))

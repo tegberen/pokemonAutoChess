@@ -6,6 +6,7 @@ export enum TechnicalTerm {
   FLY_AWAY = "FLY_AWAY",
   IGNITE = "IGNITE",
   INIMITABLE = "INIMITABLE",
+  MEGA = "MEGA",
   ON_HIT = "ON_HIT",
   ON_ATTACK = "ON_ATTACK",
   SEED_BAG = "SEED_BAG",

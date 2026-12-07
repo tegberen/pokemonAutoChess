@@ -1,13 +1,19 @@
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Tab, TabList, TabPanel, Tabs } from "react-tabs"
+import { Blessings } from "../../../../../config/game/blessings"
 import { precomputedPokemonsImplemented } from "../../../../../models/precomputed/precomputed-pokemons"
 import type { Pokemon } from "../../../../../models/colyseus-models/pokemon"
+import { type Blessing, MEGA_WISHES } from "../../../../../types/enum/Blessing"
 import { Passive } from "../../../../../types/enum/Passive"
 import { Pkm, PkmFamily, PkmIndex } from "../../../../../types/enum/Pokemon"
+import {
+  isMegaStackPassiveHidden
+} from "../../../../../types/enum/SpecialGameRule"
 import { Synergy, SynergyArray } from "../../../../../types/enum/Synergy"
 import { PassivesAssociatedToWeather } from "../../../../../types/enum/Weather"
 import { getPortraitSrc } from "../../../../../utils/avatar"
+import { keys } from "../../../../../utils/object"
 import { WeatherSupportPassives } from "../../../../../utils/weather"
 import { addIconsToDescription } from "../../utils/descriptions"
 import jsxTextContent, { cc } from "../../utils/jsx"
@@ -16,11 +22,12 @@ import SynergyIcon from "../icons/synergy-icon"
 import { SearchInput } from "../search-input/search-input"
 
 type PassiveEntry = {
-  passive: Passive
+  descriptionKey: string
   pokemons: Pokemon[]
+  requiredWish?: Blessing
   lowercaseSearchText: string
 }
-type PassiveCard = { families: Pkm[]; entries: PassiveEntry[] }
+type PassiveCard = { titlePokemons: Pkm[]; entries: PassiveEntry[] }
 type PassiveSection = {
   id: string
   synergy: Synergy | null
@@ -31,7 +38,10 @@ const byPokedexOrder = (a: Pokemon, b: Pokemon) =>
   PkmIndex[PkmFamily[a.name]].localeCompare(PkmIndex[PkmFamily[b.name]]) ||
   a.stars - b.stars
 
+const isMega = (pokemon: Pokemon) => pokemon.name.startsWith("MEGA_")
+
 const sharedSectionId = "wiki-passives-shared"
+const megaSectionId = "wiki-passives-mega"
 const minimumFamiliesForSharedPassive = 4
 
 // already listed per weather on the wiki's Weather tab
@@ -62,6 +72,7 @@ export default function WikiPassives() {
       new Set([pokemon.passive, pokemon.passive2]).forEach((passive) => {
         if (!passive || passive === Passive.NONE) return
         if (passivesShownOnWeatherTab.has(passive)) return
+        if (isMegaStackPassiveHidden(passive, pokemon.evolution)) return
         if (!i18n.exists(`passive_description.${passive}`)) return
         pokemonsByPassive.set(passive, [
           ...(pokemonsByPassive.get(passive) ?? []),
@@ -72,39 +83,76 @@ export default function WikiPassives() {
 
     const sharedCards: PassiveCard[] = []
     const cardsByFamilies = new Map<string, PassiveCard>()
-    pokemonsByPassive.forEach((pokemons, passive) => {
-      const sortedPokemons = [...pokemons].sort(byPokedexOrder)
-      const lowercaseSearchText = [
-        ...sortedPokemons.map((pokemon) => t(`pkm.${pokemon.name}`)),
-        jsxTextContent(
-          addIconsToDescription(t(`passive_description.${passive}`))
-        )
+    const cardsByMegas = new Map<string, PassiveCard>()
+    const createEntry = (
+      descriptionKey: string,
+      pokemons: Pokemon[],
+      requiredWish?: Blessing
+    ): PassiveEntry => ({
+      descriptionKey,
+      pokemons,
+      requiredWish,
+      lowercaseSearchText: [
+        ...pokemons.map((pokemon) => t(`pkm.${pokemon.name}`)),
+        jsxTextContent(addIconsToDescription(t(descriptionKey))),
+        requiredWish ? t(`blessing.${requiredWish}.name`) : ""
       ]
         .join("\n")
         .toLowerCase()
-      const entry = { passive, pokemons: sortedPokemons, lowercaseSearchText }
+    })
+    const addToCard = (
+      cards: Map<string, PassiveCard>,
+      titlePokemons: Pkm[],
+      entry: PassiveEntry
+    ) => {
+      const cardKey = titlePokemons.join(",")
+      const card = cards.get(cardKey) ?? { titlePokemons, entries: [] }
+      card.entries.push(entry)
+      cards.set(cardKey, card)
+    }
+
+    pokemonsByPassive.forEach((pokemons, passive) => {
+      const sortedPokemons = [...pokemons].sort(byPokedexOrder)
+      const entry = createEntry(
+        `passive_description.${passive}`,
+        sortedPokemons
+      )
+      if (sortedPokemons.every(isMega)) {
+        const megas = sortedPokemons.map((pokemon) => pokemon.name)
+        addToCard(cardsByMegas, megas, entry)
+        return
+      }
       const families = [
         ...new Set(sortedPokemons.map((pokemon) => PkmFamily[pokemon.name]))
       ]
       if (families.length >= minimumFamiliesForSharedPassive) {
-        sharedCards.push({ families: [], entries: [entry] })
+        sharedCards.push({ titlePokemons: [], entries: [entry] })
         return
       }
-      const familiesKey = families.join(",")
-      const card = cardsByFamilies.get(familiesKey) ?? {
-        families,
-        entries: []
-      }
-      card.entries.push(entry)
-      cardsByFamilies.set(familiesKey, card)
+      addToCard(cardsByFamilies, families, entry)
+    })
+    keys(MEGA_WISHES).forEach((blessing) => {
+      const { base, mega } = MEGA_WISHES[blessing]!
+      const basePokemons = precomputedPokemonsImplemented.filter(
+        (pokemon) => pokemon.name === base
+      )
+      const entry = createEntry(
+        `mega.how_to.${base}`,
+        basePokemons,
+        blessing
+      )
+      addToCard(cardsByMegas, [mega], entry)
     })
 
     const firstPokemon = (card: PassiveCard) => card.entries[0].pokemons[0]
-    const cardsBySynergy = new Map<Synergy, PassiveCard[]>()
-    cardsByFamilies.forEach((card) => {
+    const sortEntries = (card: PassiveCard) =>
       card.entries.sort((a, b) =>
         byPokedexOrder(a.pokemons[0], b.pokemons[0])
       )
+    cardsByMegas.forEach(sortEntries)
+    const cardsBySynergy = new Map<Synergy, PassiveCard[]>()
+    cardsByFamilies.forEach((card) => {
+      sortEntries(card)
       const synergy = [...firstPokemon(card).types][0] ?? Synergy.NORMAL
       cardsBySynergy.set(synergy, [
         ...(cardsBySynergy.get(synergy) ?? []),
@@ -112,7 +160,7 @@ export default function WikiPassives() {
       ])
     })
 
-    const byFamilyName = (a: PassiveCard, b: PassiveCard) =>
+    const byCardTitle = (a: PassiveCard, b: PassiveCard) =>
       cardTitle(a).localeCompare(cardTitle(b))
     const synergySections: PassiveSection[] = SynergyArray.flatMap(
       (synergy) => {
@@ -122,7 +170,7 @@ export default function WikiPassives() {
           {
             id: `wiki-passives-${synergy}`,
             synergy,
-            cards: cards.sort(byFamilyName)
+            cards: cards.sort(byCardTitle)
           }
         ]
       }
@@ -134,7 +182,12 @@ export default function WikiPassives() {
         byPokedexOrder(firstPokemon(a), firstPokemon(b))
       )
     }
-    return [sharedSection, ...synergySections].filter(
+    const megaSection: PassiveSection = {
+      id: megaSectionId,
+      synergy: null,
+      cards: [...cardsByMegas.values()].sort(byCardTitle)
+    }
+    return [sharedSection, megaSection, ...synergySections].filter(
       (section) => section.cards.length > 0
     )
   }, [i18n, t])
@@ -163,13 +216,39 @@ export default function WikiPassives() {
       : sections.slice(selectedTabIndex, selectedTabIndex + 1)
 
   function cardTitle(card: PassiveCard): string {
-    return card.families.map((family) => t(`pkm.${family}`)).join(" / ")
+    return card.titlePokemons.map((name) => t(`pkm.${name}`)).join(" / ")
+  }
+
+  function sectionIcon(section: PassiveSection) {
+    if (section.synergy) return <SynergyIcon type={section.synergy} />
+    if (section.id !== megaSectionId) return null
+    return <img src="assets/types/MEGA.svg" alt="" className="synergy-icon" />
   }
 
   function sectionTitle(section: PassiveSection) {
+    if (section.id === megaSectionId) return t("mega.title")
     return section.synergy
       ? t(`synergy.${section.synergy}`)
       : t("wiki.passives.shared")
+  }
+
+  function entryDescription({ descriptionKey, requiredWish }: PassiveEntry) {
+    const description: string = t(descriptionKey)
+    if (!requiredWish) return addIconsToDescription(description)
+    const [beforeWish, afterWish] = t("mega.required_wish").split("{wish}")
+    return (
+      <>
+        {addIconsToDescription(description.replace(/\.$/, ""))} {beforeWish}
+        <span className="description-icon">
+          <img
+            src={`/assets/blessings/${Blessings[requiredWish].icon}.svg`}
+            alt=""
+          />
+          {t(`blessing.${requiredWish}.name`)}
+        </span>
+        {afterWish}
+      </>
+    )
   }
 
   const renderShownSections = () => (
@@ -177,18 +256,21 @@ export default function WikiPassives() {
       {shownSections.map((section) => (
         <section key={section.id}>
           <h2>
-            {section.synergy && <SynergyIcon type={section.synergy} />}
+            {sectionIcon(section)}
             {sectionTitle(section)}
             <span className="wiki-passives-count">{section.cards.length}</span>
           </h2>
           <ul className="wiki-passives-list">
             {section.cards.map((card) => (
-              <li key={card.entries[0].passive} className="my-box">
-                {card.families.length > 0 && <h3>{cardTitle(card)}</h3>}
-                {card.entries.map(({ passive, pokemons }) => (
-                  <div key={passive} className="wiki-passives-entry">
+              <li key={card.entries[0].descriptionKey} className="my-box">
+                {card.titlePokemons.length > 0 && <h3>{cardTitle(card)}</h3>}
+                {card.entries.map((entry) => (
+                  <div
+                    key={entry.descriptionKey}
+                    className="wiki-passives-entry"
+                  >
                     <ul className="wiki-passives-pokemons">
-                      {pokemons.map((pokemon) => (
+                      {entry.pokemons.map((pokemon) => (
                         <li key={pokemon.name}>
                           <div
                             className={cc("pokemon-portrait", {
@@ -209,11 +291,7 @@ export default function WikiPassives() {
                         </li>
                       ))}
                     </ul>
-                    <p>
-                      {addIconsToDescription(
-                        t(`passive_description.${passive}`)
-                      )}
-                    </p>
+                    <p>{entryDescription(entry)}</p>
                   </div>
                 ))}
               </li>
@@ -234,11 +312,7 @@ export default function WikiPassives() {
         <TabList>
           {sections.map((section) => (
             <Tab key={section.id} title={sectionTitle(section)}>
-              {section.synergy ? (
-                <SynergyIcon type={section.synergy} />
-              ) : (
-                sectionTitle(section)
-              )}
+              {sectionIcon(section) ?? sectionTitle(section)}
             </Tab>
           ))}
           <Tab key="all">{t("all")}</Tab>

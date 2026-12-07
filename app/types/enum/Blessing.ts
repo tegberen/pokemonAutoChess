@@ -209,6 +209,7 @@ export enum Blessing {
   CURSED_COFFIN = "CURSED_COFFIN",
   ROLLING_SNOWBALL = "ROLLING_SNOWBALL",
   SWAMP_FATHER = "SWAMP_FATHER",
+  UNSTABLE_VOLCANO = "UNSTABLE_VOLCANO",
   BONEMERANG_RANGER = "BONEMERANG_RANGER",
   SPOOKY_SCARECROW = "SPOOKY_SCARECROW",
   PURRFECT_PLAN = "PURRFECT_PLAN",
@@ -1242,12 +1243,8 @@ export const TOXIC_RESONANCE_HARMONIC_BEAT = 4
 export const TOXIC_RESONANCE_POISON_DURATION = 3000
 export const TOXIC_RESONANCE_ALLY_PP = 10
 export const TOXIC_RESONANCE_HARMONIC_ALLY_PP = 30
-export const GRAND_IGNITION_TRUE_DAMAGE_RATIO = 0.1
+export const GRAND_IGNITION_BURN_DURATION = 30000
 export const GRAND_IGNITION_MAX_HP_BURNED_RATIO = 0.1
-export const GRAND_IGNITION_EMBER_DAMAGE_RATIO = 0.05
-export const GRAND_IGNITION_TICK_INTERVAL = 1000
-export const GRAND_IGNITION_MAX_PP_REDUCTION = 0.1
-export const GRAND_IGNITION_MIN_MAX_PP = 20
 export const GRAND_IGNITION_TORCH_TRAVEL_DELAY = 750
 export const VALOR_ATTACK_PER_STAR = 1
 export const VALOR_SHIELD_PER_STAR = 10
@@ -1431,20 +1428,84 @@ export const TREASURE_TRAIL_HIGHLIGHT_ALPHA = 0.55
 export const TREASURE_TRAIL_HIGHLIGHT_SCALE = 1
 export const TRAINING_MONTAGE_TICKET_STAGE_DELAY = 0
 
+export const MEGA_TEAM_SLOTS = 2
+export const MEGA_DELPHOX_AP_REDUCTION_ON_ATTACK = 5
+export const MEGA_DELPHOX_IGNITION_SPEED = 50
+export const MEGA_CAMERUPT_AP_PER_SECOND = 3
+export const MEGA_CAMERUPT_PP_PER_SECOND = 3
+export const UNSTABLE_VOLCANO_AP_PER_SECOND = 5
+export const UNSTABLE_VOLCANO_PP_PER_SECOND = 5
+export const UNSTABLE_VOLCANO_HP_THRESHOLD = 0.5
+export const UNSTABLE_VOLCANO_CASTS_REQUIRED = 4
+
+export type MegaWish = {
+  base: Pkm
+  mega: Pkm
+  stone: Item
+  questGoals: { progressKey: string; target: number }[]
+}
+
+export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
+  [Blessing.GRAND_IGNITION]: {
+    base: Pkm.DELPHOX,
+    mega: Pkm.MEGA_DELPHOX,
+    stone: Item.DELPHOXITE,
+    questGoals: [{ progressKey: Blessing.GRAND_IGNITION, target: 1000 }]
+  },
+  [Blessing.UNSTABLE_VOLCANO]: {
+    base: Pkm.CAMERUPT,
+    mega: Pkm.MEGA_CAMERUPT,
+    stone: Item.CAMERUPTITE,
+    questGoals: [
+      {
+        progressKey: "UNSTABLE_VOLCANO_ABOVE",
+        target: UNSTABLE_VOLCANO_CASTS_REQUIRED
+      },
+      {
+        progressKey: "UNSTABLE_VOLCANO_BELOW",
+        target: UNSTABLE_VOLCANO_CASTS_REQUIRED
+      }
+    ]
+  }
+}
+
+export function getOwnedMegaWishes(
+  blessings: readonly Blessing[] | undefined
+): MegaWish[] {
+  return [...(blessings ?? [])].flatMap(
+    (blessing) => MEGA_WISHES[blessing] ?? []
+  )
+}
+
+export function getMegaWishOfStone(item: Item): MegaWish | undefined {
+  return Object.values(MEGA_WISHES).find(({ stone }) => stone === item)
+}
+
+export function getFormBeforeWishMega(name: Pkm): Pkm | undefined {
+  return Object.values(MEGA_WISHES).find(({ mega }) => mega === name)?.base
+}
+
+// a Mega reached with the Key Stone is not one: its owner lacks the Wish
+export function isWishMega(
+  name: Pkm,
+  blessings: readonly Blessing[] | undefined
+): boolean {
+  return getOwnedMegaWishes(blessings).some(({ mega }) => mega === name)
+}
+
 /* TEMPLE_OF_LANGUAGE exempts Unown from the board cap. Kept here rather than on
    the Pokemon getter because the exemption depends on the owner, not the unit;
    the pokemon shape is structural so this file stays import-free of models. */
-export function countsForTeamSize(
+export function getTeamSlots(
   pokemon: { name: Pkm; doesCountForTeamSize: boolean },
   blessings: Blessing[] | undefined
-): boolean {
-  if (!pokemon.doesCountForTeamSize) return false
-  if (
-    blessings?.includes(Blessing.TEMPLE_OF_LANGUAGE) &&
-    Unowns.includes(pokemon.name)
-  )
-    return false
-  return true
+): number {
+  const isExempt =
+    !pokemon.doesCountForTeamSize ||
+    (blessings?.includes(Blessing.TEMPLE_OF_LANGUAGE) === true &&
+      Unowns.includes(pokemon.name))
+  const slots = isWishMega(pokemon.name, blessings) ? MEGA_TEAM_SLOTS : 1
+  return isExempt ? slots - 1 : slots
 }
 
 export const BEING_OF_KNOWLEDGE_LEVEL = 7
@@ -1583,6 +1644,7 @@ export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
   [Blessing.CURSED_COFFIN]: Pkm.YAMASK,
   [Blessing.ROLLING_SNOWBALL]: Pkm.SPHEAL,
   [Blessing.SWAMP_FATHER]: Pkm.MUDKIP,
+  [Blessing.UNSTABLE_VOLCANO]: Pkm.NUMEL,
   [Blessing.BONEMERANG_RANGER]: Pkm.CUBONE,
   [Blessing.SPOOKY_SCARECROW]: Pkm.CACNEA,
   [Blessing.PURRFECT_PLAN]: Pkm.GLAMEOW,
@@ -1701,6 +1763,7 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.CURSED_COFFIN]: Pkm.YAMASK,
   [Blessing.ROLLING_SNOWBALL]: Pkm.SPHEAL,
   [Blessing.SWAMP_FATHER]: Pkm.MUDKIP,
+  [Blessing.UNSTABLE_VOLCANO]: Pkm.NUMEL,
   [Blessing.BONEMERANG_RANGER]: Pkm.CUBONE,
   [Blessing.SPOOKY_SCARECROW]: Pkm.CACNEA,
   [Blessing.PURRFECT_PLAN]: Pkm.GLAMEOW,
@@ -1764,6 +1827,7 @@ export const HERO_BLESSING_FAMILY_FOUND_EVERYWHERE: {
   [Blessing.LUNARIAN]: Pkm.CLEFFA,
   [Blessing.SHINTO_SHRINE_MIRROR]: Pkm.IMPIDIMP,
   [Blessing.SWAMP_FATHER]: Pkm.MUDKIP,
+  [Blessing.UNSTABLE_VOLCANO]: Pkm.NUMEL,
   [Blessing.SINNOHS_COOLEST]: Pkm.STARLY
 }
 

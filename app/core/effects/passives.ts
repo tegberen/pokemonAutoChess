@@ -12,7 +12,11 @@ import { Ability } from "../../types/enum/Ability"
 import {
   Blessing,
   JUNGLE_CACOPHONY_PP_BURN_BY_STAR,
-  SWAMP_FATHER_PP_PER_ENEMY_CAST
+  MEGA_CAMERUPT_AP_PER_SECOND,
+  MEGA_CAMERUPT_PP_PER_SECOND,
+  MEGA_DELPHOX_AP_REDUCTION_ON_ATTACK,
+  SWAMP_FATHER_PP_PER_ENEMY_CAST,
+  UNSTABLE_VOLCANO_HP_THRESHOLD
 } from "../../types/enum/Blessing"
 import { EffectEnum } from "../../types/enum/Effect"
 import { Emotion } from "../../types/enum/Emotion"
@@ -2215,6 +2219,39 @@ export const PassiveEffects: Partial<
       if (!attacker.player) return
       attacker.addStack()
     })
+  ],
+  // its SPEED on ignition is given where Grand Ignition lights the battlefield
+  [Passive.MEGA_DELPHOX]: [
+    new OnAttackEffect(({ pokemon, target }) => {
+      target?.addAbilityPower(
+        -MEGA_DELPHOX_AP_REDUCTION_ON_ATTACK,
+        pokemon,
+        0,
+        false
+      )
+    }, Passive.MEGA_DELPHOX)
+  ],
+  [Passive.MEGA_CAMERUPT]: [
+    () =>
+      new PeriodicEffect(
+        (camerupt, board) => {
+          board.forEach((x, y, ally) => {
+            if (!ally || ally.team !== camerupt.team || ally.hp <= 0) return
+            if (ally.hp > ally.maxHP * UNSTABLE_VOLCANO_HP_THRESHOLD) {
+              ally.addAbilityPower(
+                MEGA_CAMERUPT_AP_PER_SECOND,
+                camerupt,
+                0,
+                false
+              )
+            } else {
+              ally.addPP(MEGA_CAMERUPT_PP_PER_SECOND, camerupt, 0, false)
+            }
+          })
+        },
+        Passive.MEGA_CAMERUPT,
+        1000
+      )
   ],
   [Passive.MEGA_MAWILE]: [
     new OnDamageReceivedEffect(({ pokemon, attacker, attackType}) => {

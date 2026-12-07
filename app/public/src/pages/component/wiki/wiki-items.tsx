@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
+import { MEGA_WISHES } from "../../../../../types/enum/Blessing"
 import {
   ArtificialItems,
   Berries,
@@ -38,6 +39,8 @@ import {
   FreeOptions,
   PaidOptions
 } from "../../../../../types/enum/ArmoryOptions"
+
+const megaStones = Object.values(MEGA_WISHES).map(({ stone }) => stone)
 
 export function ItemList(props: { items: readonly Item[]; icon?: string }) {
   return props.items.map((i) => (
@@ -81,6 +84,7 @@ export default function WikiItems() {
       ...otherBuriedItems,
       ...FishingRods,
       ...Mulches,
+      ...megaStones,
       Item.CHEF_HAT,
       Item.FIRE_SHARD,
       Item.CELL_BATTERY
@@ -95,6 +99,7 @@ export default function WikiItems() {
     { id: "wiki-items-shiny", label: t("shiny_items") },
     { id: "wiki-items-town", label: t("wiki.items.town_items") },
     { id: "wiki-items-special", label: t("special_items") },
+    { id: "wiki-items-mega-stones", label: t("wiki.items.mega_stones") },
     {
       id: "wiki-items-synergies",
       label: t("wiki.items.items_from_synergies")
@@ -213,6 +218,12 @@ export default function WikiItems() {
         <p>{t("wiki.items.special_items_description")}</p>
         <ul className="special">
           <ItemList items={specialItems} />
+        </ul>
+
+        <h2 id="wiki-items-mega-stones">{t("wiki.items.mega_stones")}</h2>
+        <p>{addIconsToDescription(t("wiki.items.mega_stones_description"))}</p>
+        <ul>
+          <ItemList items={megaStones} />
         </ul>
       </article>
 

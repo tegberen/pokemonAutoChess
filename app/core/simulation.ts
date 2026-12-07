@@ -266,13 +266,14 @@ import {
   JESTER_CRIT_POWER_PER_STAR,
   JESTER_SUBSTITUTE_MAX_PP,
   JESTER_SUBSTITUTE_MAX_STARS,
-  GRAND_IGNITION_TRUE_DAMAGE_RATIO,
+  GRAND_IGNITION_BURN_DURATION,
   GRAND_IGNITION_MAX_HP_BURNED_RATIO,
-  GRAND_IGNITION_EMBER_DAMAGE_RATIO,
-  GRAND_IGNITION_TICK_INTERVAL,
-  GRAND_IGNITION_MAX_PP_REDUCTION,
-  GRAND_IGNITION_MIN_MAX_PP,
   GRAND_IGNITION_TORCH_TRAVEL_DELAY,
+  MEGA_DELPHOX_IGNITION_SPEED,
+  MEGA_WISHES,
+  UNSTABLE_VOLCANO_AP_PER_SECOND,
+  UNSTABLE_VOLCANO_HP_THRESHOLD,
+  UNSTABLE_VOLCANO_PP_PER_SECOND,
   VALOR_ATTACK_PER_STAR,
   VALOR_SHIELD_PER_STAR,
   COLONY_SPEWPA_HATCH_TIME,
@@ -619,11 +620,6 @@ export default class Simulation extends Schema implements ISimulation {
     { champion: PokemonEntity; beat: number }
   >()
   toxicResonanceBeatTimer = 0
-  grandIgnitionByTeam = new Map<
-    Team,
-    { litCorners: Set<number>; ignited: boolean; champion: PokemonEntity }
-  >()
-  grandIgnitionTickTimer = 0
   forgottenReinforcements: {
     player: Player
     team: Team
@@ -750,10 +746,8 @@ export default class Simulation extends Schema implements ISimulation {
 
     this.finished = false
     this.winnerId = ""
-    this.grandIgnitionByTeam.clear()
     this.toxicResonanceByTeam.clear()
     this.toxicResonanceBeatTimer = TOXIC_RESONANCE_BEAT_INTERVAL
-    this.grandIgnitionTickTimer = GRAND_IGNITION_TICK_INTERVAL
     this.stormLightningTimer = randomBetween(4000, 8000)
     for (const team of [Team.BLUE_TEAM, Team.RED_TEAM]) {
       const effects = this.getTideWaveEffects(team)
@@ -4019,8 +4013,10 @@ export default class Simulation extends Schema implements ISimulation {
       ] as const) {
         if (!blessings.includes(blessing)) continue
         allies.forEach((ally) => {
-          // stages is how many stars the family reaches once fully evolved
-          const missingStars = min(0)(getPokemonData(ally.name).stages - ally.stars)
+          // how many stars the family reaches once fully evolved
+          const missingStars = min(0)(
+            getPokemonData(ally.name).stagesWithoutLockedMegas - ally.stars
+          )
           if (missingStars === 0) return
           ally.addShield(
             POTENTIAL_ENERGY_SHIELD[tier] * missingStars,
@@ -4564,43 +4560,6 @@ export default class Simulation extends Schema implements ISimulation {
     }
   }
 
-  applyGrandIgnitionDamage() {
-    this.grandIgnitionByTeam.forEach((ignition, team) => {
-      const burningCells = [...ignition.litCorners].map(
-        (index) => GRAND_IGNITION_CORNER_CELLS[index]
-      )
-      const attacker =
-        ignition.champion.hp > 0 ? ignition.champion : null
-      this.board.forEach((x, y, enemy) => {
-        if (!enemy || enemy.team === team || enemy.hp <= 0) return
-        const standsInEmbers = burningCells.some(
-          (cell) => cell.x === x && cell.y === y
-        )
-        const ratio =
-          (ignition.ignited ? GRAND_IGNITION_TRUE_DAMAGE_RATIO : 0) +
-          (standsInEmbers ? GRAND_IGNITION_EMBER_DAMAGE_RATIO : 0)
-        if (ratio === 0) return
-        const { takenDamage } = enemy.handleDamage({
-          damage: Math.round(enemy.maxHP * ratio),
-          board: this.board,
-          attackType: AttackType.TRUE,
-          attacker,
-          shouldTargetGainMana: false
-        })
-        if (!attacker && takenDamage > 0) {
-          this.broadcastToSpectators(Transfer.POKEMON_DAMAGE, {
-            index: ignition.champion.index,
-            type: AttackType.TRUE,
-            amount: Math.round(takenDamage),
-            x: enemy.positionX,
-            y: enemy.positionY,
-            id: this.id
-          })
-        }
-      })
-    })
-  }
-
   applyToxicResonance(resonance: {
     champion: PokemonEntity
     beat: number
@@ -4664,10 +4623,9 @@ export default class Simulation extends Schema implements ISimulation {
       if (!family || HERO_BLESSINGS_WITHOUT_CHAMPION.includes(blessing)) return
       /* alt forms are their own family: the player's Flabebe colour is decided
          by their first flower pot, so the champion must be resolved per player */
-      const champion = getStrongestUnitOfFamily(
-        ownUnits,
-        getAltFormForPlayer(family, player)
-      )
+      const champion =
+        ownUnits.find(({ name }) => name === MEGA_WISHES[blessing]?.mega) ??
+        getStrongestUnitOfFamily(ownUnits, getAltFormForPlayer(family, player))
       if (!champion) return
       champion.heroBlessings.add(blessing)
       champion.isBlessedHero = true
@@ -4829,49 +4787,86 @@ export default class Simulation extends Schema implements ISimulation {
 
     const grandIgnitionChampion = championOf.get(Blessing.GRAND_IGNITION)
     if (grandIgnitionChampion) {
-      const ignition = {
-        litCorners: new Set<number>(),
-        ignited: false,
-        champion: grandIgnitionChampion
-      }
-      this.grandIgnitionByTeam.set(grandIgnitionChampion.team, ignition)
+      const litCorners = new Set<number>()
       grandIgnitionChampion.effectsSet.add(
         new OnAbilityCastEffect((caster) => {
           const unlitCorners = GRAND_IGNITION_CORNER_CELLS.map(
             (_, index) => index
-          ).filter((index) => !ignition.litCorners.has(index))
+          ).filter((index) => !litCorners.has(index))
           if (unlitCorners.length === 0) return
           const cornerIndex = pickRandomIn(unlitCorners)
-          ignition.litCorners.add(cornerIndex)
+          litCorners.add(cornerIndex)
           caster.broadcastAbility({
-            skill: `GRAND_IGNITION_TORCH_${ignition.litCorners.size}`,
+            skill: `GRAND_IGNITION_TORCH_${litCorners.size}`,
             targetX: GRAND_IGNITION_CORNER_CELLS[cornerIndex].x,
             targetY: GRAND_IGNITION_CORNER_CELLS[cornerIndex].y,
             ap: 0
           })
-          caster.maxPP = Math.max(
-            GRAND_IGNITION_MIN_MAX_PP,
-            Math.round(caster.maxPP * (1 - GRAND_IGNITION_MAX_PP_REDUCTION))
-          )
-          if (ignition.litCorners.size < GRAND_IGNITION_CORNER_CELLS.length)
-            return
+          if (litCorners.size < GRAND_IGNITION_CORNER_CELLS.length) return
           caster.commands.push(
             new DelayedCommand(() => {
-              ignition.ignited = true
               caster.broadcastAbility({ skill: "GRAND_IGNITION_BLAZE", ap: 0 })
-              this.board.forEach((x, y, enemy) => {
-                if (!enemy || enemy.team === caster.team || enemy.hp <= 0)
+              this.board.forEach((x, y, pokemon) => {
+                if (!pokemon || pokemon.hp <= 0) return
+                if (pokemon.team === caster.team) {
+                  if (caster.passive === Passive.MEGA_DELPHOX) {
+                    pokemon.addSpeed(
+                      MEGA_DELPHOX_IGNITION_SPEED,
+                      caster,
+                      0,
+                      false
+                    )
+                  }
                   return
-                enemy.addMaxHP(
-                  -Math.round(enemy.maxHP * GRAND_IGNITION_MAX_HP_BURNED_RATIO),
+                }
+                pokemon.addMaxHP(
+                  -Math.round(
+                    pokemon.maxHP * GRAND_IGNITION_MAX_HP_BURNED_RATIO
+                  ),
                   caster,
                   0,
                   false,
                   true
                 )
+                pokemon.status.triggerBurn(
+                  GRAND_IGNITION_BURN_DURATION,
+                  pokemon,
+                  caster
+                )
               })
             }, GRAND_IGNITION_TORCH_TRAVEL_DELAY)
           )
+        })
+      )
+    }
+
+    const unstableVolcanoChampion = championOf.get(Blessing.UNSTABLE_VOLCANO)
+    if (unstableVolcanoChampion) {
+      const isAboveThreshold = (pokemon: PokemonEntity) =>
+        pokemon.hp > pokemon.maxHP * UNSTABLE_VOLCANO_HP_THRESHOLD
+      unstableVolcanoChampion.effectsSet.add(
+        new PeriodicEffect(
+          (numel) => {
+            if (isAboveThreshold(numel)) {
+              numel.addAbilityPower(
+                UNSTABLE_VOLCANO_AP_PER_SECOND,
+                numel,
+                0,
+                false
+              )
+            } else {
+              numel.addPP(UNSTABLE_VOLCANO_PP_PER_SECOND, numel, 0, false)
+            }
+          },
+          Passive.NONE,
+          1000
+        )
+      )
+      unstableVolcanoChampion.effectsSet.add(
+        new OnAbilityCastEffect((caster) => {
+          if (caster.name !== Pkm.CAMERUPT || caster.isGhostOpponent) return
+          const goalIndex = isAboveThreshold(caster) ? 0 : 1
+          player.advanceMegaQuest(Blessing.UNSTABLE_VOLCANO, 1, goalIndex)
         })
       )
     }
@@ -6816,14 +6811,6 @@ export default class Simulation extends Schema implements ISimulation {
         this.toxicResonanceByTeam.forEach((resonance) =>
           this.applyToxicResonance(resonance)
         )
-      }
-    }
-
-    if (this.grandIgnitionByTeam.size > 0) {
-      this.grandIgnitionTickTimer -= dt
-      if (this.grandIgnitionTickTimer <= 0) {
-        this.grandIgnitionTickTimer = GRAND_IGNITION_TICK_INTERVAL
-        this.applyGrandIgnitionDamage()
       }
     }
 

@@ -43,6 +43,9 @@ import {
   LEAF_STORM_STRIKE_FLIGHT_MS,
   LIGHT_OF_RUIN_CHARGE_MS,
   MUD_BUBBLE_HOP_MS,
+  MYSTICAL_FIRE_CIRCLE_MS,
+  MYSTICAL_FIRE_FLAMES,
+  MYSTICAL_FIRE_STRIKE_STAGGER_MS,
   SHADOW_PUNCH_FLIGHT_MS,
   SHADOW_PUNCH_LAUNCH_MS,
   SHADOW_PUNCH_WINDUP_MS,
@@ -65,6 +68,7 @@ import {
   GLAIVE_STRIKE_DELAY,
   GLAIVE_STRIKE_SHATTER_DELAY,
   GLAIVE_STRIKE_SWORD_FALL_DURATION,
+  GRAND_IGNITION_TORCH_TRAVEL_DELAY,
   MOLE_MAZE_EMERGE_DELAY,
   MOLE_MAZE_POP_DELAY,
   SWAMP_FATHER_BUBBLE_RISE_TIME,
@@ -6142,6 +6146,8 @@ const GRAND_IGNITION_CORNERS: [number, number][] = [
 ]
 
 const GRAND_IGNITION_FLAME_BASE: [number, number] = [0.5, 1]
+// EMBER frames keep 3 empty source rows under the flame
+const GRAND_IGNITION_EMBER_BOTTOM_PADDING = 3
 const GRAND_IGNITION_NEAR_CORNER_DROP = 26
 
 function grandIgnitionCornerDrop(cornerPixelY: number, flip: boolean) {
@@ -6183,10 +6189,11 @@ function grandIgnitionWanderingFlame(
   height: number,
   depth: number
 ) {
+  const anchorY = groundY + GRAND_IGNITION_EMBER_BOTTOM_PADDING * height
   const flame = grandIgnitionFlame(
     scene,
     x,
-    groundY,
+    anchorY,
     width,
     height,
     randomBetween(0, 500),
@@ -6196,7 +6203,7 @@ function grandIgnitionWanderingFlame(
   scene.tweens.add({
     targets: flame,
     x: x + randomBetween(-7, 7),
-    y: groundY + randomBetween(-4, 4),
+    y: anchorY + randomBetween(-4, 4),
     duration: randomBetween(1500, 2900),
     yoyo: true,
     repeat: -1,
@@ -6287,6 +6294,372 @@ function grandIgnitionBoardCenter(flip: boolean) {
 
 const grandIgnitionSigilRadius = () => (CELL_WIDTH * BOARD_WIDTH) / 2
 
+const GRAND_IGNITION_EYE_TILT = 0.55
+const GRAND_IGNITION_EYELID_HALF_HEIGHT = 0.5
+const GRAND_IGNITION_IRIS_RADIUS = 0.44
+const GRAND_IGNITION_COMMA_START = (235 * Math.PI) / 180
+const GRAND_IGNITION_COMMA_SWEEP = (307 * Math.PI) / 180
+
+function grandIgnitionEyeToPlane(x: number, y: number) {
+  return { x, y: (y * GRAND_IGNITION_EYE_TILT) / BOARD_PLANE_FLATTEN }
+}
+
+function grandIgnitionEyelidPoint(radius: number, upper: boolean, t: number) {
+  const halfHeight = radius * GRAND_IGNITION_EYELID_HALF_HEIGHT
+  const lidRadius =
+    (radius * radius + halfHeight * halfHeight) / (2 * halfHeight)
+  const halfSweep = Math.asin(radius / lidRadius)
+  const angle = -halfSweep + t * 2 * halfSweep
+  const sag = lidRadius * Math.cos(angle) - (lidRadius - halfHeight)
+  return grandIgnitionEyeToPlane(
+    Math.sin(angle) * lidRadius,
+    upper ? -sag : sag
+  )
+}
+
+function grandIgnitionEyelidSagAt(radius: number, x: number) {
+  if (Math.abs(x) >= radius) return 0
+  const halfHeight = radius * GRAND_IGNITION_EYELID_HALF_HEIGHT
+  const lidRadius =
+    (radius * radius + halfHeight * halfHeight) / (2 * halfHeight)
+  return Math.sqrt(lidRadius * lidRadius - x * x) - (lidRadius - halfHeight)
+}
+
+function grandIgnitionIrisPoint(radius: number, t: number) {
+  const angle = t * Math.PI * 2
+  const irisRadius = radius * GRAND_IGNITION_IRIS_RADIUS
+  return grandIgnitionEyeToPlane(
+    Math.cos(angle) * irisRadius,
+    Math.sin(angle) * irisRadius
+  )
+}
+
+// fitted to the swirl of the Wish icon: a thin tail at the upper left, thick
+// along the bottom, curling over the top into the centre
+function grandIgnitionCommaSpine(radius: number, t: number) {
+  const irisRadius = radius * GRAND_IGNITION_IRIS_RADIUS
+  const angle = GRAND_IGNITION_COMMA_START - GRAND_IGNITION_COMMA_SWEEP * t
+  const distance =
+    (0.58 - 0.5 * Phaser.Math.SmoothStep(t, 0.55, 1)) * irisRadius
+  const thickness =
+    (0.05 +
+      0.15 * Phaser.Math.SmoothStep(t, 0, 0.4) -
+      0.08 * Phaser.Math.SmoothStep(t, 0.65, 0.95)) *
+    irisRadius
+  return {
+    x: Math.cos(angle) * distance,
+    y: Math.sin(angle) * distance,
+    thickness
+  }
+}
+
+function grandIgnitionCommaCells(radius: number, grid: number) {
+  const STEPS = 300
+  const tilt = GRAND_IGNITION_EYE_TILT
+  const cells = new Map<string, { x: number; y: number }>()
+  for (let step = 0; step <= STEPS; step++) {
+    const { x, y, thickness } = grandIgnitionCommaSpine(radius, step / STEPS)
+    const top = Math.floor(((y - thickness) * tilt) / grid)
+    const bottom = Math.ceil(((y + thickness) * tilt) / grid)
+    const left = Math.floor((x - thickness) / grid)
+    const right = Math.ceil((x + thickness) / grid)
+    for (let cellY = top; cellY <= bottom; cellY++) {
+      for (let cellX = left; cellX <= right; cellX++) {
+        const offsetX = cellX * grid - x
+        const offsetY = (cellY * grid) / tilt - y
+        if (offsetX ** 2 + offsetY ** 2 > thickness ** 2) continue
+        cells.set(`${cellX},${cellY}`, { x: cellX, y: cellY })
+      }
+    }
+  }
+  const NEIGHBOURS = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1]
+  ]
+  const toScreen = ({ x, y }: { x: number; y: number }) => ({
+    x: x * grid,
+    y: y * grid
+  })
+  return {
+    body: [...cells.values()].map(toScreen),
+    outline: [...cells.values()]
+      .filter(({ x, y }) =>
+        NEIGHBOURS.some(([dx, dy]) => !cells.has(`${x + dx},${y + dy}`))
+      )
+      .map(toScreen)
+  }
+}
+
+type PlanePoint = { x: number; y: number }
+
+function grandIgnitionIsInsideEye(radius: number, point: PlanePoint) {
+  const eyeY = (point.y * BOARD_PLANE_FLATTEN) / GRAND_IGNITION_EYE_TILT
+  return Math.abs(eyeY) < grandIgnitionEyelidSagAt(radius, point.x)
+}
+
+function grandIgnitionEyeEdgeDistance(radius: number, angle: number) {
+  let inside = 0
+  let outside = radius
+  for (let step = 0; step < 24; step++) {
+    const middle = (inside + outside) / 2
+    const point = grandIgnitionEyeToPlane(
+      Math.cos(angle) * middle,
+      Math.sin(angle) * middle
+    )
+    if (grandIgnitionIsInsideEye(radius, point)) inside = middle
+    else outside = middle
+  }
+  return inside
+}
+
+// drawn upright on screen, not flat on the ground: flattened, the tongues
+// read as cracks
+function grandIgnitionFlameTongue(
+  radius: number,
+  angle: number,
+  length: number,
+  width: number
+) {
+  const CURL = -0.3
+  const STEPS = 80
+  const edge = grandIgnitionEyeEdgeDistance(radius, angle)
+  const base = grandIgnitionEyeToPlane(
+    Math.cos(angle) * edge,
+    Math.sin(angle) * edge
+  )
+  const baseY = base.y * BOARD_PLANE_FLATTEN
+  const heading = Math.atan2(baseY, base.x)
+  const [alongX, alongY] = [Math.cos(heading), Math.sin(heading)]
+  const pointAt = (s: number, side: number): PlanePoint => {
+    const halfWidth =
+      width *
+      Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + s * 1.1)), 0.6) *
+      Math.pow(1 - s, 0.7)
+    const lick =
+      side > 0 ? width * 0.5 * Math.exp(-(((s - 0.5) / 0.13) ** 2)) : 0
+    const sideways = CURL * length * s * s + side * (halfWidth + lick)
+    const forward = s * length
+    return {
+      x: base.x + alongX * forward - alongY * sideways,
+      y: (baseY + alongY * forward + alongX * sideways) / BOARD_PLANE_FLATTEN
+    }
+  }
+  const outerSide = Array.from({ length: STEPS + 1 }, (_, step) =>
+    pointAt(step / STEPS, 1)
+  )
+  const innerSide = Array.from({ length: STEPS + 1 }, (_, step) =>
+    pointAt(step / STEPS, -1)
+  )
+  return {
+    points: outerSide.concat(innerSide.reverse()),
+    centerAt: (s: number) => pointAt(s, 0)
+  }
+}
+
+function grandIgnitionMandalaRing(radius: number) {
+  const RING_RADIUS = radius * 1.36
+  const STEPS = 240
+  return Array.from({ length: STEPS + 1 }, (_, step) => {
+    const angle = (step / STEPS) * Math.PI * 2
+    return grandIgnitionEyeToPlane(
+      Math.cos(angle) * RING_RADIUS,
+      Math.sin(angle) * RING_RADIUS
+    )
+  })
+}
+
+function grandIgnitionMandalaTongues(radius: number) {
+  const TONGUES = 8
+  return Array.from({ length: TONGUES }, (_, index) => {
+    const angle = (index / TONGUES) * Math.PI * 2
+    return [
+      {
+        ...grandIgnitionFlameTongue(radius, angle + Math.PI / TONGUES, 170, 48),
+        long: true
+      },
+      { ...grandIgnitionFlameTongue(radius, angle, 105, 34), long: false }
+    ]
+  }).flat()
+}
+
+function grandIgnitionKeptRuns(
+  points: PlanePoint[],
+  keep: (point: PlanePoint) => boolean
+) {
+  const runs: PlanePoint[][] = []
+  let run: PlanePoint[] = []
+  points.forEach((point) => {
+    if (keep(point)) {
+      run.push(point)
+      return
+    }
+    if (run.length > 1) runs.push(run)
+    run = []
+  })
+  if (run.length > 1) runs.push(run)
+  return runs
+}
+
+function grandIgnitionIsOnBoard(point: PlanePoint) {
+  return (
+    Math.abs(point.x) <= (CELL_WIDTH * BOARD_WIDTH) / 2 &&
+    Math.abs(point.y * BOARD_PLANE_FLATTEN) <= (CELL_HEIGHT * BOARD_HEIGHT) / 2
+  )
+}
+
+// drawn flat in screen space with the points tilted, so every pixel stays a
+// square on the VFX_PIXEL grid instead of being squashed by a plane container
+function grandIgnitionGroundLayer(
+  scene: GameScene | DebugScene,
+  centerX: number,
+  centerY: number
+) {
+  const graphics = scene.add
+    .graphics({ x: centerX, y: centerY })
+    .setDepth(DEPTH.ABILITY_GROUND_LEVEL)
+    .setBlendMode(Phaser.BlendModes.ADD)
+    .setAlpha(0)
+  scene.abilitiesVfxGroup?.add(graphics)
+  return graphics
+}
+
+function fillGrandIgnitionCells(
+  graphics: Phaser.GameObjects.Graphics,
+  cells: Iterable<PlanePoint>,
+  size: number,
+  color: number,
+  alpha: number
+) {
+  graphics.fillStyle(color, alpha)
+  for (const { x, y } of cells) {
+    graphics.fillRect(
+      snapToVfxPixel(x - size / 2),
+      snapToVfxPixel(y - size / 2),
+      size,
+      size
+    )
+  }
+}
+
+function grandIgnitionPathCells(points: PlanePoint[], grid: number) {
+  const onScreen = points.map(({ x, y }) => ({
+    x,
+    y: y * BOARD_PLANE_FLATTEN
+  }))
+  const cells = new Map<string, PlanePoint>()
+  samplePolyline(onScreen, grid / 2).forEach(({ x, y }) => {
+    const cell = {
+      x: Math.round(x / grid) * grid,
+      y: Math.round(y / grid) * grid
+    }
+    cells.set(`${cell.x},${cell.y}`, cell)
+  })
+  return [...cells.values()]
+}
+
+function drawGrandIgnitionGroundPath(
+  graphics: Phaser.GameObjects.Graphics,
+  points: PlanePoint[],
+  layers: PixelLayer[]
+) {
+  layers.forEach(({ grid, size, color, alpha }) =>
+    fillGrandIgnitionCells(
+      graphics,
+      grandIgnitionPathCells(points, grid),
+      size,
+      color,
+      alpha
+    )
+  )
+}
+
+const GRAND_IGNITION_WAVE_PALETTE = [0xfff7a0, 0xfff700, 0xffb01a, 0xff6a1a]
+const GRAND_IGNITION_WAVE_CYCLE = [0, 1, 2, 3, 2, 1]
+const GRAND_IGNITION_SIGIL_SHADOW = 0x5a2a8a
+const GRAND_IGNITION_WAVE_BAND = 14
+const GRAND_IGNITION_WAVE_PX_PER_MS = 0.09
+
+function grandIgnitionColorWave(
+  scene: GameScene | DebugScene,
+  centerX: number,
+  centerY: number,
+  cells: (PlanePoint & { alpha: number })[]
+) {
+  const darkEdge = grandIgnitionGroundLayer(
+    scene,
+    centerX,
+    centerY
+  ).setBlendMode(Phaser.BlendModes.NORMAL)
+  const cellKey = (x: number, y: number) =>
+    `${snapToVfxPixel(x)},${snapToVfxPixel(y)}`
+  const occupied = new Set(cells.map(({ x, y }) => cellKey(x, y)))
+  cells.forEach(({ x, y, alpha }) => {
+    if (occupied.has(cellKey(x, y + VFX_PIXEL))) return
+    fillGrandIgnitionCells(
+      darkEdge,
+      [{ x, y: y + VFX_PIXEL }],
+      VFX_PIXEL,
+      GRAND_IGNITION_SIGIL_SHADOW,
+      alpha
+    )
+  })
+  const wave = grandIgnitionGroundLayer(scene, centerX, centerY).setBlendMode(
+    Phaser.BlendModes.NORMAL
+  )
+  const alphas = [...new Set(cells.map(({ alpha }) => alpha))]
+  const waveCells = cells.map((cell) => ({
+    ...cell,
+    alphaIndex: alphas.indexOf(cell.alpha),
+    distanceFromEye: Math.hypot(cell.x, cell.y / BOARD_PLANE_FLATTEN)
+  }))
+  const cycleLength = GRAND_IGNITION_WAVE_CYCLE.length
+  let lastFrame = -1
+  const redraw = scene.tweens.addCounter({
+    from: 0,
+    to: 1,
+    duration: 1000,
+    repeat: -1,
+    onUpdate: () => {
+      if (!wave.scene) {
+        redraw.remove()
+        return
+      }
+      const frame = Math.floor(scene.time.now / VFX_FRAME_MS)
+      if (frame === lastFrame) return
+      lastFrame = frame
+      const travelled = frame * VFX_FRAME_MS * GRAND_IGNITION_WAVE_PX_PER_MS
+      const buckets = alphas.map(() =>
+        GRAND_IGNITION_WAVE_PALETTE.map((): PlanePoint[] => [])
+      )
+      waveCells.forEach((cell) => {
+        const band = Math.floor(
+          (cell.distanceFromEye - travelled) / GRAND_IGNITION_WAVE_BAND
+        )
+        const colorIndex =
+          GRAND_IGNITION_WAVE_CYCLE[
+            ((band % cycleLength) + cycleLength) % cycleLength
+          ]
+        buckets[cell.alphaIndex][colorIndex].push(cell)
+      })
+      wave.clear()
+      buckets.forEach((byColor, alphaIndex) =>
+        byColor.forEach((bucket, colorIndex) =>
+          fillGrandIgnitionCells(
+            wave,
+            bucket,
+            VFX_PIXEL,
+            GRAND_IGNITION_WAVE_PALETTE[colorIndex],
+            alphas[alphaIndex]
+          )
+        )
+      )
+    }
+  })
+  return [darkEdge, wave]
+}
+
 function boardGroundPlane(
   scene: GameScene | DebugScene,
   centerX: number,
@@ -6321,7 +6694,7 @@ function grandIgnitionLineRunner(
   scene.abilitiesVfxGroup?.add(runner)
 
   const head = { t: 0 }
-  scene.tweens.add({
+  const tween = scene.tweens.add({
     targets: head,
     t: 1,
     duration,
@@ -6348,6 +6721,26 @@ function grandIgnitionLineRunner(
       }
     }
   })
+  return () => {
+    tween.remove()
+    runner.destroy()
+  }
+}
+
+// the lines each torch draws on landing, wiped once the blaze ignites
+const grandIgnitionTorchMarks = new WeakMap<
+  GameScene | DebugScene,
+  (() => void)[]
+>()
+
+// the last torch lands after the server already ignited the blaze
+const GRAND_IGNITION_LATE_TORCH_MARK_WINDOW = 1500
+const grandIgnitionIgnitedAt = new WeakMap<GameScene | DebugScene, number>()
+
+function clearGrandIgnitionTorchMarks(scene: GameScene | DebugScene) {
+  grandIgnitionIgnitedAt.set(scene, scene.time.now)
+  grandIgnitionTorchMarks.get(scene)?.forEach((remove) => remove())
+  grandIgnitionTorchMarks.delete(scene)
 }
 
 function grandIgnitionQuarterArc(
@@ -6356,53 +6749,75 @@ function grandIgnitionQuarterArc(
   cornerY: number,
   flip: boolean
 ) {
+  const ignitedAt = grandIgnitionIgnitedAt.get(scene)
+  if (
+    ignitedAt !== undefined &&
+    scene.time.now - ignitedAt < GRAND_IGNITION_LATE_TORCH_MARK_WINDOW
+  ) {
+    return
+  }
   const [centerX, centerY] = grandIgnitionBoardCenter(flip)
-  const quarter = boardGroundPlane(scene, centerX, centerY)
+  const quarter = grandIgnitionGroundLayer(scene, centerX, centerY)
   const radius = grandIgnitionSigilRadius()
-  const toCorner = Math.atan2(
-    (cornerY - centerY) / BOARD_PLANE_FLATTEN,
-    cornerX - centerX
-  )
-  const pixel = VFX_PIXEL
-  const points = Array.from({ length: 33 }, (_, step) => {
-    const angle = toCorner - Math.PI / 4 + (step / 32) * (Math.PI / 2)
-    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius }
-  })
-  drawPixelPath(quarter, points, [
-    { grid: pixel * 4, size: pixel * 5, color: GRAND_IGNITION_ARC_BLOOM, alpha: 0.11 },
-    { grid: pixel, size: pixel * 1.5, color: GRAND_IGNITION_ARC_CORE, alpha: 0.6 }
-  ])
-
   const cornerLocal = {
     x: cornerX - centerX,
     y: (cornerY - centerY) / BOARD_PLANE_FLATTEN
   }
-  const arcEdge = {
-    x: Math.cos(toCorner) * radius,
-    y: Math.sin(toCorner) * radius
-  }
-  drawPixelPath(quarter, [arcEdge, cornerLocal], [
-    { grid: pixel * 4, size: pixel * 5, color: GRAND_IGNITION_ARC_BLOOM, alpha: 0.09 },
-    { grid: pixel, size: pixel * 1.5, color: GRAND_IGNITION_ARC_TINT, alpha: 0.45 }
+  const upperLid = cornerLocal.y < 0
+  const [lidStart, lidEnd] = cornerLocal.x < 0 ? [0, 0.5] : [0.5, 1]
+  const lidHalfPoint = (t: number) =>
+    grandIgnitionEyelidPoint(
+      radius,
+      upperLid,
+      lidStart + (lidEnd - lidStart) * t
+    )
+  const pixel = VFX_PIXEL
+  const points = Array.from({ length: 33 }, (_, step) =>
+    lidHalfPoint(step / 32)
+  )
+  drawGrandIgnitionGroundPath(quarter, points, [
+    { grid: pixel, size: pixel, color: GRAND_IGNITION_ARC_CORE, alpha: 0.6 }
   ])
 
-  quarter.setScale(1.18)
+  const distanceToCorner = (point: { x: number; y: number }) =>
+    Math.hypot(point.x - cornerLocal.x, point.y - cornerLocal.y)
+  const arcEdge = points.reduce((nearest, point) =>
+    distanceToCorner(point) < distanceToCorner(nearest) ? point : nearest
+  )
+  drawGrandIgnitionGroundPath(quarter, [arcEdge, cornerLocal], [
+    { grid: pixel, size: pixel, color: GRAND_IGNITION_ARC_TINT, alpha: 0.45 }
+  ])
+
   scene.tweens.add({
     targets: quarter,
     alpha: 1,
-    scale: 1,
     duration: 520,
     ease: Phaser.Math.Easing.Cubic.Out
   })
 
-  grandIgnitionLineRunner(scene, centerX, centerY, (t) => {
-    const angle = toCorner - Math.PI / 4 + t * (Math.PI / 2)
-    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius }
-  }, 2600)
-  grandIgnitionLineRunner(scene, centerX, centerY, (t) => ({
-    x: cornerLocal.x + (arcEdge.x - cornerLocal.x) * t,
-    y: cornerLocal.y + (arcEdge.y - cornerLocal.y) * t
-  }), 1500)
+  const stopLidRunner = grandIgnitionLineRunner(
+    scene,
+    centerX,
+    centerY,
+    lidHalfPoint,
+    2600
+  )
+  const stopSpokeRunner = grandIgnitionLineRunner(
+    scene,
+    centerX,
+    centerY,
+    (t) => ({
+      x: cornerLocal.x + (arcEdge.x - cornerLocal.x) * t,
+      y: cornerLocal.y + (arcEdge.y - cornerLocal.y) * t
+    }),
+    1500
+  )
+  const marks = grandIgnitionTorchMarks.get(scene) ?? []
+  marks.push(stopLidRunner, stopSpokeRunner, () => {
+    scene.tweens.killTweensOf(quarter)
+    quarter.destroy()
+  })
+  grandIgnitionTorchMarks.set(scene, marks)
 }
 
 function grandIgnitionSigil(
@@ -6411,111 +6826,58 @@ function grandIgnitionSigil(
   centerY: number,
   radius: number
 ) {
-  const sigil = boardGroundPlane(scene, centerX, centerY)
-
-  const RUNNERS = 2
-  for (let runner = 0; runner < RUNNERS; runner++) {
-    const offset = runner / RUNNERS
-    grandIgnitionLineRunner(
-      scene,
-      centerX,
-      centerY,
-      (t) => {
-        const angle = (offset + t) * Math.PI * 2
-        return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius }
-      },
-      5200
-    )
-  }
-
   const pixel = VFX_PIXEL
-  drawPixelPath(sigil, ringPoints(radius), [
-    { grid: pixel * 4, size: pixel * 5, color: GRAND_IGNITION_ARC_BLOOM, alpha: 0.11 },
-    { grid: pixel, size: pixel * 1.5, color: GRAND_IGNITION_ARC_CORE, alpha: 0.65 }
-  ])
-  drawPixelPath(sigil, ringPoints(radius * 0.82), [
-    { grid: pixel, size: pixel * 1.2, color: GRAND_IGNITION_ARC_TINT, alpha: 0.5 }
-  ])
-  drawPixelPath(sigil, ringPoints(radius * 0.44), [
-    { grid: pixel * 3, size: pixel * 4, color: GRAND_IGNITION_ARC_BLOOM, alpha: 0.1 },
-    { grid: pixel, size: pixel * 1.2, color: GRAND_IGNITION_ARC_CORE, alpha: 0.55 }
-  ])
-
-  const TICKS = 24
-  for (let tick = 0; tick < TICKS; tick++) {
-    const angle = (tick / TICKS) * Math.PI * 2
-    const [dx, dy] = [Math.cos(angle), Math.sin(angle)]
-    drawPixelPath(
-      sigil,
-      [
-        { x: dx * radius * 0.82, y: dy * radius * 0.82 },
-        { x: dx * radius, y: dy * radius }
-      ],
-      [{ grid: pixel, size: pixel * 1.5, color: GRAND_IGNITION_ARC_TINT, alpha: 0.55 }]
+  const PATH_STEPS = 64
+  const pathPoints = (pointAt: (t: number) => { x: number; y: number }) =>
+    Array.from({ length: PATH_STEPS + 1 }, (_, step) =>
+      pointAt(step / PATH_STEPS)
     )
-  }
+  const upperLid = (t: number) => grandIgnitionEyelidPoint(radius, true, t)
+  const lowerLid = (t: number) => grandIgnitionEyelidPoint(radius, false, 1 - t)
+  const iris = (t: number) => grandIgnitionIrisPoint(radius, t)
 
-  const ARCS = 5
-  const ARC_SWEEP = (Math.PI * 2) / ARCS / 1.7
-  for (let segment = 0; segment < ARCS; segment++) {
-    const start = (segment / ARCS) * Math.PI * 2
-    const dash = Array.from({ length: 13 }, (_, step) => {
-      const angle = start + (step / 12) * ARC_SWEEP
-      return {
-        x: Math.cos(angle) * radius * 0.63,
-        y: Math.sin(angle) * radius * 0.63
-      }
-    })
-    drawPixelPath(sigil, dash, [
-      { grid: pixel * 3, size: pixel * 4, color: GRAND_IGNITION_ARC_BLOOM, alpha: 0.11 },
-      { grid: pixel, size: pixel * 1.5, color: GRAND_IGNITION_ARC_CORE, alpha: 0.6 }
-    ])
-  }
+  grandIgnitionLineRunner(scene, centerX, centerY, upperLid, 3600)
+  grandIgnitionLineRunner(scene, centerX, centerY, lowerLid, 3600)
+  grandIgnitionLineRunner(scene, centerX, centerY, iris, 4200)
 
-  const MARKERS = 8
-  for (let marker = 0; marker < MARKERS; marker++) {
-    const angle = (marker / MARKERS) * Math.PI * 2 + Math.PI / MARKERS
-    const [cx, cy] = [
-      Math.cos(angle) * radius * 0.63,
-      Math.sin(angle) * radius * 0.63
-    ]
-    const size = pixel * 2.5
-    drawPixelPath(
-      sigil,
-      [
-        { x: cx, y: cy - size },
-        { x: cx + size, y: cy },
-        { x: cx, y: cy + size },
-        { x: cx - size, y: cy },
-        { x: cx, y: cy - size }
-      ],
-      [{ grid: pixel, size: pixel * 1.5, color: GRAND_IGNITION_ARC_TINT, alpha: 0.65 }]
+  const LINE_ALPHA = 0.9
+  const RING_ALPHA = 0.75
+  const COMMA_BODY_ALPHA = 0.5
+  const waveCells: (PlanePoint & { alpha: number })[] = []
+  const drawLine = (points: PlanePoint[], alpha: number) =>
+    grandIgnitionPathCells(points, pixel).forEach((cell) =>
+      waveCells.push({ ...cell, alpha })
     )
-  }
 
-  sigil.setScale(0.4)
+  ;[upperLid, lowerLid, iris].forEach((path) =>
+    drawLine(pathPoints(path), LINE_ALPHA)
+  )
+  const outsideEyeOnBoard = (point: PlanePoint) =>
+    !grandIgnitionIsInsideEye(radius, point) && grandIgnitionIsOnBoard(point)
+  grandIgnitionMandalaTongues(radius).forEach(({ points }) =>
+    grandIgnitionKeptRuns(points, outsideEyeOnBoard).forEach((run) =>
+      drawLine(run, LINE_ALPHA)
+    )
+  )
+  const mandalaRing = grandIgnitionMandalaRing(radius)
+  grandIgnitionKeptRuns(mandalaRing, grandIgnitionIsOnBoard).forEach((run) =>
+    drawLine(run, RING_ALPHA)
+  )
+
+  const comma = grandIgnitionCommaCells(radius, pixel)
+  comma.body.forEach((cell) =>
+    waveCells.push({ ...cell, alpha: COMMA_BODY_ALPHA })
+  )
+  comma.outline.forEach((cell) =>
+    waveCells.push({ ...cell, alpha: LINE_ALPHA })
+  )
+  const waveLayers = grandIgnitionColorWave(scene, centerX, centerY, waveCells)
+
   scene.tweens.add({
-    targets: sigil,
+    targets: waveLayers,
     alpha: { from: 0, to: 1 },
-    scale: 1,
     duration: 700,
     ease: Phaser.Math.Easing.Cubic.Out
-  })
-  scene.tweens.add({
-    targets: sigil,
-    angle: 360,
-    duration: 34000,
-    repeat: -1,
-    ease: "Linear"
-  })
-  scene.tweens.add({
-    targets: sigil,
-    alpha: 0.35,
-    delay: 1400,
-    duration: 1800,
-    yoyo: true,
-    repeat: -1,
-    ease: Phaser.Math.Easing.Sine.InOut
   })
 }
 
@@ -6838,9 +7200,26 @@ function grandIgnitionTorchFlame(
   flip: boolean
 ) {
   const groundY = y + 24 + grandIgnitionCornerDrop(y, flip)
-  grandIgnitionFlame(scene, x, groundY, size * 0.9, size * 2.2, 0)
-  grandIgnitionFlame(scene, x - 16 * size * 0.4, groundY, size * 0.6, size * 1.4, 210)
-  grandIgnitionFlame(scene, x + 15 * size * 0.4, groundY, size * 0.55, size * 1.6, 390)
+  const depth = DEPTH.ABILITY_BELOW_POKEMON
+  grandIgnitionFlame(scene, x, groundY, size * 0.9, size * 2.2, 0, depth)
+  grandIgnitionFlame(
+    scene,
+    x - 16 * size * 0.4,
+    groundY,
+    size * 0.6,
+    size * 1.4,
+    210,
+    depth
+  )
+  grandIgnitionFlame(
+    scene,
+    x + 15 * size * 0.4,
+    groundY,
+    size * 0.55,
+    size * 1.6,
+    390,
+    depth
+  )
   grandIgnitionSparks(scene, x, groundY, 6, 22 * size * 0.4)
   grandIgnitionSmoke(scene, x, groundY - size * 22, size * 0.5)
 }
@@ -6888,7 +7267,7 @@ const grandIgnitionTorchAnimation =
       addAbilitySprite(scene, Ability.TORCH_SONG, 0, [endX, landingY], {
         scale: [2.5, 4],
         origin: GRAND_IGNITION_FLAME_BASE,
-        depth: DEPTH.ABILITY
+        depth: DEPTH.ABILITY_BELOW_POKEMON
       })
       grandIgnitionTorchFlame(scene, endX, endY, 2.5, flip)
       scene.shakeCamera({ duration: 120, intensity: 0.003 })
@@ -7084,6 +7463,7 @@ function grandIgnitionBlazeAnimation(args: AbilityAnimationArgs) {
     flip
   )
 
+  clearGrandIgnitionTorchMarks(scene)
   corners.forEach(([x, y]) => grandIgnitionTorchFlame(scene, x, y, 5, flip))
   grandIgnitionSigil(scene, centerX, centerY, grandIgnitionSigilRadius())
 
@@ -7136,7 +7516,7 @@ function grandIgnitionBlazeAnimation(args: AbilityAnimationArgs) {
   })
 
   const radius = grandIgnitionSigilRadius()
-  const RING_COLLAPSE_STEP = 260
+  const INWARD_WAVE_STEP = 300
   const SWEEP_STEP = 900
   const cornerBearings = corners.map(([cornerX, cornerY]) =>
     Math.atan2(
@@ -7154,26 +7534,47 @@ function grandIgnitionBlazeAnimation(args: AbilityAnimationArgs) {
       })
     )
 
-  const burningRings = [
-    { r: radius, flames: 34, size: 1.6 },
-    { r: radius * 0.82, flames: 28, size: 1.3 },
-    { r: radius * 0.63, flames: 22, size: 1.2 },
-    { r: radius * 0.44, flames: 15, size: 1.1 }
+  const commaSpine = (t: number) => {
+    const { x, y } = grandIgnitionCommaSpine(radius, t)
+    return grandIgnitionEyeToPlane(x, y)
+  }
+  const burningPaths = [
+    {
+      pointAt: (t: number) => grandIgnitionEyelidPoint(radius, true, t),
+      flames: 12,
+      size: 1.6,
+      wave: 0
+    },
+    {
+      pointAt: (t: number) => grandIgnitionEyelidPoint(radius, false, t),
+      flames: 12,
+      size: 1.6,
+      wave: 0
+    },
+    {
+      pointAt: (t: number) => grandIgnitionIrisPoint(radius, t),
+      flames: 18,
+      size: 1.25,
+      wave: 1
+    },
+    { pointAt: commaSpine, flames: 10, size: 1.1, wave: 2 }
   ]
-  burningRings.forEach(({ r, flames, size }, ringIndex) => {
+  burningPaths.forEach(({ pointAt, flames, size, wave }) => {
     for (let index = 0; index < flames; index++) {
-      const spacing = (Math.PI * 2) / flames
-      const angle =
-        index * spacing + ((randomBetween(-40, 40) / 100) * spacing)
-      const scatter = r + randomBetween(-14, 14)
-      const worldX = centerX + Math.cos(angle) * scatter
+      const t = Phaser.Math.Clamp(
+        (index + 0.5 + randomBetween(-40, 40) / 100) / flames,
+        0,
+        1
+      )
+      const point = pointAt(t)
+      const localX = point.x + randomBetween(-10, 10)
+      const localY = point.y + randomBetween(-10, 10)
+      const worldX = centerX + localX
       const worldY =
-        centerY +
-        Math.sin(angle) * scatter * BOARD_PLANE_FLATTEN +
-        randomBetween(4, 20)
+        centerY + localY * BOARD_PLANE_FLATTEN + randomBetween(-4, 6)
       const delay =
-        ringIndex * RING_COLLAPSE_STEP +
-        sweepFromCorners(angle) * SWEEP_STEP +
+        wave * INWARD_WAVE_STEP +
+        sweepFromCorners(Math.atan2(localY, localX)) * SWEEP_STEP +
         randomBetween(0, 120)
       scene.time.delayedCall(delay, () => {
         grandIgnitionWanderingFlame(
@@ -7185,33 +7586,81 @@ function grandIgnitionBlazeAnimation(args: AbilityAnimationArgs) {
           DEPTH.ABILITY_BELOW_POKEMON
         )
         if (index % 4 === 0) grandIgnitionSparks(scene, worldX, worldY, 2, 26)
-        if (ringIndex === 0 && index % 5 === 0) {
+        if (wave === 0 && index % 5 === 0) {
           grandIgnitionSmoke(scene, worldX, worldY - 60, 0.9)
         }
       })
     }
   })
 
-  const BURNING_SPOKES = 12
-  for (let spoke = 0; spoke < BURNING_SPOKES; spoke++) {
-    const angle = (spoke / BURNING_SPOKES) * Math.PI * 2
-    const spokeRadius = radius * (randomBetween(88, 96) / 100)
-    const worldX = centerX + Math.cos(angle) * spokeRadius
-    const worldY =
-      centerY + Math.sin(angle) * spokeRadius * BOARD_PLANE_FLATTEN
+  const RING_FLAME_SPACING = 64
+  const RING_FLAME_TORCH_CLEARANCE = 90
+  const ringFlameSpots: PlanePoint[] = []
+  let untilNextRingFlame = RING_FLAME_SPACING / 2
+  grandIgnitionMandalaRing(radius).forEach((point, index, ring) => {
+    if (index === 0) return
+    const previous = ring[index - 1]
+    untilNextRingFlame -= Math.hypot(
+      point.x - previous.x,
+      (point.y - previous.y) * BOARD_PLANE_FLATTEN
+    )
+    if (untilNextRingFlame > 0) return
+    untilNextRingFlame += RING_FLAME_SPACING
+    ringFlameSpots.push(point)
+  })
+  ringFlameSpots.forEach((spot) => {
+    const worldX = centerX + spot.x
+    const worldY = centerY + spot.y * BOARD_PLANE_FLATTEN
+    const nearTorch = corners.some(
+      ([x, y]) =>
+        Math.hypot(worldX - x, worldY - y) < RING_FLAME_TORCH_CLEARANCE
+    )
+    if (!grandIgnitionIsOnBoard(spot) || nearTorch) return
     scene.time.delayedCall(
-      sweepFromCorners(angle) * SWEEP_STEP + randomBetween(0, 200),
+      sweepFromCorners(Math.atan2(spot.y, spot.x)) * SWEEP_STEP * 0.6 +
+        randomBetween(0, 120),
       () =>
         grandIgnitionWanderingFlame(
           scene,
           worldX,
-          worldY + randomBetween(4, 16),
-          randomBetween(70, 100) / 100,
-          randomBetween(150, 200) / 100,
+          worldY,
+          randomBetween(100, 140) / 100,
+          randomBetween(230, 300) / 100,
           DEPTH.ABILITY_BELOW_POKEMON
         )
     )
-  }
+  })
+
+  const LONG_TONGUE_FLAME_STEPS = [0.3, 0.62, 1]
+  const SHORT_TONGUE_FLAME_STEPS = [0.5, 1]
+  const tongueFlames = grandIgnitionMandalaTongues(radius).flatMap(
+    ({ centerAt, long }) =>
+      (long ? LONG_TONGUE_FLAME_STEPS : SHORT_TONGUE_FLAME_STEPS).map(
+        (step) => ({ spot: centerAt(step), tip: step === 1, long })
+      )
+  )
+  tongueFlames.forEach(({ spot, tip, long }) => {
+    if (!grandIgnitionIsOnBoard(spot)) return
+    const worldX = centerX + spot.x
+    const worldY = centerY + spot.y * BOARD_PLANE_FLATTEN
+    const size = long ? 1.6 : 1.2
+    scene.time.delayedCall(
+      sweepFromCorners(Math.atan2(spot.y, spot.x)) * SWEEP_STEP * 0.8 +
+        randomBetween(0, 120),
+      () => {
+        grandIgnitionWanderingFlame(
+          scene,
+          worldX,
+          worldY,
+          (size * randomBetween(90, 115)) / 100,
+          (size * randomBetween(210, 260)) / 100,
+          DEPTH.ABILITY_BELOW_POKEMON
+        )
+        if (tip) grandIgnitionSparks(scene, worldX, worldY, 2, 26)
+        if (tip && long) grandIgnitionSmoke(scene, worldX, worldY - 60, 0.9)
+      }
+    )
+  })
 
   const AIRBURST_COUNT = 40
   const [boardLeft, boardTop] = transformEntityCoordinates(0, 0, flip)
@@ -9406,9 +9855,159 @@ const coalEngineViewerAnimation: AbilityAnimation = (args) => {
   }
 }
 
+const GRAND_IGNITION_VIEWER_TORCH_GAP_MS = 900
+const GRAND_IGNITION_VIEWER_RUN_MS = 10000
+const grandIgnitionViewerNextRun = new WeakMap<
+  GameScene | DebugScene,
+  number
+>()
+
+// the viewer replays every 2 s, shorter than one full ignition, so a run
+// ignores the replays that land while it is still playing
+const grandIgnitionSequenceViewerAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  if (scene.time.now < (grandIgnitionViewerNextRun.get(scene) ?? 0)) return
+  grandIgnitionViewerNextRun.set(
+    scene,
+    scene.time.now + GRAND_IGNITION_VIEWER_RUN_MS
+  )
+  clearAbilityAnimations(scene)
+  GRAND_IGNITION_CORNERS.forEach(([targetX, targetY], index) =>
+    scene.time.delayedCall(index * GRAND_IGNITION_VIEWER_TORCH_GAP_MS, () =>
+      grandIgnitionTorchAnimation(index + 1)({ ...args, targetX, targetY })
+    )
+  )
+  scene.time.delayedCall(
+    (GRAND_IGNITION_CORNERS.length - 1) * GRAND_IGNITION_VIEWER_TORCH_GAP_MS +
+      GRAND_IGNITION_TORCH_TRAVEL_DELAY,
+    () => grandIgnitionBlazeAnimation(args)
+  )
+}
+
+const MYSTICAL_FIRE_FLAME_FRAME = `${Ability.BURN_UP}/002.png`
+const MYSTICAL_FIRE_FLAME_SCALE = 2.5
+const MYSTICAL_FIRE_FLICKER_MS = 100
+const MYSTICAL_FIRE_RING_RADIUS = 48
+const MYSTICAL_FIRE_RING_SQUASH = 0.45
+const MYSTICAL_FIRE_RING_LIFT = 6
+const MYSTICAL_FIRE_TURN_MS = 600
+const MYSTICAL_FIRE_DIVE_MS = 130
+const MYSTICAL_FIRE_HIT_LIFT = 8
+// both skip the sprite's white discs, and a hit ends before the next one
+const MYSTICAL_FIRE_HIT = {
+  scale: 1.6,
+  animOptions: { startFrame: 4, frameRate: 47 }
+}
+const MYSTICAL_FIRE_EXPLOSION = {
+  scale: 3,
+  animOptions: { startFrame: 3, frameRate: 24 }
+}
+
+const mysticalFireStrikeTime = (flame: number) =>
+  MYSTICAL_FIRE_CIRCLE_MS + flame * MYSTICAL_FIRE_STRIKE_STAGGER_MS
+
+const mysticalFireCircleAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  const center = unitPosition(
+    args,
+    args.targetX,
+    args.targetY,
+    MYSTICAL_FIRE_RING_LIFT
+  )
+  if (!scene.textures.get("abilities").has(MYSTICAL_FIRE_FLAME_FRAME)) return
+  const flames = range(0, MYSTICAL_FIRE_FLAMES - 1).map(() => {
+    const flame = scene.add
+      .sprite(center().x, center().y, "abilities", MYSTICAL_FIRE_FLAME_FRAME)
+      .setScale(MYSTICAL_FIRE_FLAME_SCALE)
+    scene.abilitiesVfxGroup?.add(flame)
+    return flame
+  })
+
+  const placeFlames = (elapsed: number) => {
+    const { x, y } = center()
+    const turn = REDUCED_MOTION
+      ? 0
+      : (elapsed / MYSTICAL_FIRE_TURN_MS) * Math.PI * 2
+    const isMirrored = Math.floor(elapsed / MYSTICAL_FIRE_FLICKER_MS) % 2 === 1
+    flames.forEach((flame, index) => {
+      // the flames can be wiped early with the fight's other effects
+      if (!flame.active) return
+      const timeLeft = mysticalFireStrikeTime(index) - elapsed
+      if (timeLeft <= 0) {
+        flame.destroy()
+        return
+      }
+      const dive = Math.min(1, timeLeft / MYSTICAL_FIRE_DIVE_MS)
+      const radius = MYSTICAL_FIRE_RING_RADIUS * dive
+      const angle = ((index + 0.5) / flames.length) * Math.PI * 2 + turn
+      const depthSide = Math.sin(angle)
+      flame
+        .setFlipX(isMirrored)
+        .setPosition(
+          snapToVfxPixel(x + Math.cos(angle) * radius),
+          snapToVfxPixel(y + depthSide * radius * MYSTICAL_FIRE_RING_SQUASH)
+        )
+        .setDepth(depthSide < 0 ? DEPTH.ABILITY_BELOW_POKEMON : DEPTH.ABILITY)
+    })
+  }
+  placeFlames(0)
+  const duration = mysticalFireStrikeTime(MYSTICAL_FIRE_FLAMES - 1)
+  scene.tweens.addCounter({
+    from: 0,
+    to: duration,
+    duration,
+    onUpdate: (tween) => placeFlames(tween.getValue() ?? 0),
+    onComplete: () => flames.forEach((flame) => flame.destroy())
+  })
+}
+
+function burstMysticalFire(
+  args: AbilityAnimationArgs,
+  ap: number,
+  options: AbilityAnimationOptions
+) {
+  const at = unitPosition(
+    args,
+    args.targetX,
+    args.targetY,
+    MYSTICAL_FIRE_HIT_LIFT
+  )
+  const { x, y } = at()
+  const burst = addAbilitySprite(args.scene, "FLAME_HIT", ap, [x, y], options)
+  if (burst) followEveryFrame(args.scene, burst, at)
+}
+
+const mysticalFireExplosionAnimation: AbilityAnimation = (args) =>
+  burstMysticalFire(args, args.ap, MYSTICAL_FIRE_EXPLOSION)
+
+const mysticalFireHitAnimation: AbilityAnimation = (args) =>
+  burstMysticalFire(args, 0, MYSTICAL_FIRE_HIT)
+
+// a cast sends its circle and each strike separately. This plays all of them
+// for the sprite viewer, and only a hit when Magic Bounce sends the fire back
+const mysticalFireAnimation: AbilityAnimation = (args) => {
+  if (!args.casterId) {
+    mysticalFireHitAnimation(args)
+    return
+  }
+  mysticalFireCircleAnimation(args)
+  range(0, MYSTICAL_FIRE_FLAMES - 1).forEach((flame) => {
+    const isLastFlame = flame === MYSTICAL_FIRE_FLAMES - 1
+    const strike = isLastFlame
+      ? mysticalFireExplosionAnimation
+      : mysticalFireHitAnimation
+    args.scene.time.delayedCall(mysticalFireStrikeTime(flame), () =>
+      strike(args)
+    )
+  })
+}
+
 export const AbilitiesAnimations: {
   [animKey: string]: AbilityAnimation | AbilityAnimation[]
 } = {
+  ["MYSTICAL_FIRE_CIRCLE"]: mysticalFireCircleAnimation,
+  ["MYSTICAL_FIRE_EXPLOSION"]: mysticalFireExplosionAnimation,
+  ["MYSTICAL_FIRE_HIT"]: mysticalFireHitAnimation,
   [Ability.COAL_ENGINE]: coalEngineViewerAnimation,
   ["TAR_SHOT"]: tarShotAnimation,
   ["STEAM_ENGINE"]: steamEngineAnimation,
@@ -9514,6 +10113,7 @@ export const AbilitiesAnimations: {
   ["GRAND_IGNITION_TORCH_3"]: grandIgnitionTorchAnimation(3),
   ["GRAND_IGNITION_TORCH_4"]: grandIgnitionTorchAnimation(4),
   ["GRAND_IGNITION_BLAZE"]: grandIgnitionBlazeAnimation,
+  ["GRAND_IGNITION_SEQUENCE"]: grandIgnitionSequenceViewerAnimation,
   ["HIGH_BREACHING_CRASH"]: highBreachingCrashAnimation,
   ["UNISON_BEAM"]: unisonBeamAnimation(),
   ["UNISON_NOVA"]: unisonNovaAnimation(),
@@ -9945,7 +10545,7 @@ export const AbilitiesAnimations: {
     oriented: true,
     rotation: +Math.PI / 2
   }),
-  [Ability.MYSTICAL_FIRE]: onTarget({ scale: 1.5 }),
+  [Ability.MYSTICAL_FIRE]: mysticalFireAnimation,
   [Ability.FLAME_CHARGE]: onCaster({
     oriented: true,
     rotation: +Math.PI / 2,

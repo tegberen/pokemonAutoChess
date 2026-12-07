@@ -30,6 +30,11 @@ export const TAR_SHOT_STAGGER_MS = 90
 export const INCINERATE_RELEASE_MS = 290
 export const INCINERATE_FLIGHT_MS = 160
 
+// Mystical Fire's flames circle the target, then strike one after another
+export const MYSTICAL_FIRE_FLAMES = 3
+export const MYSTICAL_FIRE_CIRCLE_MS = 400
+export const MYSTICAL_FIRE_STRIKE_STAGGER_MS = 200
+
 // Shadow Punch fires its fist once the user lies down into its cannon pose,
 // and hits on arrival
 export const SHADOW_PUNCH_WINDUP_MS = 330

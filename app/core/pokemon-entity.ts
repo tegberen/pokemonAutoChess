@@ -901,7 +901,19 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
       target.ap = min(-100)(target.ap + value)
     }
 
+    const previousAP = this.ap
     update(this)
+    if (
+      caster instanceof PokemonEntity &&
+      caster.team !== this.team &&
+      !caster.isGhostOpponent &&
+      caster.heroBlessings.has(Blessing.GRAND_IGNITION)
+    ) {
+      caster.player?.advanceMegaQuest(
+        Blessing.GRAND_IGNITION,
+        previousAP - this.ap
+      )
+    }
     if (permanent && !this.isGhostOpponent) {
       update(this.refToBoardPokemon)
     }

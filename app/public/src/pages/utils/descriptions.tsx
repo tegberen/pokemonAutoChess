@@ -78,11 +78,13 @@ const IncantationKindByTechnicalTerm: { [term: string]: IncantationKind } = {
 const getTechnicalTermIcon = (term: string) =>
   term === TechnicalTerm.SEED_BAG
     ? "/assets/icons/SEED_BAG.svg"
-    : term === TechnicalTerm.STRONGER
-      ? INCANTATION_UPGRADE_ICON
-      : term in IncantationKindByTechnicalTerm
-        ? getIncantationIcon(IncantationKindByTechnicalTerm[term])
-        : `/assets/ui/${term.toLowerCase()}.svg`
+    : term === TechnicalTerm.MEGA
+      ? "/assets/types/MEGA.svg"
+      : term === TechnicalTerm.STRONGER
+        ? INCANTATION_UPGRADE_ICON
+        : term in IncantationKindByTechnicalTerm
+          ? getIncantationIcon(IncantationKindByTechnicalTerm[term])
+          : `/assets/ui/${term.toLowerCase()}.svg`
 
 export const IconOnlyTechnicalTerms: string[] = [TechnicalTerm.SPIRIT_COIN]
 
@@ -91,10 +93,15 @@ export function setSpiritCoinRewardThisGame(reward: SpiritCoinReward | null) {
   spiritCoinRewardThisGame = reward
 }
 
+const getTeamSlotsLabel = () => t("mega.team_slots").toLowerCase()
+
 const getTechnicalTermDefinition = (term: TechnicalTerm) =>
   term === TechnicalTerm.SPIRIT_COIN && spiritCoinRewardThisGame
     ? t(`spirit_coin_reward_this_game.${spiritCoinRewardThisGame}`)
-    : t(`technical_terms_definitions.${term}`)
+    : t(`technical_terms_definitions.${term}`).replace(
+        "TEAM_SLOTS",
+        getTeamSlotsLabel()
+      )
 
 export const getGhostSpiritCoinSentence = () =>
   t(
@@ -132,6 +139,7 @@ export const iconRegExp = new RegExp(
     "GOLD",
     "XP",
     "STAR",
+    "TEAM_SLOTS",
     "NEGATIVE_STATUS"
   ].join("|")}|\\[[^\\]]+\\])(?=\\W|$)`,
   "g"
@@ -194,6 +202,13 @@ export function addIconsToDescription(
           <span className="description-icon stat">
             <img src="assets/icons/EXP.svg" alt="" />
             <span className="stat-label">XP</span>
+          </span>
+        )
+      } else if (token === "TEAM_SLOTS") {
+        icon = (
+          <span className="description-icon">
+            <img src="assets/ui/pokeball.svg" alt="" />
+            <span>{getTeamSlotsLabel()}</span>
           </span>
         )
       } else if (token === "NEGATIVE_STATUS") {
@@ -498,6 +513,11 @@ export function addIconsToHtml(
           iconHTML = `<span class="description-icon stat">
             <img src="assets/icons/EXP.svg" alt="" />
             <span class="stat-label">XP</span>
+          </span>`
+        } else if (token === "TEAM_SLOTS") {
+          iconHTML = `<span class="description-icon">
+            <img src="assets/ui/pokeball.svg" alt="" />
+            <span>${getTeamSlotsLabel()}</span>
           </span>`
         } else if (isIn(DamageTypes, token)) {
           const className =

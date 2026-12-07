@@ -4,6 +4,7 @@ import { Tooltip } from "../tooltip/tooltip"
 import { sortSynergiesForDisplay } from "../../../../../models/colyseus-models/synergies"
 import type { Synergy } from "../../../../../types/enum/Synergy"
 import BlessingsPanel from "./blessings-panel"
+import { MegaSynergy } from "./mega-synergy"
 import SynergyComponent from "./synergy-component"
 import SynergyDetailComponent from "./synergy-detail-component"
 import "./synergies.css"
@@ -37,6 +38,7 @@ export default function Synergies(props: {
   return (
     <div className="synergies-list">
       {props.blessingsEnabled && <BlessingsPanel recentOnly />}
+      {props.blessingsEnabled && <MegaSynergy />}
       {synergies.map(([type, value], index) => (
         <SynergyComponent
           key={type}

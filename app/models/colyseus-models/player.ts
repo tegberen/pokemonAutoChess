@@ -50,6 +50,7 @@ import {
   EPIC_COMMITMENT_LEVEL,
   LUNCH_MONEY_DAMAGE_REQUIRED,
   LUNCH_MONEY_GOLD,
+  MEGA_WISHES,
   SUPPLY_EXTRA_ITEMS,
   getSupplyPlayerHpRequired,
   SupplyItems,
@@ -532,6 +533,21 @@ export default class Player extends Schema implements IPlayer {
     if (!this.blessings?.includes(blessing) || !this.blessingsRef) return
     const progress = this.blessingsRef.questProgress
     progress.set(blessing, (progress.get(blessing) ?? 0) + amount)
+  }
+
+  // a finished goal never advances again, so the stone is given only once
+  advanceMegaQuest(blessing: Blessing, amount = 1, goalIndex = 0) {
+    const megaWish = MEGA_WISHES[blessing]
+    const progress = this.blessingsRef?.questProgress
+    if (!megaWish || !progress || !this.blessings?.includes(blessing)) return
+    const { progressKey, target } = megaWish.questGoals[goalIndex]
+    const previous = progress.get(progressKey) ?? 0
+    if (previous >= target || amount <= 0) return
+    progress.set(progressKey, Math.min(target, previous + amount))
+    const isQuestComplete = megaWish.questGoals.every(
+      (goal) => (progress.get(goal.progressKey) ?? 0) >= goal.target
+    )
+    if (isQuestComplete) this.items.push(megaWish.stone)
   }
 
   hasPrismaticQuests() {

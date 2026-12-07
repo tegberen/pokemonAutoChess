@@ -3094,6 +3094,14 @@ export const PokemonAnimations: {
     attackSprite: AttackSprite.FIRE_RANGE,
     hitSprite: HitSprite.FIRE_HIT
   },
+  [Pkm.MEGA_DELPHOX]: {
+    attack: AnimationType.Shoot,
+    ability: AnimationType.Attack,
+    emote: AnimationType.Shoot,
+    attackSprite: AttackSprite.FIRE_RANGE,
+    hitSprite: HitSprite.FIRE_HIT,
+    shinyUnavailable: true
+  },
   [Pkm.MAKUHITA]: {
     attack: AnimationType.Strike,
     ability: AnimationType.Attack,
