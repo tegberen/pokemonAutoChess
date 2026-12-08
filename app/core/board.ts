@@ -5,6 +5,7 @@ import { distanceC, distanceM } from "../utils/distance"
 import { logger } from "../utils/logger"
 import { OrientationArray, OrientationVector } from "../utils/orientation"
 import { pickRandomIn } from "../utils/random"
+import { OnMoveEffect } from "./effects/effect"
 import type { PokemonEntity } from "./pokemon-entity"
 import type Simulation from "./simulation"
 
@@ -70,6 +71,26 @@ export class Board {
     const entity1 = this.getEntityOnCell(x1, y1)
     this.setEntityOnCell(x1, y1, entity0)
     this.setEntityOnCell(x0, y0, entity1)
+    entity0?.getEffects(OnMoveEffect).forEach((effect) => {
+      effect.apply({
+        pokemon: entity0,
+        board: this,
+        oldX: x0,
+        oldY: y0,
+        newX: x1,
+        newY: y1
+      })
+    })
+    entity1?.getEffects(OnMoveEffect).forEach((effect) => {
+      effect.apply({
+        pokemon: entity1,
+        board: this,
+        oldX: x1,
+        oldY: y1,
+        newX: x0,
+        newY: y0
+      })
+    })
   }
 
   forEach(

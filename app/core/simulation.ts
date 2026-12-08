@@ -159,7 +159,6 @@ import {
   ROYAL_ROMANCE_ATTRACT_CHANCE,
   INFILTRATOR_PP_STOLEN_BY_STAR,
   JOLLY_ROGER_ATTACK_KO_GOLD,
-  MOUNTAIN_EATER_HEAL_PER_KO_RATIO,
   MAX_LODGED_FANGS,
   BUBBLE_RESCUE_DELAY,
   BUBBLE_RESCUE_HP_RATIO_BY_STAR,
@@ -3505,7 +3504,7 @@ export default class Simulation extends Schema implements ISimulation {
               })
             )
             ally.effectsSet.add(
-              new OnMoveEffect((pokemon, board, _oldX, _oldY, newX, newY) => {
+              new OnMoveEffect(({ pokemon, board, newX, newY }) => {
                 const effects = board.boardEffects[newY * board.columns + newX]
                 if (!effects.has(EffectEnum.SPIKES)) return
                 board.clearBoardEffect(
@@ -5330,12 +5329,6 @@ export default class Simulation extends Schema implements ISimulation {
       let knockOutsThisFight = 0
       mountainEaterChampion.effectsSet.add(
         new OnKillEffect(({ attacker }) => {
-          attacker.handleHeal(
-            attacker.maxHP * MOUNTAIN_EATER_HEAL_PER_KO_RATIO,
-            attacker,
-            0,
-            false
-          )
           knockOutsThisFight++
           attacker.leapsAfterKnockOut = true
           attacker.toMovingState()
@@ -6424,8 +6417,8 @@ export default class Simulation extends Schema implements ISimulation {
 
       case EffectEnum.TERRAIN: {
         pokemon.effectsSet.add(
-          new OnMoveEffect((pkm) => {
-            pkm.addSpeed(1, pkm, 0, false)
+          new OnMoveEffect(({ pokemon }) => {
+            pokemon.addSpeed(1, pokemon, 0, false)
           })
         )
 

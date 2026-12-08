@@ -166,14 +166,16 @@ function MegaDetail(props: { playerId: string; megaWish: MegaWish }) {
         <>
           <p>{addIconsToDescription(t(`mega.how_to.${base}`))}</p>
           <div className="mega-detail-quest-bars">
-            {questGoals.map(({ progressKey, target }) => (
+            {questGoals.map(({ progressKey, target, tracksBest }) => (
               <GameTooltipBar
                 key={progressKey}
                 type="XP"
                 label={
-                  questGoals.length > 1
-                    ? t(`mega.goal.${progressKey}`)
-                    : undefined
+                  tracksBest
+                    ? t("prismatic_quests.best")
+                    : questGoals.length > 1
+                      ? t(`mega.goal.${progressKey}`)
+                      : undefined
                 }
                 value={Math.floor(questProgress?.[progressKey] ?? 0)}
                 maxValue={target}

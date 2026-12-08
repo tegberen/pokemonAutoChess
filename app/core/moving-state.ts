@@ -1,5 +1,4 @@
 import type Player from "../models/colyseus-models/player"
-import { Ability } from "../types/enum/Ability"
 import { Blessing } from "../types/enum/Blessing"
 import { EffectEnum } from "../types/enum/Effect"
 import { PokemonActionState } from "../types/enum/Game"
@@ -9,9 +8,7 @@ import { distanceC, distanceM } from "../utils/distance"
 import { findPath } from "../utils/pathfind"
 import { AbilityStrategies } from "./abilities/abilities"
 import { castAbility } from "./abilities/cast"
-import { roarAt } from "./abilities/roar"
 import type { Board } from "./board"
-import { OnMoveEffect } from "./effects/effect"
 import { drumBeat, partingShot, stenchJump } from "./effects/passives"
 import { getMoveSpeed } from "./move-speed"
 import type { PokemonEntity } from "./pokemon-entity"
@@ -147,19 +144,16 @@ export default class MovingState extends PokemonState {
         // logger.debug(`pokemon ${pokemon.name} jumped from (${pokemon.positionX},${pokemon.positionY}) to (${x},${y}), (desired direction (${coordinates.x}, ${coordinates.y})), orientation: ${pokemon.orientation}`);
         const oldX = pokemon.positionX
         const oldY = pokemon.positionY
+        pokemon.orientation = board.orientation(
+          oldX,
+          oldY,
+          x,
+          y,
+          pokemon,
+          undefined
+        )
         board.swapCells(oldX, oldY, x, y)
-        this.onMove(pokemon, board, oldX, oldY, x, y)
         if (leapsToLowestHp) pokemon.setTarget(farthestCoordinate.target)
-        if (pokemon.roarsOnNextDarkJump) {
-          const roared = farthestCoordinate.target
-          pokemon.roarsOnNextDarkJump = false
-          pokemon.broadcastAbility({
-            skill: Ability.ROAR,
-            targetX: roared.positionX,
-            targetY: roared.positionY
-          })
-          roarAt(pokemon, board, roared, false)
-        }
       }
     } else {
       // Using pathfinding to get optimal path
@@ -195,8 +189,15 @@ export default class MovingState extends PokemonState {
         const oldX = pokemon.positionX
         const oldY = pokemon.positionY
         pokemon.action = PokemonActionState.WALK
+        pokemon.orientation = board.orientation(
+          oldX,
+          oldY,
+          x,
+          y,
+          pokemon,
+          undefined
+        )
         board.swapCells(oldX, oldY, x, y)
-        this.onMove(pokemon, board, oldX, oldY, x, y)
       }
     }
   }
@@ -212,31 +213,15 @@ export default class MovingState extends PokemonState {
     const oldX = pokemon.positionX
     const oldY = pokemon.positionY
     pokemon.action = PokemonActionState.WALK
-    board.swapCells(oldX, oldY, nextStep[0], nextStep[1])
-    this.onMove(pokemon, board, oldX, oldY, nextStep[0], nextStep[1])
-  }
-
-  onMove(
-    pokemon: PokemonEntity,
-    board: Board,
-    oldX: number,
-    oldY: number,
-    newX: number,
-    newY: number
-  ) {
-    // update orientation
     pokemon.orientation = board.orientation(
       oldX,
       oldY,
-      newX,
-      newY,
+      nextStep[0],
+      nextStep[1],
       pokemon,
       undefined
     )
-
-    pokemon.getEffects(OnMoveEffect).forEach((effect) => {
-      effect.apply(pokemon, board, oldX, oldY, newX, newY)
-    })
+    board.swapCells(oldX, oldY, nextStep[0], nextStep[1])
   }
 
   onEnter(pokemon: PokemonEntity) {

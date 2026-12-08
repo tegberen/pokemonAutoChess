@@ -26,17 +26,5 @@ export class RisingVoltageStrategy extends AbilityStrategy {
       crit,
       true
     )
-
-    // gain electric field
-    pokemon.status.electricField = true
-
-    // spread to all adjacent pokemon, allies and enemies
-    board
-      .getAdjacentCells(pokemon.positionX, pokemon.positionY)
-      .map((cell) => cell.value)
-      .filter((e): e is PokemonEntity => e != null)
-      .forEach((e) => {
-        e.status.electricField = true
-      })
   }
 }

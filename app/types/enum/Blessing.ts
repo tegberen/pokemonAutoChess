@@ -1442,14 +1442,12 @@ export const UNSTABLE_VOLCANO_AP_PER_SECOND = 5
 export const UNSTABLE_VOLCANO_PP_PER_SECOND = 5
 export const UNSTABLE_VOLCANO_HP_THRESHOLD = 0.5
 export const UNSTABLE_VOLCANO_CASTS_REQUIRED = 4
+export const AURA_READER_RANGE_BONUS = 1
 export const AURA_READER_SHIELD_REQUIRED = 1000
 export const AURA_LINK_DODGE_CHANCE = 0.1
-export const LIGHTNING_ROD_SPEED_PER_ELECTRIC_CAST = 5
-export const LIGHTNING_ROD_SPEED_REQUIRED = 200
-export const THUNDER_MANE_PARALYSIS_DURATION = 3000
-export const MOUNTAIN_EATER_HEAL_PER_KO_RATIO = 0.2
-export const MOUNTAIN_EATER_KOS_REQUIRED = 4
-export const VANISHING_ACT_ENEMIES_HIT_REQUIRED = 5
+export const LIGHTNING_ROD_CELL_BATTERIES_REQUIRED = 5
+export const MOUNTAIN_EATER_KOS_REQUIRED = 5
+export const VANISHING_ACT_ENEMIES_HIT_REQUIRED = 6
 export const SHADOW_TAG_LOCKED_DURATION = 2000
 export const MAX_LODGED_FANGS = 5
 export const REGROWING_FANGS_DAMAGE_PER_FANG = 0.2
@@ -1460,7 +1458,7 @@ export type MegaWish = {
   base: Pkm
   mega: Pkm
   stone: Item
-  questGoals: { progressKey: string; target: number }[]
+  questGoals: { progressKey: string; target: number; tracksBest?: boolean }[]
 }
 
 export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
@@ -1503,7 +1501,7 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
     questGoals: [
       {
         progressKey: Blessing.LIGHTNING_ROD,
-        target: LIGHTNING_ROD_SPEED_REQUIRED
+        target: LIGHTNING_ROD_CELL_BATTERIES_REQUIRED
       }
     ]
   },
@@ -1514,7 +1512,8 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
     questGoals: [
       {
         progressKey: Blessing.MOUNTAIN_EATER,
-        target: MOUNTAIN_EATER_KOS_REQUIRED
+        target: MOUNTAIN_EATER_KOS_REQUIRED,
+        tracksBest: true
       }
     ]
   },
@@ -1525,7 +1524,8 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
     questGoals: [
       {
         progressKey: Blessing.VANISHING_ACT,
-        target: VANISHING_ACT_ENEMIES_HIT_REQUIRED
+        target: VANISHING_ACT_ENEMIES_HIT_REQUIRED,
+        tracksBest: true
       }
     ]
   },
@@ -1868,7 +1868,8 @@ export const HERO_BLESSING_RANGE_BONUS: { [blessing in Blessing]?: number } = {
   [Blessing.FROST_GEAR]: FROST_GEAR_RANGE_BONUS,
   [Blessing.BONEMERANG_RANGER]: BONEMERANG_RANGER_RANGE_BONUS,
   [Blessing.ANCIENT_POWER]: ANCIENT_POWER_RANGE_BONUS,
-  [Blessing.OCEAN_KING]: OCEAN_KING_RANGE_BONUS
+  [Blessing.OCEAN_KING]: OCEAN_KING_RANGE_BONUS,
+  [Blessing.AURA_READER]: AURA_READER_RANGE_BONUS
 }
 
 // resurrect() rebuilds RANGE from scratch, so a revive calls this again

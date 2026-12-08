@@ -148,6 +148,7 @@ import Synergies, {
 import { Wanderer } from "./wanderer"
 import { ArmoryOptions } from "../../types/enum/ArmoryOptions"
 import {
+  FatedRitual,
   GHOST_INCANTATION_SLOTS,
   type GhostIncantation,
   INCANTATION_COLUMNS,
@@ -1638,6 +1639,28 @@ export default class Player extends Schema implements IPlayer {
     }
   }
 
+  // a Fated choice rolled before Peekaboo was taken may lack its bench option
+  addSpawnGhostToRolledFatedChoice() {
+    const rolled = this.rolledIncantationChoice
+    if (
+      rolled?.incantationKind !== IncantationKind.FATED ||
+      rolled.incantationEffects.includes(FatedRitual.SPAWN_GHOST)
+    ) {
+      return
+    }
+    rolled.incantationEffects = [
+      ...[...rolled.incantationEffects].slice(0, -1),
+      FatedRitual.SPAWN_GHOST
+    ]
+    const offeredIndex = this.choices.findIndex(
+      (choice) => choice.type === "incantation"
+    )
+    if (offeredIndex === -1) return
+    // offered again under a new id, which clears what the client had selected
+    this.choices.splice(offeredIndex, 1)
+    this.updateGhostIncantations()
+  }
+
   rollGhostIncantationChoice(slot: number, ghostLevel: number) {
     const { kind } = GHOST_INCANTATION_SLOTS[slot]
     const [causes, effects, bonuses = []] = INCANTATION_COLUMNS[kind]
@@ -1658,13 +1681,24 @@ export default class Player extends Schema implements IPlayer {
       this.ghostIncantations.find(
         (written) => written.kind === IncantationKind.RITUAL
       )?.cause ?? ""
+    const pickedEffects = pickNRandomIn(
+      offeredEffects,
+      INCANTATION_OPTIONS_SHOWN
+    )
+    const peekabooGuaranteesSpawnGhost =
+      kind === IncantationKind.FATED &&
+      this.blessings.includes(Blessing.VANISHING_ACT) &&
+      !pickedEffects.includes(FatedRitual.SPAWN_GHOST)
+    if (peekabooGuaranteesSpawnGhost) {
+      pickedEffects[pickedEffects.length - 1] = FatedRitual.SPAWN_GHOST
+    }
     return new PlayerChoice({
       type: "incantation",
       incantation: {
         kind,
         slot,
         causes: pickNRandomIn(offeredCauses, INCANTATION_OPTIONS_SHOWN),
-        effects: pickNRandomIn(offeredEffects, INCANTATION_OPTIONS_SHOWN),
+        effects: pickedEffects,
         bonuses: pickNRandomIn(offeredBonuses, INCANTATION_OPTIONS_SHOWN),
         strength: getIncantationStrength(kind, ghostLevel),
         context: kind === IncantationKind.FATED ? ritualTrigger : ""

@@ -716,6 +716,22 @@
   background: var(--color-bg-primary);
 }
 
+.server-guide .guide-patchlog-table .guide-patchlog-quest-divider {
+  height: 0;
+  margin: 0.5em 0;
+  border: 0;
+  border-top: var(--divider);
+  background: none;
+}
+
+/* even rows are filled with the divider's own colour */
+.server-guide
+  .guide-patchlog-table
+  tr:nth-child(even)
+  .guide-patchlog-quest-divider {
+  border-top-color: var(--color-bg-secondary);
+}
+
 /* italics inside a row are a minor comment on that change */
 .server-guide .guide-patchlog-table td em {
   display: block;

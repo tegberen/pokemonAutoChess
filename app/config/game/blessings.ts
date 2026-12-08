@@ -605,7 +605,7 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
   },
   [Blessing.CHARGING_UP]: {
     tier: BlessingTier.SILVER,
-    availableAtStages: [4],
+    availableAtStages: [],
     icon: "charging_up",
     grantsPokemonImmediately: true,
     synergy: Synergy.ELECTRIC
@@ -2355,31 +2355,31 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
   [Blessing.AURA_READER]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [4],
-    icon: "pulse_shield",
+    icon: "aura_reader",
     grantsPokemonImmediately: true
   },
   [Blessing.LIGHTNING_ROD]: {
     tier: BlessingTier.SILVER,
     availableAtStages: [4],
-    icon: "static_charge",
+    icon: "charging_up",
     grantsPokemonImmediately: true
   },
   [Blessing.MOUNTAIN_EATER]: {
-    tier: BlessingTier.GOLD,
+    tier: BlessingTier.SILVER,
     availableAtStages: [4],
-    icon: "apex_predator",
+    icon: "mountain_eater",
     grantsPokemonImmediately: true
   },
   [Blessing.VANISHING_ACT]: {
-    tier: BlessingTier.GOLD,
-    availableAtStages: [4],
-    icon: "ghost_spectre",
+    tier: BlessingTier.PRISMATIC,
+    availableAtStages: [12],
+    icon: "vanishing_act",
     grantsPokemonImmediately: true
   },
   [Blessing.REGROWING_FANGS]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [12],
-    icon: "deep_wounds",
+    icon: "regrowing_fangs",
     grantsPokemonImmediately: true,
     isAvailable: (player: Player) =>
       !player.blessings.includes(Blessing.JOLLY_ROGER)

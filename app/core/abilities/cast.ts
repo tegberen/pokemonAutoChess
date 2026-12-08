@@ -8,8 +8,7 @@ import {
   Blessing,
   ECHO_CHAMBER_PP_TO_ALLIES,
   ECHO_CHAMBER_PP_TO_LEADER,
-  LANGUAGE_BARRIER_SHIELD,
-  LIGHTNING_ROD_SPEED_PER_ELECTRIC_CAST
+  LANGUAGE_BARRIER_SHIELD
 } from "../../types/enum/Blessing"
 import { Synergy } from "../../types/enum/Synergy"
 import { Rarity } from "../../types/enum/Game"
@@ -105,21 +104,6 @@ export function castAbility(
   pokemon.getEffects(OnAbilityCastEffect).forEach((effect) => {
     effect.apply(pokemon, board, target, crit)
   })
-
-  if (pokemon.types.has(Synergy.ELECTRIC)) {
-    board.forEach((x, y, ally) => {
-      if (
-        ally?.team !== pokemon.team ||
-        !ally.heroBlessings.has(Blessing.LIGHTNING_ROD)
-      ) {
-        return
-      }
-      ally.addSpeed(LIGHTNING_ROD_SPEED_PER_ELECTRIC_CAST, ally, 0, false)
-      if (!ally.isGhostOpponent) {
-        ally.player?.recordMegaQuestBest(Blessing.LIGHTNING_ROD, ally.speed)
-      }
-    })
-  }
 
   if (
     pokemon.types.has(Synergy.WATER) &&

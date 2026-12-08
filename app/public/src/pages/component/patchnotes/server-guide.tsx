@@ -9,7 +9,11 @@ import {
 import { SynergyTiersThresholds } from "../../../../../config"
 import { Blessings } from "../../../../../config/game/blessings"
 import { Ability } from "../../../../../types/enum/Ability"
-import { Blessing, BlessingTier } from "../../../../../types/enum/Blessing"
+import {
+  Blessing,
+  BlessingTier,
+  MEGA_WISHES
+} from "../../../../../types/enum/Blessing"
 import { Item } from "../../../../../types/enum/Item"
 import { Weather } from "../../../../../types/enum/Weather"
 import { Synergy } from "../../../../../types/enum/Synergy"
@@ -83,6 +87,14 @@ function resolveGuideTokens(markdown: string) {
         ? t(`blessing.${blessing}.description`)
             .replace(/\r?\n/g, "<br>")
             .replace(/\|/g, "&#124;")
+        : token
+    })
+    .replace(/\{\{mega_quest:([A-Z_]+)\}\}/g, (token, name) => {
+      const megaWish = Object.values(MEGA_WISHES).find(
+        ({ base }) => base === name
+      )
+      return megaWish
+        ? `<hr class="guide-patchlog-quest-divider">Quest: ${(t as any)(`mega.how_to.${megaWish.base}`)}`
         : token
     })
     .replace(/\{\{synergy:([A-Z_]+)\}\}/g, (token, name) => {

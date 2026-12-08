@@ -20,10 +20,13 @@ export class PhantomForceStrategy extends AbilityStrategy {
   ) {
     super.process(pokemon, board, target, crit, true)
 
-    const silenceDuration = 2000
+    const silenceDuration = 1000
+    // their SILENCE runs out just before the strike, which still hits them double
+    const enemiesSilencedByCast = new Set<PokemonEntity>()
     board.forEach((x: number, y: number, enemy: PokemonEntity | undefined) => {
       if (enemy && enemy.team !== pokemon.team) {
         enemy.status.triggerSilence(silenceDuration, enemy)
+        if (enemy.status.silence) enemiesSilencedByCast.add(enemy)
       }
     })
 
@@ -69,7 +72,9 @@ export class PhantomForceStrategy extends AbilityStrategy {
                 )
               }
               const isVulnerable =
-                cell.value.status.silence || cell.value.status.fatigue
+                enemiesSilencedByCast.has(cell.value) ||
+                cell.value.status.silence ||
+                cell.value.status.fatigue
               const damageBase = [10,20,40,60,80][pokemon.stars - 1] ?? 80
               const damage = isVulnerable ? (2* damageBase) : damageBase
               cell.value.handleSpecialDamage(

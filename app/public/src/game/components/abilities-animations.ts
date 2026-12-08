@@ -4949,6 +4949,56 @@ function saltShakerRockSaltAnimation(args: AbilityAnimationArgs) {
   })
 }
 
+const SHRAPNEL_FANG_FLIGHT = 350
+const SHRAPNEL_FANG_ARC_HEIGHT = 60
+const SHRAPNEL_FANG_ICON_SCALE = 0.6
+const SHRAPNEL_FANG_SHRINK = 120
+
+function shrapnelFangAnimation(args: AbilityAnimationArgs) {
+  const { scene, positionX, positionY, targetX, targetY, flip } = args
+  const fangFrame = `${Item.RAZOR_FANG}.png`
+  if (!scene.textures.get("item").has(fangFrame)) return
+  const [startX, startY] = transformEntityCoordinates(
+    positionX,
+    positionY,
+    flip
+  )
+  const [endX, endY] = transformEntityCoordinates(targetX, targetY, flip)
+  const fang = scene.add
+    .sprite(startX, startY, "item", fangFrame)
+    .setScale(SHRAPNEL_FANG_ICON_SCALE)
+    .setDepth(DEPTH.ABILITY)
+  scene.abilitiesVfxGroup?.add(fang)
+  const tumbleDirection = endX >= startX ? 1 : -1
+  scene.tweens.addCounter({
+    from: 0,
+    to: 1,
+    duration: SHRAPNEL_FANG_FLIGHT,
+    onUpdate: (tween) => {
+      const progress = tween.getValue() ?? 1
+      const arc = 4 * progress * (1 - progress) * SHRAPNEL_FANG_ARC_HEIGHT
+      fang.setPosition(
+        startX + (endX - startX) * progress,
+        startY + (endY - startY) * progress - arc
+      )
+      fang.setAngle(tumbleDirection * 360 * progress)
+    },
+    onComplete: () => {
+      addAbilitySprite(scene, HitSprite.NORMAL_HIT, 0, [endX, endY], {
+        textureKey: "attacks",
+        scale: 2,
+        depth: DEPTH.HIT_FX_ABOVE_POKEMON
+      })
+      scene.tweens.add({
+        targets: fang,
+        scale: 0,
+        duration: SHRAPNEL_FANG_SHRINK,
+        onComplete: () => fang.destroy()
+      })
+    }
+  })
+}
+
 const GALVANIC_RAIN_THROW_ARC_HEIGHT = 140
 const GALVANIC_RAIN_THROW_MIN_FLIGHT = 200
 
@@ -8356,6 +8406,137 @@ const airCutterHitAnimation: AbilityAnimation = (args) => {
   if (impact) followEveryFrame(scene, impact, chest)
 }
 
+const ROAR_MOUTH_OFFSET = 18
+const ROAR_CHEST_OFFSET = 12
+const ROAR_SHOUT_RELEASE_MS = 120
+const ROAR_SHOUT_FLIGHT_MS = 220
+const ROAR_SHOUT_SCALE = 1.6
+const ROAR_SHOUT_FRAME = `${Ability.GROWL}/003.png`
+const ROAR_TRAIL_INTERVAL_MS = 35
+const ROAR_TRAIL_SHRINK_MS = 140
+const ROAR_SHOUT_SHRINK_MS = 80
+// the Growl art points down, so a quarter turn back aims it at the target
+const ROAR_GROWL_ROTATION_OFFSET = -Math.PI / 2
+
+function roarAnimation(args: AbilityAnimationArgs) {
+  const { scene, flip, pokemonsOnBoard } = args
+  const caster = spriteAt(pokemonsOnBoard, args.positionX, args.positionY)
+  const [casterCellX, casterCellY] =
+    args.casterWorldPosition ??
+    transformEntityCoordinates(args.positionX, args.positionY, flip)
+  const [targetCellX, targetCellY] = transformEntityCoordinates(
+    args.targetX,
+    args.targetY,
+    flip
+  )
+  const aim = Math.atan2(targetCellY - casterCellY, targetCellX - casterCellX)
+  const rotation = aim + ROAR_GROWL_ROTATION_OFFSET
+  const mouth = () => {
+    const x = caster?.active ? caster.x : casterCellX
+    const y = caster?.active ? caster.y : casterCellY
+    return {
+      x: x + Math.cos(aim) * ROAR_MOUTH_OFFSET,
+      y: y + Math.sin(aim) * ROAR_MOUTH_OFFSET - ROAR_CHEST_OFFSET
+    }
+  }
+  const struckChest = { x: targetCellX, y: targetCellY - ROAR_CHEST_OFFSET }
+
+  const shout = addAbilitySprite(scene, Ability.GROWL, args.ap, [0, 0], {
+    rotation,
+    scale: 2
+  })
+  if (shout) followEveryFrame(scene, shout, mouth)
+
+  const playHit = () =>
+    addAbilitySprite(
+      scene,
+      HitSprite.NORMAL_HIT,
+      0,
+      [struckChest.x, struckChest.y],
+      { textureKey: "attacks", scale: 2, depth: DEPTH.HIT_FX_ABOVE_POKEMON }
+    )
+
+  scene.time.delayedCall(ROAR_SHOUT_RELEASE_MS, () => {
+    if (
+      REDUCED_MOTION ||
+      !scene.textures.get("abilities").has(ROAR_SHOUT_FRAME)
+    ) {
+      playHit()
+      return
+    }
+    const start = mouth()
+    const addShoutCopy = () => {
+      const copy = scene.add
+        .sprite(start.x, start.y, "abilities", ROAR_SHOUT_FRAME)
+        .setRotation(rotation)
+        .setDepth(DEPTH.ABILITY)
+      scene.abilitiesVfxGroup?.add(copy)
+      return copy
+    }
+    const flyingShout = addShoutCopy().setScale(ROAR_SHOUT_SCALE)
+    const trail = scene.time.addEvent({
+      delay: ROAR_TRAIL_INTERVAL_MS,
+      loop: true,
+      callback: () => {
+        const afterimage = addShoutCopy()
+          .setPosition(flyingShout.x, flyingShout.y)
+          .setScale(ROAR_SHOUT_SCALE * 0.8)
+          .setAlpha(0.5)
+          .setDepth(DEPTH.ABILITY - 1)
+        scene.tweens.add({
+          targets: afterimage,
+          scaleX: 0.2,
+          scaleY: 0.2,
+          duration: ROAR_TRAIL_SHRINK_MS,
+          onComplete: () => afterimage.destroy()
+        })
+      }
+    })
+    scene.tweens.add({
+      targets: flyingShout,
+      x: struckChest.x,
+      y: struckChest.y,
+      duration: ROAR_SHOUT_FLIGHT_MS,
+      ease: "Sine.easeIn",
+      onComplete: () => {
+        trail.remove()
+        playHit()
+        scene.tweens.add({
+          targets: flyingShout,
+          scaleX: 0,
+          scaleY: 0,
+          duration: ROAR_SHOUT_SHRINK_MS,
+          onComplete: () => flyingShout.destroy()
+        })
+      }
+    })
+  })
+}
+
+const PURSUIT_CHEST_OFFSET = 12
+
+function pursuitAnimation(args: AbilityAnimationArgs) {
+  const { scene, flip, pokemonsOnBoard } = args
+  const target = spriteAt(pokemonsOnBoard, args.targetX, args.targetY)
+  const [targetCellX, targetCellY] = transformEntityCoordinates(
+    args.targetX,
+    args.targetY,
+    flip
+  )
+  const chest = () => {
+    const x = target?.active ? target.x : targetCellX
+    const y = target?.active ? target.y : targetCellY
+    return { x, y: y - PURSUIT_CHEST_OFFSET }
+  }
+  const { x, y } = chest()
+  const slash = addAbilitySprite(scene, AttackSprite.DARK_MELEE, 0, [x, y], {
+    textureKey: "attacks",
+    scale: 2,
+    depth: DEPTH.HIT_FX_ABOVE_POKEMON
+  })
+  if (slash) followEveryFrame(scene, slash, chest)
+}
+
 const onCasterScale1 = onCaster({ scale: 1 })
 const onCasterScale2 = onCaster({ scale: 2 })
 const onCasterScale3 = onCaster({ scale: 3 })
@@ -10419,6 +10600,7 @@ export const AbilitiesAnimations: {
   [Ability.CRUSH_GRIP]: onTargetScale2,
   [Ability.METAL_BURST]: onTargetScale2,
   [Ability.SHADOW_SNEAK]: onTargetScale2,
+  [Ability.PURSUIT]: pursuitAnimation,
   [Ability.IVY_CUDGEL]: onTargetScale2,
   [Ability.FACADE]: onTargetScale2,
   [Ability.SHIELDS_DOWN]: onTargetScale2,
@@ -11827,12 +12009,7 @@ export const AbilitiesAnimations: {
     oriented: true,
     rotation: -Math.PI / 2
   }),
-  ["SHRAPNEL_FANGS"]: projectile({
-    ability: Ability.SPIKES,
-    scale: 1,
-    oriented: true,
-    rotation: -Math.PI / 2
-  }),
+  ["SHRAPNEL_FANGS"]: shrapnelFangAnimation,
   [Ability.TORCH_SONG]: projectile({ oriented: true, rotation: -Math.PI / 2 }),
   ["CURSE_EFFECT"]: tweenAnimation({
     textureKey: "status",
@@ -12049,13 +12226,7 @@ export const AbilitiesAnimations: {
     oriented: true,
     rotation: -Math.PI / 2
   }),
-  [Ability.ROAR]: projectile({
-    ability: Ability.WHIRLWIND,
-    oriented: true,
-    rotation: Math.PI / 2,
-    duration: 400,
-    distance: 2
-  }),
+  [Ability.ROAR]: roarAnimation,
   [Ability.FLEUR_CANNON]: projectile({ duration: 2000, distance: 8 }),
   [Ability.SANDSEAR_STORM]: projectile({ duration: 2000, distance: 12 }),
   [Ability.WILDBOLT_STORM]: projectile({ duration: 2000, distance: 12 }),

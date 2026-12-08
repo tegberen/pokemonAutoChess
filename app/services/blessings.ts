@@ -2344,6 +2344,7 @@ export function claimPrismaticQuest(player: Player, quest: PrismaticQuest) {
 
 const blessingShardRewards: { [blessing in Blessing]?: Item } = {
   [Blessing.CHARGING_UP]: Item.CELL_BATTERY,
+  [Blessing.LIGHTNING_ROD]: Item.CELL_BATTERY,
   [Blessing.BURNING_SHARDS]: Item.FIRE_SHARD
 }
 
@@ -2364,6 +2365,12 @@ export function checkBlessingQuests(player: Player, state: GameState) {
           player.items.push(shardReward)
         }
         player.blessingQuestThresholdsReached.set(blessing, earned)
+        if (blessing === Blessing.LIGHTNING_ROD) {
+          player.advanceMegaQuest(
+            Blessing.LIGHTNING_ROD,
+            earned - alreadyGranted
+          )
+        }
       }
     }
   })
@@ -3795,8 +3802,13 @@ export const blessingEffectService: {
     heroBlessingEffect(Blessing.LIGHTNING_ROD, player, state, room),
   [Blessing.MOUNTAIN_EATER]: (player, state, room) =>
     heroBlessingEffect(Blessing.MOUNTAIN_EATER, player, state, room),
-  [Blessing.VANISHING_ACT]: (player, state, room) =>
-    heroBlessingEffect(Blessing.VANISHING_ACT, player, state, room),
+  [Blessing.VANISHING_ACT]: (player, state, room) => {
+    if (!heroBlessingEffect(Blessing.VANISHING_ACT, player, state, room)) {
+      return false
+    }
+    player.addSpawnGhostToRolledFatedChoice()
+    return true
+  },
   [Blessing.REGROWING_FANGS]: (player, state, room) =>
     heroBlessingEffect(Blessing.REGROWING_FANGS, player, state, room),
 

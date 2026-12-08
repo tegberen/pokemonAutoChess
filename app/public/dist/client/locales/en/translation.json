@@ -1689,6 +1689,7 @@
 		"DIRE_CLAW": "Dire Claw",
 		"FAKE_OUT": "Fake Out",
 		"PURIFY": "Purify",
+		"PURSUIT": "Pursuit",
 		"FELL_STINGER": "Fell Stinger",
 		"GULP_MISSILE": "Gulp Missile",
 		"SCHOOLING": "Schooling",
@@ -1908,7 +1909,7 @@
 		"EXPLOSION": "Deal [50,100,200,400,SP] SPECIAL to all ADJACENT enemy Pokémon. Damages user by the same amount.",
 		"CHLOROBLAST": "Deal [50,100,200,400,SP] SPECIAL to all ADJACENT enemy Pokémon. The user loses 50% of its max HP.",
 		"NIGHTMARE": "FATIGUE all enemy Pokémon for [2,4,6,10,SP] seconds. Enemies suffering under a HEXING_INCANTATION, POISONNED or SILENCE take [25,50,100,200,SP] SPECIAL.",
-		"PHANTOM_FORCE": "SILENCE all enemy Pokémon for 2 seconds, then vanish. After 1 second, reappear in the middle of the enemy team and deal [10,20,40,60,80,SP] SPECIAL to all ADJACENT enemy Pokémon. Double the damage to targets with SILENCE or FATIGUE.",
+		"PHANTOM_FORCE": "SILENCE all enemy Pokémon for 1 second, then vanish. After 1 second, reappear in the middle of the enemy team and deal [10,20,40,60,80,SP] SPECIAL to all ADJACENT enemy Pokémon. Double the damage to targets it silenced or with FATIGUE or SILENCE.",
 		"CLANGOROUS_SOUL": "The user and allied Pokémon in RANGE gain [2,4,8,16, SP] ATK, DEF and SPE_DEF.",
 		"BONEMERANG": "Throw a bone like a boomerang through the enemy team, dealing 2 times [15,30,60,120,SP] SPECIAL to every enemy Pokémon in its path.",
 		"SHADOW_BONE": "Throw a bone that contains a spirit, dealing [30,60,120,240,SP] SPECIAL to every enemy Pokémon in its path with [50,LK]% chance to reduce DEF by [6,SP].",
@@ -2262,7 +2263,7 @@
 		"FIRE_FANG": "Deal [60,120,240,480,SP] SPECIAL to the target and apply BURN for 5 seconds.",
 		"ICE_FANG": "Deal [30,60,120,240,SP] SPECIAL and apply FREEZE for [1,1.5,2,2.5,ND=1] seconds.",
 		"THUNDER_FANG": "Deal [30,60,120,240,SP] SPECIAL and inflict PARALYSIS for 3 seconds.",
-		"RISING_VOLTAGE": "The user gathers electric voltage and deals [30,60,120,240,SP] SPECIAL to the target. Gains ELECTRIC_FIELD and spreads it to all ADJACENT Pokémon. Double the damage, if the opponent has ELECTRIC_FIELD.",
+		"RISING_VOLTAGE": "The user gathers electric voltage and deals [30,60,120,240,SP] SPECIAL to the target. Double the damage, if the opponent has ELECTRIC_FIELD.",
 		"TAIL_WHIP": "Reduce the target's DEF by [20,30,40,50,SP]%.",
 		"PSYSHIELD_BASH": "Dash to the farthest reachable enemy Pokémon, dealing [30,40,50,60,120,SP] SPECIAL to all enemy Pokémon in the path and PROTECT the user for 1 second.",
 		"QUIVER_DANCE": "Gain [3,4,5,10,SP] ATK, [3,4,5,10,SP] SPE_DEF, [10,10,10,15,SP] SPEED and 20 AP.",
@@ -2296,6 +2297,7 @@
 		"SCHOOLING": "Deal [10,SP]% of the user's max HP as SPECIAL to the target and ADJACENT enemy Pokémon. If a Wishiwashi is on the bench, it joins the school and gives 50 permanent max HP to the user.",
 		"DOUBLE_SHOCK": "Emit a powerful electric shock, dealing [100,200,300,600,SP]% of SPEED as SPECIAL to the target and inflict the user with PARALYSIS for 3 seconds. If the user has ELECTRIC_FIELD, discharge it and execute the target.",
 		"PURIFY": "Cure negative status conditions and heal the user for [15,30,60,120,SP] HP.",
+		"PURSUIT": "Deal [35,70,140,280,SP] SPECIAL to the target and mark it, replacing its previous mark. When the target moves more than 1 cell at once (jump, teleport, FLY_AWAY), leap next to it and cast again.",
 		"CHARM": "Inflict the target with CHARM for 3 seconds and reduce their ATK by [2,3,4,8,SP] (min 1).",
 		"ENTRAINMENT": "Dance to a strange rhythm, restoring [10,10,10,30,SP] PP and forcing the target to imitate them, which replaces their ability with Entrainment. If target is already entrained, pick another enemy Pokémon nearby.",
 		"OCTAZOOKA": "Shoot a projectile that deals [300,300,300,600,SP]% of the user's ATK as SPECIAL and leave an ink cloud that makes the target BLINDED for 4 seconds.",
@@ -3885,8 +3887,8 @@
 		"DIANCIE": "Gains one stack each time it is affected by a negative status effect. Mega evolves after 10 stacks",
 		"GENGAR": "Gains one stack each time it SILENCE an opponent and for each KO. Mega evolves after 10 stacks",
 		"MEGA_LUCARIO": "Allies with SHIELD gain [10,LK] % chance to dodge attacks.",
-		"MEGA_MANECTRIC": "At the start of the fight, ADJACENT enemies get PARALYSIS for 3 seconds.",
-		"MEGA_TYRANITAR": "After a KO, its next DARK jump casts Roar on the enemy it lands next to.",
+		"MEGA_MANECTRIC": "At the start of the fight, all Pokémon on the board gain ELECTRIC_FIELD.",
+		"MEGA_TYRANITAR": "The first time its HP falls below 30%, cast Roar on its target.",
 		"MEGA_GENGAR": "Enemies hit by Phantom Force are LOCKED for 2 seconds.",
 		"MEGA_CAMERUPT": "Allies above 50% HP gain 3 AP per second. Allies below 50% HP gain 3 PP per second.",
 		"MEGA_DELPHOX": "Reduce the target's AP by 5 ON_ATTACK. When the battlefield ignites, all allies gain 50 SPEED.",
@@ -3911,7 +3913,7 @@
 		"SHELL_ARMOR": "Gain [1,3,6] DEF when receiving critical attacks. The Pokémon is immune to ARMOR_BREAK.",
 		"FLOETTE_ETERNAL": "Gain one stack for each KO. Mega evolves after 20 stacks.",
 		"FERALIGATR": "Gain one stack for each KO. Mega evolves after 20 stacks.",
-		"MEGA_FERALIGATR": "Fangs ripped out by Bite fly to the nearest other enemies, one each, and inflict ARMOR_BREAK for 3 seconds.",
+		"MEGA_FERALIGATR": "Each fang torn out by Bite hits a different nearby enemy and inflicts ARMOR_BREAK for 3 seconds.",
 		"INTIMIDATE": "When attacking, has a [30,LK]% chance to FLINCH the target for 3 seconds.",
 		"STEELY_SPIRIT": "Allies ADJACENT_IN_THE_SAME_ROW deal 10% of their ATK as TRUE.",
 		"ZERAORA": "Gains a stack for each KO. Mega evolves after 20 stacks.",
@@ -4485,10 +4487,10 @@
 			"DELPHOX": "Reduce enemies' AP by a total of 2000 to gain DELPHOXITE.",
 			"CAMERUPT": "Cast 4 times above 50% HP and 4 times below 50% HP to gain CAMERUPTITE.",
 			"LUCARIO": "Give a total of 1000 SHIELD with Aura Sphere to gain LUCARIONITE.",
-			"MANECTRIC": "Reach 200 SPEED in a fight to gain MANECTITE.",
-			"TYRANITAR": "KO 4 enemies in one fight to gain TYRANITARITE.",
-			"GENGAR": "Hit 5 enemies with one Phantom Force to gain GENGARITE.",
-			"FERALIGATR": "Cast Bite with 5 fangs lodged in the target 10 times to gain FERALIGATRITE."
+			"MANECTRIC": "Gain 5 CELL_BATTERY from Charging Up to gain MANECTITE.",
+			"TYRANITAR": "KO 5 enemies in one fight to gain TYRANITARITE.",
+			"GENGAR": "Hit 6 enemies with one Phantom Force to gain GENGARITE.",
+			"FERALIGATR": "Cast Bite on a target with 5 fangs in it 10 times to gain FERALIGATRITE."
 		},
 		"goal": {
 			"UNSTABLE_VOLCANO_ABOVE": "Above",
@@ -6630,24 +6632,24 @@
 			"description": "You can find Numel in every region. Your STRONGEST Numel gains 5 AP per second while above 50% HP and 5 PP per second while below. Unlock the MEGA Camerupt Quest. Gain a Numel."
 		},
 		"REGROWING_FANGS": {
-			"name": "Regrowing Fangs",
-			"description": "Your STRONGEST Totodile's attacks lodge fangs in the target, up to 5. Bite rips them out, dealing 20% more damage per fang. Unlock the MEGA Feraligatr Quest. Gain a Totodile."
+			"name": "Tooth and Nail",
+			"description": "Your STRONGEST Totodile's chomp is so powerful it breaks off a fang in its target ON_ATTACK (max 5). Bite rips them out, dealing 20% more damage per fang. Unlock the MEGA Feraligatr Quest. Gain a Totodile."
 		},
 		"MOUNTAIN_EATER": {
-			"name": "Mountain Eater",
-			"description": "Your STRONGEST Larvitar leaps to the enemy with the lowest HP instead of the farthest, and leaps again after each of its KOs. Each KO heals it for 20% of its max HP. Unlock the MEGA Tyranitar Quest. Gain a Larvitar."
+			"name": "Easy Prey",
+			"description": "Your STRONGEST Larvitar leaps to the enemy with the lowest HP instead of the farthest. Unlock the MEGA Tyranitar Quest. Gain a Larvitar."
 		},
 		"VANISHING_ACT": {
-			"name": "Vanishing Act",
-			"description": "Your STRONGEST Gastly's ability is replaced with Phantom Force. Unlock the MEGA Gengar Quest. Gain a Gastly."
+			"name": "Peekaboo",
+			"description": "Your STRONGEST Gastly's ability is replaced with Phantom Force. Your FATED_INCANTATION always offers to bench a GHOST Pokémon; the first one each fight is a Gastly. Unlock the MEGA Gengar Quest. Gain a Gastly."
 		},
 		"LIGHTNING_ROD": {
-			"name": "Lightning Rod",
-			"description": "Your STRONGEST Electrike gains 5 SPEED for the rest of the fight each time an ELECTRIC ally casts its ability. Unlock the MEGA Manectric Quest. Gain an Electrike."
+			"name": "Charging Up",
+			"description": "For every 12 player damage you deal, gain a CELL_BATTERY. Unlock the MEGA Manectric Quest. Gain an Electrike."
 		},
 		"AURA_READER": {
-			"name": "Aura Reader",
-			"description": "Your STRONGEST Riolu's Aura Sphere passes through allies in its line, giving them as much SHIELD as the damage it deals. Unlock the MEGA Lucario Quest. Gain a Riolu."
+			"name": "Aura Bond",
+			"description": "Your STRONGEST Riolu gains 1 RANGE. Allied Pokémon in the line of its Aura Sphere gain [20,40,80,SP] SHIELD. Unlock the MEGA Lucario Quest. Gain a Riolu."
 		},
 		"OCEAN_KING": {
 			"name": "Oceanking",

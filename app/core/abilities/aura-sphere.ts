@@ -13,6 +13,7 @@ export class AuraSphereStrategy extends AbilityStrategy {
   ) {
     super.process(pokemon, board, target, crit)
     const damage = [25, 50, 100, 200][pokemon.stars - 1] ?? 200
+    const allyShield = [20, 40, 80][pokemon.stars - 1] ?? 80
     const shieldsAllies = pokemon.heroBlessings.has(Blessing.AURA_READER)
     effectInLine(board, pokemon, target, (cell) => {
       const reached = cell.value
@@ -28,7 +29,7 @@ export class AuraSphereStrategy extends AbilityStrategy {
         reached.status.triggerSilence(3000, reached, pokemon)
       } else if (shieldsAllies && reached !== pokemon) {
         const shieldBefore = reached.shield
-        reached.addShield(damage, pokemon, 1, crit)
+        reached.addShield(allyShield, pokemon, 1, crit)
         if (!pokemon.isGhostOpponent) {
           pokemon.player?.advanceMegaQuest(
             Blessing.AURA_READER,

@@ -479,6 +479,8 @@ Smeargle Scribbles do not change your Elo.
 - Crystallization crown based on "normal type terastal sprite parts" by userweak666.
 - Sunglasses Eeveelution portraits by Cuadrupl, Washed Spinda portraits by BobTheBobCatt and Gust, from NotSpriteCollab.
 - Entei, Raikou, Suicune and Melmetal card backgrounds are cropped from official Pokémon TCG illustrations. Entei by Shigenori Negishi, Suicune by Atsushi Furusawa.
+- Tooth and Nail Wish icon based on the Mega Feraligatr icon by Hyperagua.
+- Peekaboo Wish icon based on the minimalist Mega Gengar wallpaper by ItsRamos.
 
 ## Patch Log
 
@@ -490,17 +492,16 @@ Every balance change on this server, newest first.
 - REVEAL_GLASS {{new}} | {{item:REVEAL_GLASS}}
 - TINKAGEAR {{new}} | {{item:TINKAGEAR}}
 - AMORPHOUS_MEMORY {{new}} | {{item:AMORPHOUS_MEMORY}}
-- SOOTHE_BELL | no longer consumable, Recycle can't eat it
 
 **Wishes**
 - Mega Evolution {{new}} | some hero Wishes unlock a quest to gain a Mega Stone. A Mega takes 2 TEAM_SLOTS
-- Grand Ignition | ignition applies BURN for 30 seconds instead of 10% max HP as TRUE every second, max PP loss per torch and damage on lit corners removed, unlocks the MEGA Delphox Quest
-- Unstable Volcano {{new}} | {{wish:UNSTABLE_VOLCANO}}
-- Aura Reader {{new}} | {{wish:AURA_READER}}
-- Lightning Rod {{new}} | {{wish:LIGHTNING_ROD}}
-- Mountain Eater {{new}} | {{wish:MOUNTAIN_EATER}}
-- Vanishing Act {{new}} | {{wish:VANISHING_ACT}}
-- Regrowing Fangs {{new}} | {{wish:REGROWING_FANGS}}
+- Grand Ignition | ignition applies BURN for 30 seconds instead of 10% max HP as TRUE every second, max PP loss per torch and damage on lit corners removed, unlocks the MEGA Delphox Quest {{mega_quest:DELPHOX}}
+- Unstable Volcano {{new}} | {{wish:UNSTABLE_VOLCANO}} {{mega_quest:CAMERUPT}}
+- Aura Bond {{new}} | {{wish:AURA_READER}} {{mega_quest:LUCARIO}}
+- Charging Up | {{wish:LIGHTNING_ROD}} {{mega_quest:MANECTRIC}}
+- Easy Prey {{new}} | {{wish:MOUNTAIN_EATER}} {{mega_quest:TYRANITAR}}
+- Peekaboo {{new}} | {{wish:VANISHING_ACT}} {{mega_quest:GENGAR}}
+- Tooth and Nail {{new}} | {{wish:REGROWING_FANGS}} {{mega_quest:FERALIGATR}}
 - AMORPHOUS Crown, AMORPHOUS Crest | AMORPHOUS_GEM → REVEAL_GLASS
 - ARTIFICIAL Crown, ARTIFICIAL Crest | ARTIFICIAL_GEM → TINKAGEAR
 - Hydrated Cells | 2 WATER_STONE → a REVEAL_GLASS and a WATER_STONE
@@ -513,15 +514,20 @@ Every balance change on this server, newest first.
 - Mega Delphox {{new}} | reduces the target's AP by 5 ON_ATTACK. When the battlefield ignites, all allies gain 50 SPEED
 - Mega Camerupt | HP 360 → 330, ATK 30 → 26, DEF and SPE_DEF 7 → 20, RANGE 2 → 1, new passive: allies above 50% HP gain 3 AP per second, allies below 50% HP gain 3 PP per second
 - Totodile, Croconaw, Feraligatr | ability Crunch → Bite
-- Mega Feraligatr | HP 390 → 400, ATK 42 → 43, new passive: fangs ripped out by Bite fly to the nearest other enemies, one each, and inflict ARMOR_BREAK for 3 seconds
-- Mega Tyranitar | DEF 12 → 15, SPE_DEF 10 → 13, new passive: after a KO, its next DARK jump casts Roar on the enemy it lands next to
-- Mega Gengar | HP 420 → 515, ATK 43 → 35, DEF 8 → 10, SPE_DEF 10 → 8, max PP 100 → 90, new passive: enemies hit by Phantom Force are LOCKED for 2 seconds
-- Mega Manectric | HP 340 → 260, ATK 32 → 27, SPEED 74 → 100, DEF and SPE_DEF 9 → 16, new passive: at the start of the fight, ADJACENT enemies get PARALYSIS for 3 seconds
+- Larvitar, Pupitar, Tyranitar | ability Bite → Pursuit
+- Mega Feraligatr | HP 390 → 400, ATK 42 → 43, new passive: each fang torn out by Bite hits a different nearby enemy and inflicts ARMOR_BREAK for 3 seconds
+- Mega Tyranitar | DEF 12 → 15, SPE_DEF 10 → 13, ability Bite → Pursuit, new passive: the first time its HP falls below 30%, casts Roar on its target
+- Mega Gengar | HP 420 → 500, ATK 43 → 35, DEF 8 → 10, max PP 100 → 90, new passive: enemies hit by Phantom Force are LOCKED for 2 seconds
+- Mega Manectric | HP 340 → 260, ATK 32 → 27, SPEED 74 → 100, DEF and SPE_DEF 9 → 16, new passive: at the start of the fight, all Pokémon on the board gain ELECTRIC_FIELD
 - Mega Lucario | SPEED 54 → 65, passive Aura → allies with SHIELD gain 10% chance to dodge attacks, scaling with LUCK
 
 **Abilities**
 - Mystical Fire | flames 4 → 3, damage per hit 40% → 50% ATK, hits now land one after another, starting 0.4 seconds after the cast
 - Bite | {{ability:BITE}}
+- Pursuit {{new}} | {{ability:PURSUIT}}
+- Phantom Force | SILENCE 2 → 1 second
+- Rising Voltage | no longer gives ELECTRIC_FIELD to the caster and ADJACENT Pokémon
+- RUNNING_SHOES, Acceleration, Stench, TERRAIN | also trigger when moved by an ability
 
 ### 29 November 2026
 

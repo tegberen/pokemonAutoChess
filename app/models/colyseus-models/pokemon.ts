@@ -2205,7 +2205,7 @@ export class Larvitar extends Pokemon {
   speDef = 4
   maxPP = 90
   range = 1
-  skill = Ability.BITE
+  skill = Ability.PURSUIT
 }
 
 export class Pupitar extends Pokemon {
@@ -2220,7 +2220,7 @@ export class Pupitar extends Pokemon {
   speDef = 8
   maxPP = 90
   range = 1
-  skill = Ability.BITE
+  skill = Ability.PURSUIT
 }
 
 export class Tyranitar extends Pokemon {
@@ -2237,7 +2237,7 @@ export class Tyranitar extends Pokemon {
   speDef = 10
   maxPP = 90
   range = 1
-  skill = Ability.BITE
+  skill = Ability.PURSUIT
   passive = Passive.TYRANITAR
 }
 
@@ -2252,7 +2252,7 @@ export class MegaTyranitar extends Pokemon {
   speDef = 13
   maxPP = 90
   range = 1
-  skill = Ability.BITE
+  skill = Ability.PURSUIT
   passive = Passive.MEGA_TYRANITAR
 }
 
@@ -2404,11 +2404,11 @@ export class MegaGengar extends Pokemon {
   ])
   rarity = Rarity.EPIC
   stars = 4
-  hp = 515
+  hp = 500
   atk = 35
   speed = 60
   def = 10
-  speDef = 8
+  speDef = 10
   maxPP = 90
   range = 2
   skill = Ability.PHANTOM_FORCE

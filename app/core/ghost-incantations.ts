@@ -36,10 +36,11 @@ import type { Pokemon } from "../models/colyseus-models/pokemon"
 import PokemonFactory from "../models/pokemon-factory"
 import { getPokemonData } from "../models/precomputed/precomputed-pokemon-data"
 import { PRECOMPUTED_POKEMONS_PER_TYPE_AND_CATEGORY } from "../models/precomputed/precomputed-types-and-categories"
+import { Blessing } from "../types/enum/Blessing"
 import type { EffectEnum } from "../types/enum/Effect"
 import { Rarity, Team } from "../types/enum/Game"
 import { Item } from "../types/enum/Item"
-import type { Pkm } from "../types/enum/Pokemon"
+import { Pkm } from "../types/enum/Pokemon"
 import { Synergy } from "../types/enum/Synergy"
 import {
   getBenchSize,
@@ -63,6 +64,7 @@ export interface IncantationSide {
   ritualStrength: number
   canEarnRewards: boolean
   ritualActivations: number
+  hasBenchedPeekabooGastly: boolean
   koPaidHexes: Set<string>
   doomedHexSlots: Set<number>
 }
@@ -105,6 +107,7 @@ export function createIncantationSide(
     ritualStrength: getRitualStrength(ghostLevel),
     canEarnRewards,
     ritualActivations: 0,
+    hasBenchedPeekabooGastly: false,
     koPaidHexes: new Set(),
     doomedHexSlots: new Set()
   }
@@ -481,7 +484,7 @@ export function triggerRitual(
     side.canEarnRewards &&
     chance(FATED_SPAWN_GHOST_CHANCE[trigger] / 100, context.source)
   ) {
-    benchRandomGhost(simulation, side.player)
+    benchRandomGhost(simulation, side)
   }
 }
 
@@ -720,14 +723,30 @@ function silenceEnemies(
   }
 }
 
-function benchRandomGhost(simulation: Simulation, player: Player) {
+function benchRandomGhost(simulation: Simulation, side: IncantationSide) {
+  const { player } = side
   const x = getFirstAvailablePositionInBench(
     player.board,
     getBenchSize(player.blessings)
   )
   if (x === null) return
+  const peekabooOwesGastly =
+    player.blessings.includes(Blessing.VANISHING_ACT) &&
+    !side.hasBenchedPeekabooGastly
+  const name = peekabooOwesGastly ? Pkm.GASTLY : pickRandomGhostToBench()
+  if (!name) return
+  if (peekabooOwesGastly) side.hasBenchedPeekabooGastly = true
+  const pokemon = PokemonFactory.createPokemonFromName(name, player)
+  pokemon.positionX = x
+  pokemon.positionY = 0
+  player.board.set(pokemon.id, pokemon)
+  pokemon.onAcquired(player)
+  simulation.room?.checkEvolutionsAfterPokemonAcquired(player.id)
+}
+
+function pickRandomGhostToBench(): Pkm | undefined {
   const rarity = randomWeighted(FATED_SPAWN_RARITY_WEIGHTS)
-  if (!rarity) return
+  if (!rarity) return undefined
   const ghosts = PRECOMPUTED_POKEMONS_PER_TYPE_AND_CATEGORY[Synergy.GHOST]
   const candidates = [
     ...(ghosts?.pokemons ?? []),
@@ -736,12 +755,5 @@ function benchRandomGhost(simulation: Simulation, player: Player) {
     const data = getPokemonData(pkm as Pkm)
     return data.stars === 1 && data.rarity === (rarity as Rarity)
   }) as Pkm[]
-  const name = pickRandomIn(candidates)
-  if (!name) return
-  const pokemon = PokemonFactory.createPokemonFromName(name, player)
-  pokemon.positionX = x
-  pokemon.positionY = 0
-  player.board.set(pokemon.id, pokemon)
-  pokemon.onAcquired(player)
-  simulation.room?.checkEvolutionsAfterPokemonAcquired(player.id)
+  return pickRandomIn(candidates)
 }

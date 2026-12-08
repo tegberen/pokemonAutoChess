@@ -16,7 +16,6 @@ import {
   MEGA_CAMERUPT_PP_PER_SECOND,
   MEGA_DELPHOX_AP_REDUCTION_ON_ATTACK,
   SWAMP_FATHER_PP_PER_ENEMY_CAST,
-  THUNDER_MANE_PARALYSIS_DURATION,
   UNSTABLE_VOLCANO_HP_THRESHOLD
 } from "../../types/enum/Blessing"
 import { EffectEnum } from "../../types/enum/Effect"
@@ -49,6 +48,7 @@ import { chance, pickRandomIn } from "../../utils/random"
 import { schemaValues } from "../../utils/schemas"
 import { AbilityStrategies } from "../abilities/abilities"
 import { castAbility } from "../abilities/cast"
+import { roarAt } from "../abilities/roar"
 import type { Board, Cell } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { DelayedCommand } from "../simulation-command"
@@ -1520,7 +1520,7 @@ export const PassiveEffects: Partial<
     })
   ],
   [Passive.STENCH]: [
-    new OnMoveEffect((pokemon, board, oldX, oldY) => {
+    new OnMoveEffect(({ pokemon, board, oldX, oldY }) => {
       if (pokemon.simulation && board) {
         board.addBoardEffect(
           oldX,
@@ -2211,24 +2211,34 @@ export const PassiveEffects: Partial<
     }, Passive.MEGA_DELPHOX)
   ],
   [Passive.MEGA_MANECTRIC]: [
-    new OnSimulationStartEffect(({ entity, simulation }) => {
-      simulation.board
-        .getAdjacentCells(entity.positionX, entity.positionY)
-        .forEach(({ value: enemy }) => {
-          if (enemy && enemy.team !== entity.team) {
-            enemy.status.triggerParalysis(
-              THUNDER_MANE_PARALYSIS_DURATION,
-              enemy,
-              entity
-            )
-          }
-        })
+    new OnSimulationStartEffect(({ simulation }) => {
+      simulation.board.forEach((x, y, unit) => {
+        if (unit) unit.status.addElectricField(unit)
+      })
     })
   ],
   [Passive.MEGA_TYRANITAR]: [
-    new OnKillEffect(({ attacker }) => {
-      attacker.roarsOnNextDarkJump = true
-    })
+    () => {
+      let hasRoared = false
+      return new OnDamageReceivedEffect(({ pokemon, board }) => {
+        if (
+          hasRoared ||
+          pokemon.hp <= 0 ||
+          pokemon.hp >= 0.3 * pokemon.maxHP
+        ) {
+          return
+        }
+        const target = board.getEntityOnCell(pokemon.targetX, pokemon.targetY)
+        if (!target || target.team === pokemon.team || target.hp <= 0) return
+        hasRoared = true
+        pokemon.broadcastAbility({
+          skill: Ability.ROAR,
+          targetX: target.positionX,
+          targetY: target.positionY
+        })
+        roarAt(pokemon, board, target, false)
+      })
+    }
   ],
   [Passive.MEGA_CAMERUPT]: [
     () =>
