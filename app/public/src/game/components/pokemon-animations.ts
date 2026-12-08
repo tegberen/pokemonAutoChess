@@ -539,7 +539,7 @@ export const PokemonAnimations: {
   },
   [Pkm.FERALIGATR]: {
     attack: AnimationType.Strike,
-    ability: AnimationType.Charge,
+    ability: AnimationType.Shoot,
     emote: AnimationType.Shoot,
     attackSprite: AttackSprite.WATER_MELEE
   },

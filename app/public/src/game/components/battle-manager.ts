@@ -938,6 +938,9 @@ export default class BattleManager {
         case "trueDamageMarkTimer":
           pkmSprite.lifebar?.setTrueDamageMarkTimer(pokemon.trueDamageMarkTimer)
           break
+        case "lodgedFangs":
+          pkmSprite.lifebar?.setLodgedFangs(pokemon.lodgedFangs)
+          break
 
         case "centerStageSpotlight":
           if (pokemon.centerStageSpotlight) pkmSprite.addCenterStageSpotlight()

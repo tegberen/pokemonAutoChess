@@ -3797,6 +3797,8 @@ export const blessingEffectService: {
     heroBlessingEffect(Blessing.MOUNTAIN_EATER, player, state, room),
   [Blessing.VANISHING_ACT]: (player, state, room) =>
     heroBlessingEffect(Blessing.VANISHING_ACT, player, state, room),
+  [Blessing.REGROWING_FANGS]: (player, state, room) =>
+    heroBlessingEffect(Blessing.REGROWING_FANGS, player, state, room),
 
   [Blessing.BONEMERANG_RANGER]: (player, state, room) =>
     heroBlessingEffect(Blessing.BONEMERANG_RANGER, player, state, room),

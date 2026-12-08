@@ -214,6 +214,7 @@ export enum Blessing {
   LIGHTNING_ROD = "LIGHTNING_ROD",
   MOUNTAIN_EATER = "MOUNTAIN_EATER",
   VANISHING_ACT = "VANISHING_ACT",
+  REGROWING_FANGS = "REGROWING_FANGS",
   BONEMERANG_RANGER = "BONEMERANG_RANGER",
   SPOOKY_SCARECROW = "SPOOKY_SCARECROW",
   PURRFECT_PLAN = "PURRFECT_PLAN",
@@ -1450,6 +1451,10 @@ export const MOUNTAIN_EATER_HEAL_PER_KO_RATIO = 0.2
 export const MOUNTAIN_EATER_KOS_REQUIRED = 4
 export const VANISHING_ACT_ENEMIES_HIT_REQUIRED = 5
 export const SHADOW_TAG_LOCKED_DURATION = 2000
+export const MAX_LODGED_FANGS = 5
+export const REGROWING_FANGS_DAMAGE_PER_FANG = 0.2
+export const REGROWING_FANGS_FULL_BITES_REQUIRED = 10
+export const SHRAPNEL_FANGS_ARMOR_BREAK_DURATION = 3000
 
 export type MegaWish = {
   base: Pkm
@@ -1521,6 +1526,17 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
       {
         progressKey: Blessing.VANISHING_ACT,
         target: VANISHING_ACT_ENEMIES_HIT_REQUIRED
+      }
+    ]
+  },
+  [Blessing.REGROWING_FANGS]: {
+    base: Pkm.FERALIGATR,
+    mega: Pkm.MEGA_FERALIGATR,
+    stone: Item.FERALIGATRITE,
+    questGoals: [
+      {
+        progressKey: Blessing.REGROWING_FANGS,
+        target: REGROWING_FANGS_FULL_BITES_REQUIRED
       }
     ]
   }
@@ -1705,6 +1721,7 @@ export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
   [Blessing.LIGHTNING_ROD]: Pkm.ELECTRIKE,
   [Blessing.MOUNTAIN_EATER]: Pkm.LARVITAR,
   [Blessing.VANISHING_ACT]: Pkm.GASTLY,
+  [Blessing.REGROWING_FANGS]: Pkm.TOTODILE,
   [Blessing.BONEMERANG_RANGER]: Pkm.CUBONE,
   [Blessing.SPOOKY_SCARECROW]: Pkm.CACNEA,
   [Blessing.PURRFECT_PLAN]: Pkm.GLAMEOW,
@@ -1828,6 +1845,7 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.LIGHTNING_ROD]: Pkm.ELECTRIKE,
   [Blessing.MOUNTAIN_EATER]: Pkm.LARVITAR,
   [Blessing.VANISHING_ACT]: Pkm.GASTLY,
+  [Blessing.REGROWING_FANGS]: Pkm.TOTODILE,
   [Blessing.BONEMERANG_RANGER]: Pkm.CUBONE,
   [Blessing.SPOOKY_SCARECROW]: Pkm.CACNEA,
   [Blessing.PURRFECT_PLAN]: Pkm.GLAMEOW,

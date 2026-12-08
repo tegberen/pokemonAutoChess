@@ -500,6 +500,7 @@ Every balance change on this server, newest first.
 - Lightning Rod {{new}} | {{wish:LIGHTNING_ROD}}
 - Mountain Eater {{new}} | {{wish:MOUNTAIN_EATER}}
 - Vanishing Act {{new}} | {{wish:VANISHING_ACT}}
+- Regrowing Fangs {{new}} | {{wish:REGROWING_FANGS}}
 - AMORPHOUS Crown, AMORPHOUS Crest | AMORPHOUS_GEM → REVEAL_GLASS
 - ARTIFICIAL Crown, ARTIFICIAL Crest | ARTIFICIAL_GEM → TINKAGEAR
 - Hydrated Cells | 2 WATER_STONE → a REVEAL_GLASS and a WATER_STONE
@@ -512,6 +513,7 @@ Every balance change on this server, newest first.
 - Mega Delphox {{new}} | reduces the target's AP by 5 ON_ATTACK. When the battlefield ignites, all allies gain 50 SPEED
 - Mega Camerupt | HP 360 → 330, ATK 30 → 26, DEF and SPE_DEF 7 → 20, RANGE 2 → 1, new passive: allies above 50% HP gain 3 AP per second, allies below 50% HP gain 3 PP per second
 - Totodile, Croconaw, Feraligatr | ability Crunch → Bite
+- Mega Feraligatr | HP 390 → 400, ATK 42 → 43, new passive: fangs ripped out by Bite fly to the nearest other enemies, one each, and inflict ARMOR_BREAK for 3 seconds
 - Mega Tyranitar | DEF 12 → 15, SPE_DEF 10 → 13, new passive: after a KO, its next DARK jump casts Growl where it lands
 - Mega Gengar | HP 420 → 515, ATK 43 → 35, DEF 8 → 10, SPE_DEF 10 → 8, max PP 100 → 90, new passive: enemies hit by Phantom Force are LOCKED for 2 seconds
 - Mega Manectric | HP 340 → 260, ATK 32 → 27, SPEED 74 → 100, DEF and SPE_DEF 9 → 16, new passive: at the start of the fight, ADJACENT enemies get PARALYSIS for 3 seconds

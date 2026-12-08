@@ -1291,35 +1291,6 @@ const MewtwoOnKillEffect = new OnKillEffect(
   Passive.MEWTWO
 )
 
-const MEGA_FERALIGATR_MAX_PERMANENT_GAIN = 100
-
-class MegaFeraligatrOnKillEffect extends OnKillEffect {
-  triggered = false
-
-  constructor() {
-    super(({ attacker }) => {
-      if (this.triggered) return
-      if (attacker.isGhostOpponent) return
-      if (!attacker.player) return
-      this.triggered = true
-
-      const totalStars = schemaValues(attacker.player.board).reduce(
-        (acc, p) => acc + (!isOnBench(p) ? p.stars : 0),
-        0
-      )
-      const boardPokemon = attacker.refToBoardPokemon
-      const gain = Math.min(
-        totalStars,
-        MEGA_FERALIGATR_MAX_PERMANENT_GAIN - boardPokemon.stacks
-      )
-      if (gain <= 0) return
-      boardPokemon.stacks += gain
-      attacker.addSpeed(gain, attacker, 0, false, true)
-      attacker.addAbilityPower(gain, attacker, 0, false, true)
-    }, Passive.MEGA_FERALIGATR)
-  }
-}
-
 const MegaEelektrossOnKillEffect = new OnKillEffect(
   ({ attacker: pokemon }) => {
     if (pokemon.isGhostOpponent) return
@@ -2394,7 +2365,6 @@ export const PassiveEffects: Partial<
 
     })
   ],
-  [Passive.MEGA_FERALIGATR]: [() => new MegaFeraligatrOnKillEffect()],
   [Passive.INTIMIDATE]: [
     new OnAttackEffect(({ pokemon, target }) => {
       if (!target) return

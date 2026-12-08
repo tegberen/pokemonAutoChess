@@ -691,6 +691,7 @@ export interface IPokemonEntity {
   combatBlessingTimer: number
   focusPunchCharge: number
   trueDamageMarkTimer: number
+  lodgedFangs: number
   isSpawn: boolean
   hydratedCellsPPPerSecond: number
   commands: ISimulationCommand[]

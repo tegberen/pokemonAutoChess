@@ -11827,6 +11827,12 @@ export const AbilitiesAnimations: {
     oriented: true,
     rotation: -Math.PI / 2
   }),
+  ["SHRAPNEL_FANGS"]: projectile({
+    ability: Ability.SPIKES,
+    scale: 1,
+    oriented: true,
+    rotation: -Math.PI / 2
+  }),
   [Ability.TORCH_SONG]: projectile({ oriented: true, rotation: -Math.PI / 2 }),
   ["CURSE_EFFECT"]: tweenAnimation({
     textureKey: "status",

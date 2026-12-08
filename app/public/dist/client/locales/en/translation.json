@@ -3083,6 +3083,7 @@
 		"MANECTITE": "Manectite",
 		"TYRANITARITE": "Tyranitarite",
 		"GENGARITE": "Gengarite",
+		"FERALIGATRITE": "Feraligatrite",
 		"MEMORY_DISCS": "Memory Discs",
 		"FIRE_MEMORY": "Fire Memory",
 		"FOSSIL_MEMORY": "Fossil Memory",
@@ -3517,6 +3518,7 @@
 		"MANECTITE": "Drop it on Manectric to Mega Evolve it.",
 		"TYRANITARITE": "Drop it on Tyranitar to Mega Evolve it.",
 		"GENGARITE": "Drop it on Gengar to Mega Evolve it.",
+		"FERALIGATRITE": "Drop it on Feraligatr to Mega Evolve it.",
 		"MEMORY_DISCS": "Can be equipped on $t(pkm.SILVALLY) to get a previously used type.",
 		"FIRE_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FIRE type.",
 		"FOSSIL_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FOSSIL type.",
@@ -3908,7 +3910,7 @@
 		"SHELL_ARMOR": "Gain [1,3,6] DEF when receiving critical attacks. The Pokémon is immune to ARMOR_BREAK.",
 		"FLOETTE_ETERNAL": "Gain one stack for each KO. Mega evolves after 20 stacks.",
 		"FERALIGATR": "Gain one stack for each KO. Mega evolves after 20 stacks.",
-		"MEGA_FERALIGATR": "Once per fight, when it KOs an enemy, permanently gain 1 AP and 1 SPEED for each STAR on your board, up to 100 of each.",
+		"MEGA_FERALIGATR": "Fangs ripped out by Bite fly to the nearest other enemies, one each, and inflict ARMOR_BREAK for 3 seconds.",
 		"INTIMIDATE": "When attacking, has a [30,LK]% chance to FLINCH the target for 3 seconds.",
 		"STEELY_SPIRIT": "Allies ADJACENT_IN_THE_SAME_ROW deal 10% of their ATK as TRUE.",
 		"ZERAORA": "Gains a stack for each KO. Mega evolves after 20 stacks.",
@@ -4484,7 +4486,8 @@
 			"LUCARIO": "Give a total of 1000 SHIELD with Aura Sphere to gain LUCARIONITE.",
 			"MANECTRIC": "Reach 200 SPEED in a fight to gain MANECTITE.",
 			"TYRANITAR": "KO 4 enemies in one fight to gain TYRANITARITE.",
-			"GENGAR": "Hit 5 enemies with one Phantom Force to gain GENGARITE."
+			"GENGAR": "Hit 5 enemies with one Phantom Force to gain GENGARITE.",
+			"FERALIGATR": "Cast Bite with 5 fangs lodged in the target 10 times to gain FERALIGATRITE."
 		},
 		"goal": {
 			"UNSTABLE_VOLCANO_ABOVE": "Above",
@@ -6624,6 +6627,10 @@
 		"UNSTABLE_VOLCANO": {
 			"name": "Unstable Volcano",
 			"description": "You can find Numel in every region. Your STRONGEST Numel gains 5 AP per second while above 50% HP and 5 PP per second while below. Unlock the MEGA Camerupt Quest. Gain a Numel."
+		},
+		"REGROWING_FANGS": {
+			"name": "Regrowing Fangs",
+			"description": "Your STRONGEST Totodile's attacks lodge fangs in the target, up to 5. Bite rips them out, dealing 20% more damage per fang. Unlock the MEGA Feraligatr Quest. Gain a Totodile."
 		},
 		"MOUNTAIN_EATER": {
 			"name": "Mountain Eater",

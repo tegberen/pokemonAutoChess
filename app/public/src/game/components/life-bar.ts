@@ -1,5 +1,6 @@
 import type Phaser from "phaser"
 import { GameObjects } from "phaser"
+import { MAX_LODGED_FANGS } from "../../../../types/enum/Blessing"
 import type { Team } from "../../../../types/enum/Game"
 import { max } from "../../../../utils/number"
 import { DEPTH } from "../depths"
@@ -17,6 +18,7 @@ export default class LifeBar extends GameObjects.Graphics {
   focusPunchCharge = 0
   // SHINY_CHARM blessing true damage mark
   trueDamageMarkTimer = 0
+  lodgedFangs = 0
   team: Team
   flip: boolean
 
@@ -54,6 +56,7 @@ export default class LifeBar extends GameObjects.Graphics {
     const combatBlessingColor = 0xf7d51d
     const focusPunchColor = 0xc93130
     const trueDamageMarkColor = 0xffffff
+    const lodgedFangsColor = 0xc3cddf
     const hpPerSegment = 25
     // one shared slot under the PP bar, so the timers are ordered by how
     // urgent they are to read rather than drawn on top of each other
@@ -69,7 +72,12 @@ export default class LifeBar extends GameObjects.Graphics {
                   progress: this.icyReflectionCharge,
                   color: icyReflectionColor
                 }
-              : null
+              : this.lodgedFangs > 0
+                ? {
+                    progress: (this.lodgedFangs / MAX_LODGED_FANGS) * 100,
+                    color: lodgedFangsColor
+                  }
+                : null
     const hasExtraBar = extraBar !== null
 
     this.clear()
@@ -220,6 +228,11 @@ export default class LifeBar extends GameObjects.Graphics {
       onUpdate: this.draw.bind(this),
       ease: "Sine.easeOut"
     })
+  }
+
+  setLodgedFangs(value: number) {
+    this.lodgedFangs = value
+    this.draw()
   }
 
   setMaxPP(value: number) {

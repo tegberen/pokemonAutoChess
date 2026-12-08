@@ -200,6 +200,7 @@ class GameContainer {
       "combatBlessingTimer",
       "focusPunchCharge",
       "trueDamageMarkTimer",
+      "lodgedFangs",
       "isOnCriticalPath"
     ] satisfies (NonFunctionPropNames<PokemonEntity> & keyof IPokemonEntity)[]
 

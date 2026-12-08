@@ -5312,8 +5312,8 @@ export class MegaFeraligatr extends Pokemon {
   ])
   rarity = Rarity.RARE
   stars = 4
-  hp = 390
-  atk = 42
+  hp = 400
+  atk = 43
   speed = 50
   def = 10
   speDef = 10

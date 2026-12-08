@@ -160,6 +160,7 @@ import {
   INFILTRATOR_PP_STOLEN_BY_STAR,
   JOLLY_ROGER_ATTACK_KO_GOLD,
   MOUNTAIN_EATER_HEAL_PER_KO_RATIO,
+  MAX_LODGED_FANGS,
   BUBBLE_RESCUE_DELAY,
   BUBBLE_RESCUE_HP_RATIO_BY_STAR,
   ANCIENT_POWER_MAX_PP,
@@ -5314,6 +5315,13 @@ export default class Simulation extends Schema implements ISimulation {
         if (target && hasAttackKilled) {
           stealGoldOnKO(pokemon, target, JOLLY_ROGER_ATTACK_KO_GOLD)
         }
+      })
+    )
+
+    championOf.get(Blessing.REGROWING_FANGS)?.effectsSet.add(
+      new OnAttackEffect(({ target, totalTakenDamage }) => {
+        if (!target || target.hp <= 0 || totalTakenDamage <= 0) return
+        target.lodgedFangs = Math.min(MAX_LODGED_FANGS, target.lodgedFangs + 1)
       })
     )
 

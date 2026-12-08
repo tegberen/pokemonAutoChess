@@ -2376,6 +2376,14 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "ghost_spectre",
     grantsPokemonImmediately: true
   },
+  [Blessing.REGROWING_FANGS]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [12],
+    icon: "deep_wounds",
+    grantsPokemonImmediately: true,
+    isAvailable: (player: Player) =>
+      !player.blessings.includes(Blessing.JOLLY_ROGER)
+  },
   [Blessing.BONEMERANG_RANGER]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [12],
