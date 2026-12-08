@@ -2250,6 +2250,11 @@ export const PassiveEffects: Partial<
         })
     })
   ],
+  [Passive.MEGA_TYRANITAR]: [
+    new OnKillEffect(({ attacker }) => {
+      attacker.growlsOnNextDarkJump = true
+    })
+  ],
   [Passive.MEGA_CAMERUPT]: [
     () =>
       new PeriodicEffect(

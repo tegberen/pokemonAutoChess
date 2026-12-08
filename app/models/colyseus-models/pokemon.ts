@@ -2252,11 +2252,12 @@ export class MegaTyranitar extends Pokemon {
   hp = 360
   atk = 41
   speed = 39
-  def = 12
-  speDef = 10
+  def = 15
+  speDef = 13
   maxPP = 90
   range = 1
   skill = Ability.BITE
+  passive = Passive.MEGA_TYRANITAR
 }
 
 export class JangmoO extends Pokemon {
@@ -2407,14 +2408,15 @@ export class MegaGengar extends Pokemon {
   ])
   rarity = Rarity.EPIC
   stars = 4
-  hp = 420
-  atk = 43
+  hp = 515
+  atk = 35
   speed = 60
-  def = 8
-  speDef = 10
-  maxPP = 100
+  def = 10
+  speDef = 8
+  maxPP = 90
   range = 2
   skill = Ability.PHANTOM_FORCE
+  passive = Passive.MEGA_GENGAR
 }
 
 export class Abra extends Pokemon {

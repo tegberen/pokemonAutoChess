@@ -3793,6 +3793,10 @@ export const blessingEffectService: {
     heroBlessingEffect(Blessing.AURA_READER, player, state, room),
   [Blessing.LIGHTNING_ROD]: (player, state, room) =>
     heroBlessingEffect(Blessing.LIGHTNING_ROD, player, state, room),
+  [Blessing.MOUNTAIN_EATER]: (player, state, room) =>
+    heroBlessingEffect(Blessing.MOUNTAIN_EATER, player, state, room),
+  [Blessing.VANISHING_ACT]: (player, state, room) =>
+    heroBlessingEffect(Blessing.VANISHING_ACT, player, state, room),
 
   [Blessing.BONEMERANG_RANGER]: (player, state, room) =>
     heroBlessingEffect(Blessing.BONEMERANG_RANGER, player, state, room),

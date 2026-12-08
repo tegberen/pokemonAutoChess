@@ -286,6 +286,8 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   unremovableItems: Set<Item> = new Set()
   heroBlessings = new Set<Blessing>()
   hasAuraLink: boolean = false
+  growlsOnNextDarkJump: boolean = false
+  leapsAfterKnockOut: boolean = false
   hasOwnSpotlight: boolean = false
   isProcessingAbility: boolean = false
   hexes: Hex[] = []

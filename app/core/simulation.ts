@@ -159,6 +159,7 @@ import {
   ROYAL_ROMANCE_ATTRACT_CHANCE,
   INFILTRATOR_PP_STOLEN_BY_STAR,
   JOLLY_ROGER_ATTACK_KO_GOLD,
+  MOUNTAIN_EATER_HEAL_PER_KO_RATIO,
   BUBBLE_RESCUE_DELAY,
   BUBBLE_RESCUE_HP_RATIO_BY_STAR,
   ANCIENT_POWER_MAX_PP,
@@ -5316,6 +5317,30 @@ export default class Simulation extends Schema implements ISimulation {
       })
     )
 
+    const mountainEaterChampion = championOf.get(Blessing.MOUNTAIN_EATER)
+    if (mountainEaterChampion) {
+      let knockOutsThisFight = 0
+      mountainEaterChampion.effectsSet.add(
+        new OnKillEffect(({ attacker }) => {
+          attacker.handleHeal(
+            attacker.maxHP * MOUNTAIN_EATER_HEAL_PER_KO_RATIO,
+            attacker,
+            0,
+            false
+          )
+          knockOutsThisFight++
+          attacker.leapsAfterKnockOut = true
+          attacker.toMovingState()
+          if (!attacker.isGhostOpponent) {
+            player.recordMegaQuestBest(
+              Blessing.MOUNTAIN_EATER,
+              knockOutsThisFight
+            )
+          }
+        })
+      )
+    }
+
     championOf.get(Blessing.BUBBLE_RESCUE)?.effectsSet.add(
       new OnKillEffect(({ attacker, target }) => {
         const hpRatios = BUBBLE_RESCUE_HP_RATIO_BY_STAR
@@ -5449,6 +5474,9 @@ export default class Simulation extends Schema implements ISimulation {
 
     const oceanKingChampion = championOf.get(Blessing.OCEAN_KING)
     if (oceanKingChampion) oceanKingChampion.skill = Ability.HORN_DRILL
+
+    const vanishingActChampion = championOf.get(Blessing.VANISHING_ACT)
+    if (vanishingActChampion) vanishingActChampion.skill = Ability.PHANTOM_FORCE
 
     const swampFatherChampion = championOf.get(Blessing.SWAMP_FATHER)
     if (swampFatherChampion) {

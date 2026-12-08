@@ -1,5 +1,10 @@
 import { Ability } from "../../types/enum/Ability"
+import {
+  Blessing,
+  SHADOW_TAG_LOCKED_DURATION
+} from "../../types/enum/Blessing"
 import { AttackType, Damage, Team } from "../../types/enum/Game"
+import { Passive } from "../../types/enum/Passive"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { DelayedCommand } from "../simulation-command"
@@ -53,8 +58,16 @@ export class PhantomForceStrategy extends AbilityStrategy {
             mostSurroundedCoordinate.x,
             mostSurroundedCoordinate.y
           )
+          let enemiesHit = 0
           cells.forEach((cell) => {
             if (cell.value && cell.value.team !== pokemon.team) {
+              enemiesHit++
+              if (pokemon.passive === Passive.MEGA_GENGAR) {
+                cell.value.status.triggerLocked(
+                  SHADOW_TAG_LOCKED_DURATION,
+                  cell.value
+                )
+              }
               const isVulnerable =
                 cell.value.status.silence || cell.value.status.fatigue
               const damageBase = [10,20,40,60,80][pokemon.stars - 1] ?? 80
@@ -68,6 +81,15 @@ export class PhantomForceStrategy extends AbilityStrategy {
               )
             }
           })
+          if (
+            pokemon.heroBlessings.has(Blessing.VANISHING_ACT) &&
+            !pokemon.isGhostOpponent
+          ) {
+            pokemon.player?.recordMegaQuestBest(
+              Blessing.VANISHING_ACT,
+              enemiesHit
+            )
+          }
         }, 1000)
       )
     }

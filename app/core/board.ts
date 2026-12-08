@@ -565,6 +565,23 @@ export class Board {
     return candidateCells[0] ?? null
   }
 
+  getLowestHpTargetCoordinateAvailablePlace(
+    pokemon: IPokemonEntity
+  ): { x: number; y: number; target: PokemonEntity } | null {
+    const candidates: { x: number; y: number; target: PokemonEntity }[] = []
+    this.forEach((x: number, y: number, entity: PokemonEntity | undefined) => {
+      if (!entity || !entity.isTargettableBy(pokemon, true, false)) return
+      const freeCell = this.getAdjacentCells(x, y).find(
+        (cell) => this.getEntityOnCell(cell.x, cell.y) === undefined
+      )
+      if (freeCell) {
+        candidates.push({ x: freeCell.x, y: freeCell.y, target: entity })
+      }
+    })
+    candidates.sort((a, b) => a.target.hp - b.target.hp)
+    return candidates[0] ?? null
+  }
+
   getFarthestTargetCoordinateAvailablePlace(
     pokemon: IPokemonEntity,
     targetAlly: boolean = false

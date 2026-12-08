@@ -2364,6 +2364,18 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "static_charge",
     grantsPokemonImmediately: true
   },
+  [Blessing.MOUNTAIN_EATER]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4],
+    icon: "apex_predator",
+    grantsPokemonImmediately: true
+  },
+  [Blessing.VANISHING_ACT]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4],
+    icon: "ghost_spectre",
+    grantsPokemonImmediately: true
+  },
   [Blessing.BONEMERANG_RANGER]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [12],

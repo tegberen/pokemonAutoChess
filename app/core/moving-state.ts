@@ -1,4 +1,5 @@
 import type Player from "../models/colyseus-models/player"
+import { Ability } from "../types/enum/Ability"
 import { Blessing } from "../types/enum/Blessing"
 import { EffectEnum } from "../types/enum/Effect"
 import { PokemonActionState } from "../types/enum/Game"
@@ -8,6 +9,7 @@ import { distanceC, distanceM } from "../utils/distance"
 import { findPath } from "../utils/pathfind"
 import { AbilityStrategies } from "./abilities/abilities"
 import { castAbility } from "./abilities/cast"
+import { growlAtAdjacentEnemies } from "./abilities/growl"
 import type { Board } from "./board"
 import { OnMoveEffect } from "./effects/effect"
 import { drumBeat, partingShot, stenchJump } from "./effects/passives"
@@ -75,12 +77,18 @@ export default class MovingState extends PokemonState {
         castAbility(AbilityStrategies[pokemon.skill], pokemon, board, null)
       } else if (
         targetAtRange &&
-        !(canDrum && pokemon.heroBlessings?.has(Blessing.JUNGLE_CACOPHONY))
+        !(canDrum && pokemon.heroBlessings?.has(Blessing.JUNGLE_CACOPHONY)) &&
+        !(
+          pokemon.leapsAfterKnockOut &&
+          pokemon.canMove &&
+          !pokemon.status.locked
+        )
       ) {
         pokemon.toAttackingState()
       } else if (canDrum) {
         drumBeat(pokemon, board)
       } else {
+        pokemon.leapsAfterKnockOut = false
         const targetAtSight = this.getNearestTargetAtSight(pokemon, board)
         if (
           targetAtSight &&
@@ -116,9 +124,10 @@ export default class MovingState extends PokemonState {
       !pokemon.status.locked
     ) {
       // dark jump
-      const farthestCoordinate =
-        board.getFarthestTargetCoordinateAvailablePlace(pokemon)
-      //logger.debug({ farthestCoordinate })
+      const leapsToLowestHp = pokemon.heroBlessings.has(Blessing.MOUNTAIN_EATER)
+      const farthestCoordinate = leapsToLowestHp
+        ? board.getLowestHpTargetCoordinateAvailablePlace(pokemon)
+        : board.getFarthestTargetCoordinateAvailablePlace(pokemon)
       if (farthestCoordinate) {
         x = farthestCoordinate.x
         y = farthestCoordinate.y
@@ -140,6 +149,12 @@ export default class MovingState extends PokemonState {
         const oldY = pokemon.positionY
         board.swapCells(oldX, oldY, x, y)
         this.onMove(pokemon, board, oldX, oldY, x, y)
+        if (leapsToLowestHp) pokemon.setTarget(farthestCoordinate.target)
+        if (pokemon.growlsOnNextDarkJump) {
+          pokemon.growlsOnNextDarkJump = false
+          pokemon.broadcastAbility({ skill: Ability.GROWL })
+          growlAtAdjacentEnemies(pokemon, board, false)
+        }
       }
     } else {
       // Using pathfinding to get optimal path

@@ -212,6 +212,8 @@ export enum Blessing {
   UNSTABLE_VOLCANO = "UNSTABLE_VOLCANO",
   AURA_READER = "AURA_READER",
   LIGHTNING_ROD = "LIGHTNING_ROD",
+  MOUNTAIN_EATER = "MOUNTAIN_EATER",
+  VANISHING_ACT = "VANISHING_ACT",
   BONEMERANG_RANGER = "BONEMERANG_RANGER",
   SPOOKY_SCARECROW = "SPOOKY_SCARECROW",
   PURRFECT_PLAN = "PURRFECT_PLAN",
@@ -1444,6 +1446,10 @@ export const AURA_LINK_DODGE_CHANCE = 0.1
 export const LIGHTNING_ROD_SPEED_PER_ELECTRIC_CAST = 5
 export const LIGHTNING_ROD_SPEED_REQUIRED = 200
 export const THUNDER_MANE_PARALYSIS_DURATION = 3000
+export const MOUNTAIN_EATER_HEAL_PER_KO_RATIO = 0.2
+export const MOUNTAIN_EATER_KOS_REQUIRED = 4
+export const VANISHING_ACT_ENEMIES_HIT_REQUIRED = 5
+export const SHADOW_TAG_LOCKED_DURATION = 2000
 
 export type MegaWish = {
   base: Pkm
@@ -1493,6 +1499,28 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
       {
         progressKey: Blessing.LIGHTNING_ROD,
         target: LIGHTNING_ROD_SPEED_REQUIRED
+      }
+    ]
+  },
+  [Blessing.MOUNTAIN_EATER]: {
+    base: Pkm.TYRANITAR,
+    mega: Pkm.MEGA_TYRANITAR,
+    stone: Item.TYRANITARITE,
+    questGoals: [
+      {
+        progressKey: Blessing.MOUNTAIN_EATER,
+        target: MOUNTAIN_EATER_KOS_REQUIRED
+      }
+    ]
+  },
+  [Blessing.VANISHING_ACT]: {
+    base: Pkm.GENGAR,
+    mega: Pkm.MEGA_GENGAR,
+    stone: Item.GENGARITE,
+    questGoals: [
+      {
+        progressKey: Blessing.VANISHING_ACT,
+        target: VANISHING_ACT_ENEMIES_HIT_REQUIRED
       }
     ]
   }
@@ -1675,6 +1703,8 @@ export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
   [Blessing.UNSTABLE_VOLCANO]: Pkm.NUMEL,
   [Blessing.AURA_READER]: Pkm.RIOLU,
   [Blessing.LIGHTNING_ROD]: Pkm.ELECTRIKE,
+  [Blessing.MOUNTAIN_EATER]: Pkm.LARVITAR,
+  [Blessing.VANISHING_ACT]: Pkm.GASTLY,
   [Blessing.BONEMERANG_RANGER]: Pkm.CUBONE,
   [Blessing.SPOOKY_SCARECROW]: Pkm.CACNEA,
   [Blessing.PURRFECT_PLAN]: Pkm.GLAMEOW,
@@ -1796,6 +1826,8 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.UNSTABLE_VOLCANO]: Pkm.NUMEL,
   [Blessing.AURA_READER]: Pkm.RIOLU,
   [Blessing.LIGHTNING_ROD]: Pkm.ELECTRIKE,
+  [Blessing.MOUNTAIN_EATER]: Pkm.LARVITAR,
+  [Blessing.VANISHING_ACT]: Pkm.GASTLY,
   [Blessing.BONEMERANG_RANGER]: Pkm.CUBONE,
   [Blessing.SPOOKY_SCARECROW]: Pkm.CACNEA,
   [Blessing.PURRFECT_PLAN]: Pkm.GLAMEOW,
