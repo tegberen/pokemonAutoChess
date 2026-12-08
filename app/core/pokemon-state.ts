@@ -27,6 +27,7 @@ import {
   ABSOLUTE_DARKNESS_BLIND_CHANCE,
   ABSOLUTE_DARKNESS_BLIND_DURATION,
   AURORA_BOREALIS_DAMAGE_REDUCTION,
+  AURA_LINK_DODGE_CHANCE,
   AURORA_BOREALIS_DAMAGE_REDUCTION_IN_SNOW_OR_NIGHT,
   Blessing,
   BRACE_FOR_IMPACT_MAX_HP_RATIO,
@@ -287,6 +288,9 @@ export default abstract class PokemonState {
       let dodgeChance = target.dodge
       if (pokemon.status.blinded) {
         dodgeChance += 0.5
+      }
+      if (target.hasAuraLink && target.shield > 0) {
+        dodgeChance += AURA_LINK_DODGE_CHANCE
       }
 
       if (

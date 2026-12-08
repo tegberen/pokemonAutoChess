@@ -1,3 +1,4 @@
+import { Blessing } from "../../types/enum/Blessing"
 import { AttackType } from "../../types/enum/Game"
 import { type Board, effectInLine } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
@@ -12,16 +13,28 @@ export class AuraSphereStrategy extends AbilityStrategy {
   ) {
     super.process(pokemon, board, target, crit)
     const damage = [25, 50, 100, 200][pokemon.stars - 1] ?? 200
+    const shieldsAllies = pokemon.heroBlessings.has(Blessing.AURA_READER)
     effectInLine(board, pokemon, target, (cell) => {
-      if (cell.value != null && cell.value.team !== pokemon.team) {
-        cell.value.handleSpecialDamage(
+      const reached = cell.value
+      if (reached == null) return
+      if (reached.team !== pokemon.team) {
+        reached.handleSpecialDamage(
           damage,
           board,
           AttackType.SPECIAL,
           pokemon,
           crit
         )
-        cell.value.status.triggerSilence(3000, cell.value, pokemon)
+        reached.status.triggerSilence(3000, reached, pokemon)
+      } else if (shieldsAllies && reached !== pokemon) {
+        const shieldBefore = reached.shield
+        reached.addShield(damage, pokemon, 1, crit)
+        if (!pokemon.isGhostOpponent) {
+          pokemon.player?.advanceMegaQuest(
+            Blessing.AURA_READER,
+            reached.shield - shieldBefore
+          )
+        }
       }
     })
   }

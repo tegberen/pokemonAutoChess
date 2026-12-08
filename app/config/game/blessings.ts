@@ -2352,6 +2352,12 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "unstable_volcano",
     grantsPokemonImmediately: true
   },
+  [Blessing.AURA_READER]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4],
+    icon: "pulse_shield",
+    grantsPokemonImmediately: true
+  },
   [Blessing.BONEMERANG_RANGER]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [12],

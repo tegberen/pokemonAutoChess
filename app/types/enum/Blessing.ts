@@ -210,6 +210,7 @@ export enum Blessing {
   ROLLING_SNOWBALL = "ROLLING_SNOWBALL",
   SWAMP_FATHER = "SWAMP_FATHER",
   UNSTABLE_VOLCANO = "UNSTABLE_VOLCANO",
+  AURA_READER = "AURA_READER",
   BONEMERANG_RANGER = "BONEMERANG_RANGER",
   SPOOKY_SCARECROW = "SPOOKY_SCARECROW",
   PURRFECT_PLAN = "PURRFECT_PLAN",
@@ -1437,6 +1438,8 @@ export const UNSTABLE_VOLCANO_AP_PER_SECOND = 5
 export const UNSTABLE_VOLCANO_PP_PER_SECOND = 5
 export const UNSTABLE_VOLCANO_HP_THRESHOLD = 0.5
 export const UNSTABLE_VOLCANO_CASTS_REQUIRED = 4
+export const AURA_READER_SHIELD_REQUIRED = 1000
+export const AURA_LINK_DODGE_CHANCE = 0.1
 
 export type MegaWish = {
   base: Pkm
@@ -1464,6 +1467,17 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
       {
         progressKey: "UNSTABLE_VOLCANO_BELOW",
         target: UNSTABLE_VOLCANO_CASTS_REQUIRED
+      }
+    ]
+  },
+  [Blessing.AURA_READER]: {
+    base: Pkm.LUCARIO,
+    mega: Pkm.MEGA_LUCARIO,
+    stone: Item.LUCARIONITE,
+    questGoals: [
+      {
+        progressKey: Blessing.AURA_READER,
+        target: AURA_READER_SHIELD_REQUIRED
       }
     ]
   }
@@ -1644,6 +1658,7 @@ export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
   [Blessing.ROLLING_SNOWBALL]: Pkm.SPHEAL,
   [Blessing.SWAMP_FATHER]: Pkm.MUDKIP,
   [Blessing.UNSTABLE_VOLCANO]: Pkm.NUMEL,
+  [Blessing.AURA_READER]: Pkm.RIOLU,
   [Blessing.BONEMERANG_RANGER]: Pkm.CUBONE,
   [Blessing.SPOOKY_SCARECROW]: Pkm.CACNEA,
   [Blessing.PURRFECT_PLAN]: Pkm.GLAMEOW,
@@ -1763,6 +1778,7 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.ROLLING_SNOWBALL]: Pkm.SPHEAL,
   [Blessing.SWAMP_FATHER]: Pkm.MUDKIP,
   [Blessing.UNSTABLE_VOLCANO]: Pkm.NUMEL,
+  [Blessing.AURA_READER]: Pkm.RIOLU,
   [Blessing.BONEMERANG_RANGER]: Pkm.CUBONE,
   [Blessing.SPOOKY_SCARECROW]: Pkm.CACNEA,
   [Blessing.PURRFECT_PLAN]: Pkm.GLAMEOW,
@@ -1896,7 +1912,8 @@ export const HERO_BLESSING_ADDS_TO_POOL: Blessing[] = [
   Blessing.BONEMERANG_RANGER,
   Blessing.SPOOKY_SCARECROW,
   Blessing.PURRFECT_PLAN,
-  Blessing.OCEAN_KING
+  Blessing.OCEAN_KING,
+  Blessing.AURA_READER
 ]
 
 // Item blessings all follow the same shape: picking one hands the player the

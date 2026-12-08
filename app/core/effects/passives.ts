@@ -2180,9 +2180,12 @@ export const PassiveEffects: Partial<
     }
   ],
   [Passive.AURA]: [
-    new OnSimulationStartEffect(({ entity }) => {
+    new OnSimulationStartEffect(({ entity, simulation }) => {
       entity.broadcastAbility({ skill: "AURA" })
       entity.addDodgeChance(0.1, entity, 0, false)
+      simulation.board.forEach((x, y, ally) => {
+        if (ally && ally.team === entity.team) ally.hasAuraLink = true
+      })
     })
   ],
   [Passive.LUCARIO]: [

@@ -285,6 +285,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   // items handed over by a blessing at spawn: part of the effect, not loot to steal
   unremovableItems: Set<Item> = new Set()
   heroBlessings = new Set<Blessing>()
+  hasAuraLink: boolean = false
   hasOwnSpotlight: boolean = false
   isProcessingAbility: boolean = false
   hexes: Hex[] = []

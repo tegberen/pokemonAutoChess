@@ -940,7 +940,7 @@ export class MegaLucario extends Pokemon {
   stars = 3
   hp = 320
   atk = 33
-  speed = 54
+  speed = 65
   def = 8
   speDef = 8
   maxPP = 80
