@@ -2358,6 +2358,12 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "pulse_shield",
     grantsPokemonImmediately: true
   },
+  [Blessing.LIGHTNING_ROD]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: [4],
+    icon: "static_charge",
+    grantsPokemonImmediately: true
+  },
   [Blessing.BONEMERANG_RANGER]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [12],

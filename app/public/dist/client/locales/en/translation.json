@@ -3080,6 +3080,7 @@
 		"DELPHOXITE": "Delphoxite",
 		"CAMERUPTITE": "Cameruptite",
 		"LUCARIONITE": "Lucarionite",
+		"MANECTITE": "Manectite",
 		"MEMORY_DISCS": "Memory Discs",
 		"FIRE_MEMORY": "Fire Memory",
 		"FOSSIL_MEMORY": "Fossil Memory",
@@ -3511,6 +3512,7 @@
 		"DELPHOXITE": "Drop it on Delphox to Mega Evolve it.",
 		"CAMERUPTITE": "Drop it on Camerupt to Mega Evolve it.",
 		"LUCARIONITE": "Drop it on Lucario to Mega Evolve it.",
+		"MANECTITE": "Drop it on Manectric to Mega Evolve it.",
 		"MEMORY_DISCS": "Can be equipped on $t(pkm.SILVALLY) to get a previously used type.",
 		"FIRE_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FIRE type.",
 		"FOSSIL_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FOSSIL type.",
@@ -3876,6 +3878,7 @@
 		"MEDICHAM": "Gains a stack for every 50 ATK. Mega evolves after 10 stacks",
 		"DIANCIE": "Gains one stack each time it is affected by a negative status effect. Mega evolves after 10 stacks",
 		"GENGAR": "Gains one stack each time it SILENCE an opponent and for each KO. Mega evolves after 10 stacks",
+		"MEGA_MANECTRIC": "At the start of the fight, ADJACENT enemies get PARALYSIS for 3 seconds.",
 		"MEGA_CAMERUPT": "Allies above 50% HP gain 3 AP per second. Allies below 50% HP gain 3 PP per second.",
 		"MEGA_DELPHOX": "Reduce the target's AP by 5 ON_ATTACK. When the battlefield ignites, all allies gain 50 SPEED.",
 		"MEGA_DIANCIE": "Trigger Magic Bounce for 5 seconds and RUNE_PROTECT itself, the first time it is affected by a negative status effect.",
@@ -4472,7 +4475,8 @@
 		"how_to": {
 			"DELPHOX": "Reduce enemies' AP by a total of 2000 to gain DELPHOXITE.",
 			"CAMERUPT": "Cast 4 times above 50% HP and 4 times below 50% HP to gain CAMERUPTITE.",
-			"LUCARIO": "Give a total of 1000 SHIELD with Aura Sphere to gain LUCARIONITE."
+			"LUCARIO": "Give a total of 1000 SHIELD with Aura Sphere to gain LUCARIONITE.",
+			"MANECTRIC": "Reach 200 SPEED in a fight to gain MANECTITE."
 		},
 		"goal": {
 			"UNSTABLE_VOLCANO_ABOVE": "Above",
@@ -6612,6 +6616,10 @@
 		"UNSTABLE_VOLCANO": {
 			"name": "Unstable Volcano",
 			"description": "You can find Numel in every region. Your STRONGEST Numel gains 5 AP per second while above 50% HP and 5 PP per second while below. Unlock the MEGA Camerupt Quest. Gain a Numel."
+		},
+		"LIGHTNING_ROD": {
+			"name": "Lightning Rod",
+			"description": "Your STRONGEST Electrike gains 5 SPEED for the rest of the fight each time an ELECTRIC ally casts its ability. Unlock the MEGA Manectric Quest. Gain an Electrike."
 		},
 		"AURA_READER": {
 			"name": "Aura Reader",

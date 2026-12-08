@@ -547,6 +547,14 @@ export default class Player extends Schema implements IPlayer {
     if (isQuestComplete) this.items.push(megaWish.stone)
   }
 
+  recordMegaQuestBest(blessing: Blessing, value: number, goalIndex = 0) {
+    const goal = MEGA_WISHES[blessing]?.questGoals[goalIndex]
+    const progress = this.blessingsRef?.questProgress
+    if (!goal || !progress) return
+    const previous = progress.get(goal.progressKey) ?? 0
+    this.advanceMegaQuest(blessing, value - previous, goalIndex)
+  }
+
   hasPrismaticQuests() {
     return (
       this.specialGameRule === SpecialGameRule.QUEST_BOARD ||

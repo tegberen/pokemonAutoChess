@@ -16,6 +16,7 @@ import {
   MEGA_CAMERUPT_PP_PER_SECOND,
   MEGA_DELPHOX_AP_REDUCTION_ON_ATTACK,
   SWAMP_FATHER_PP_PER_ENEMY_CAST,
+  THUNDER_MANE_PARALYSIS_DURATION,
   UNSTABLE_VOLCANO_HP_THRESHOLD
 } from "../../types/enum/Blessing"
 import { EffectEnum } from "../../types/enum/Effect"
@@ -2233,6 +2234,21 @@ export const PassiveEffects: Partial<
         false
       )
     }, Passive.MEGA_DELPHOX)
+  ],
+  [Passive.MEGA_MANECTRIC]: [
+    new OnSimulationStartEffect(({ entity, simulation }) => {
+      simulation.board
+        .getAdjacentCells(entity.positionX, entity.positionY)
+        .forEach(({ value: enemy }) => {
+          if (enemy && enemy.team !== entity.team) {
+            enemy.status.triggerParalysis(
+              THUNDER_MANE_PARALYSIS_DURATION,
+              enemy,
+              entity
+            )
+          }
+        })
+    })
   ],
   [Passive.MEGA_CAMERUPT]: [
     () =>

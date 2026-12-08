@@ -834,15 +834,16 @@ export class MegaManectric extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.ELECTRIC, Synergy.FIELD])
   rarity = Rarity.RARE
   stars = 3
-  hp = 340
-  atk = 32
-  speed = 74
-  def = 9
-  speDef = 9
+  hp = 260
+  atk = 27
+  speed = 100
+  def = 16
+  speDef = 16
   maxPP = 100
   range = 1
   skill = Ability.RISING_VOLTAGE
   additional = true
+  passive = Passive.MEGA_MANECTRIC
 }
 
 export class Shuppet extends Pokemon {

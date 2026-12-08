@@ -497,6 +497,7 @@ Every balance change on this server, newest first.
 - Grand Ignition | ignition applies BURN for 30 seconds instead of 10% max HP as TRUE every second, max PP loss per torch and damage on lit corners removed, unlocks the MEGA Delphox Quest
 - Unstable Volcano {{new}} | {{wish:UNSTABLE_VOLCANO}}
 - Aura Reader {{new}} | {{wish:AURA_READER}}
+- Lightning Rod {{new}} | {{wish:LIGHTNING_ROD}}
 - AMORPHOUS Crown, AMORPHOUS Crest | AMORPHOUS_GEM → REVEAL_GLASS
 - ARTIFICIAL Crown, ARTIFICIAL Crest | ARTIFICIAL_GEM → TINKAGEAR
 - Hydrated Cells | 2 WATER_STONE → a REVEAL_GLASS and a WATER_STONE
@@ -509,6 +510,7 @@ Every balance change on this server, newest first.
 - Mega Delphox {{new}} | reduces the target's AP by 5 ON_ATTACK. When the battlefield ignites, all allies gain 50 SPEED
 - Mega Camerupt | HP 360 → 330, ATK 30 → 26, DEF and SPE_DEF 7 → 20, RANGE 2 → 1, new passive: allies above 50% HP gain 3 AP per second, allies below 50% HP gain 3 PP per second
 - Totodile, Croconaw, Feraligatr | ability Crunch → Bite
+- Mega Manectric | HP 340 → 260, ATK 32 → 27, SPEED 74 → 100, DEF and SPE_DEF 9 → 16, new passive: at the start of the fight, ADJACENT enemies get PARALYSIS for 3 seconds
 - Mega Lucario | SPEED 54 → 65, Aura now also gives allies with SHIELD 10% chance to dodge attacks
 
 **Abilities**
