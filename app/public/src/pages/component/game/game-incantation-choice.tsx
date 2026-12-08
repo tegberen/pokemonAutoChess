@@ -5,6 +5,7 @@ import {
   IncantationKind
 } from "../../../../../config/game/ghost-incantations"
 import type { PlayerChoice } from "../../../../../models/colyseus-models/player-choice"
+import { Blessing } from "../../../../../types/enum/Blessing"
 import { useAppSelector } from "../../../hooks"
 import { writeIncantation } from "../../../network"
 import { playSound, SOUNDS } from "../../utils/audio"
@@ -29,6 +30,12 @@ export function GameIncantationChoice({
   ].filter((options) => options.length > 0)
   const writtenIncantations = useAppSelector(
     (state) => state.game.ghostIncantationsByPlayerId[state.network.uid] ?? []
+  )
+  const hasPeekaboo = useAppSelector(
+    (state) =>
+      state.game.blessingsByPlayerId[state.network.uid]?.includes(
+        Blessing.VANISHING_ACT
+      ) ?? false
   )
   const [selected, setSelected] = useState<(string | null)[]>(
     columns.map(() => null)
@@ -68,6 +75,7 @@ export function GameIncantationChoice({
         writtenIncantations={writtenIncantations.map(decodeGhostIncantation)}
         selected={selected}
         onSelect={select}
+        hasPeekaboo={hasPeekaboo}
       >
         <button
           className="bubbly green game-incantation-write"

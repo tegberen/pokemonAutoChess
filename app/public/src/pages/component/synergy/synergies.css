@@ -128,8 +128,9 @@
   color: var(--color-fg-gold);
 }
 
-/* as tall as a row with its thresholds */
+/* as tall as a row with its thresholds, the name also fills the count column */
 .synergy-row.mega .synergy-row-info {
+  grid-column: 2 / -1;
   height: 2.5em;
   justify-content: center;
 }

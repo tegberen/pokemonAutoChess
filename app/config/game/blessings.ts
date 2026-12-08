@@ -603,13 +603,6 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "shopping_bag",
     grantsPokemonImmediately: false
   },
-  [Blessing.CHARGING_UP]: {
-    tier: BlessingTier.SILVER,
-    availableAtStages: [],
-    icon: "charging_up",
-    grantsPokemonImmediately: true,
-    synergy: Synergy.ELECTRIC
-  },
   [Blessing.BURNING_SHARDS]: {
     tier: BlessingTier.SILVER,
     availableAtStages: [4],
@@ -2358,7 +2351,7 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "aura_reader",
     grantsPokemonImmediately: true
   },
-  [Blessing.LIGHTNING_ROD]: {
+  [Blessing.CHARGING_UP]: {
     tier: BlessingTier.SILVER,
     availableAtStages: [4],
     icon: "charging_up",

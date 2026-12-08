@@ -2291,7 +2291,8 @@ function heroBlessingEffect(
   return true
 }
 
-const SHARD_DAMAGE_PER_GRANT = 12
+const CHARGING_UP_DAMAGE_PER_CELL_BATTERY = 15
+const BURNING_SHARDS_DAMAGE_PER_FIRE_SHARD = 12
 
 export function updatePrismaticQuests(player: Player) {
   if (!player.hasPrismaticQuests()) return
@@ -2342,10 +2343,17 @@ export function claimPrismaticQuest(player: Player, quest: PrismaticQuest) {
   player.items.push(definition.reward)
 }
 
-const blessingShardRewards: { [blessing in Blessing]?: Item } = {
-  [Blessing.CHARGING_UP]: Item.CELL_BATTERY,
-  [Blessing.LIGHTNING_ROD]: Item.CELL_BATTERY,
-  [Blessing.BURNING_SHARDS]: Item.FIRE_SHARD
+const blessingShardRewards: {
+  [blessing in Blessing]?: { item: Item; damagePerGrant: number }
+} = {
+  [Blessing.CHARGING_UP]: {
+    item: Item.CELL_BATTERY,
+    damagePerGrant: CHARGING_UP_DAMAGE_PER_CELL_BATTERY
+  },
+  [Blessing.BURNING_SHARDS]: {
+    item: Item.FIRE_SHARD,
+    damagePerGrant: BURNING_SHARDS_DAMAGE_PER_FIRE_SHARD
+  }
 }
 
 export function checkBlessingQuests(player: Player, state: GameState) {
@@ -2356,21 +2364,15 @@ export function checkBlessingQuests(player: Player, state: GameState) {
     const shardReward = blessingShardRewards[blessing]
     if (shardReward) {
       const earned = Math.floor(
-        player.gameStats.totalPlayerDamageDealt / SHARD_DAMAGE_PER_GRANT
+        player.gameStats.totalPlayerDamageDealt / shardReward.damagePerGrant
       )
       const alreadyGranted =
         player.blessingQuestThresholdsReached.get(blessing) ?? 0
       if (earned > alreadyGranted) {
         for (let i = alreadyGranted; i < earned; i++) {
-          player.items.push(shardReward)
+          player.items.push(shardReward.item)
         }
         player.blessingQuestThresholdsReached.set(blessing, earned)
-        if (blessing === Blessing.LIGHTNING_ROD) {
-          player.advanceMegaQuest(
-            Blessing.LIGHTNING_ROD,
-            earned - alreadyGranted
-          )
-        }
       }
     }
   })
@@ -2990,12 +2992,6 @@ export const blessingEffectService: {
   [Blessing.WISE_SPENDING]: () => true,
   [Blessing.BIRTHDAY_PRESENT]: () => true,
   [Blessing.UP_IS_UP]: () => true,
-
-  [Blessing.CHARGING_UP]: (player) => {
-    if (giftPokemonIfBenchHasRoom(player, Pkm.MAREEP) === false) return false
-    player.items.push(Item.CELL_BATTERY)
-    return true
-  },
 
   [Blessing.BURNING_SHARDS]: (player) => {
     if (giftPokemonIfBenchHasRoom(player, Pkm.SCORBUNNY) === false) return false
@@ -3798,8 +3794,8 @@ export const blessingEffectService: {
     heroBlessingEffect(Blessing.UNSTABLE_VOLCANO, player, state, room),
   [Blessing.AURA_READER]: (player, state, room) =>
     heroBlessingEffect(Blessing.AURA_READER, player, state, room),
-  [Blessing.LIGHTNING_ROD]: (player, state, room) =>
-    heroBlessingEffect(Blessing.LIGHTNING_ROD, player, state, room),
+  [Blessing.CHARGING_UP]: (player, state, room) =>
+    heroBlessingEffect(Blessing.CHARGING_UP, player, state, room),
   [Blessing.MOUNTAIN_EATER]: (player, state, room) =>
     heroBlessingEffect(Blessing.MOUNTAIN_EATER, player, state, room),
   [Blessing.VANISHING_ACT]: (player, state, room) => {

@@ -90,6 +90,7 @@
 .game-incantation-option {
   display: flex;
   align-items: center;
+  gap: 0.7em;
   min-height: 3.2em;
   padding: 0.65em 1.1em;
   border: var(--border-thin);
@@ -105,6 +106,13 @@
   text-align: left;
   cursor: var(--cursor-hover);
   transition: background-color 120ms ease;
+}
+
+.game-incantation-option > .game-incantation-wish-icon {
+  flex: none;
+  width: 2.2em;
+  height: 2.2em;
+  margin-left: auto;
 }
 
 .game-incantation-body.fated .game-incantation-panel {
@@ -200,6 +208,10 @@
 .game-incantation-empowered-bonus > img {
   margin-right: 0.3em;
   vertical-align: -0.25em;
+}
+
+.game-incantation-empowered-bonus > .game-incantation-wish-icon {
+  margin: 0 0 0 0.4em;
 }
 
 .game-incantation-sentence {

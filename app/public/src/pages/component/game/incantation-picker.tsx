@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode, useMemo } from "react"
 import { useTranslation } from "react-i18next"
+import { Blessings } from "../../../../../config/game/blessings"
 import {
   FatedRitual,
   type GhostIncantation,
@@ -8,6 +9,7 @@ import {
   GHOST_INCANTATION_SLOTS,
   IncantationKind
 } from "../../../../../config/game/ghost-incantations"
+import { Blessing } from "../../../../../types/enum/Blessing"
 import { addIconsToDescription } from "../../utils/descriptions"
 import { cc } from "../../utils/jsx"
 import {
@@ -71,6 +73,7 @@ export function IncantationPicker({
   selected,
   onSelect,
   reserveSpaceForEveryChoice = false,
+  hasPeekaboo = false,
   children
 }: {
   kind: IncantationKind
@@ -81,6 +84,7 @@ export function IncantationPicker({
   selected: (string | null)[]
   onSelect: (column: number, option: string) => void
   reserveSpaceForEveryChoice?: boolean
+  hasPeekaboo?: boolean
   children?: ReactNode
 }) {
   const { t: tBase } = useTranslation()
@@ -99,6 +103,17 @@ export function IncantationPicker({
     showAbilityTiers: true
   }
   const isSequence = kind !== IncantationKind.FATED
+
+  const renderPeekabooIcon = (option: string | null) =>
+    hasPeekaboo &&
+    option === FatedRitual.SPAWN_GHOST && (
+      <img
+        className="game-incantation-wish-icon"
+        src={`/assets/blessings/${Blessings[Blessing.VANISHING_ACT].icon}.svg`}
+        alt={t(`blessing.${Blessing.VANISHING_ACT}.name`)}
+        title={t(`blessing.${Blessing.VANISHING_ACT}.name`)}
+      />
+    )
 
   const renderOption = (
     column: number,
@@ -129,7 +144,8 @@ export function IncantationPicker({
     lineKind: IncantationKind,
     label: string,
     text: ReactNode,
-    fatedPart: ReactNode | null
+    fatedPart: ReactNode | null,
+    wishIcon?: ReactNode
   ) => (
     <span key={key} className="game-incantation-empowered-line">
       <span
@@ -148,6 +164,7 @@ export function IncantationPicker({
               aria-hidden="true"
             />
             {fatedPart}
+            {wishIcon}
           </span>
         )}
       </span>
@@ -198,7 +215,8 @@ export function IncantationPicker({
             ),
             ritualFatedPart
               ? addIconsToDescription(ritualFatedPart, ritualTierParams)
-              : null
+              : null,
+            renderPeekabooIcon(selection[1])
           )}
       </span>
     )
@@ -268,6 +286,7 @@ export function IncantationPicker({
                           : []
                       }
                     />
+                    {renderPeekabooIcon(option)}
                   </button>
                 ))}
               </div>

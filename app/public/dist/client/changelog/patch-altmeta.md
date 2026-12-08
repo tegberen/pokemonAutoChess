@@ -498,7 +498,7 @@ Every balance change on this server, newest first.
 - Grand Ignition | ignition applies BURN for 30 seconds instead of 10% max HP as TRUE every second, max PP loss per torch and damage on lit corners removed, unlocks the MEGA Delphox Quest {{mega_quest:DELPHOX}}
 - Unstable Volcano {{new}} | {{wish:UNSTABLE_VOLCANO}} {{mega_quest:CAMERUPT}}
 - Aura Bond {{new}} | {{wish:AURA_READER}} {{mega_quest:LUCARIO}}
-- Charging Up | {{wish:LIGHTNING_ROD}} {{mega_quest:MANECTRIC}}
+- Charging Up | {{wish:CHARGING_UP}} {{mega_quest:MANECTRIC}}
 - Easy Prey {{new}} | {{wish:MOUNTAIN_EATER}} {{mega_quest:TYRANITAR}}
 - Peekaboo {{new}} | {{wish:VANISHING_ACT}} {{mega_quest:GENGAR}}
 - Tooth and Nail {{new}} | {{wish:REGROWING_FANGS}} {{mega_quest:FERALIGATR}}
@@ -518,7 +518,7 @@ Every balance change on this server, newest first.
 - Mega Feraligatr | HP 390 → 400, ATK 42 → 43, new passive: each fang torn out by Bite hits a different nearby enemy and inflicts ARMOR_BREAK for 3 seconds
 - Mega Tyranitar | DEF 12 → 15, SPE_DEF 10 → 13, ability Bite → Pursuit, new passive: the first time its HP falls below 30%, casts Roar on its target
 - Mega Gengar | HP 420 → 500, ATK 43 → 35, DEF 8 → 10, max PP 100 → 90, new passive: enemies hit by Phantom Force are LOCKED for 2 seconds
-- Mega Manectric | HP 340 → 260, ATK 32 → 27, SPEED 74 → 100, DEF and SPE_DEF 9 → 16, new passive: at the start of the fight, all Pokémon on the board gain ELECTRIC_FIELD
+- Mega Manectric | HP 340 → 260, ATK 32 → 27, SPEED 74 → 100, DEF and SPE_DEF 9 → 16, new passive: at the start of the fight, allies and enemies gain ELECTRIC_FIELD
 - Mega Lucario | SPEED 54 → 65, passive Aura → allies with SHIELD gain 10% chance to dodge attacks, scaling with LUCK
 
 **Abilities**

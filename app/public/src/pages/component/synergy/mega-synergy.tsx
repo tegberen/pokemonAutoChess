@@ -3,7 +3,6 @@ import { useState } from "react"
 import ReactDOM from "react-dom"
 import { useTranslation } from "react-i18next"
 import { RarityColor } from "../../../../../config"
-import type { Pokemon } from "../../../../../models/colyseus-models/pokemon"
 import { getPokemonData } from "../../../../../models/precomputed/precomputed-pokemon-data"
 import {
   type Blessing,
@@ -12,7 +11,7 @@ import {
 } from "../../../../../types/enum/Blessing"
 import { Passive } from "../../../../../types/enum/Passive"
 import { schemaValues } from "../../../../../utils/schemas"
-import { selectSpectatedPlayer, useAppSelector } from "../../../hooks"
+import { useAppSelector } from "../../../hooks"
 import { getGameScene } from "../../game"
 import { addIconsToDescription } from "../../utils/descriptions"
 import { cc } from "../../utils/jsx"
@@ -29,20 +28,11 @@ export function MegaSynergy() {
   const blessings = useAppSelector(
     (state) => state.game.blessingsByPlayerId[playerId] ?? NO_BLESSINGS
   )
-  // fielding a Mega changes the synced board size, which re-renders this row
-  useAppSelector(selectSpectatedPlayer)
 
   const megaBlessings = blessings.filter((blessing) => MEGA_WISHES[blessing])
   if (megaBlessings.length === 0) return null
 
   const megaWishes = megaBlessings.map((blessing) => MEGA_WISHES[blessing]!)
-  const board = getGameScene()?.room?.state.players.get(playerId)?.board
-  const pokemons: Pokemon[] = board ? schemaValues(board) : []
-  const isActive = pokemons.some(
-    (pokemon) =>
-      pokemon.positionY !== 0 &&
-      megaWishes.some(({ mega }) => mega === pokemon.name)
-  )
 
   const forEachMegaSprite = (
     callback: (
@@ -51,8 +41,9 @@ export function MegaSynergy() {
     ) => void
   ) => {
     const scene = getGameScene()
-    if (!scene) return
-    for (const pokemon of pokemons) {
+    const board = scene?.room?.state.players.get(playerId)?.board
+    if (!scene || !board) return
+    for (const pokemon of schemaValues(board)) {
       const canBeMega = megaWishes.some(
         ({ base, mega }) => pokemon.name === base || pokemon.name === mega
       )
@@ -64,7 +55,7 @@ export function MegaSynergy() {
   return (
     <>
       <div
-        className={cc("synergy-row", "mega", { active: isActive })}
+        className="synergy-row mega active"
         data-tooltip-id="detail-mega"
         onMouseEnter={() => {
           forEachMegaSprite((scene, sprite) => scene.setHovered(sprite, 4))
@@ -76,7 +67,6 @@ export function MegaSynergy() {
         }}
       >
         <img src="assets/types/MEGA.svg" alt="" className="synergy-icon" />
-        <span className="synergy-row-count" />
         <div className="synergy-row-info">
           <p className="synergy-row-name">{t("mega.title")}</p>
         </div>

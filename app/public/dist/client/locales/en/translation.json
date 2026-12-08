@@ -3887,7 +3887,7 @@
 		"DIANCIE": "Gains one stack each time it is affected by a negative status effect. Mega evolves after 10 stacks",
 		"GENGAR": "Gains one stack each time it SILENCE an opponent and for each KO. Mega evolves after 10 stacks",
 		"MEGA_LUCARIO": "Allies with SHIELD gain [10,LK] % chance to dodge attacks.",
-		"MEGA_MANECTRIC": "At the start of the fight, all Pokémon on the board gain ELECTRIC_FIELD.",
+		"MEGA_MANECTRIC": "At the start of the fight, allies and enemies gain ELECTRIC_FIELD.",
 		"MEGA_TYRANITAR": "The first time its HP falls below 30%, cast Roar on its target.",
 		"MEGA_GENGAR": "Enemies hit by Phantom Force are LOCKED for 2 seconds.",
 		"MEGA_CAMERUPT": "Allies above 50% HP gain 3 AP per second. Allies below 50% HP gain 3 PP per second.",
@@ -4476,9 +4476,9 @@
 	"team": "Team",
 	"bench": "Bench",
 	"mega": {
-		"title": "Mega",
+		"title": "Mega Pokémon",
 		"quest_title": "{{pokemon}} Quest",
-		"description": "Unlocked by Mega Hero Wishes. Mega Pokémon take 2 TEAM_SLOTS. Extra units go back to the bench when the fight starts, or are sold if the bench is full.",
+		"description": "Mega Pokémon take 2 TEAM_SLOTS. Extra units go back to the bench when the fight starts, or are sold if the bench is full.",
 		"team_slots": "Team slots",
 		"passive_label": "Mega Passive",
 		"required_wish": "(with the {wish} Wish).",
@@ -4487,10 +4487,10 @@
 			"DELPHOX": "Reduce enemies' AP by a total of 2000 to gain DELPHOXITE.",
 			"CAMERUPT": "Cast 4 times above 50% HP and 4 times below 50% HP to gain CAMERUPTITE.",
 			"LUCARIO": "Give a total of 1000 SHIELD with Aura Sphere to gain LUCARIONITE.",
-			"MANECTRIC": "Gain 5 CELL_BATTERY from Charging Up to gain MANECTITE.",
+			"MANECTRIC": "Use 5 CELL_BATTERY on Manectric to gain MANECTITE.",
 			"TYRANITAR": "KO 5 enemies in one fight to gain TYRANITARITE.",
-			"GENGAR": "Hit 6 enemies with one Phantom Force to gain GENGARITE.",
-			"FERALIGATR": "Cast Bite on a target with 5 fangs in it 10 times to gain FERALIGATRITE."
+			"GENGAR": "Hit 6 enemies with one Phantom Force cast to gain GENGARITE.",
+			"FERALIGATR": "Cast Bite 10 times on targets with 5 fangs to gain FERALIGATRITE."
 		},
 		"goal": {
 			"UNSTABLE_VOLCANO_ABOVE": "Above",
@@ -5242,10 +5242,6 @@
 		"ARTIFICIAL_CROWN_BLESSING": {
 			"name": "ARTIFICIAL Crown",
 			"description": "Gain a TINKAGEAR, a WONDER_BOX, a LAPRAS_PASSPORT and a Magneton. (If you have no ARTIFICIAL Pokémon, gain 5 GOLD.)"
-		},
-		"CHARGING_UP": {
-			"name": "Charging Up",
-			"description": "For every 12 player damage you deal, gain a CELL_BATTERY. Gain a Mareep and a CELL_BATTERY."
 		},
 		"LONE_WOLF": {
 			"name": "Lone Wolf",
@@ -6633,7 +6629,7 @@
 		},
 		"REGROWING_FANGS": {
 			"name": "Tooth and Nail",
-			"description": "Your STRONGEST Totodile's chomp is so powerful it breaks off a fang in its target ON_ATTACK (max 5). Bite rips them out, dealing 20% more damage per fang. Unlock the MEGA Feraligatr Quest. Gain a Totodile."
+			"description": "Your STRONGEST Totodile's chomp is so powerful it breaks off a fang in its target ON_ATTACK (max 5). Its ability Bite rips them out, dealing 20% more damage per fang. Unlock the MEGA Feraligatr Quest. Gain a Totodile."
 		},
 		"MOUNTAIN_EATER": {
 			"name": "Easy Prey",
@@ -6641,11 +6637,11 @@
 		},
 		"VANISHING_ACT": {
 			"name": "Peekaboo",
-			"description": "Your STRONGEST Gastly's ability is replaced with Phantom Force. Your FATED_INCANTATION always offers to bench a GHOST Pokémon; the first one each fight is a Gastly. Unlock the MEGA Gengar Quest. Gain a Gastly."
+			"description": "Your STRONGEST Gastly's ability is replaced with Phantom Force. Your FATED_INCANTATION always offers a chance to gain a GHOST Pokémon; the first one each fight is a Gastly. Unlock the MEGA Gengar Quest. Gain a Gastly."
 		},
-		"LIGHTNING_ROD": {
+		"CHARGING_UP": {
 			"name": "Charging Up",
-			"description": "For every 12 player damage you deal, gain a CELL_BATTERY. Unlock the MEGA Manectric Quest. Gain an Electrike."
+			"description": "For every 15 player damage you deal, gain a CELL_BATTERY. Unlock the MEGA Manectric Quest. Gain an Electrike."
 		},
 		"AURA_READER": {
 			"name": "Aura Bond",
@@ -7210,7 +7206,7 @@
 				"ECHO": "[{{value}},LK]% chance to repeat the RITUAL_INCANTATION",
 				"DOUBLE_REWARDS": "Grants double SPIRIT_COIN and permanent stat GAINS",
 				"RESURRECT": "After activating {{value}}, give RESURRECTION to the STRONGEST ally",
-				"SPAWN_GHOST": "[{{value}},LK]% chance to put a GHOST Pokémon costing 3 GOLD or less on your bench"
+				"SPAWN_GHOST": "[{{value}},LK]% chance to put a GHOST Pokémon costing 3 GOLD or less on your bench"
 			}
 		},
 		"summary": {

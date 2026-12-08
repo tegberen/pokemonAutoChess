@@ -356,7 +356,7 @@
   font-size: 1em;
   line-height: 1.2;
   padding-bottom: 0.4em;
-  border-bottom: var(--divider);
+  border-bottom: 2px solid var(--color-blessing-card-line);
 }
 
 .wiki-blessing-body h3 + p {

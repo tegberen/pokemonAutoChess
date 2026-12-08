@@ -211,7 +211,7 @@ export enum Blessing {
   SWAMP_FATHER = "SWAMP_FATHER",
   UNSTABLE_VOLCANO = "UNSTABLE_VOLCANO",
   AURA_READER = "AURA_READER",
-  LIGHTNING_ROD = "LIGHTNING_ROD",
+  CHARGING_UP = "CHARGING_UP",
   MOUNTAIN_EATER = "MOUNTAIN_EATER",
   VANISHING_ACT = "VANISHING_ACT",
   REGROWING_FANGS = "REGROWING_FANGS",
@@ -357,7 +357,6 @@ export enum Blessing {
   SHARK_BAIT = "SHARK_BAIT",
   GOTTA_CATCH_EM_ALL = "GOTTA_CATCH_EM_ALL",
   REGIONAL_SPECIALTIES = "REGIONAL_SPECIALTIES",
-  CHARGING_UP = "CHARGING_UP",
   BURNING_SHARDS = "BURNING_SHARDS",
   EXPLOIT = "EXPLOIT",
   RIPPLING_EFFECTS = "RIPPLING_EFFECTS",
@@ -1445,7 +1444,7 @@ export const UNSTABLE_VOLCANO_CASTS_REQUIRED = 4
 export const AURA_READER_RANGE_BONUS = 1
 export const AURA_READER_SHIELD_REQUIRED = 1000
 export const AURA_LINK_DODGE_CHANCE = 0.1
-export const LIGHTNING_ROD_CELL_BATTERIES_REQUIRED = 5
+export const CHARGING_UP_CELL_BATTERIES_REQUIRED = 5
 export const MOUNTAIN_EATER_KOS_REQUIRED = 5
 export const VANISHING_ACT_ENEMIES_HIT_REQUIRED = 6
 export const SHADOW_TAG_LOCKED_DURATION = 2000
@@ -1494,14 +1493,14 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
       }
     ]
   },
-  [Blessing.LIGHTNING_ROD]: {
+  [Blessing.CHARGING_UP]: {
     base: Pkm.MANECTRIC,
     mega: Pkm.MEGA_MANECTRIC,
     stone: Item.MANECTITE,
     questGoals: [
       {
-        progressKey: Blessing.LIGHTNING_ROD,
-        target: LIGHTNING_ROD_CELL_BATTERIES_REQUIRED
+        progressKey: Blessing.CHARGING_UP,
+        target: CHARGING_UP_CELL_BATTERIES_REQUIRED
       }
     ]
   },
@@ -1718,7 +1717,7 @@ export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
   [Blessing.SWAMP_FATHER]: Pkm.MUDKIP,
   [Blessing.UNSTABLE_VOLCANO]: Pkm.NUMEL,
   [Blessing.AURA_READER]: Pkm.RIOLU,
-  [Blessing.LIGHTNING_ROD]: Pkm.ELECTRIKE,
+  [Blessing.CHARGING_UP]: Pkm.ELECTRIKE,
   [Blessing.MOUNTAIN_EATER]: Pkm.LARVITAR,
   [Blessing.VANISHING_ACT]: Pkm.GASTLY,
   [Blessing.REGROWING_FANGS]: Pkm.TOTODILE,
@@ -1842,7 +1841,7 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.SWAMP_FATHER]: Pkm.MUDKIP,
   [Blessing.UNSTABLE_VOLCANO]: Pkm.NUMEL,
   [Blessing.AURA_READER]: Pkm.RIOLU,
-  [Blessing.LIGHTNING_ROD]: Pkm.ELECTRIKE,
+  [Blessing.CHARGING_UP]: Pkm.ELECTRIKE,
   [Blessing.MOUNTAIN_EATER]: Pkm.LARVITAR,
   [Blessing.VANISHING_ACT]: Pkm.GASTLY,
   [Blessing.REGROWING_FANGS]: Pkm.TOTODILE,
@@ -1982,7 +1981,7 @@ export const HERO_BLESSING_ADDS_TO_POOL: Blessing[] = [
   Blessing.PURRFECT_PLAN,
   Blessing.OCEAN_KING,
   Blessing.AURA_READER,
-  Blessing.LIGHTNING_ROD
+  Blessing.CHARGING_UP
 ]
 
 // Item blessings all follow the same shape: picking one hands the player the
