@@ -5248,7 +5248,7 @@ export class Totodile extends Pokemon {
   speDef = 4
   maxPP = 100
   range = 1
-  skill = Ability.CRUNCH
+  skill = Ability.BITE
 }
 
 export class Croconaw extends Pokemon {
@@ -5275,7 +5275,7 @@ export class Croconaw extends Pokemon {
   speDef = 6
   maxPP = 100
   range = 1
-  skill = Ability.CRUNCH
+  skill = Ability.BITE
   passive = Passive.CROCONAW
 }
 
@@ -5297,7 +5297,7 @@ export class Feraligatr extends Pokemon {
   speDef = 10
   maxPP = 100
   range = 1
-  skill = Ability.CRUNCH
+  skill = Ability.BITE
   passive = Passive.FERALIGATR
 }
 
@@ -5316,7 +5316,7 @@ export class MegaFeraligatr extends Pokemon {
   speDef = 10
   maxPP = 100
   range = 1
-  skill = Ability.CRUNCH
+  skill = Ability.BITE
   passive = Passive.MEGA_FERALIGATR
 }
 

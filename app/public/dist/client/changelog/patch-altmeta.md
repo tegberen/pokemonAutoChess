@@ -507,9 +507,11 @@ Every balance change on this server, newest first.
 - Fennekin, Braixen, Delphox | max PP 70 → 80
 - Mega Delphox {{new}} | reduces the target's AP by 5 ON_ATTACK. When the battlefield ignites, all allies gain 50 SPEED
 - Mega Camerupt | HP 360 → 330, ATK 30 → 26, DEF and SPE_DEF 7 → 20, RANGE 2 → 1, new passive: allies above 50% HP gain 3 AP per second, allies below 50% HP gain 3 PP per second
+- Totodile, Croconaw, Feraligatr | ability Crunch → Bite
 
 **Abilities**
 - Mystical Fire | flames 4 → 3, damage per hit 40% → 50% ATK, hits now land one after another, starting 0.4 seconds after the cast
+- Bite | {{ability:BITE}}
 
 ### 29 November 2026
 
