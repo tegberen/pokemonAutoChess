@@ -2152,9 +2152,13 @@ export const PassiveEffects: Partial<
     }
   ],
   [Passive.AURA]: [
-    new OnSimulationStartEffect(({ entity, simulation }) => {
+    new OnSimulationStartEffect(({ entity }) => {
       entity.broadcastAbility({ skill: "AURA" })
       entity.addDodgeChance(0.1, entity, 0, false)
+    })
+  ],
+  [Passive.MEGA_LUCARIO]: [
+    new OnSimulationStartEffect(({ entity, simulation }) => {
       simulation.board.forEach((x, y, ally) => {
         if (ally && ally.team === entity.team) ally.hasAuraLink = true
       })
@@ -2223,7 +2227,7 @@ export const PassiveEffects: Partial<
   ],
   [Passive.MEGA_TYRANITAR]: [
     new OnKillEffect(({ attacker }) => {
-      attacker.growlsOnNextDarkJump = true
+      attacker.roarsOnNextDarkJump = true
     })
   ],
   [Passive.MEGA_CAMERUPT]: [

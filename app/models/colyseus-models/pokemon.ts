@@ -948,11 +948,7 @@ export class MegaLucario extends Pokemon {
   range = 2
   skill = Ability.AURASPHERE
   additional = true
-  onAcquired(player: Player) {
-    super.onAcquired(player)
-    this.aura = true
-  }
-  passive = Passive.AURA
+  passive = Passive.MEGA_LUCARIO
 }
 
 export class Crabrawler extends Pokemon {

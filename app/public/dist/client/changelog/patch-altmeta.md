@@ -514,10 +514,10 @@ Every balance change on this server, newest first.
 - Mega Camerupt | HP 360 → 330, ATK 30 → 26, DEF and SPE_DEF 7 → 20, RANGE 2 → 1, new passive: allies above 50% HP gain 3 AP per second, allies below 50% HP gain 3 PP per second
 - Totodile, Croconaw, Feraligatr | ability Crunch → Bite
 - Mega Feraligatr | HP 390 → 400, ATK 42 → 43, new passive: fangs ripped out by Bite fly to the nearest other enemies, one each, and inflict ARMOR_BREAK for 3 seconds
-- Mega Tyranitar | DEF 12 → 15, SPE_DEF 10 → 13, new passive: after a KO, its next DARK jump casts Growl where it lands
+- Mega Tyranitar | DEF 12 → 15, SPE_DEF 10 → 13, new passive: after a KO, its next DARK jump casts Roar on the enemy it lands next to
 - Mega Gengar | HP 420 → 515, ATK 43 → 35, DEF 8 → 10, SPE_DEF 10 → 8, max PP 100 → 90, new passive: enemies hit by Phantom Force are LOCKED for 2 seconds
 - Mega Manectric | HP 340 → 260, ATK 32 → 27, SPEED 74 → 100, DEF and SPE_DEF 9 → 16, new passive: at the start of the fight, ADJACENT enemies get PARALYSIS for 3 seconds
-- Mega Lucario | SPEED 54 → 65, Aura now also gives allies with SHIELD 10% chance to dodge attacks
+- Mega Lucario | SPEED 54 → 65, passive Aura → allies with SHIELD gain 10% chance to dodge attacks, scaling with LUCK
 
 **Abilities**
 - Mystical Fire | flames 4 → 3, damage per hit 40% → 50% ATK, hits now land one after another, starting 0.4 seconds after the cast
