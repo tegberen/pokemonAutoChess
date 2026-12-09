@@ -522,7 +522,7 @@ Every balance change on this server, newest first.
 - Mega Camerupt | HP 360 → 330, ATK 30 → 26, DEF and SPE_DEF 7 → 20, RANGE 2 → 1, new passive: allies above 50% HP gain 3 AP per second, allies below 50% HP gain 3 PP per second
 - Totodile, Croconaw, Feraligatr | ability Crunch → Bite
 - Larvitar, Pupitar, Tyranitar | ability Bite → Pursuit
-- Mega Feraligatr | HP 390 → 400, ATK 42 → 43, new passive: each fang torn out by Bite hits a different nearby enemy and inflicts ARMOR_BREAK for 3 seconds
+- Mega Feraligatr | HP 390 → 400, ATK 42 → 43, new passive: each tooth ripped out by Bite hits a different nearby enemy and inflicts ARMOR_BREAK for 3 seconds
 - Mega Tyranitar | DEF 12 → 15, SPE_DEF 10 → 13, ability Bite → Pursuit, new passive: the first time its HP falls below 30%, casts Roar on its target
 - Mega Gengar | HP 420 → 500, ATK 43 → 35, DEF 8 → 10, max PP 100 → 90, new passive: enemies hit by Phantom Force are LOCKED for 2 seconds
 - Mega Manectric | HP 340 → 260, ATK 32 → 27, SPEED 74 → 100, DEF and SPE_DEF 9 → 16, new passive: at the start of the fight, allies and enemies gain ELECTRIC_FIELD

@@ -3929,7 +3929,7 @@
 		"SHELL_ARMOR": "Gain [1,3,6] DEF when receiving critical attacks. The Pokémon is immune to ARMOR_BREAK.",
 		"FLOETTE_ETERNAL": "Gain one stack for each KO. Mega evolves after 20 stacks.",
 		"FERALIGATR": "Gain one stack for each KO. Mega evolves after 20 stacks.",
-		"MEGA_FERALIGATR": "Each fang torn out by Bite hits a different nearby enemy and inflicts ARMOR_BREAK for 3 seconds.",
+		"MEGA_FERALIGATR": "Each tooth ripped out by Bite hits a different nearby enemy and inflicts ARMOR_BREAK for 3 seconds.",
 		"MEGA_EXCADRILL": "While fielded, your GROUND Pokémon dig twice as fast.",
 		"MEGA_STEELIX": "Mega Steelix can crystallize without ROCK active. While fielded, collect up to 2 more weather rocks.",
 		"MEGA_DRAGALGE": "Enemies lose 5 SPEED for each stack of POISONNED your team inflicts.",
@@ -4510,7 +4510,7 @@
 			"MANECTRIC": "Use 5 CELL_BATTERY on Manectric to gain MANECTITE.",
 			"TYRANITAR": "KO 5 enemies in one fight to gain TYRANITARITE.",
 			"GENGAR": "Hit 6 enemies with one Phantom Force cast to gain GENGARITE.",
-			"FERALIGATR": "Cast Bite 10 times on targets with 5 fangs to gain FERALIGATRITE.",
+			"FERALIGATR": "Cast Bite 10 times on targets with 5 teeth stuck in them to gain FERALIGATRITE.",
 			"ALAKAZAM": "Have other allies cast Teleport 100 times to gain ALAKAZITE.",
 			"EXCADRILL": "KO 20 enemies with Excadrill to gain EXCADRITE.",
 			"STEELIX": "Crystallize Steelix 2 times to gain STEELIXITE.",
@@ -6668,7 +6668,7 @@
 		},
 		"REGROWING_FANGS": {
 			"name": "Tooth and Nail",
-			"description": "Your STRONGEST Totodile's chomp is so powerful it breaks off a fang in its target ON_ATTACK (max 5). Its ability Bite rips them out, dealing 20% more damage per fang. Unlock the MEGA Feraligatr Quest. Gain a Totodile."
+			"description": "Your STRONGEST Totodile leaves one of its own teeth stuck in its target ON_ATTACK (max 5). Its ability Bite rips them out, dealing 20% more damage per tooth. Unlock the MEGA Feraligatr Quest. Gain a Totodile."
 		},
 		"MOUNTAIN_EATER": {
 			"name": "Easy Prey",
