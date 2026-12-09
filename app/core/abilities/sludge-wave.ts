@@ -17,11 +17,14 @@ export class SludgeWaveStrategy extends AbilityStrategy {
         (crit ? pokemon.critPower : 1)
     )
     const damage = [10, 20, 40, 80][pokemon.stars - 1] ?? 80
+    const poisonStacks = [1, 1, 2, 4][pokemon.stars - 1] ?? 4
     board
       .getAdjacentCells(target.positionX, target.positionY, true)
       .forEach((cell) => {
         if (cell.value && cell.value.team != pokemon.team) {
-          cell.value.status.triggerPoison(duration, cell.value, pokemon)
+          for (let stack = 0; stack < poisonStacks; stack++) {
+            cell.value.status.triggerPoison(duration, cell.value, pokemon)
+          }
           cell.value.handleSpecialDamage(
             damage,
             board,

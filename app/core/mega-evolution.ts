@@ -10,4 +10,9 @@ export function megaEvolveWithMegaStone(
   const mega = player.transformPokemon(pokemon, megaWish.mega)
   mega.supercharged = pokemon.supercharged
   mega.chosenOne = pokemon.chosenOne
+  // Crystal Guardian: an already crystallized Steelix can be charging another
+  // rock, which a form change drops
+  mega.awakeningRock = pokemon.awakeningRock
+  mega.awakeningCharge = pokemon.awakeningCharge
+  if (mega.awakeningRock !== "") player.updateWeatherRocks()
 }

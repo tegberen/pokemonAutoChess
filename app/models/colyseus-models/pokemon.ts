@@ -1315,6 +1315,7 @@ export class MegaSteelix extends Pokemon {
   range = 1
   skill = Ability.IRON_TAIL
   additional = true
+  passive = Passive.MEGA_STEELIX
 }
 
 export class Numel extends Pokemon {
@@ -9959,6 +9960,7 @@ export class MegaHoundoom extends Pokemon {
   range = 1
   skill = Ability.BEAT_UP
   additional = true
+  passive = Passive.MEGA_HOUNDOOM
 }
 
 export class Cacnea extends Pokemon {
@@ -13885,7 +13887,7 @@ export class MegaSableye extends Pokemon {
   speDef = 8
   maxPP = 100
   range = 1
-  skill = Ability.KNOCK_OFF
+  skill = Ability.GEM_SHIELD
   passive = Passive.MEGA_SABLEYE
 }
 
@@ -18994,6 +18996,7 @@ export class MegaDragalge extends Pokemon {
   range = 3
   skill = Ability.SLUDGE_WAVE
   additional = true
+  passive = Passive.MEGA_DRAGALGE
 }
 
 export class Cubchoo extends Pokemon {
@@ -20549,6 +20552,7 @@ export class MegaExcadrill extends Pokemon {
   range = 1
   skill = Ability.DRILL_RUN
   additional = true
+  passive = Passive.MEGA_EXCADRILL
 }
 
 export class Togedemaru extends Pokemon {

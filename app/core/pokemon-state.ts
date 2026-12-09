@@ -94,6 +94,8 @@ import {
   FISHIOUS_REND_LOW_HP_THRESHOLD,
   onPrimordialPowerAwakened
 } from "./effects/galar-fossil-passives"
+import { reflectWithGemShield } from "./gem-feast"
+import { updatePackHuntCrit } from "./pack-hunt"
 import { steelTrueDamageRatio, type PokemonEntity } from "./pokemon-entity"
 import { healWindySandsFromSandstorm } from "./windy-sands"
 
@@ -157,6 +159,7 @@ export default abstract class PokemonState {
         ? AttackType.SPECIAL
         : AttackType.PHYSICAL
 
+      updatePackHuntCrit(pokemon, target, board)
       let critChance = pokemon.critChance / 100
       if (
         pokemon.player?.items.includes(Item.LONG_WAND) &&
@@ -228,7 +231,7 @@ export default abstract class PokemonState {
           } else if (target.effects.has(EffectEnum.DIAMOND_STORM)) {
             reductionFactor -= 0.7
           }
-          reductionFactor -= 0.1 * nbBlackAugurite
+          reductionFactor = min(0)(reductionFactor - 0.1 * nbBlackAugurite)
           const damageWithoutCrit = damage
           const damageAfterCrit = damage * pokemon.critPower
           const critPartOfTheDamage = damageAfterCrit - damageWithoutCrit
@@ -1014,6 +1017,7 @@ export default abstract class PokemonState {
       }
 
       let residualDamage = reducedDamage
+      const isGemShieldUp = pokemon.hasCastGemShield && pokemon.shield > 0
 
       if (pokemon.shield > 0) {
         let damageOnShield
@@ -1208,6 +1212,15 @@ export default abstract class PokemonState {
             attackType,
             isRetaliation
           })
+          if (isGemShieldUp && !isRetaliation) {
+            reflectWithGemShield(
+              pokemon,
+              attacker,
+              takenDamage,
+              attackType,
+              board
+            )
+          }
         }
         if (attacker) {
           attacker.onDamageDealt({
@@ -1454,6 +1467,7 @@ export default abstract class PokemonState {
           pokemon.addSpeed(nbSmoothRocks, pokemon, 0, false)
         }
         if (
+          sandstormDamage > 0 &&
           pokemon.types.has(Synergy.GROUND) === false &&
           pokemon.items.has(Item.SAFETY_GOGGLES) === false
         ) {

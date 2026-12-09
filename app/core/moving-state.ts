@@ -11,6 +11,7 @@ import { castAbility } from "./abilities/cast"
 import type { Board } from "./board"
 import { drumBeat, partingShot, stenchJump } from "./effects/passives"
 import { getMoveSpeed } from "./move-speed"
+import { followPackLeader } from "./pack-hunt"
 import type { PokemonEntity } from "./pokemon-entity"
 import PokemonState from "./pokemon-state"
 
@@ -72,6 +73,8 @@ export default class MovingState extends PokemonState {
           pokemon.heroBlessings.has(Blessing.SPOOKY_SCARECROW))
       ) {
         castAbility(AbilityStrategies[pokemon.skill], pokemon, board, null)
+      } else if (pokemon.packLeader && followPackLeader(pokemon, board)) {
+        pokemon.action = PokemonActionState.WALK
       } else if (
         targetAtRange &&
         !(canDrum && pokemon.heroBlessings?.has(Blessing.JUNGLE_CACOPHONY)) &&

@@ -215,6 +215,9 @@ export enum Blessing {
   MOUNTAIN_EATER = "MOUNTAIN_EATER",
   VANISHING_ACT = "VANISHING_ACT",
   REGROWING_FANGS = "REGROWING_FANGS",
+  KELP_FOREST = "KELP_FOREST",
+  EELEVATION = "EELEVATION",
+  GEM_FEAST = "GEM_FEAST",
   BONEMERANG_RANGER = "BONEMERANG_RANGER",
   SPOOKY_SCARECROW = "SPOOKY_SCARECROW",
   PURRFECT_PLAN = "PURRFECT_PLAN",
@@ -1232,6 +1235,9 @@ export const AURORA_BOREALIS_DAMAGE_REDUCTION = 0.1
 export const AURORA_BOREALIS_DAMAGE_REDUCTION_IN_SNOW_OR_NIGHT = 0.15
 export const AURORA_BOREALIS_REDUCTION_PER_ACTIVE_SYNERGY = 0.01
 export const PACK_ATTACK_HOUNDOOM_CHANCE = 0.15
+export const PACK_ATTACK_SURROUNDING_PACK_REQUIRED = 5
+export const MEGA_HOUNDOOM_CRIT_CHANCE_PER_ALLY = 10
+export const MEGA_HOUNDOOM_CRIT_POWER_PER_ALLY = 5
 
 export const ICE_SPEAR_PP_REFUND_ON_KILL = 30
 export const FROST_GEAR_RANGE_BONUS = 3
@@ -1452,6 +1458,19 @@ export const MAX_LODGED_FANGS = 5
 export const REGROWING_FANGS_DAMAGE_PER_FANG = 0.2
 export const REGROWING_FANGS_FULL_BITES_REQUIRED = 10
 export const SHRAPNEL_FANGS_ARMOR_BREAK_DURATION = 3000
+export const SILVER_SPOON_TELEPORTS_REQUIRED = 100
+export const MOLE_MAZE_KOS_REQUIRED = 20
+export const CRYSTAL_GUARDIAN_CRYSTALS_REQUIRED = 2
+export const MEGA_EXCADRILL_LEVELS_PER_DIG = 2
+export const KELP_FOREST_RADIUS = 2
+export const KELP_FOREST_SPECIAL_DEFENSE_BY_STAR = [2, 3, 4] as const
+export const KELP_FOREST_HEAL_RATIO = 0.1
+export const KELP_FOREST_POISONED_KOS_REQUIRED = 25
+export const MEGA_DRAGALGE_SPEED_LOSS_PER_STACK = 5
+export const EELEVATION_STEAL_BY_STAR = [2, 4, 6, 8] as const
+export const EELEVATION_STAT_REQUIRED = 200
+export const GEM_FEAST_GEMS = 1
+export const GEM_FEAST_SYNERGIES_REQUIRED = 6
 
 export type MegaWish = {
   base: Pkm
@@ -1536,6 +1555,83 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
       {
         progressKey: Blessing.REGROWING_FANGS,
         target: REGROWING_FANGS_FULL_BITES_REQUIRED
+      }
+    ]
+  },
+  [Blessing.SILVER_SPOON]: {
+    base: Pkm.ALAKAZAM,
+    mega: Pkm.MEGA_ALAKAZAM,
+    stone: Item.ALAKAZITE,
+    questGoals: [
+      {
+        progressKey: Blessing.SILVER_SPOON,
+        target: SILVER_SPOON_TELEPORTS_REQUIRED
+      }
+    ]
+  },
+  [Blessing.MOLE_MAZE]: {
+    base: Pkm.EXCADRILL,
+    mega: Pkm.MEGA_EXCADRILL,
+    stone: Item.EXCADRITE,
+    questGoals: [
+      { progressKey: Blessing.MOLE_MAZE, target: MOLE_MAZE_KOS_REQUIRED }
+    ]
+  },
+  [Blessing.CRYSTAL_GUARDIAN]: {
+    base: Pkm.STEELIX,
+    mega: Pkm.MEGA_STEELIX,
+    stone: Item.STEELIXITE,
+    questGoals: [
+      {
+        progressKey: Blessing.CRYSTAL_GUARDIAN,
+        target: CRYSTAL_GUARDIAN_CRYSTALS_REQUIRED
+      }
+    ]
+  },
+  [Blessing.KELP_FOREST]: {
+    base: Pkm.DRAGALGE,
+    mega: Pkm.MEGA_DRAGALGE,
+    stone: Item.DRAGALGITE,
+    questGoals: [
+      {
+        progressKey: Blessing.KELP_FOREST,
+        target: KELP_FOREST_POISONED_KOS_REQUIRED
+      }
+    ]
+  },
+  [Blessing.EELEVATION]: {
+    base: Pkm.EELEKTROSS,
+    mega: Pkm.MEGA_EELEKTROSS,
+    stone: Item.EELEKTROSSITE,
+    questGoals: [
+      {
+        progressKey: Blessing.EELEVATION,
+        target: EELEVATION_STAT_REQUIRED,
+        tracksBest: true
+      }
+    ]
+  },
+  [Blessing.GEM_FEAST]: {
+    base: Pkm.SABLEYE,
+    mega: Pkm.MEGA_SABLEYE,
+    stone: Item.SABLENITE,
+    questGoals: [
+      {
+        progressKey: Blessing.GEM_FEAST,
+        target: GEM_FEAST_SYNERGIES_REQUIRED,
+        tracksBest: true
+      }
+    ]
+  },
+  [Blessing.PACK_ATTACK]: {
+    base: Pkm.HOUNDOOM,
+    mega: Pkm.MEGA_HOUNDOOM,
+    stone: Item.HOUNDOOMINITE,
+    questGoals: [
+      {
+        progressKey: Blessing.PACK_ATTACK,
+        target: PACK_ATTACK_SURROUNDING_PACK_REQUIRED,
+        tracksBest: true
       }
     ]
   }
@@ -1721,6 +1817,8 @@ export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
   [Blessing.MOUNTAIN_EATER]: Pkm.LARVITAR,
   [Blessing.VANISHING_ACT]: Pkm.GASTLY,
   [Blessing.REGROWING_FANGS]: Pkm.TOTODILE,
+  [Blessing.KELP_FOREST]: Pkm.SKRELP,
+  [Blessing.EELEVATION]: Pkm.TYNAMO,
   [Blessing.BONEMERANG_RANGER]: Pkm.CUBONE,
   [Blessing.SPOOKY_SCARECROW]: Pkm.CACNEA,
   [Blessing.PURRFECT_PLAN]: Pkm.GLAMEOW,
@@ -1745,7 +1843,8 @@ export const HERO_BLESSING_POKEMON: { [blessing in Blessing]?: Pkm[] } = {
   [Blessing.SCHOOL_BUS]: [Pkm.WISHIWASHI],
   [Blessing.AURORA_BOREALIS]: [Pkm.AMAURA],
   [Blessing.PRIMAL_RAMPAGE]: [Pkm.CRANIDOS],
-  [Blessing.SEA_CRYSTAL]: [Pkm.PHIONE]
+  [Blessing.SEA_CRYSTAL]: [Pkm.PHIONE],
+  [Blessing.GEM_FEAST]: [Pkm.SABLEYE]
 }
 
 export const HERO_BLESSING_EXTRA_SYNERGIES: {
@@ -1773,6 +1872,7 @@ export const HERO_BLESSING_EXTRA_SYNERGIES: {
 }
 
 export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
+  [Blessing.GEM_FEAST]: Pkm.SABLEYE,
   [Blessing.OLIVE_GARDEN]: Pkm.SMOLIV,
   [Blessing.ORBITAL_STRIKE]: Pkm.BLIPBUG,
   [Blessing.ROOSTING_FLOCK]: Pkm.PIDOVE,
@@ -1845,6 +1945,8 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.MOUNTAIN_EATER]: Pkm.LARVITAR,
   [Blessing.VANISHING_ACT]: Pkm.GASTLY,
   [Blessing.REGROWING_FANGS]: Pkm.TOTODILE,
+  [Blessing.KELP_FOREST]: Pkm.SKRELP,
+  [Blessing.EELEVATION]: Pkm.TYNAMO,
   [Blessing.BONEMERANG_RANGER]: Pkm.CUBONE,
   [Blessing.SPOOKY_SCARECROW]: Pkm.CACNEA,
   [Blessing.PURRFECT_PLAN]: Pkm.GLAMEOW,
@@ -1910,6 +2012,7 @@ export const HERO_BLESSING_FAMILY_FOUND_EVERYWHERE: {
   [Blessing.SHINTO_SHRINE_MIRROR]: Pkm.IMPIDIMP,
   [Blessing.SWAMP_FATHER]: Pkm.MUDKIP,
   [Blessing.UNSTABLE_VOLCANO]: Pkm.NUMEL,
+  [Blessing.EELEVATION]: Pkm.TYNAMO,
   [Blessing.SINNOHS_COOLEST]: Pkm.STARLY
 }
 
@@ -1981,7 +2084,8 @@ export const HERO_BLESSING_ADDS_TO_POOL: Blessing[] = [
   Blessing.PURRFECT_PLAN,
   Blessing.OCEAN_KING,
   Blessing.AURA_READER,
-  Blessing.CHARGING_UP
+  Blessing.CHARGING_UP,
+  Blessing.KELP_FOREST
 ]
 
 // Item blessings all follow the same shape: picking one hands the player the

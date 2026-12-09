@@ -7884,6 +7884,26 @@ const onHolder =
     }
   }
 
+const GEM_SHIELD_RUBY_TINT = 0xff5a6e
+const gemShieldAnimation: AbilityAnimation = (args) => {
+  const caster = args.pokemonsOnBoard.find(({ id }) => id === args.casterId)
+  const [x, y] = transformEntityCoordinates(
+    args.positionX,
+    args.positionY,
+    args.flip
+  )
+  const barrier = addAbilitySprite(
+    args.scene,
+    Ability.MAGIC_BOUNCE,
+    0,
+    [x, y],
+    { scale: 2, tint: GEM_SHIELD_RUBY_TINT, animOptions: { repeat: 0 } }
+  )
+  if (barrier && caster) {
+    followEveryFrame(args.scene, barrier, () => ({ x: caster.x, y: caster.y }))
+  }
+}
+
 const onTarget: AbilityAnimationMaker = (options) => (args) => {
   const [x, y] = transformEntityCoordinates(
     args.targetX,
@@ -11248,6 +11268,7 @@ export const AbilitiesAnimations: {
       rotation: -Math.PI / 2,
     })(args)
   },
+  [Ability.GEM_SHIELD]: gemShieldAnimation,
   [Ability.GEOMANCY]: onCaster({
     positionOffset: [0, -50],
     depth: DEPTH.ABILITY_GROUND_LEVEL

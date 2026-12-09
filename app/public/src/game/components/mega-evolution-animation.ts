@@ -2311,6 +2311,9 @@ type MegaEvolvingSprite = {
   sprite: GameObjects.Sprite
   shadow?: GameObjects.Sprite
   itemsContainer?: GameObjects.Container
+  awakeningCrystal?: GameObjects.Sprite
+  awakeningBar?: GameObjects.Graphics
+  isMegaEvolving: boolean
   add(child: GameObjects.GameObject): unknown
   addAt(child: GameObjects.GameObject, index?: number): unknown
   emoteAnimation(): void
@@ -2422,6 +2425,9 @@ export function playMegaEvolutionAnimation(
   }
   let revealed = false
   let emoted = false
+  pokemon.isMegaEvolving = true
+  // the counter first updates a frame later, which would show the Mega
+  setMegaAlpha(pokemon, 0)
 
   scene.tweens.addCounter({
     from: 0,
@@ -2429,8 +2435,7 @@ export function playMegaEvolutionAnimation(
     duration: TOTAL_DURATION,
     onUpdate: (tween) => {
       const time = tween.getValue() ?? 0
-      pokemon.sprite.setAlpha(getPokemonAlpha(time))
-      pokemon.itemsContainer?.setAlpha(getPokemonAlpha(time))
+      setMegaAlpha(pokemon, getPokemonAlpha(time))
       const shadowBeforeBurst = original
         ? 1 - updateOriginalGhost(original, time)
         : 0
@@ -2458,8 +2463,8 @@ export function playMegaEvolutionAnimation(
       setSceneDim(scene, animationId, getSceneDim(time))
     },
     onComplete: () => {
-      pokemon.sprite.setAlpha(1)
-      pokemon.itemsContainer?.setAlpha(1)
+      pokemon.isMegaEvolving = false
+      setMegaAlpha(pokemon, 1)
       pokemon.shadow?.setAlpha(1)
       original?.colored.destroy()
       original?.white.destroy()
@@ -2469,6 +2474,13 @@ export function playMegaEvolutionAnimation(
       releaseSceneDim(scene, animationId)
     }
   })
+}
+
+function setMegaAlpha(pokemon: MegaEvolvingSprite, alpha: number) {
+  pokemon.sprite.setAlpha(alpha)
+  pokemon.itemsContainer?.setAlpha(alpha)
+  pokemon.awakeningCrystal?.setAlpha(alpha)
+  pokemon.awakeningBar?.setAlpha(alpha)
 }
 
 // the scene darkens while the globe forms and lights back up as it bursts

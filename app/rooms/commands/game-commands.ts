@@ -111,6 +111,7 @@ import {
   getFlowerPotsUnlocked,
   getWishItemOnPot
 } from "../../core/flower-pots"
+import { canEatGems, feedGem } from "../../core/gem-feast"
 import { selectDoubleUpMatchups, selectMatchups } from "../../core/matchmaking"
 import { megaEvolveWithMegaStone } from "../../core/mega-evolution"
 import { canSell, PokemonEntity } from "../../core/pokemon-entity"
@@ -157,11 +158,7 @@ import {
   FreeOptions,
   PaidOptions
 } from "../../types/enum/ArmoryOptions"
-import {
-  Awakening,
-  AwakeningTypes,
-  ROCK_AWAKENING_TIER
-} from "../../types/enum/Awakening"
+import { Awakening, AwakeningTypes } from "../../types/enum/Awakening"
 import {
   Blessing,
   BLESSING_OPTIONS_PER_SELECTION,
@@ -309,6 +306,7 @@ import {
 } from "../../core/guide/guide-progress"
 import { isGuideWildStage } from "../../core/guide/guide-opponents"
 import { isCrystalGuardian } from "../../core/crystal-guardian"
+import { canCrystallise } from "../../core/crystallisation"
 import {
   getGuideCarouselTarget,
   getGuideForcedPickItem,
@@ -647,6 +645,7 @@ function sendPokemonToPartner(
   // Remove from sender's board
   sender.board.delete(pokemon.id)
   sender.updateSynergies()
+  if (pokemon.awakeningRock !== "") sender.updateWeatherRocks()
   sender.boardSize = room.getTeamSize(sender.board, sender.blessings)
 
   // Place Pokemon on partner's bench
@@ -660,6 +659,7 @@ function sendPokemonToPartner(
         pokemon.positionY = 0
         sender.board.set(pokemon.id, pokemon)
         sender.updateSynergies()
+        if (pokemon.awakeningRock !== "") sender.updateWeatherRocks()
         sender.items.push(Item.PRISON_BOTTLE)
         sender.doubleUpSendCooldown = 0
       }
@@ -1605,6 +1605,21 @@ export class OnDragDropItemCommand extends Command<
         player.boardSize = this.room.getTeamSize(player.board, player.blessings)
       }
       client.send(Transfer.DRAG_DROP_CANCEL, message)
+      return
+    }
+
+    if (isIn(SynergyGems, item) && canEatGems(player, pokemon)) {
+      const refusal: DisplayText | null =
+        this.state.phase !== GamePhaseState.PICK
+          ? "preparation_phase_only"
+          : isPokemonManifestationLocked(player, pokemon.id) ||
+              !feedGem(player, pokemon, item)
+            ? "not_hungry"
+            : null
+      client.send(
+        Transfer.DRAG_DROP_CANCEL,
+        refusal ? { ...message, text: refusal, pokemonId: pokemon.id } : message
+      )
       return
     }
 
@@ -3482,10 +3497,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       // Crystallisation only progresses while the Pokémon is fielded on the
       // board; a charging Pokémon parked on the bench simply pauses.
       if (pokemon.awakeningRock !== "" && !isOnBench(pokemon)) {
-        if (
-          getSynergyTier(player.synergies, Synergy.ROCK) < ROCK_AWAKENING_TIER ||
-          !pokemon.types.has(Synergy.ROCK)
-        ) {
+        if (!canCrystallise(pokemon, player)) {
           pokemon.awakeningRock = ""
           pokemon.awakeningCharge = 0
           player.updateWeatherRocks()
@@ -3500,6 +3512,9 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
             const crystalRock = pokemon.awakeningRock as Awakening
             if (isCrystalGuardian(pokemon, player)) {
               pokemon.applyStat(Stat.HP, CRYSTAL_GUARDIAN_MAX_HP_PER_CRYSTAL)
+              if (pokemon.name === Pkm.STEELIX) {
+                player.advanceMegaQuest(Blessing.CRYSTAL_GUARDIAN)
+              }
             }
             // Crystal Guardian: only the first crystal awakens; later ones just
             // add their synergy, so the unit keeps a single awakening effect

@@ -29,6 +29,7 @@ export class TransformStrategy extends AbilityStrategy {
       pokemon.speed = target.speed
       pokemon.critChance = target.critChance
       pokemon.critPower = target.critPower
+      pokemon.packHuntCrit = { ...target.packHuntCrit }
       pokemon.range = target.range
       pokemon.shiny = target.shiny
       pokemon.emotion = target.emotion

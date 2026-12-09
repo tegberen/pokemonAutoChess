@@ -65,6 +65,7 @@ import {
   BlessingTier,
   BlessingTrigger,
   GAMBLE_REWARDS,
+  GEM_FEAST_GEMS,
   GOLDEN_FLIP_PRISMATIC_CHANCE,
   BP_REWARDS_COMPONENTS,
   BP_REWARDS_RECURRING_COMPONENTS,
@@ -3807,6 +3808,13 @@ export const blessingEffectService: {
   },
   [Blessing.REGROWING_FANGS]: (player, state, room) =>
     heroBlessingEffect(Blessing.REGROWING_FANGS, player, state, room),
+  [Blessing.KELP_FOREST]: (player, state, room) =>
+    heroBlessingEffect(Blessing.KELP_FOREST, player, state, room),
+  [Blessing.EELEVATION]: (player, state, room) =>
+    heroBlessingEffect(Blessing.EELEVATION, player, state, room),
+
+  [Blessing.GEM_FEAST]: (player) =>
+    giftRandomSynergyGems(player, GEM_FEAST_GEMS),
 
   [Blessing.BONEMERANG_RANGER]: (player, state, room) =>
     heroBlessingEffect(Blessing.BONEMERANG_RANGER, player, state, room),

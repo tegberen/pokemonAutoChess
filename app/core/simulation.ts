@@ -415,11 +415,14 @@ import {
 } from "../services/fossil-unlocks"
 import { AbilityStrategies } from "./abilities/abilities"
 import { electrify } from "./abilities/electrify"
+import { advanceAlakazamQuest } from "./abilities/teleport"
 import { applyWhirlpoolDamage } from "./abilities/whirlpool"
 import type { SurfStrategy } from "./abilities/surf"
 import { danceToVictory } from "./abilities/victory-dance"
 import { Board, effectInLine } from "./board"
+import { getWeatherRockStorage, isMegaSteelixFielded } from "./crystallisation"
 import Dps from "./dps"
+import { recordEelektrossQuest, startEelevation } from "./eelevation"
 import { DishEffects } from "./effects/dishes"
 import {
   OnAttackEffect,
@@ -462,6 +465,7 @@ import {
   makeFrostBarrierEffect,
   isIgnitionActive
 } from "./effects/synergies"
+import { healKelpForest } from "./kelp-forest"
 import {
   applyHexingIncantations,
   createIncantationSide,
@@ -2627,6 +2631,7 @@ export default class Simulation extends Schema implements ISimulation {
                 teleportPending = false
                 pokemon.moveTo(safeCell.x, safeCell.y, board, false)
                 pokemon.effects.add(EffectEnum.TELEPORT_NEXT_ATTACK)
+                advanceAlakazamQuest(pokemon)
               })
             )
           })
@@ -5324,6 +5329,18 @@ export default class Simulation extends Schema implements ISimulation {
       })
     )
 
+    championOf
+      .get(Blessing.KELP_FOREST)
+      ?.effectsSet.add(new PeriodicEffect(healKelpForest, Passive.NONE, 1000))
+
+    const eelevationChampion = championOf.get(Blessing.EELEVATION)
+    if (eelevationChampion) {
+      startEelevation(eelevationChampion)
+      eelevationChampion.effectsSet.add(
+        new PeriodicEffect(recordEelektrossQuest, Passive.NONE, 1000)
+      )
+    }
+
     const mountainEaterChampion = championOf.get(Blessing.MOUNTAIN_EATER)
     if (mountainEaterChampion) {
       let knockOutsThisFight = 0
@@ -7400,16 +7417,17 @@ export default class Simulation extends Schema implements ISimulation {
       // Handle weather rock collection
       if (
         this.weather !== Weather.NEUTRAL &&
-        player.synergies.hasSynergyActive(Synergy.ROCK) &&
+        (player.synergies.hasSynergyActive(Synergy.ROCK) ||
+          isMegaSteelixFielded(player)) &&
         !isGhostPlayer &&
         !isPvE // No weather rocks collected for PvE rounds
       ) {
         const rockCollected = WeatherRocksByWeather.get(this.weather)
         if (rockCollected) {
           player.weatherRocks.push(rockCollected)
-          if (player.weatherRocks.length > 3) {
-            player.weatherRocks.shift()
-          }
+          player.weatherRocks = player.weatherRocks.slice(
+            -getWeatherRockStorage(player)
+          )
           player.updateWeatherRocks()
         }
       }

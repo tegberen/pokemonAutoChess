@@ -10,6 +10,7 @@ import {
 import { PrismaticQuest } from "../../types/enum/PrismaticQuest"
 import type { Board } from "../../core/board"
 import { transformToIceFace } from "../../core/effects/passives"
+import { onPoisonStackInflicted } from "../../core/kelp-forest"
 import type { PokemonEntity } from "../../core/pokemon-entity"
 import {
   DPS_CURSE_ID,
@@ -695,7 +696,11 @@ export default class Status extends Schema implements IStatus {
           maxStacks = 5
         }
       }
+      const previousStacks = this.poisonStacks
       this.poisonStacks = max(maxStacks)(this.poisonStacks + 1)
+      if (origin && this.poisonStacks > previousStacks) {
+        onPoisonStackInflicted(pkm, origin)
+      }
 
       duration = this.applyStatusDurationReductions(duration, pkm)
 

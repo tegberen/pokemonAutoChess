@@ -2207,7 +2207,7 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     grantsPokemonImmediately: true
   },
   [Blessing.PACK_ATTACK]: {
-    tier: BlessingTier.GOLD,
+    tier: BlessingTier.PRISMATIC,
     availableAtStages: [12],
     icon: "pack_attack",
     grantsPokemonImmediately: true
@@ -2376,6 +2376,24 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     grantsPokemonImmediately: true,
     isAvailable: (player: Player) =>
       !player.blessings.includes(Blessing.JOLLY_ROGER)
+  },
+  [Blessing.KELP_FOREST]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4],
+    icon: "kelp_forest",
+    grantsPokemonImmediately: true
+  },
+  [Blessing.EELEVATION]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4],
+    icon: "eelevation",
+    grantsPokemonImmediately: true
+  },
+  [Blessing.GEM_FEAST]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: [4],
+    icon: "gem_feast",
+    grantsPokemonImmediately: false
   },
   [Blessing.BONEMERANG_RANGER]: {
     tier: BlessingTier.GOLD,

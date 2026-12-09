@@ -15,10 +15,10 @@ export class BeatUpStrategy extends AbilityStrategy {
   process(pokemon: PokemonEntity, board: Board, target: null, crit: boolean) {
     super.process(pokemon, board, target, crit)
     const nbSpawns = [1, 2, 3, 5][pokemon.stars - 1] ?? 5
-    const canSpawnHoundoom = pokemon.heroBlessings?.has(Blessing.PACK_ATTACK)
+    const isPackLeader = pokemon.heroBlessings?.has(Blessing.PACK_ATTACK)
     for (let i = 0; i < nbSpawns; i++) {
       const houndour = PokemonFactory.createPokemonFromName(
-        canSpawnHoundoom && chance(PACK_ATTACK_HOUNDOOM_CHANCE, pokemon)
+        isPackLeader && chance(PACK_ATTACK_HOUNDOOM_CHANCE, pokemon)
           ? Pkm.HOUNDOOM
           : Pkm.HOUNDOUR,
         pokemon.player
@@ -36,6 +36,7 @@ export class BeatUpStrategy extends AbilityStrategy {
         const scale = (1 + pokemon.ap / 100) * (crit ? pokemon.critPower : 1)
         entity.maxHP = min(1)(Math.round(entity.maxHP * scale))
         entity.hp = entity.maxHP
+        entity.packLeader = isPackLeader ? pokemon : pokemon.packLeader
       }
     }
   }

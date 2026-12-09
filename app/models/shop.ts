@@ -1068,6 +1068,15 @@ export default class Shop {
       pokemonsProposed[4] = Pkm.GIMMIGHOUL
     }
 
+    if (
+      stageLevel === PortalCarouselStages[1] &&
+      player.blessings?.includes(Blessing.GEM_FEAST) &&
+      !pokemonsProposed.includes(Pkm.SABLEYE)
+    ) {
+      const isLastFreeSlotTaken = pokemonsProposed[4] === Pkm.GIMMIGHOUL
+      pokemonsProposed[isLastFreeSlotTaken ? 3 : 4] = Pkm.SABLEYE
+    }
+
     /* CONVERGENT_PARADOX promises a Paradox among the Unique and Legendary
        options, so one slot is swapped when the roll produced none */
     const paradoxRoster =

@@ -1834,6 +1834,7 @@
 		"MOONBLAST": "Moonblast",
 		"HYDRO_STEAM": "Hydro Steam",
 		"GEAR_GRIND": "Gear Grind",
+		"GEM_SHIELD": "Gem Shield",
 		"STRANGE_STEAM": "Strange Steam",
 		"PUMMELING_PAYBACK": "Pummeling Payback",
 		"VOLT_SURGE": "Volt Surge",
@@ -2051,7 +2052,7 @@
 		"SKY_ATTACK_SHADOW": "Rise in the air and fall on the farthest target after 1 second, dealing [30,60,120,240,SP] SPECIAL. Can crit by default.",
 		"FLYING_PRESS": "Dives down onto the farthest target from the sky, dealing [50,50,50,100,SP]% of the user's max HP as SPECIAL.",
 		"SLUDGE": "Throw trash at the 3 enemy Pokémon in front of the user to inflict [2,3,4,8] stacks of POISONNED for [3,3,3,10,SP] seconds.",
-		"SLUDGE_WAVE": "Throw a spray of waste on the target and ADJACENT enemy Pokémon, dealing [10,20,40,80,SP] SPECIAL and inflict POISONNED for [2,3,4,8,SP] seconds.",
+		"SLUDGE_WAVE": "Throw a spray of waste on the target and ADJACENT enemy Pokémon, dealing [10,20,40,80,SP] SPECIAL and inflict [1,1,2,4] stacks of POISONNED for [2,3,4,8,SP] seconds.",
 		"SMOG": "Project a cloud of stinking gas onto the 3 tiles in front of the user, dealing [30,60,120,240,SP] SPECIAL. BOARD_EFFECT: gas makes Pokémon BLINDED.",
 		"LAVA_PLUME": "Project EMBER onto the 3 tiles in front of the user, dealing [20,40,80,160,SP] SPECIAL.",
 		"ACID_ARMOR": "Gain [3,6,12,25,SP] DEF. The next 4 attacks received at melee reduce the DEF of the attacker by [1,2,4,8].",
@@ -2440,6 +2441,7 @@
 		"PLASMA_TEMPEST": "Flies away and fires 3 plasma bolts through the closest enemies. Each bolt deals [20,30,40,80,SP] SPECIAL, reduced by 10% for each enemy passed through.",
 		"TRIMMING_MOWER": "Dash within 2 tiles to hit the most enemies possible and heals [30,45,60,120,SP] HP. Excess healing becomes SHIELD. Deals [20,30,40,80,SP] SPECIAL to ADJACENT enemies.",
 		"PLASMA_FLASH": "Fires 4 plasma flashes dealing [5,10,20,40,SP] SPECIAL each. Gains +1 flash per cast.",
+		"GEM_SHIELD": "Gain [10,SP] SHIELD for each level of the user's synergies. After the first cast, while the user has SHIELD, deal 50% of the PHYSICAL and SPECIAL it takes back to the attacker as SPECIAL.",
 		"GEAR_GRIND": "Launches two gears at the target, each dealing [25,50,100,200,SP]% of user's SPEED as SPECIAL.",
 		"STRANGE_STEAM": "Projects a strange stream around the user, gaining 1 tile range per cast. Allies in the zone receive FAIRY_FIELD and enemies in the zone have [40,80,100,100,LK]% chance to get CONFUSION for [5,SP,ND=1] seconds. BOARD_EFFECT: Pokémon in the steam deal and receive 20% more SPECIAL.",
 		"PUMMELING_PAYBACK": "Pelt the target with a storm of punches, dealing [20,40,60,120,SP] + 125% ATK SPECIAL and heals [20,30,40,80,SP] HP.",
@@ -3086,6 +3088,13 @@
 		"TYRANITARITE": "Tyranitarite",
 		"GENGARITE": "Gengarite",
 		"FERALIGATRITE": "Feraligite",
+		"ALAKAZITE": "Alakazite",
+		"EXCADRITE": "Excadrite",
+		"STEELIXITE": "Steelixite",
+		"DRAGALGITE": "Dragalgite",
+		"EELEKTROSSITE": "Eelektrossite",
+		"SABLENITE": "Sablenite",
+		"HOUNDOOMINITE": "Houndoominite",
 		"MEMORY_DISCS": "Memory Discs",
 		"FIRE_MEMORY": "Fire Memory",
 		"FOSSIL_MEMORY": "Fossil Memory",
@@ -3521,6 +3530,13 @@
 		"TYRANITARITE": "Drop it on Tyranitar to Mega Evolve it.",
 		"GENGARITE": "Drop it on Gengar to Mega Evolve it.",
 		"FERALIGATRITE": "Drop it on Feraligatr to Mega Evolve it.",
+		"ALAKAZITE": "Drop it on Alakazam to Mega Evolve it.",
+		"EXCADRITE": "Drop it on Excadrill to Mega Evolve it.",
+		"STEELIXITE": "Drop it on Steelix to Mega Evolve it.",
+		"DRAGALGITE": "Drop it on Dragalge to Mega Evolve it.",
+		"EELEKTROSSITE": "Drop it on Eelektross to Mega Evolve it.",
+		"SABLENITE": "Drop it on Sableye to Mega Evolve it.",
+		"HOUNDOOMINITE": "Drop it on Houndoom to Mega Evolve it.",
 		"MEMORY_DISCS": "Can be equipped on $t(pkm.SILVALLY) to get a previously used type.",
 		"FIRE_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FIRE type.",
 		"FOSSIL_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FOSSIL type.",
@@ -3914,6 +3930,10 @@
 		"FLOETTE_ETERNAL": "Gain one stack for each KO. Mega evolves after 20 stacks.",
 		"FERALIGATR": "Gain one stack for each KO. Mega evolves after 20 stacks.",
 		"MEGA_FERALIGATR": "Each fang torn out by Bite hits a different nearby enemy and inflicts ARMOR_BREAK for 3 seconds.",
+		"MEGA_EXCADRILL": "While fielded, your GROUND Pokémon dig twice as fast.",
+		"MEGA_STEELIX": "Mega Steelix can crystallize without ROCK active. While fielded, collect up to 2 more weather rocks.",
+		"MEGA_DRAGALGE": "Enemies lose 5 SPEED for each stack of POISONNED your team inflicts.",
+		"MEGA_HOUNDOOM": "Allies gain 10% CRIT_CHANCE and 5% CRIT_POWER for each ally ADJACENT to their target, including themselves.",
 		"INTIMIDATE": "When attacking, has a [30,LK]% chance to FLINCH the target for 3 seconds.",
 		"STEELY_SPIRIT": "Allies ADJACENT_IN_THE_SAME_ROW deal 10% of their ATK as TRUE.",
 		"ZERAORA": "Gains a stack for each KO. Mega evolves after 20 stacks.",
@@ -3928,7 +3948,7 @@
 		"SUBSTITUTE": "A decoy created to look like a Pokémon",
 		"PASSIMIAN": "Passimian comes with a BALL as item held",
 		"EELEKTROSS": "Gains a stack for each KO. Mega evolves after 20 stacks.",
-		"MEGA_EELEKTROSS": "Overheal of the abilty is converted to SHIELD. Charge up a Battery by 20% for each KO.",
+		"MEGA_EELEKTROSS": "Gain the overheal of Suction Heal as SHIELD.",
 		"DRACOZOLT": "When an allied FOSSIL awakens its primordial power, that Pokemon casts its ability 1 STAR level higher for the rest of combat.",
 		"ARCTOZOLT": "When an allied FOSSIL awakens its primordial power, PARALYSIS enemies ADJACENT to it for 4 seconds. Already PARALYSIS enemies are FREEZE instead.",
 		"DRACOVISH": "When an allied FOSSIL awakens its primordial power, it deals 30% more damage to enemies below 50% HP for the rest of combat.",
@@ -4490,7 +4510,14 @@
 			"MANECTRIC": "Use 5 CELL_BATTERY on Manectric to gain MANECTITE.",
 			"TYRANITAR": "KO 5 enemies in one fight to gain TYRANITARITE.",
 			"GENGAR": "Hit 6 enemies with one Phantom Force cast to gain GENGARITE.",
-			"FERALIGATR": "Cast Bite 10 times on targets with 5 fangs to gain FERALIGATRITE."
+			"FERALIGATR": "Cast Bite 10 times on targets with 5 fangs to gain FERALIGATRITE.",
+			"ALAKAZAM": "Have other allies cast Teleport 100 times to gain ALAKAZITE.",
+			"EXCADRILL": "KO 20 enemies with Excadrill to gain EXCADRITE.",
+			"STEELIX": "Crystallize Steelix 2 times to gain STEELIXITE.",
+			"DRAGALGE": "KO 25 enemies affected by POISONNED to gain DRAGALGITE.",
+			"EELEKTROSS": "Reach 200 AP or 200 SPEED in one fight with Eelektross to gain EELEKTROSSITE.",
+			"SABLEYE": "Have a Sableye with 6 synergies to gain SABLENITE.",
+			"HOUNDOOM": "KO an enemy while 5 Houndour or Houndoom are ADJACENT to it to gain HOUNDOOMINITE."
 		},
 		"goal": {
 			"UNSTABLE_VOLCANO_ABOVE": "Above",
@@ -6569,11 +6596,11 @@
 		},
 		"PACK_ATTACK": {
 			"name": "Pack Attack",
-			"description": "Each Houndour summoned by your STRONGEST Houndour's ability has a 15% chance to be a Houndoom instead. Gain a Houndour."
+			"description": "Your STRONGEST Houndour's pack leaps to its target. Each Houndour it summons has a 15% chance to be a Houndoom instead. Unlock the MEGA Houndoom Quest. Gain a Houndour."
 		},
 		"MOLE_MAZE": {
 			"name": "Mole Maze",
-			"description": "Your STRONGEST Drilbur's ability is replaced with Mole Maze, and it permanently gains 1 AP each time it KO's an enemy. Gain a Drilbur."
+			"description": "Your STRONGEST Drilbur's ability is replaced with Mole Maze, and it permanently gains 1 AP each time it KO's an enemy. Unlock the MEGA Excadrill Quest. Gain a Drilbur."
 		},
 		"SEASONAL_HERD": {
 			"name": "Seasonal Herd",
@@ -6626,6 +6653,18 @@
 		"UNSTABLE_VOLCANO": {
 			"name": "Unstable Volcano",
 			"description": "You can find Numel in every region. Your STRONGEST Numel gains 5 AP per second while above 50% HP and 5 PP per second while below. Unlock the MEGA Camerupt Quest. Gain a Numel."
+		},
+		"KELP_FOREST": {
+			"name": "Kelp Forest",
+			"description": "Your STRONGEST Skrelp and allies within a 2-tile radius gain [2,3,4] SPE_DEF for each stack of POISONNED they inflict, and heal for 10% of their SPE_DEF every second. Unlock the MEGA Dragalge Quest. Gain a Skrelp."
+		},
+		"EELEVATION": {
+			"name": "Eelevation",
+			"description": "You can find Tynamo in every region. Your STRONGEST Tynamo's ability steals [2,4,6,8] SPEED from each enemy hit. If Tynamo has gained more AP than SPEED from its items and during the fight, it steals AP instead. If an enemy has 0 of the stolen stat, Tynamo still gains half the amount. Unlock the MEGA Eelektross Quest. Gain a Tynamo."
+		},
+		"GEM_FEAST": {
+			"name": "Gem Feast",
+			"description": "Your Unique options always include Sableye. Feed gems to your Sableye to permanently give it their synergy. Unlock the MEGA Sableye Quest. Gain a random gem."
 		},
 		"REGROWING_FANGS": {
 			"name": "Tooth and Nail",
@@ -6681,7 +6720,7 @@
 		},
 		"CRYSTAL_GUARDIAN": {
 			"name": "Crystal Guardian",
-			"description": "Your STRONGEST Onix can crystallize again with other weather rocks: only its first crystal grants an awakening effect, each further one adds its synergy. It permanently gains 40 max HP for every crystallization it completes. The first time you get a Steelix, gain random weather rocks up to 3, held while ROCK is active. Gain an Onix."
+			"description": "Your STRONGEST Onix can crystallize again with other weather rocks: only its first crystal grants an awakening effect, each further one adds its synergy. It permanently gains 40 max HP for every crystallization it completes. The first time you get a Steelix, gain random weather rocks up to 3, held while ROCK is active. Unlock the MEGA Steelix Quest. Gain an Onix."
 		},
 		"GOOEY_GLOBULES": {
 			"name": "Gooey Globules",
@@ -6729,7 +6768,7 @@
 		},
 		"SILVER_SPOON": {
 			"name": "Prismatic Spoon",
-			"description": "An Abra holding a component bends it into a TWISTED_SPOON after 3/2/1 rounds at 1/2/3 STAR. Benching it returns held items. Pokémon holding a TWISTED_SPOON or item made from it cast Teleport on their next attack after using their ability. Gain an Abra and 2 random components."
+			"description": "An Abra holding a component bends it into a TWISTED_SPOON after 3/2/1 rounds at 1/2/3 STAR. Benching it returns held items. Pokémon holding a TWISTED_SPOON or item made from it cast Teleport on their next attack after using their ability. Unlock the MEGA Alakazam Quest. Gain an Abra and 2 random components."
 		},
 		"ICE_SPEAR": {
 			"name": "Ice Spear",

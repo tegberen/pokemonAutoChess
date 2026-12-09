@@ -201,6 +201,7 @@ import { FurySwipesStrategy } from "./fury-swipes"
 import { FusionBoltStrategy } from "./fusion-bolt"
 import { FutureSightStrategy } from "./future-sight"
 import { GearGrindStrategy } from "./gear-grind"
+import { GemShieldStrategy } from "./gem-shield"
 import { GeomancyStrategy } from "./geomancy"
 import { GigatonHammerStrategy } from "./gigaton-hammer"
 import { GlacialLanceStrategy } from "./glacial-lance"
@@ -996,6 +997,7 @@ export const AbilityStrategies: { [key in Ability]: AbilityStrategy } = {
   [Ability.FUSION_BOLT]: new FusionBoltStrategy(),
   [Ability.FUTURE_SIGHT]: new FutureSightStrategy(),
   [Ability.GEAR_GRIND]: new GearGrindStrategy(),
+  [Ability.GEM_SHIELD]: new GemShieldStrategy(),
   [Ability.GEOMANCY]: new GeomancyStrategy(),
   [Ability.GIGATON_HAMMER]: new GigatonHammerStrategy(),
   [Ability.GLACIAL_LANCE]: new GlacialLanceStrategy(),

@@ -21,6 +21,7 @@ import { chance, pickRandomIn } from "../../utils/random"
 import type { Board } from "../board"
 import { OnAbilityCastEffect } from "../effects/effect"
 import { getIncantationSideOf, triggerRitual } from "../ghost-incantations"
+import { updatePackHuntCrit } from "../pack-hunt"
 import type { PokemonEntity } from "../pokemon-entity"
 import type { AbilityStrategy } from "./ability-strategy"
 
@@ -72,6 +73,7 @@ export function castAbility(
 ) {
   if (pokemon.canCast === false) return
 
+  if (target) updatePackHuntCrit(pokemon, target, board)
   let crit = false
   if (
     canCrit &&

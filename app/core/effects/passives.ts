@@ -1291,15 +1291,6 @@ const MewtwoOnKillEffect = new OnKillEffect(
   Passive.MEWTWO
 )
 
-const MegaEelektrossOnKillEffect = new OnKillEffect(
-  ({ attacker: pokemon }) => {
-    if (pokemon.isGhostOpponent) return
-    if (!pokemon.player) return
-    pokemon.player.chargeCellBattery(20)
-  },
-  Passive.MEGA_EELEKTROSS
-)
-
 const UnfezantBenchSwapEffect = new OnChangePositionEffect(
   ({ oldY, newY, pokemon, player }) => {
     if (newY !== 0 || oldY === 0) return
@@ -1383,7 +1374,6 @@ export const PassiveEffects: Partial<
   [Passive.SHARED_VISION_2]: [SharedVisionEffect],
   [Passive.METEOR]: [MiniorKernelOnAttackEffect],
   [Passive.KUBFU]: [KubfuOnKillEffect],
-  [Passive.MEGA_EELEKTROSS]: [MegaEelektrossOnKillEffect],
   [Passive.QWILFISH]: [QwilfishPassiveEffect],
   [Passive.HISUIAN_QWILFISH]: [
     new OnAbilityCastEffect((pokemon) => pokemon.addStack())

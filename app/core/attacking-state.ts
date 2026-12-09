@@ -10,6 +10,8 @@ import { max } from "../utils/number"
 import { AbilityStrategies } from "./abilities/abilities"
 import { castAbility } from "./abilities/cast"
 import type { Board } from "./board"
+import { getMoveSpeed } from "./move-speed"
+import { followPackLeader } from "./pack-hunt"
 import type { PokemonEntity } from "./pokemon-entity"
 import PokemonState from "./pokemon-state"
 import { AttackCommand } from "./simulation-command"
@@ -23,6 +25,11 @@ export default class AttackingState extends PokemonState {
     if (pokemon.effects.has(EffectEnum.CHANNELING)) return
 
     if (pokemon.cooldown <= 0) {
+      if (pokemon.packLeader && followPackLeader(pokemon, board)) {
+        pokemon.toMovingState()
+        pokemon.cooldown = Math.round(500 / getMoveSpeed(pokemon))
+        return
+      }
       const speed = pokemon.status.paralysis ? pokemon.speed / 2 : pokemon.speed
       pokemon.resetCooldown(1000, speed)
 

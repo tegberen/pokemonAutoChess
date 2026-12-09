@@ -1,6 +1,8 @@
+import { Blessing } from "../../types/enum/Blessing"
 import { AttackType } from "../../types/enum/Game"
 import { Passive } from "../../types/enum/Passive"
 import type { Board } from "../board"
+import { getEelevationStat, stealWithEelevation } from "../eelevation"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
 
@@ -14,9 +16,13 @@ export class SuctionHealStrategy extends AbilityStrategy {
     super.process(pokemon, board, target, crit, true)
     const damage = [15, 30, 60, 80, 120][pokemon.stars - 1] ?? 120
     const cells = board.getCellsInFront(pokemon, target, 2)
+    const stolenStat = pokemon.heroBlessings.has(Blessing.EELEVATION)
+      ? getEelevationStat(pokemon)
+      : undefined
 
     cells.forEach((cell) => {
       if (cell.value && pokemon.team != cell.value.team) {
+        if (stolenStat) stealWithEelevation(pokemon, cell.value, stolenStat)
         const attack = cell.value.handleSpecialDamage(
           damage,
           board,

@@ -64,6 +64,7 @@ import {
   BERRY_GROWTH_GOLDEN_TIER,
   WICKED_HUNTER_MONSTER_BONUS_PER_STATUS,
   MEGA_SOL_ZENITH_AP,
+  MEGA_EXCADRILL_LEVELS_PER_DIG,
   GROUND_HOLE_ROW_STARTS
 } from "../../types/enum/Blessing"
 import {
@@ -93,6 +94,7 @@ import {
   getBenchSize,
   getFreeSpaceOnBench,
   isOnBench,
+  isOnBenchOutsideTideGuardianSlot,
   isTideGuardianSlot
 } from "../../utils/board"
 import { distanceC } from "../../utils/distance"
@@ -1735,6 +1737,11 @@ export const groundDigEffect = new OnStageStartEffect(({ player, room }) => {
         schemaValues(player.board).filter((p) => !isOnBench(p))
       )?.id
     : undefined
+  const isMegaExcadrillFielded = schemaValues(player.board).some(
+    (pokemon) =>
+      pokemon.passive === Passive.MEGA_EXCADRILL &&
+      !isOnBenchOutsideTideGuardianSlot(pokemon)
+  )
 
   if (hasGroundSynergy || treasureTrailDiggerId || hasArcheology) {
     const holesClaimedThisStage = new Set<number>()
@@ -1775,9 +1782,17 @@ export const groundDigEffect = new OnStageStartEffect(({ player, room }) => {
            a second time */
         const depth =
           player.groundHoles[index] + (holesDugThisStage.get(index) ?? 0)
-        holesDugThisStage.set(index, (holesDugThisStage.get(index) ?? 0) + 1)
-        const hasAlreadyReachedMaxDepth = depth >= 5
-        const isReachingMaxDepth = depth === 4
+        const levelsPerDig =
+          isMegaExcadrillFielded && pokemon.types.has(Synergy.GROUND)
+            ? MEGA_EXCADRILL_LEVELS_PER_DIG
+            : 1
+        const levelsDug = Math.min(levelsPerDig, 5 - depth)
+        holesDugThisStage.set(
+          index,
+          (holesDugThisStage.get(index) ?? 0) + levelsDug
+        )
+        const hasAlreadyReachedMaxDepth = levelsDug <= 0
+        const isReachingMaxDepth = depth + levelsDug === 5
         if (!hasAlreadyReachedMaxDepth) {
           let buriedItem =
             !diggingOnBench && isReachingMaxDepth
@@ -1802,12 +1817,14 @@ export const groundDigEffect = new OnStageStartEffect(({ player, room }) => {
             buriedItem
           })
           room.clock.setTimeout(() => {
-            player.groundHoles[index] = max(5)(player.groundHoles[index] + 1)
+            player.groundHoles[index] = max(5)(
+              player.groundHoles[index] + levelsDug
+            )
             if (
               player.blessings?.includes(Blessing.FERTILE_SOIL) &&
               pokemon.types.has(Synergy.GROUND)
             ) {
-              pokemon.addMaxHP(FERTILE_SOIL_DIG_PERMANENT_HP)
+              pokemon.addMaxHP(FERTILE_SOIL_DIG_PERMANENT_HP * levelsDug)
             }
             if (!diggingOnBench) {
               grantGemRushRowReward(player, index)
@@ -1819,7 +1836,9 @@ export const groundDigEffect = new OnStageStartEffect(({ player, room }) => {
             revealNextBuriedTreasure(player, room.state)
             PassiveEffects[pokemon.passive]?.forEach((effect) => {
               if (effect instanceof OnGroundDiggingEffect) {
-                effect.apply({ pokemon, player })
+                for (let level = 0; level < levelsDug; level++) {
+                  effect.apply({ pokemon, player })
+                }
               }
             })
             player.board.forEach((pokemon) => {

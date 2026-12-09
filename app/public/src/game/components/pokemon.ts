@@ -292,6 +292,7 @@ export default class PokemonSprite extends DraggableObject {
   awakeningCrystal: GameObjects.Sprite | undefined
   awakeningSurgeTimer: Phaser.Time.TimerEvent | undefined
   awakeningBar: GameObjects.Graphics | undefined
+  isMegaEvolving = false
   playerId: string
   shouldShowTooltip: boolean
   flip: boolean

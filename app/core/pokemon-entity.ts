@@ -93,7 +93,9 @@ import { count, isIn } from "../utils/array"
 import { isOnBench } from "../utils/board"
 import { distanceC, distanceM } from "../utils/distance"
 import { spreadClangorousSoulblazeBuffs } from "./clangorous-soulblaze"
+import { type EelevationRecord, startEelevation } from "./eelevation"
 import { grantHatcheryEggOnLeafStormKO } from "./hatchery"
+import { recordPackAttackKnockOut, setPackHuntAllies } from "./pack-hunt"
 import { grantSaltShakerRockSalt } from "./salt-shaker"
 import { summonSpookyScarecrowMurkrows } from "./spooky-scarecrow"
 import { isPlainFunction } from "../utils/function"
@@ -289,6 +291,11 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   hasAuraLink: boolean = false
   pursuitMarkedTargetId: string | null = null
   leapsAfterKnockOut: boolean = false
+  kelpSlowedStacks = 0
+  eelevationRecord: EelevationRecord | undefined
+  hasCastGemShield = false
+  packLeader: PokemonEntity | undefined
+  packHuntCrit = { nbAllies: 0, critChance: 0, critPower: 0 }
   hasOwnSpotlight: boolean = false
   isProcessingAbility: boolean = false
   hexes: Hex[] = []
@@ -631,7 +638,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
           ? count(this.player.items, Item.BLACK_AUGURITE)
           : 0
         const reductionFactor = 1 - 0.1 * nbBlackAugurite
-        specialDamage *= attacker.critPower * reductionFactor
+        specialDamage *= min(1)(attacker.critPower * reductionFactor)
       }
       if (
         attacker &&
@@ -810,6 +817,9 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
     value = applyBigEaterBeltStatBuff(this, value, caster)
     value = applyTwistBandBuff(this, value, caster)
 
+    // the pack's part is set aside, or the cap below would count it for good
+    const { nbAllies } = this.packHuntCrit
+    setPackHuntAllies(this, 0)
     this.critChance += value
 
     // for every 5% crit chance > 100, +10 crit power
@@ -818,6 +828,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
       this.addCritPower(overCritChance, this, 0, false)
       this.critChance = 100
     }
+    setPackHuntAllies(this, nbAllies)
   }
 
   addCritPower(
@@ -1691,6 +1702,9 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
 
     if (this.heroBlessings.has(Blessing.MOLE_MAZE)) {
       this.addAbilityPower(1, this, 0, false, true)
+      if (this.name === Pkm.EXCADRILL && !this.isGhostOpponent) {
+        this.player?.advanceMegaQuest(Blessing.MOLE_MAZE)
+      }
     }
 
     /* IMPENDING_DOOM: killing a cursed enemy pulls the killer's own shadow
@@ -1857,6 +1871,18 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
       this.team === Team.BLUE_TEAM
         ? [this.simulation.redPlayer]
         : [this.simulation.bluePlayer, this.simulation.bluePartnerPlayer]
+    const isKnockedOutByGhost =
+      this.simulation.isGhostBattle && this.team === Team.BLUE_TEAM
+    if (this.status.poisonStacks > 0 && !isKnockedOutByGhost) {
+      foeSidePlayers.forEach((player) =>
+        player?.advanceMegaQuest(Blessing.KELP_FOREST)
+      )
+    }
+    if (!isKnockedOutByGhost) {
+      foeSidePlayers.forEach((player) => {
+        if (player) recordPackAttackKnockOut(this, player, board)
+      })
+    }
     const foeSideBlessings = foeSidePlayers.flatMap(
       (player) => player?.blessings ?? []
     )
@@ -2265,12 +2291,16 @@ flyAway(
     }
     this.critChance = cloneReference.critChance
     this.critPower = cloneReference.critPower
+    this.packHuntCrit = cloneReference.packHuntCrit
     this.dodge = cloneReference.dodge
     this.range = cloneReference.range
     applyHeroBlessingRange(this)
     this.luck = cloneReference.luck
     // AP and ATK are rebuilt, so no storm owes this unit what it lost before
     this.simulation.leafStorms.forEach((storm) => storm.losses.delete(this))
+    this.kelpSlowedStacks = 0
+    if (this.eelevationRecord) startEelevation(this)
+    this.hasCastGemShield = false
 
     // Reset stacking items and effects counts
     this.count.machRibbonCount = 0

@@ -393,7 +393,11 @@ export default class BoardManager {
     )
 
     pokemonUI.once("loaded", () => {
-      if (pokemon.awakeningRock !== "") {
+      if (pokemonUI.isMegaEvolving) {
+        if (pokemon.awakening !== Awakening.NONE) {
+          this.shatteredIds.add(pokemon.id)
+        }
+      } else if (pokemon.awakeningRock !== "") {
         pokemonUI.crystalliseAnimation()
       } else if (
         pokemon.awakening !== Awakening.NONE &&
@@ -559,6 +563,8 @@ export default class BoardManager {
         if (this.mode !== BoardMode.PICK) return
         this.player.board.forEach((pokemon) => {
           const pokemonSprite = this.pokemons.get(pokemon.id)
+          // a new sprite would show the Mega before its reveal
+          if (pokemonSprite?.scene && pokemonSprite.isMegaEvolving) return
           const textureMissing =
             this.scene.textures.exists(pokemon.index) === false
           if (!pokemonSprite?.scene || textureMissing) {

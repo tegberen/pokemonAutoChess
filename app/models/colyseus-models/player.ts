@@ -13,6 +13,11 @@ import {
 import type { ScribbleShapeType } from "../../config/game/scribble-shapes"
 import { getAltFormForPlayer } from "../../config/game/pokemons"
 import { CollectionUtils } from "../../core/collection"
+import {
+  isMegaSteelixFielded,
+  MAX_WEATHER_ROCKS,
+  MEGA_STEELIX_EXTRA_WEATHER_ROCKS
+} from "../../core/crystallisation"
 import { getAvailableEmotions } from "../precomputed/precomputed-emotions"
 import { ScribbleShape } from "./scribble-shape"
 import { OnSpotlightChangeEffect } from "../../core/effects/effect"
@@ -25,6 +30,7 @@ import {
   getRemainingFlowerEvolutions,
   getWishItemOnPot
 } from "../../core/flower-pots"
+import { recordSableyeQuest } from "../../core/gem-feast"
 import type { PokemonEntity } from "../../core/pokemon-entity"
 import type GameState from "../../rooms/states/game-state"
 import {
@@ -267,6 +273,7 @@ export default class Player extends Schema implements IPlayer {
   sinnohsCoolestRewardGranted = false
   thunderAndLightningFormGranted = false
   crystalGuardianRocksGranted = false
+  holdsRocksWithMegaSteelix = false
   seasonalHerdUnlockedDeerlings: Pkm[] = []
   lifePriceRerolls = 0
   artificialItems: Item[] = pickNRandomIn(ArtificialItems, 3)
@@ -1126,9 +1133,13 @@ export default class Player extends Schema implements IPlayer {
       this.updateFishingRods()
     }
 
+    const holdsRocksWithMegaSteelix = isMegaSteelixFielded(this)
     if (
-      previousSynergies.get(Synergy.ROCK) !== updatedSynergies.get(Synergy.ROCK)
+      previousSynergies.get(Synergy.ROCK) !==
+        updatedSynergies.get(Synergy.ROCK) ||
+      holdsRocksWithMegaSteelix !== this.holdsRocksWithMegaSteelix
     ) {
+      this.holdsRocksWithMegaSteelix = holdsRocksWithMegaSteelix
       this.updateWeatherRocks()
     }
 
@@ -1207,6 +1218,7 @@ export default class Player extends Schema implements IPlayer {
       this.grantLetterIfEligible()
     }
 
+    recordSableyeQuest(this)
     this.trackPrismaticBoardQuests()
   }
 
@@ -1459,10 +1471,12 @@ export default class Player extends Schema implements IPlayer {
   }
 
   updateWeatherRocks() {
-    const nbWeatherRocks = Math.min(
-      3,
-      getSynergyTier(this.synergies, Synergy.ROCK)
-    )
+    const nbWeatherRocks =
+      Math.min(
+        MAX_WEATHER_ROCKS,
+        getSynergyTier(this.synergies, Synergy.ROCK)
+      ) +
+      (this.holdsRocksWithMegaSteelix ? MEGA_STEELIX_EXTRA_WEATHER_ROCKS : 0)
 
     /* CRYSTAL_CLUSTERS: reaching the awakening tier for the first time hands
        over two extra rocks outright, so they join the collected pool rather
