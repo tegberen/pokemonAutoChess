@@ -241,8 +241,7 @@
 }
 
 #item-picker img.item,
-#item-picker img.symbol,
-#pokemon-picker .dev-items img.item {
+#item-picker img.symbol {
   width: 40px;
   height: 40px;
   image-rendering: pixelated;
@@ -250,7 +249,7 @@
   margin: 2px;
 }
 
-#pokemon-picker .dev-items {
+#item-picker .all-items {
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
@@ -372,7 +371,7 @@
   opacity: 0.9;
 }
 
-#pokemon-picker .dev-item-search {
+#item-picker .all-items-search {
   display: block;
   width: min(24rem, 100%);
   margin: 0.5rem 0 0.5rem auto;

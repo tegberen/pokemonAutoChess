@@ -1,5 +1,6 @@
 import { t } from "i18next"
 import type React from "react"
+import { useState } from "react"
 import { Tab, TabList, TabPanel, Tabs } from "react-tabs"
 import { Dishes, type PkmWithCustom } from "../../../../../types"
 import {
@@ -101,12 +102,18 @@ export default function ItemPicker(props: {
       key: "symbols",
       items: TierListSymbols,
       hidden: props.origin !== "tier-list"
+    },
+    {
+      label: t("all"),
+      key: "all",
+      items: Object.values(Item),
+      hidden: props.origin !== "team-planner" || process.env.MODE !== "dev"
     }
   ].filter((tab) => !tab.hidden)
 
   if (props.origin !== "tier-list") {
     tabs.forEach((tab) => {
-      if (tab.key !== "tm") {
+      if (tab.key !== "tm" && tab.key !== "all") {
         tab.items = tab.items.filter((item) => !isIn(UnholdableItems, item))
       }
     })
@@ -143,42 +150,95 @@ export default function ItemPicker(props: {
       )}
       {tabs.map((t) => (
         <TabPanel key={t.key}>
-          {t.items.map((item) => {
-            if (isIn(TierListSymbols, item)) {
-              return (
-                <img
-                  key={item}
-                  src={"assets/ui/" + item.toLowerCase() + ".svg"}
-                  className={"symbol"}
-                  draggable
-                  onDragStart={(e) => handleOnDragStart(e, item)}
-                />
-              )
-            } else {
-              return (
-                <img
-                  key={item}
-                  src={"assets/item/" + item + ".png"}
-                  className={cc("item", {
-                    selected: item === props.selected
-                  })}
-                  data-tooltip-id={
-                    t.key === "bundles"
-                      ? "bundle-detail-tooltip"
-                      : "item-detail-tooltip"
-                  }
-                  data-tooltip-content={item}
-                  onClick={() => props.selectEntity?.(item)}
-                  draggable
-                  onDragStart={(e) => handleOnDragStart(e, item)}
-                />
-              )
-            }
-          })}
+          {t.key === "all" ? (
+            <AllItemsPanel
+              items={t.items as Item[]}
+              selected={props.selected}
+              selectEntity={props.selectEntity}
+            />
+          ) : (
+            t.items.map((item) => {
+              if (isIn(TierListSymbols, item)) {
+                return (
+                  <img
+                    key={item}
+                    src={"assets/ui/" + item.toLowerCase() + ".svg"}
+                    className={"symbol"}
+                    draggable
+                    onDragStart={(e) => handleOnDragStart(e, item)}
+                  />
+                )
+              } else {
+                return (
+                  <img
+                    key={item}
+                    src={"assets/item/" + item + ".png"}
+                    className={cc("item", {
+                      selected: item === props.selected
+                    })}
+                    data-tooltip-id={
+                      t.key === "bundles"
+                        ? "bundle-detail-tooltip"
+                        : "item-detail-tooltip"
+                    }
+                    data-tooltip-content={item}
+                    onClick={() => props.selectEntity?.(item)}
+                    draggable
+                    onDragStart={(e) => handleOnDragStart(e, item)}
+                  />
+                )
+              }
+            })
+          )}
         </TabPanel>
       ))}
       <ItemDetailTooltip />
       <BundleDetailTooltip />
     </Tabs>
+  )
+}
+
+function AllItemsPanel(props: {
+  items: Item[]
+  selected?: PkmWithCustom | Item
+  selectEntity?: React.Dispatch<React.SetStateAction<PkmWithCustom | Item>>
+}) {
+  const [search, setSearch] = useState("")
+  const normalizedSearch = search.trim().toLocaleLowerCase()
+  const items = props.items.filter((item) => {
+    if (!normalizedSearch) return true
+    return `${item} ${t(`item.${item}`)}`
+      .toLocaleLowerCase()
+      .includes(normalizedSearch)
+  })
+
+  return (
+    <>
+      <input
+        className="all-items-search"
+        type="search"
+        value={search}
+        placeholder={`${t("search")}…`}
+        autoFocus
+        onChange={(e) => setSearch(e.currentTarget.value)}
+      />
+      <div className="all-items">
+        {items.map((item) => (
+          <img
+            key={item}
+            src={`assets/item/${item}.png`}
+            className={cc("item", { selected: item === props.selected })}
+            data-tooltip-id="item-detail-tooltip"
+            data-tooltip-content={item}
+            onClick={() => props.selectEntity?.(item)}
+            draggable
+            onDragStart={(e) => {
+              e.stopPropagation()
+              e.dataTransfer.setData("text/plain", `item,${item}`)
+            }}
+          />
+        ))}
+      </div>
+    </>
   )
 }

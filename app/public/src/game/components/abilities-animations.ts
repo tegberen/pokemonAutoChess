@@ -6,6 +6,7 @@ import {
   CELL_WIDTH,
   getTideWaveBandCount,
   getTideWaveRelativeRow,
+  SYNERGY_COLORS,
   TIDE_WAVE_BAND_LEAD_ROWS,
   TIDE_WAVE_DURATION,
   TIDE_WAVE_END_ROW,
@@ -7884,24 +7885,134 @@ const onHolder =
     }
   }
 
-const GEM_SHIELD_RUBY_TINT = 0xff5a6e
+// Mega Sableye's chest crystal, dark to light
+const GEM_SHIELD_CRYSTAL_TONES = [0x940045, 0xda1a31, 0xff6e91]
+// photosensitivity: under 3 colour changes per second
+const GEM_SHIELD_STEP_MS = 400
+const GEM_SHIELD_RELEASE_STEP_MS = 80
+const GEM_SHIELD_RELEASE_SHARES = [1, 0.66, 0.32]
+const gemShieldCrystalCleanups = new WeakMap<PokemonSprite, () => void>()
+
+function gemShieldCrystalFrame(
+  scene: AbilityAnimationArgs["scene"],
+  textureKey: string,
+  frameName: string,
+  synergy: Synergy,
+  share: number
+) {
+  return derivedFrameTexture(
+    scene,
+    textureKey,
+    frameName,
+    `gem-shield-${synergy}-${share}`,
+    (pixels) => {
+      const base = Phaser.Display.Color.HexStringToColor(
+        SYNERGY_COLORS[synergy]
+      )
+      const shades = [
+        [base.red * 0.5, base.green * 0.5, base.blue * 0.5],
+        [base.red, base.green, base.blue],
+        [base.red, base.green, base.blue].map((c) => c + (255 - c) * 0.55)
+      ]
+      for (let i = 0; i < pixels.length; i += 4) {
+        const colour = (pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2]
+        const toneIndex = GEM_SHIELD_CRYSTAL_TONES.indexOf(colour)
+        if (toneIndex < 0 || pixels[i + 3] === 0) {
+          pixels[i + 3] = 0
+          continue
+        }
+        for (let channel = 0; channel < 3; channel++) {
+          pixels[i + channel] =
+            pixels[i + channel] * (1 - share) +
+            shades[toneIndex][channel] * share
+        }
+      }
+    }
+  )
+}
+
+// the crystal cycles through the caster's synergy colours while the shield
+// holds, then fades back in steps once it is gone
 const gemShieldAnimation: AbilityAnimation = (args) => {
-  const caster = args.pokemonsOnBoard.find(({ id }) => id === args.casterId)
-  const [x, y] = transformEntityCoordinates(
-    args.positionX,
-    args.positionY,
-    args.flip
+  const caster =
+    args.pokemonsOnBoard.find(({ id }) => id === args.casterId) ??
+    args.pokemonsOnBoard.find(
+      (sprite) =>
+        sprite.positionX === args.positionX &&
+        sprite.positionY === args.positionY
+    )
+  if (!caster) return
+  gemShieldCrystalCleanups.get(caster)?.()
+  const synergies = [...caster.pokemon.types.values()]
+  if (synergies.length === 0) return
+  const synergyLevels =
+    "room" in args.scene
+      ? args.scene.room?.state.players.get(caster.playerId)?.synergies
+      : undefined
+  const strongest = synergies.reduce((best, synergy) =>
+    (synergyLevels?.get(synergy) ?? 0) > (synergyLevels?.get(best) ?? 0)
+      ? synergy
+      : best
   )
-  const barrier = addAbilitySprite(
-    args.scene,
-    Ability.MAGIC_BOUNCE,
-    0,
-    [x, y],
-    { scale: 2, tint: GEM_SHIELD_RUBY_TINT, animOptions: { repeat: 0 } }
-  )
-  if (barrier && caster) {
-    followEveryFrame(args.scene, barrier, () => ({ x: caster.x, y: caster.y }))
+  const order = REDUCED_MOTION
+    ? [strongest]
+    : [...synergies.filter((synergy) => synergy !== strongest), strongest]
+  const crystal = args.scene.add.image(0, 0, caster.sprite.texture.key)
+  caster.addAt(crystal, caster.getIndex(caster.sprite) + 1)
+  const startedAt = args.scene.time.now
+  // the shield reaches the client in a later state patch than the cast
+  const shieldArrivedAt = startedAt + GEM_SHIELD_STEP_MS
+  let releasedAt: number | null = null
+  const sync = () => {
+    const sprite = caster.sprite
+    if (!crystal.active || !caster.active || !sprite?.active) {
+      cleanup()
+      return
+    }
+    const now = args.scene.time.now
+    if (
+      releasedAt === null &&
+      now >= shieldArrivedAt &&
+      caster.pokemon.shield <= 0
+    ) {
+      releasedAt = now
+    }
+    const step = Math.floor(
+      ((releasedAt ?? now) - startedAt) / GEM_SHIELD_STEP_MS
+    )
+    const releaseStep =
+      releasedAt === null
+        ? 0
+        : Math.floor((now - releasedAt) / GEM_SHIELD_RELEASE_STEP_MS)
+    if (releaseStep >= GEM_SHIELD_RELEASE_SHARES.length) {
+      cleanup()
+      return
+    }
+    const key = gemShieldCrystalFrame(
+      args.scene,
+      sprite.texture.key,
+      sprite.frame.name,
+      order[step % order.length],
+      GEM_SHIELD_RELEASE_SHARES[releaseStep]
+    )
+    if (key && crystal.texture.key !== key) crystal.setTexture(key)
+    crystal
+      .setPosition(sprite.x, sprite.y)
+      .setOrigin(sprite.originX, sprite.originY)
+      .setScale(sprite.scaleX, sprite.scaleY)
+      .setFlip(sprite.flipX, sprite.flipY)
+      .setAngle(sprite.angle)
+      .setAlpha(sprite.alpha)
+      .setVisible(sprite.visible && key !== null)
   }
+  const cleanup = () => {
+    args.scene.events.off(Phaser.Scenes.Events.UPDATE, sync)
+    gemShieldCrystalCleanups.delete(caster)
+    crystal.destroy()
+  }
+  gemShieldCrystalCleanups.set(caster, cleanup)
+  sync()
+  args.scene.events.on(Phaser.Scenes.Events.UPDATE, sync)
 }
 
 const onTarget: AbilityAnimationMaker = (options) => (args) => {

@@ -336,7 +336,6 @@ export default function TeamBuilder(props: {
         selectEntity={setSelection}
         addEntity={addPokemonOnFirstEmptyCell}
         selected={selection}
-        showDevItems={!inBotBuilder && process.env.MODE === "dev"}
         hideHoverDetail
         canMarkSynergies={!inBotBuilder}
       />

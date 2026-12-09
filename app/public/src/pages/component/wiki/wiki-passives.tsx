@@ -189,7 +189,7 @@ export default function WikiPassives() {
       synergy: null,
       cards: [...cardsByMegas.values()].sort(byCardTitle)
     }
-    return [sharedSection, megaSection, ...synergySections].filter(
+    return [megaSection, ...synergySections, sharedSection].filter(
       (section) => section.cards.length > 0
     )
   }, [i18n, t])

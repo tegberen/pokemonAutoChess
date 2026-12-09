@@ -58,7 +58,6 @@ export default function PokemonPicker(props: {
   selected?: PkmWithCustom | Item
   selectEntity?: React.Dispatch<React.SetStateAction<PkmWithCustom | Item>>
   addEntity?: (e: PkmWithCustom) => void
-  showDevItems?: boolean
   showBlessings?: boolean
   hideHoverDetail?: boolean
   canMarkSynergies?: boolean
@@ -67,8 +66,7 @@ export default function PokemonPicker(props: {
   const pokemonTabs = [...Object.keys(PRECOMPUTED_POKEMONS_PER_TYPE), "none"]
   const tabs = [
     ...pokemonTabs,
-    ...(props.showBlessings ? ["blessings"] : []),
-    ...(props.showDevItems ? ["dev"] : [])
+    ...(props.showBlessings ? ["blessings"] : [])
   ]
   const pokemonsPerTab: Pkm[][] = pokemonTabs.map((t) =>
     t === "none"
@@ -109,8 +107,6 @@ export default function PokemonPicker(props: {
                   src="assets/icons/blessing_stats.svg"
                   alt="Blessings"
                 />
-              ) : t === "dev" ? (
-                "Dev"
               ) : t === "none" ? (
                 "?"
               ) : (
@@ -215,60 +211,7 @@ export default function PokemonPicker(props: {
           </div>
         </TabPanel>
       )}
-      {props.showDevItems && (
-        <TabPanel>
-          <DevItemPicker
-            selected={props.selected}
-            selectEntity={props.selectEntity}
-          />
-        </TabPanel>
-      )}
     </Tabs>
-  )
-}
-
-function DevItemPicker(props: {
-  selected?: PkmWithCustom | Item
-  selectEntity?: React.Dispatch<React.SetStateAction<PkmWithCustom | Item>>
-}) {
-  const { t } = useTranslation()
-  const [search, setSearch] = useState("")
-  const normalizedSearch = search.trim().toLocaleLowerCase()
-  const items = Object.values(Item).filter((item) => {
-    if (!normalizedSearch) return true
-    return `${item} ${t(`item.${item}`)}`
-      .toLocaleLowerCase()
-      .includes(normalizedSearch)
-  })
-
-  return (
-    <>
-      <input
-        className="dev-item-search"
-        type="search"
-        value={search}
-        placeholder={`${t("search")}…`}
-        autoFocus
-        onChange={(e) => setSearch(e.currentTarget.value)}
-      />
-      <div className="dev-items">
-        {items.map((item) => (
-          <img
-            key={item}
-            src={`assets/item/${item}.png`}
-            className={cc("item", { selected: item === props.selected })}
-            data-tooltip-id="item-detail-tooltip"
-            data-tooltip-content={item}
-            onClick={() => props.selectEntity?.(item)}
-            draggable
-            onDragStart={(e) => {
-              e.stopPropagation()
-              e.dataTransfer.setData("text/plain", `item,${item}`)
-            }}
-          />
-        ))}
-      </div>
-    </>
   )
 }
 

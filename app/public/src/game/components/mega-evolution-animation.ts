@@ -2314,6 +2314,7 @@ type MegaEvolvingSprite = {
   awakeningCrystal?: GameObjects.Sprite
   awakeningBar?: GameObjects.Graphics
   isMegaEvolving: boolean
+  draggable: boolean
   add(child: GameObjects.GameObject): unknown
   addAt(child: GameObjects.GameObject, index?: number): unknown
   emoteAnimation(): void
@@ -2426,6 +2427,8 @@ export function playMegaEvolutionAnimation(
   let revealed = false
   let emoted = false
   pokemon.isMegaEvolving = true
+  const wasDraggable = pokemon.draggable
+  pokemon.draggable = false
   // the counter first updates a frame later, which would show the Mega
   setMegaAlpha(pokemon, 0)
 
@@ -2464,6 +2467,7 @@ export function playMegaEvolutionAnimation(
     },
     onComplete: () => {
       pokemon.isMegaEvolving = false
+      if (pokemon.scene) pokemon.draggable = wasDraggable
       setMegaAlpha(pokemon, 1)
       pokemon.shadow?.setAlpha(1)
       original?.colored.destroy()
