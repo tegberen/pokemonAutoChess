@@ -392,6 +392,11 @@ export default abstract class PokemonState {
         )
 
         pokemon.effects.delete(EffectEnum.TELEPORT_NEXT_ATTACK)
+        pokemon.broadcastAbility({
+          skill: "TELEPORT_STRIKE",
+          targetX: target.positionX,
+          targetY: target.positionY
+        })
       }
 
       if (pokemon.effects.has(EffectEnum.SHADOW_PUNCH_NEXT_ATTACK)) {

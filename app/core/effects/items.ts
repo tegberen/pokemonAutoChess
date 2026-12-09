@@ -2478,20 +2478,20 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
               if (s.burn) effect.storedStatus = "burn"
               else if (s.poisonStacks > 0) effect.storedStatus = "poison"
               else if (s.paralysis) effect.storedStatus = "paralysis"
-              else if (s.confusion) effect.storedStatus = "confusion"
               else if (s.freeze) effect.storedStatus = "freeze"
               else if (s.sleep) effect.storedStatus = "sleep"
-              else if (s.wound) effect.storedStatus = "wound"
+              else if (s.confusion) effect.storedStatus = "confusion"
+              else if (s.armorReduction) effect.storedStatus = "armorReduction"
+              else if (s.fatigue) effect.storedStatus = "fatigue"
               else if (s.silence) effect.storedStatus = "silence"
-              else if (s.possessed) effect.storedStatus = "possessed"
-              else if (s.locked) effect.storedStatus = "locked"
+              else if (s.curse) effect.storedStatus = "curse"
+              else if (s.wound) effect.storedStatus = "wound"
+              else if (s.flinch) effect.storedStatus = "flinch"
               else if (s.blinded) effect.storedStatus = "blinded"
+              else if (s.locked) effect.storedStatus = "locked"
               else if (s.charm) effect.storedStatus = "charm"
               else if (s.fear) effect.storedStatus = "fear"
-              else if (s.curse) effect.storedStatus = "curse"
-              else if (s.fatigue) effect.storedStatus = "fatigue"
-              else if (s.armorReduction) effect.storedStatus = "armorReduction"
-              else if (s.flinch) effect.storedStatus = "flinch"
+              else if (s.possessed) effect.storedStatus = "possessed"
 
               if (effect.storedStatus) {
                 pokemon.status.triggerRuneProtect(10000, pokemon, pokemon)
@@ -2540,29 +2540,38 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
           case "paralysis":
             enemy.status.triggerParalysis(5000, enemy, pokemon)
             break
-          case "confusion":
-            enemy.status.triggerConfusion(5000, enemy, pokemon)
-            break
           case "freeze":
             enemy.status.triggerFreeze(5000, enemy, pokemon)
             break
           case "sleep":
             enemy.status.triggerSleep(5000, enemy)
             break
-          case "wound":
-            enemy.status.triggerWound(5000, enemy, pokemon)
+          case "confusion":
+            enemy.status.triggerConfusion(5000, enemy, pokemon)
+            break
+          case "armorReduction":
+            enemy.status.triggerArmorReduction(5000, enemy)
+            break
+          case "fatigue":
+            enemy.status.triggerFatigue(5000, enemy, pokemon)
             break
           case "silence":
             enemy.status.triggerSilence(5000, enemy, pokemon)
             break
-          case "possessed":
-            enemy.status.triggerPossessed(5000, enemy, pokemon)
+          case "curse":
+            enemy.status.triggerCurse(5000, enemy)
             break
-          case "locked":
-            enemy.status.triggerLocked(5000, enemy)
+          case "wound":
+            enemy.status.triggerWound(5000, enemy, pokemon)
+            break
+          case "flinch":
+            enemy.status.triggerFlinch(5000, enemy, pokemon)
             break
           case "blinded":
             enemy.status.triggerBlinded(5000, enemy, pokemon)
+            break
+          case "locked":
+            enemy.status.triggerLocked(5000, enemy)
             break
           case "charm":
             enemy.status.triggerCharm(5000, enemy, pokemon)
@@ -2570,17 +2579,8 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
           case "fear":
             enemy.status.triggerFear(5000, enemy, pokemon)
             break
-          case "curse":
-            enemy.status.triggerCurse(5000, enemy)
-            break
-          case "fatigue":
-            enemy.status.triggerFatigue(5000, enemy, pokemon)
-            break
-          case "armorReduction":
-            enemy.status.triggerArmorReduction(5000, enemy)
-            break
-          case "flinch":
-            enemy.status.triggerFlinch(5000, enemy, pokemon)
+          case "possessed":
+            enemy.status.triggerPossessed(5000, enemy, pokemon)
             break
         }
       })

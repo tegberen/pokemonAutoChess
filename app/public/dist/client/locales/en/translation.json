@@ -3236,7 +3236,7 @@
 		"SOOTHE_BELL": "Grant the lowest HP ally 30 SHIELD every 3 seconds. Has a [30,LK]% chance to convert that ally’s remaining SHIELD into max HP.",
 		"EXP_CHARM": "The holder gains 2 PP after getting hit by an attack. [30,LK]% chance to increase that PP gain by 1 after each received hit (max 10 stacks). When the holder is KO, gain 1 XP.",
 		"FAIRY_FEATHER": "Attacks deal 30% of the users current DEF as additional SPECIAL on attack. [30, LK]% chance to reduce the targets ATK by 2 ON_ATTACK",
-		"CLEAR_AMULET": "The first time the holder is affected by any negative status effect, they store the effect and gain RUNE_PROTECT for 10 seconds. On the next attack, apply said negative effect to all ADJACENT enemies for 5 seconds.",
+		"CLEAR_AMULET": "The first time the holder is affected by a NEGATIVE_STATUS, clear it and gain RUNE_PROTECT for 10 seconds. On the next attack, apply that status to all ADJACENT enemies for 5 seconds.",
 		"DESTINY_KNOT": "Once the holder is KO, the STRONGEST ally gains the users current LUCK and base ATK for the rest of the fight.",
 		"LUCKY_PUNCH": "If the target has an ally directly behind it, the attack knocks a random held item from the target to that ally. When an item is knocked off, [30, LK]% chance to inflict CONFUSION for 2 seconds.",
 		"GRIP_CLAW": "Attacks have a [20,LK]% chance to hit the target again immediately. Extra attacks from any source cannot trigger this.",

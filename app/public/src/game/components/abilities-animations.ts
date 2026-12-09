@@ -10094,18 +10094,177 @@ const MYSTICAL_FIRE_RING_LIFT = 6
 const MYSTICAL_FIRE_TURN_MS = 600
 const MYSTICAL_FIRE_DIVE_MS = 130
 const MYSTICAL_FIRE_HIT_LIFT = 8
+const MYSTICAL_FIRE_RING_TIGHTEN_PER_DIVE = 9
+const MYSTICAL_FIRE_FLAME_SWELL_PER_DIVE = 0.35
+const MYSTICAL_FIRE_FLAME_GLOW_TINT = 0xff7a20
+const MYSTICAL_FIRE_FLAME_GLOW_ALPHA = 0.3
+const MYSTICAL_FIRE_HIT_GLOW_TINT = 0xffb040
+const MYSTICAL_FIRE_HIT_GLOW_ALPHA = 0.5
+const MYSTICAL_FIRE_HIT_GLOW_FRAMES = 3
+const MYSTICAL_FIRE_ESCALATING_HIT_SCALES = [1.8, 2.3]
+const MYSTICAL_FIRE_HIT_STREAK_MS = 400
+const MYSTICAL_FIRE_EXPLOSION_HOLD_MS = 90
+const MYSTICAL_FIRE_SCORCH_FRAME = "FLAME_HIT/005.png"
+const MYSTICAL_FIRE_SCORCH_TINT = 0x2a1408
+const MYSTICAL_FIRE_SCORCH_DROP = 26
+const MYSTICAL_FIRE_SCORCH_SCALE = [3.4, 0.9]
+const MYSTICAL_FIRE_SCORCH_MS = 450
 // both skip the sprite's white discs, and a hit ends before the next one
 const MYSTICAL_FIRE_HIT = {
-  scale: 1.6,
+  scale: 1.8,
   animOptions: { startFrame: 4, frameRate: 47 }
 }
 const MYSTICAL_FIRE_EXPLOSION = {
-  scale: 3,
+  scale: 3.6,
   animOptions: { startFrame: 3, frameRate: 24 }
 }
 
 const mysticalFireStrikeTime = (flame: number) =>
   MYSTICAL_FIRE_CIRCLE_MS + flame * MYSTICAL_FIRE_STRIKE_STAGGER_MS
+
+// only the frame's brightest pixels, so an additive copy lights the core of
+// a flame instead of laying a pale halo over the whole sprite
+const BRIGHT_CORE_MIN_CHANNEL_SUM = 560
+function brightCoreFrame(
+  scene: AbilityAnimationArgs["scene"],
+  textureKey: string,
+  frameName: string
+) {
+  return derivedFrameTexture(scene, textureKey, frameName, "core", (pixels) => {
+    for (let i = 0; i < pixels.length; i += 4) {
+      const channelSum = pixels[i] + pixels[i + 1] + pixels[i + 2]
+      if (channelSum < BRIGHT_CORE_MIN_CHANNEL_SUM) pixels[i + 3] = 0
+    }
+  })
+}
+
+// four tones picked by brightness, so another move's sprite takes on the
+// palette of the ability it is reused for
+function recolouredFrame(
+  scene: AbilityAnimationArgs["scene"],
+  textureKey: string,
+  frameName: string,
+  paletteName: string,
+  tones: number[]
+) {
+  return derivedFrameTexture(
+    scene,
+    textureKey,
+    frameName,
+    paletteName,
+    (pixels) => {
+      for (let i = 0; i < pixels.length; i += 4) {
+        const brightness =
+          (pixels[i] * 0.3 + pixels[i + 1] * 0.59 + pixels[i + 2] * 0.11) / 255
+        const toneIndex =
+          brightness < 0.38
+            ? 0
+            : brightness < 0.55
+              ? 1
+              : brightness < 0.75
+                ? 2
+                : 3
+        const tone = tones[toneIndex]
+        pixels[i] = (tone >> 16) & 0xff
+        pixels[i + 1] = (tone >> 8) & 0xff
+        pixels[i + 2] = tone & 0xff
+      }
+    }
+  )
+}
+
+// plays an animation frame by frame through derived textures, at the
+// animation's own frame names and rate
+function playDerivedAnimation(
+  scene: AbilityAnimationArgs["scene"],
+  animationKey: string,
+  derive: (textureKey: string, frameName: string) => string | null,
+  options: {
+    x: number
+    y: number
+    scale: number
+    depth: number
+  }
+) {
+  const animation = scene.anims.get(animationKey)
+  if (!animation) return null
+  const frames = animation.frames.map(({ textureKey, textureFrame }) =>
+    derive(textureKey, String(textureFrame))
+  )
+  if (frames.some((key) => key === null)) return null
+  const image = scene.add
+    .image(snapToVfxPixel(options.x), snapToVfxPixel(options.y), frames[0]!)
+    .setScale(options.scale)
+    .setDepth(options.depth)
+  scene.abilitiesVfxGroup?.add(image)
+  let shown = 0
+  scene.time.addEvent({
+    delay: 1000 / animation.frameRate,
+    repeat: frames.length - 1,
+    callback: () => {
+      shown++
+      if (!image.active) return
+      if (shown >= frames.length) image.destroy()
+      else image.setTexture(frames[shown]!)
+    }
+  })
+  return image
+}
+
+function derivedFrameTexture(
+  scene: AbilityAnimationArgs["scene"],
+  textureKey: string,
+  frameName: string,
+  variant: string,
+  transform: (pixels: Uint8ClampedArray) => void
+) {
+  const derivedKey = `${textureKey}:${frameName}:${variant}`
+  if (scene.textures.exists(derivedKey)) return derivedKey
+  const frame = scene.textures.getFrame(textureKey, frameName)
+  const image = frame?.source.image
+  if (!frame || !(image instanceof HTMLImageElement)) return null
+  const texture = scene.textures.createCanvas(
+    derivedKey,
+    frame.realWidth,
+    frame.realHeight
+  )
+  if (!texture) return null
+  const context = texture.getContext()
+  context.drawImage(
+    image,
+    frame.cutX,
+    frame.cutY,
+    frame.cutWidth,
+    frame.cutHeight,
+    frame.x,
+    frame.y,
+    frame.cutWidth,
+    frame.cutHeight
+  )
+  const pixels = context.getImageData(0, 0, frame.realWidth, frame.realHeight)
+  transform(pixels.data)
+  context.putImageData(pixels, 0, 0)
+  texture.refresh()
+  texture.setFilter(Phaser.Textures.FilterMode.NEAREST)
+  return derivedKey
+}
+
+// a cast's hits arrive as separate messages, so the streak on a cell is
+// counted here to make each flame land harder than the one before
+const mysticalFireHitStreaks = new Map<string, { count: number; at: number }>()
+function nextMysticalFireHitScale(args: AbilityAnimationArgs) {
+  const cell = `${args.targetX},${args.targetY}`
+  const now = args.scene.time.now
+  const previous = mysticalFireHitStreaks.get(cell)
+  const count =
+    previous && now - previous.at < MYSTICAL_FIRE_HIT_STREAK_MS
+      ? previous.count + 1
+      : 0
+  mysticalFireHitStreaks.set(cell, { count, at: now })
+  return MYSTICAL_FIRE_ESCALATING_HIT_SCALES[
+    Math.min(count, MYSTICAL_FIRE_ESCALATING_HIT_SCALES.length - 1)
+  ]
+}
 
 const mysticalFireCircleAnimation: AbilityAnimation = (args) => {
   const { scene } = args
@@ -10116,57 +10275,93 @@ const mysticalFireCircleAnimation: AbilityAnimation = (args) => {
     MYSTICAL_FIRE_RING_LIFT
   )
   if (!scene.textures.get("abilities").has(MYSTICAL_FIRE_FLAME_FRAME)) return
+  const coreKey = brightCoreFrame(scene, "abilities", MYSTICAL_FIRE_FLAME_FRAME)
   const flames = range(0, MYSTICAL_FIRE_FLAMES - 1).map(() => {
     const flame = scene.add
       .sprite(center().x, center().y, "abilities", MYSTICAL_FIRE_FLAME_FRAME)
       .setScale(MYSTICAL_FIRE_FLAME_SCALE)
     scene.abilitiesVfxGroup?.add(flame)
-    return flame
+    const glow = coreKey
+      ? scene.add
+          .image(center().x, center().y, coreKey)
+          .setTint(MYSTICAL_FIRE_FLAME_GLOW_TINT)
+          .setAlpha(MYSTICAL_FIRE_FLAME_GLOW_ALPHA)
+          .setBlendMode(Phaser.BlendModes.ADD)
+      : null
+    if (glow) scene.abilitiesVfxGroup?.add(glow)
+    return { flame, glow }
   })
+  const destroyFlame = ({ flame, glow }: (typeof flames)[number]) => {
+    flame.destroy()
+    glow?.destroy()
+  }
 
+  const duration = mysticalFireStrikeTime(MYSTICAL_FIRE_FLAMES - 1)
   const placeFlames = (elapsed: number) => {
     const { x, y } = center()
+    // the spin speeds up through the cast, as if the dives wind it tighter
     const turn = REDUCED_MOTION
       ? 0
-      : (elapsed / MYSTICAL_FIRE_TURN_MS) * Math.PI * 2
+      : ((elapsed + (elapsed * elapsed) / duration) / MYSTICAL_FIRE_TURN_MS) *
+        Math.PI *
+        2
     const isMirrored = Math.floor(elapsed / MYSTICAL_FIRE_FLICKER_MS) % 2 === 1
-    flames.forEach((flame, index) => {
+    const dived = range(0, MYSTICAL_FIRE_FLAMES - 1).filter(
+      (index) => elapsed >= mysticalFireStrikeTime(index)
+    ).length
+    const scale =
+      MYSTICAL_FIRE_FLAME_SCALE + MYSTICAL_FIRE_FLAME_SWELL_PER_DIVE * dived
+    flames.forEach((pair, index) => {
+      const { flame, glow } = pair
       // the flames can be wiped early with the fight's other effects
       if (!flame.active) return
       const timeLeft = mysticalFireStrikeTime(index) - elapsed
       if (timeLeft <= 0) {
-        flame.destroy()
+        destroyFlame(pair)
         return
       }
       const dive = Math.min(1, timeLeft / MYSTICAL_FIRE_DIVE_MS)
-      const radius = MYSTICAL_FIRE_RING_RADIUS * dive
+      const radius =
+        (MYSTICAL_FIRE_RING_RADIUS -
+          MYSTICAL_FIRE_RING_TIGHTEN_PER_DIVE * dived) *
+        dive
       const angle = ((index + 0.5) / flames.length) * Math.PI * 2 + turn
       const depthSide = Math.sin(angle)
+      const flameX = snapToVfxPixel(x + Math.cos(angle) * radius)
+      const flameY = snapToVfxPixel(
+        y + depthSide * radius * MYSTICAL_FIRE_RING_SQUASH
+      )
+      const depth =
+        depthSide < 0 ? DEPTH.ABILITY_BELOW_POKEMON : DEPTH.ABILITY
       flame
         .setFlipX(isMirrored)
-        .setPosition(
-          snapToVfxPixel(x + Math.cos(angle) * radius),
-          snapToVfxPixel(y + depthSide * radius * MYSTICAL_FIRE_RING_SQUASH)
-        )
-        .setDepth(depthSide < 0 ? DEPTH.ABILITY_BELOW_POKEMON : DEPTH.ABILITY)
+        .setScale(scale)
+        .setPosition(flameX, flameY)
+        .setDepth(depth)
+      glow
+        ?.setFlipX(isMirrored)
+        .setScale(scale * 1.15)
+        .setPosition(flameX, flameY - VFX_PIXEL)
+        .setDepth(depth)
     })
   }
   placeFlames(0)
-  const duration = mysticalFireStrikeTime(MYSTICAL_FIRE_FLAMES - 1)
   scene.tweens.addCounter({
     from: 0,
     to: duration,
     duration,
     onUpdate: (tween) => placeFlames(tween.getValue() ?? 0),
-    onComplete: () => flames.forEach((flame) => flame.destroy())
+    onComplete: () => flames.forEach(destroyFlame)
   })
 }
 
 function burstMysticalFire(
   args: AbilityAnimationArgs,
   ap: number,
-  options: AbilityAnimationOptions
+  options: AbilityAnimationOptions,
+  holdMs = 0
 ) {
+  const { scene } = args
   const at = unitPosition(
     args,
     args.targetX,
@@ -10174,15 +10369,154 @@ function burstMysticalFire(
     MYSTICAL_FIRE_HIT_LIFT
   )
   const { x, y } = at()
-  const burst = addAbilitySprite(args.scene, "FLAME_HIT", ap, [x, y], options)
-  if (burst) followEveryFrame(args.scene, burst, at)
+  const burst = addAbilitySprite(scene, "FLAME_HIT", ap, [x, y], options)
+  if (!burst) return
+  followEveryFrame(scene, burst, at)
+  if (holdMs > 0) holdCurrentFrame(scene, burst, holdMs)
+  glowHitCore(scene, burst, at, {
+    textureKey: "abilities",
+    scale: 1.25,
+    tint: MYSTICAL_FIRE_HIT_GLOW_TINT,
+    alpha: MYSTICAL_FIRE_HIT_GLOW_ALPHA,
+    frames: MYSTICAL_FIRE_HIT_GLOW_FRAMES
+  })
 }
 
-const mysticalFireExplosionAnimation: AbilityAnimation = (args) =>
-  burstMysticalFire(args, args.ap, MYSTICAL_FIRE_EXPLOSION)
+// an impact hold: the effect waits on its current frame before playing out
+function holdCurrentFrame(
+  scene: AbilityAnimationArgs["scene"],
+  sprite: Phaser.GameObjects.Sprite,
+  holdMs: number
+) {
+  sprite.anims.pause()
+  scene.time.delayedCall(holdMs, () => {
+    if (sprite.active) sprite.anims.resume()
+  })
+}
+
+// an additive copy of the hit's bright core over its first frames only
+function glowHitCore(
+  scene: AbilityAnimationArgs["scene"],
+  hit: Phaser.GameObjects.Sprite,
+  position: () => Point,
+  glow: {
+    textureKey: string
+    scale: number
+    tint: number
+    alpha: number
+    frames: number
+  }
+) {
+  const { x, y } = position()
+  const core = scene.add
+    .image(x, y, glow.textureKey, hit.frame.name)
+    .setScale(hit.scaleX * glow.scale)
+    .setTint(glow.tint)
+    .setAlpha(glow.alpha)
+    .setBlendMode(Phaser.BlendModes.ADD)
+    .setDepth(hit.depth)
+  scene.abilitiesVfxGroup?.add(core)
+  followEveryFrame(scene, core, position)
+  const showCore = () => {
+    const coreKey = brightCoreFrame(scene, glow.textureKey, hit.frame.name)
+    if (coreKey) core.setTexture(coreKey)
+    else core.setVisible(false)
+  }
+  showCore()
+  let framesShown = 1
+  hit.on(Phaser.Animations.Events.ANIMATION_UPDATE, () => {
+    framesShown++
+    if (framesShown > glow.frames) core.destroy()
+    else if (core.active) showCore()
+  })
+  hit.once(Phaser.GameObjects.Events.DESTROY, () => core.destroy())
+}
+
+const TELEPORT_STRIKE_HIT_SCALE = 2.6
+const TELEPORT_STRIKE_HIT_FRAME_RATE = 14
+const TELEPORT_STRIKE_HOLD_MS = 100
+const TELEPORT_STRIKE_GLOW_TINT = 0xff9ad8
+const TELEPORT_STRIKE_GLOW_ALPHA = 0.35
+const TELEPORT_STRIKE_GLOW_FRAMES = 2
+const TELEPORT_STRIKE_LIFT = 8
+
+const teleportStrikeAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  const at = unitPosition(
+    args,
+    args.targetX,
+    args.targetY,
+    TELEPORT_STRIKE_LIFT
+  )
+  const { x, y } = at()
+  const hit = addAbilitySprite(scene, HitSprite.PSYCHIC_HIT, 0, [x, y], {
+    textureKey: "attacks",
+    frame: `${HitSprite.PSYCHIC_HIT}/000.png`,
+    scale: TELEPORT_STRIKE_HIT_SCALE,
+    depth: DEPTH.HIT_FX_ABOVE_POKEMON,
+    animOptions: { frameRate: TELEPORT_STRIKE_HIT_FRAME_RATE }
+  })
+  if (!hit) return
+  followEveryFrame(scene, hit, at)
+  if (!REDUCED_MOTION) holdCurrentFrame(scene, hit, TELEPORT_STRIKE_HOLD_MS)
+  glowHitCore(scene, hit, at, {
+    textureKey: "attacks",
+    scale: 1.115,
+    tint: TELEPORT_STRIKE_GLOW_TINT,
+    alpha: TELEPORT_STRIKE_GLOW_ALPHA,
+    frames: TELEPORT_STRIKE_GLOW_FRAMES
+  })
+}
+
+function scorchMysticalFireGround(args: AbilityAnimationArgs) {
+  const { scene } = args
+  if (!scene.textures.get("abilities").has(MYSTICAL_FIRE_SCORCH_FRAME)) return
+  const [x, y] = transformEntityCoordinates(
+    args.targetX,
+    args.targetY,
+    args.flip
+  )
+  const [scaleX, scaleY] = MYSTICAL_FIRE_SCORCH_SCALE
+  const scorch = scene.add
+    .image(
+      snapToVfxPixel(x),
+      snapToVfxPixel(y + MYSTICAL_FIRE_SCORCH_DROP),
+      "abilities",
+      MYSTICAL_FIRE_SCORCH_FRAME
+    )
+    .setScale(scaleX, scaleY)
+    .setTint(MYSTICAL_FIRE_SCORCH_TINT)
+    .setDepth(DEPTH.ABILITY_BELOW_POKEMON)
+  scene.abilitiesVfxGroup?.add(scorch)
+  scene.tweens.addCounter({
+    from: 0,
+    to: MYSTICAL_FIRE_SCORCH_MS,
+    duration: MYSTICAL_FIRE_SCORCH_MS,
+    onUpdate: (tween) => {
+      const steppedMs =
+        Math.floor((tween.getValue() ?? 0) / VFX_FRAME_MS) * VFX_FRAME_MS
+      const left = Math.max(0, 1 - steppedMs / MYSTICAL_FIRE_SCORCH_MS)
+      scorch.setScale(scaleX * left, scaleY * left)
+    },
+    onComplete: () => scorch.destroy()
+  })
+}
+
+const mysticalFireExplosionAnimation: AbilityAnimation = (args) => {
+  scorchMysticalFireGround(args)
+  burstMysticalFire(
+    args,
+    args.ap,
+    MYSTICAL_FIRE_EXPLOSION,
+    REDUCED_MOTION ? 0 : MYSTICAL_FIRE_EXPLOSION_HOLD_MS
+  )
+}
 
 const mysticalFireHitAnimation: AbilityAnimation = (args) =>
-  burstMysticalFire(args, 0, MYSTICAL_FIRE_HIT)
+  burstMysticalFire(args, 0, {
+    ...MYSTICAL_FIRE_HIT,
+    scale: nextMysticalFireHitScale(args)
+  })
 
 // a cast sends its circle and each strike separately. This plays all of them
 // for the sprite viewer, and only a hit when Magic Bounce sends the fire back
@@ -10203,12 +10537,647 @@ const mysticalFireAnimation: AbilityAnimation = (args) => {
   })
 }
 
+// built from the bolt sheet alone, as Double Shock is from its own: the
+// sheet's crackles circle the caster first as it charges, then the bolt and
+// its glow land with a hold on the impact and the sheet's burst frames
+// replay bigger under it
+const RISING_VOLTAGE_FRAME_RATE = 18
+const RISING_VOLTAGE_GROUND_DROP = 34
+const RISING_VOLTAGE_ORIGIN: [number, number] = [0.5, 0.88]
+// animation frame indexes count from 1: frame 3 is the white impact burst
+// and the strike ends at frame 5, before the crackles
+const RISING_VOLTAGE_IMPACT_FRAME = 3
+const RISING_VOLTAGE_LAST_STRIKE_FRAME = 5
+const RISING_VOLTAGE_IMPACT_MS = 2 * (1000 / RISING_VOLTAGE_FRAME_RATE)
+const RISING_VOLTAGE_HOLD_MS = 100
+const RISING_VOLTAGE_GLOW_TINT = 0x9fd8ff
+const RISING_VOLTAGE_GLOW_ALPHA = 0.3
+const RISING_VOLTAGE_GLOW_SCALE = 1.2
+const RISING_VOLTAGE_BURST_SCALE = 1.5
+// the burst frames of the sheet, played again big under the strike
+const RISING_VOLTAGE_BURST_START_FRAME = 2
+// the crackles are the sheet's frames 5 to 12, counted from 0
+const RISING_VOLTAGE_CRACKLE_START_FRAME = 5
+const RISING_VOLTAGE_CRACKLE_FRAME_RATE = 24
+const RISING_VOLTAGE_CHARGE_MS = 300
+const RISING_VOLTAGE_CRACKLE_SCALE = 0.8
+// where the crackle frames gather in the sheet, put on the caster's body
+const RISING_VOLTAGE_CRACKLE_ORIGIN: [number, number] = [0.48, 0.7]
+const RISING_VOLTAGE_CRACKLE_LIFT = 8
+
+function cutRisingVoltageStrike(
+  scene: AbilityAnimationArgs["scene"],
+  sprite: Phaser.GameObjects.Sprite,
+  holdMs: number
+) {
+  sprite.on(
+    Phaser.Animations.Events.ANIMATION_UPDATE,
+    (_animation: unknown, animFrame: Phaser.Animations.AnimationFrame) => {
+      const isImpact = animFrame.index === RISING_VOLTAGE_IMPACT_FRAME
+      if (holdMs > 0 && isImpact) holdCurrentFrame(scene, sprite, holdMs)
+      if (animFrame.index <= RISING_VOLTAGE_LAST_STRIKE_FRAME) return
+      sprite.setVisible(false)
+      // not destroyed inside the animation update, it would break the loop
+      setTimeout(() => sprite.destroy(), 0)
+    }
+  )
+}
+
+// the bolt and a bigger additive copy of itself playing in step
+function playRisingVoltageWithGlow(
+  scene: AbilityAnimationArgs["scene"],
+  position: () => Point,
+  options: {
+    scale: number
+    holdMs: number
+    startFrame?: number
+    depth?: number
+  }
+) {
+  const { x, y } = position()
+  const animOptions = {
+    frameRate: RISING_VOLTAGE_FRAME_RATE,
+    startFrame: options.startFrame ?? 0
+  }
+  const glow = addAbilitySprite(scene, Ability.RISING_VOLTAGE, 0, [x, y], {
+    scale: options.scale * RISING_VOLTAGE_GLOW_SCALE,
+    origin: RISING_VOLTAGE_ORIGIN,
+    tint: RISING_VOLTAGE_GLOW_TINT,
+    alpha: RISING_VOLTAGE_GLOW_ALPHA,
+    depth: (options.depth ?? DEPTH.ABILITY) - 1,
+    animOptions
+  })
+  glow?.setBlendMode(Phaser.BlendModes.ADD)
+  const bolt = addAbilitySprite(scene, Ability.RISING_VOLTAGE, 0, [x, y], {
+    scale: options.scale,
+    origin: RISING_VOLTAGE_ORIGIN,
+    depth: options.depth,
+    animOptions
+  })
+  ;[glow, bolt].forEach((sprite) => {
+    if (!sprite) return
+    followEveryFrame(scene, sprite, position)
+    cutRisingVoltageStrike(scene, sprite, options.holdMs)
+  })
+}
+
+const risingVoltageAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  const boltFoot = unitPosition(
+    args,
+    args.targetX,
+    args.targetY,
+    -RISING_VOLTAGE_GROUND_DROP
+  )
+  const casterBody = unitPosition(
+    args,
+    args.positionX,
+    args.positionY,
+    RISING_VOLTAGE_CRACKLE_LIFT
+  )
+  const { x, y } = casterBody()
+  const crackles = addAbilitySprite(
+    scene,
+    Ability.RISING_VOLTAGE,
+    0,
+    [x, y],
+    {
+      scale: RISING_VOLTAGE_CRACKLE_SCALE,
+      origin: RISING_VOLTAGE_CRACKLE_ORIGIN,
+      animOptions: {
+        startFrame: RISING_VOLTAGE_CRACKLE_START_FRAME,
+        frameRate: RISING_VOLTAGE_CRACKLE_FRAME_RATE
+      }
+    }
+  )
+  if (crackles) followEveryFrame(scene, crackles, casterBody)
+  scene.time.delayedCall(RISING_VOLTAGE_CHARGE_MS, () => {
+    playRisingVoltageWithGlow(scene, boltFoot, {
+      scale: 1,
+      holdMs: REDUCED_MOTION ? 0 : RISING_VOLTAGE_HOLD_MS
+    })
+  })
+  const burstAtMs = RISING_VOLTAGE_CHARGE_MS + RISING_VOLTAGE_IMPACT_MS
+  scene.time.delayedCall(burstAtMs, () =>
+    playRisingVoltageWithGlow(scene, boltFoot, {
+      scale: RISING_VOLTAGE_BURST_SCALE,
+      holdMs: 0,
+      startFrame: RISING_VOLTAGE_BURST_START_FRAME,
+      depth: DEPTH.ABILITY_BELOW_POKEMON
+    })
+  )
+}
+
+// each fireball's shadow grows on the cell while it falls from the sky
+const ERUPTION_FALL_MS = 420
+const ERUPTION_FALL_HEIGHT = 300
+const ERUPTION_FALL_DRIFT_X = 70
+const ERUPTION_ORB_FRAME = `${Ability.ERUPTION}/001.png`
+const ERUPTION_ORB_SCALE = 2.6
+const ERUPTION_ORB_GLOW_TINT = 0xffc030
+const ERUPTION_SHADOW_TINT = 0x1a1410
+const ERUPTION_SHADOW_DROP = 26
+const ERUPTION_SHADOW_SCALE: [number, number] = [2.6, 0.9]
+const ERUPTION_SHADOW_START_SIZE = 0.3
+const ERUPTION_LANDING_FIRST_FRAME = 3
+const ERUPTION_LANDING_FRAME_RATE = 18
+const ERUPTION_FIRE_HIT_SCALE = 3
+
+const eruptionAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  if (!scene.textures.get("abilities").has(ERUPTION_ORB_FRAME)) return
+  const [x, y] = transformEntityCoordinates(
+    args.targetX,
+    args.targetY,
+    args.flip
+  )
+  const drift = args.flip ? ERUPTION_FALL_DRIFT_X : -ERUPTION_FALL_DRIFT_X
+  const shadow = scene.add
+    .image(
+      snapToVfxPixel(x),
+      snapToVfxPixel(y + ERUPTION_SHADOW_DROP),
+      "abilities",
+      ERUPTION_ORB_FRAME
+    )
+    .setTint(ERUPTION_SHADOW_TINT)
+    .setDepth(DEPTH.ABILITY_GROUND_LEVEL)
+  const orb = scene.add
+    .image(x, y, "abilities", ERUPTION_ORB_FRAME)
+    .setScale(ERUPTION_ORB_SCALE)
+    .setDepth(DEPTH.ABILITY)
+  const glowKey = brightCoreFrame(scene, "abilities", ERUPTION_ORB_FRAME)
+  const glow = glowKey
+    ? scene.add
+        .image(x, y, glowKey)
+        .setScale(ERUPTION_ORB_SCALE * 1.2)
+        .setTint(ERUPTION_ORB_GLOW_TINT)
+        .setAlpha(0.45)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setDepth(DEPTH.ABILITY)
+    : null
+  scene.abilitiesVfxGroup?.addMultiple(
+    [shadow, orb, glow].filter((object) => object !== null)
+  )
+  const place = (elapsed: number) => {
+    const steppedMs = Math.floor(elapsed / VFX_FRAME_MS) * VFX_FRAME_MS
+    const linear = Math.min(1, steppedMs / ERUPTION_FALL_MS)
+    const fall = Math.min(1, elapsed / ERUPTION_FALL_MS) ** 2
+    const size =
+      ERUPTION_SHADOW_START_SIZE + (1 - ERUPTION_SHADOW_START_SIZE) * linear
+    shadow.setScale(
+      ERUPTION_SHADOW_SCALE[0] * size,
+      ERUPTION_SHADOW_SCALE[1] * size
+    )
+    const orbX = x + drift * (1 - fall)
+    const orbY = y - ERUPTION_FALL_HEIGHT * (1 - fall)
+    orb.setPosition(orbX, orbY)
+    glow?.setPosition(orbX, orbY)
+  }
+  place(0)
+  scene.tweens.addCounter({
+    from: 0,
+    to: ERUPTION_FALL_MS,
+    duration: ERUPTION_FALL_MS,
+    onUpdate: (tween) => place(tween.getValue() ?? 0),
+    onComplete: () => {
+      shadow.destroy()
+      orb.destroy()
+      glow?.destroy()
+      addAbilitySprite(scene, Ability.ERUPTION, 0, [x, y], {
+        scale: ERUPTION_ORB_SCALE,
+        animOptions: {
+          startFrame: ERUPTION_LANDING_FIRST_FRAME,
+          frameRate: ERUPTION_LANDING_FRAME_RATE
+        }
+      })
+      addAbilitySprite(scene, HitSprite.FIRE_HIT, 0, [x, y], {
+        textureKey: "attacks",
+        frame: `${HitSprite.FIRE_HIT}/000.png`,
+        scale: ERUPTION_FIRE_HIT_SCALE,
+        depth: DEPTH.HIT_FX_ABOVE_POKEMON
+      })
+    }
+  })
+}
+
+// the tail lands bigger and waits on its contact frame before the knockback
+const IRON_TAIL_SCALE = 3.6
+const IRON_TAIL_FRAME_RATE = 14
+const IRON_TAIL_CONTACT_FRAME = 3
+const IRON_TAIL_CONTACT_HOLD_MS = 120
+const IRON_TAIL_TOWARD_CASTER = 6
+const IRON_TAIL_LIFT = 16
+
+const ironTailAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  const [casterX] = transformEntityCoordinates(
+    args.positionX,
+    args.positionY,
+    args.flip
+  )
+  const [targetX, targetY] = transformEntityCoordinates(
+    args.targetX,
+    args.targetY,
+    args.flip
+  )
+  const towardCaster = Math.sign(casterX - targetX) * IRON_TAIL_TOWARD_CASTER
+  const tail = addAbilitySprite(
+    scene,
+    Ability.IRON_TAIL,
+    0,
+    [targetX + towardCaster, targetY - IRON_TAIL_LIFT],
+    {
+      scale: IRON_TAIL_SCALE,
+      animOptions: { frameRate: IRON_TAIL_FRAME_RATE }
+    }
+  )
+  if (!tail || REDUCED_MOTION) return
+  const holdOnContact = (
+    _animation: Phaser.Animations.Animation,
+    frame: Phaser.Animations.AnimationFrame
+  ) => {
+    if (frame.index !== IRON_TAIL_CONTACT_FRAME + 1) return
+    tail.off(Phaser.Animations.Events.ANIMATION_UPDATE, holdOnContact)
+    holdCurrentFrame(scene, tail, IRON_TAIL_CONTACT_HOLD_MS)
+  }
+  tail.on(Phaser.Animations.Events.ANIMATION_UPDATE, holdOnContact)
+}
+
+// the sphere grows at the paw, then pierces the line, squashing on each
+// enemy it passes and waiting a beat on the first one
+const AURA_SPHERE_CHARGE_MS = 420
+const AURA_SPHERE_PAW_OFFSET = 30
+const AURA_SPHERE_CHARGE_START_SCALE = 0.5
+const AURA_SPHERE_LAUNCH_SCALE = 2
+const AURA_SPHERE_FLIGHT_GROWTH = 1
+const AURA_SPHERE_GROWTH_DISTANCE = 400
+const AURA_SPHERE_SPEED_PX_PER_MS = 0.6
+const AURA_SPHERE_RANGE_CELLS = 8
+const AURA_SPHERE_FIRST_HIT_HOLD_MS = 90
+const AURA_SPHERE_PIERCE_SQUASH = 0.35
+const AURA_SPHERE_PIERCE_MS = 260
+const AURA_SPHERE_PIERCE_REACH = 40
+const AURA_SPHERE_HIT_SCALE = 3
+const AURA_SPHERE_LIFT = 8
+
+const auraSphereAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  const [casterX, casterY] =
+    args.casterWorldPosition ??
+    transformEntityCoordinates(args.positionX, args.positionY, args.flip)
+  const [aimX, aimY] = transformEntityCoordinates(
+    args.targetX,
+    args.targetY,
+    args.flip
+  )
+  const aimLength = Math.hypot(aimX - casterX, aimY - casterY) || 1
+  const direction = {
+    x: (aimX - casterX) / aimLength,
+    y: (aimY - casterY) / aimLength
+  }
+  const [cellX] = transformEntityCoordinates(0, 0, args.flip)
+  const [nextCellX] = transformEntityCoordinates(1, 0, args.flip)
+  const cellSize = Math.abs(nextCellX - cellX)
+  const start = {
+    x: casterX + direction.x * AURA_SPHERE_PAW_OFFSET,
+    y: casterY + direction.y * AURA_SPHERE_PAW_OFFSET - AURA_SPHERE_LIFT
+  }
+  const length = AURA_SPHERE_RANGE_CELLS * cellSize
+  const rotation = Math.atan2(direction.y, direction.x)
+
+  const caster = spriteAt(args.pokemonsOnBoard, args.positionX, args.positionY)
+  const casterTeam =
+    caster && "team" in caster.pokemon ? caster.pokemon.team : undefined
+  const pierced = args.pokemonsOnBoard
+    .filter(
+      (unit) =>
+        unit.active &&
+        unit !== caster &&
+        !(
+          casterTeam !== undefined &&
+          "team" in unit.pokemon &&
+          unit.pokemon.team === casterTeam
+        )
+    )
+    .map((unit) => {
+      const along =
+        (unit.x - start.x) * direction.x + (unit.y - start.y) * direction.y
+      const across = Math.abs(
+        (unit.x - start.x) * direction.y - (unit.y - start.y) * direction.x
+      )
+      return { unit, along, across }
+    })
+    .filter(
+      ({ along, across }) =>
+        along > 0 && along < length && across < AURA_SPHERE_PIERCE_REACH
+    )
+    .sort((a, b) => a.along - b.along)
+  const holdAt = pierced[0]?.along ?? Infinity
+  const holdMs = REDUCED_MOTION ? 0 : AURA_SPHERE_FIRST_HIT_HOLD_MS
+  const reachMs = (along: number) =>
+    along / AURA_SPHERE_SPEED_PX_PER_MS + (along > holdAt ? holdMs : 0)
+
+  const sphere = addAbilitySprite(
+    scene,
+    Ability.AURASPHERE,
+    0,
+    [start.x, start.y],
+    {
+      scale: AURA_SPHERE_CHARGE_START_SCALE,
+      rotation,
+      depth: DEPTH.PROJECTILE,
+      destroyOnComplete: false,
+      animOptions: { repeat: -1 }
+    }
+  )
+  if (!sphere) return
+  const chargeAndFlightMs = AURA_SPHERE_CHARGE_MS + reachMs(length)
+  scene.tweens.addCounter({
+    from: 0,
+    to: chargeAndFlightMs,
+    duration: chargeAndFlightMs,
+    onUpdate: (tween) => {
+      const elapsed = tween.getValue() ?? 0
+      if (elapsed < AURA_SPHERE_CHARGE_MS) {
+        const charge = 1 - (1 - elapsed / AURA_SPHERE_CHARGE_MS) ** 2
+        sphere.setScale(
+          AURA_SPHERE_CHARGE_START_SCALE +
+            (AURA_SPHERE_LAUNCH_SCALE - AURA_SPHERE_CHARGE_START_SCALE) * charge
+        )
+        return
+      }
+      const flightMs = elapsed - AURA_SPHERE_CHARGE_MS
+      const holdStartMs = holdAt / AURA_SPHERE_SPEED_PX_PER_MS
+      const travelMs =
+        flightMs < holdStartMs
+          ? flightMs
+          : Math.max(holdStartMs, flightMs - holdMs)
+      const travelled = travelMs * AURA_SPHERE_SPEED_PX_PER_MS
+      const grow =
+        AURA_SPHERE_LAUNCH_SCALE +
+        AURA_SPHERE_FLIGHT_GROWTH *
+          Math.min(1, travelled / AURA_SPHERE_GROWTH_DISTANCE)
+      const squeeze = Math.max(
+        0,
+        ...pierced.map(({ along }) => {
+          const since = (flightMs - reachMs(along)) / AURA_SPHERE_PIERCE_MS
+          if (since < 0 || since >= 1) return 0
+          return (
+            AURA_SPHERE_PIERCE_SQUASH *
+            Math.max(0, Math.exp(-5 * since) * Math.cos(since * 3 * Math.PI))
+          )
+        })
+      )
+      sphere
+        .setPosition(
+          start.x + direction.x * travelled,
+          start.y + direction.y * travelled
+        )
+        .setScale(grow * (1 - squeeze), grow * (1 + squeeze))
+    },
+    onComplete: () => sphere.destroy()
+  })
+  pierced.forEach(({ unit, along }) => {
+    scene.time.delayedCall(AURA_SPHERE_CHARGE_MS + reachMs(along), () => {
+      if (!unit.active) return
+      const hit = addAbilitySprite(
+        scene,
+        HitSprite.FIGHTING_HIT,
+        0,
+        [unit.x, unit.y - AURA_SPHERE_LIFT],
+        {
+          textureKey: "attacks",
+          frame: `${HitSprite.FIGHTING_HIT}/000.png`,
+          scale: AURA_SPHERE_HIT_SCALE,
+          depth: DEPTH.HIT_FX_ABOVE_POKEMON
+        }
+      )
+      if (hit) {
+        followEveryFrame(scene, hit, () => ({
+          x: unit.x,
+          y: unit.y - AURA_SPHERE_LIFT
+        }))
+      }
+    })
+  })
+}
+
+// odd frames of the electric orb are a plain dark ball, only the even ones
+// crackle
+const SUCTION_HEAL_ORB_FRAMES = [0, 2, 4].map(
+  (index) => `${AttackSprite.ELECTRIC_RANGE}/00${index}.png`
+)
+const SUCTION_HEAL_ORBS = 3
+const SUCTION_HEAL_ORB_SCALE = 2
+const SUCTION_HEAL_CIRCLE_MS = 420
+const SUCTION_HEAL_PULL_MS = 420
+// the ring closes over the circle's last beat, merging the orbs into one ball
+const SUCTION_HEAL_MERGE_MS = 140
+const SUCTION_HEAL_MERGED_SCALE = 2.6
+const SUCTION_HEAL_TURN_MS = 420
+const SUCTION_HEAL_ORBIT_RADIUS = 38
+const SUCTION_HEAL_ORBIT_SQUASH = 0.45
+const SUCTION_HEAL_ENEMY_LIFT = 8
+const SUCTION_HEAL_CASTER_LIFT = 12
+const SUCTION_HEAL_JAG = 6
+const SUCTION_HEAL_ARRIVAL_SPARKLE = {
+  scale: 2.6,
+  startFrame: 6,
+  frameRate: 15,
+  lift: 10,
+  leadMs: 40
+}
+
+const suctionHealAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  const attacks = scene.textures.get("attacks")
+  if (!SUCTION_HEAL_ORB_FRAMES.every((frame) => attacks.has(frame))) return
+  const enemy = unitPosition(
+    args,
+    args.targetX,
+    args.targetY,
+    SUCTION_HEAL_ENEMY_LIFT
+  )
+  const casterSprite = spriteAt(
+    args.pokemonsOnBoard,
+    args.positionX,
+    args.positionY
+  )
+  const [casterStartX, casterStartY] =
+    args.casterWorldPosition ??
+    transformEntityCoordinates(args.positionX, args.positionY, args.flip)
+  const caster = () =>
+    casterSprite?.active
+      ? { x: casterSprite.x, y: casterSprite.y - SUCTION_HEAL_CASTER_LIFT }
+      : { x: casterStartX, y: casterStartY - SUCTION_HEAL_CASTER_LIFT }
+  // each drained enemy's ring starts at its own angle
+  const ringOffset = args.targetX * 1.7 + args.targetY * 2.3
+  const orbs = range(0, SUCTION_HEAL_ORBS - 1).map(() => {
+    const orb = scene.add
+      .image(enemy().x, enemy().y, "attacks", SUCTION_HEAL_ORB_FRAMES[0])
+      .setScale(SUCTION_HEAL_ORB_SCALE)
+    scene.abilitiesVfxGroup?.add(orb)
+    return orb
+  })
+  const totalMs = SUCTION_HEAL_CIRCLE_MS + SUCTION_HEAL_PULL_MS
+  const placeOrbs = (elapsed: number) => {
+    const frame = Math.floor(elapsed / VFX_FRAME_MS)
+    const steppedMs = frame * VFX_FRAME_MS
+    const from = enemy()
+    const to = caster()
+    const pullLinear = Math.max(
+      0,
+      Math.min(1, (steppedMs - SUCTION_HEAL_CIRCLE_MS) / SUCTION_HEAL_PULL_MS)
+    )
+    const pull = pullLinear * pullLinear
+    const merge = Math.max(
+      0,
+      Math.min(
+        1,
+        (steppedMs - SUCTION_HEAL_CIRCLE_MS + SUCTION_HEAL_MERGE_MS) /
+          SUCTION_HEAL_MERGE_MS
+      )
+    )
+    const isMerged = merge >= 1
+    const length = Math.hypot(to.x - from.x, to.y - from.y) || 1
+    const normal = {
+      x: -(to.y - from.y) / length,
+      y: (to.x - from.x) / length
+    }
+    const turn = REDUCED_MOTION
+      ? 0
+      : (steppedMs / SUCTION_HEAL_TURN_MS) * Math.PI * 2
+    orbs.forEach((orb, index) => {
+      if (!orb.active) return
+      if (isMerged && index > 0) {
+        orb.destroy()
+        return
+      }
+      const angle = (index / orbs.length) * Math.PI * 2 + turn + ringOffset
+      const radius = SUCTION_HEAL_ORBIT_RADIUS * (1 - merge)
+      const depthSide = isMerged ? 0 : Math.sin(angle)
+      const jag =
+        pull > 0 && pull < 1
+          ? ((frame + index) % 2 ? 1 : -1) *
+            SUCTION_HEAL_JAG *
+            Math.sin(Math.PI * pull)
+          : 0
+      orb
+        .setTexture(
+          "attacks",
+          SUCTION_HEAL_ORB_FRAMES[frame % SUCTION_HEAL_ORB_FRAMES.length]
+        )
+        .setScale(isMerged ? SUCTION_HEAL_MERGED_SCALE : SUCTION_HEAL_ORB_SCALE)
+        .setPosition(
+          snapToVfxPixel(
+            from.x +
+              Math.cos(angle) * radius +
+              (to.x - from.x) * pull +
+              normal.x * jag
+          ),
+          snapToVfxPixel(
+            from.y +
+              depthSide * radius * SUCTION_HEAL_ORBIT_SQUASH +
+              (to.y - from.y) * pull +
+              normal.y * jag
+          )
+        )
+        .setDepth(depthSide < 0 ? DEPTH.ABILITY_BELOW_POKEMON : DEPTH.ABILITY)
+    })
+  }
+  placeOrbs(0)
+  scene.tweens.addCounter({
+    from: 0,
+    to: totalMs,
+    duration: totalMs,
+    onUpdate: (tween) => placeOrbs(tween.getValue() ?? 0),
+    onComplete: () => orbs.forEach((orb) => orb.destroy())
+  })
+  scene.time.delayedCall(totalMs - SUCTION_HEAL_ARRIVAL_SPARKLE.leadMs, () => {
+    const { x, y } = caster()
+    const sparkle = addAbilitySprite(
+      scene,
+      Ability.SUCTION_HEAL,
+      0,
+      [x, y + SUCTION_HEAL_CASTER_LIFT - SUCTION_HEAL_ARRIVAL_SPARKLE.lift],
+      {
+        scale: SUCTION_HEAL_ARRIVAL_SPARKLE.scale,
+        animOptions: {
+          startFrame: SUCTION_HEAL_ARRIVAL_SPARKLE.startFrame,
+          frameRate: SUCTION_HEAL_ARRIVAL_SPARKLE.frameRate
+        }
+      }
+    )
+    if (sparkle && casterSprite?.active) {
+      followEveryFrame(scene, sparkle, () => ({
+        x: casterSprite.x,
+        y: casterSprite.y - SUCTION_HEAL_ARRIVAL_SPARKLE.lift
+      }))
+    }
+  })
+}
+
+// the orb's own purples, darkest first: the Dive splash recoloured to them
+// reads as the orb's sludge instead of pink-tinted water
+const SLUDGE_WAVE_TONES = [0x480878, 0x680890, 0x7808a0, 0xd890e8]
+const SLUDGE_WAVE_SPLASH_SCALE = 3
+
+const sludgeWaveSplash: AbilityAnimation = (args) => {
+  const [x, y] = transformEntityCoordinates(
+    args.targetX,
+    args.targetY,
+    args.flip
+  )
+  playDerivedAnimation(
+    args.scene,
+    Ability.DIVE,
+    (textureKey, frameName) =>
+      recolouredFrame(
+        args.scene,
+        textureKey,
+        frameName,
+        "sludge",
+        SLUDGE_WAVE_TONES
+      ),
+    {
+      x,
+      y,
+      scale: SLUDGE_WAVE_SPLASH_SCALE,
+      depth: DEPTH.ABILITY_GROUND_LEVEL
+    }
+  )
+}
+
+const BEAT_UP_HOWL_HEAD_HEIGHT = 34
+const BEAT_UP_HOWL_SCALE = 2.4
+
+// Houndoom rears up and howls straight up; the pack appears with it
+const beatUpHowlAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  const caster = spriteAt(args.pokemonsOnBoard, args.positionX, args.positionY)
+  const [cellX, cellY] =
+    args.casterWorldPosition ??
+    transformEntityCoordinates(args.positionX, args.positionY, args.flip)
+  const howl = addAbilitySprite(scene, Ability.GROWL, args.ap, [0, 0], {
+    rotation: -Math.PI / 2 + ROAR_GROWL_ROTATION_OFFSET,
+    scale: BEAT_UP_HOWL_SCALE,
+    depth: DEPTH.ABILITY
+  })
+  if (howl) {
+    followEveryFrame(scene, howl, () => ({
+      x: caster?.active ? caster.x : cellX,
+      y: (caster?.active ? caster.y : cellY) - BEAT_UP_HOWL_HEAD_HEIGHT
+    }))
+  }
+}
+
 export const AbilitiesAnimations: {
   [animKey: string]: AbilityAnimation | AbilityAnimation[]
 } = {
   ["MYSTICAL_FIRE_CIRCLE"]: mysticalFireCircleAnimation,
   ["MYSTICAL_FIRE_EXPLOSION"]: mysticalFireExplosionAnimation,
   ["MYSTICAL_FIRE_HIT"]: mysticalFireHitAnimation,
+  ["TELEPORT_STRIKE"]: teleportStrikeAnimation,
   [Ability.COAL_ENGINE]: coalEngineViewerAnimation,
   ["TAR_SHOT"]: tarShotAnimation,
   ["STEAM_ENGINE"]: steamEngineAnimation,
@@ -10682,7 +11651,7 @@ export const AbilitiesAnimations: {
   },
   ["DRAGON_TAIL_DUST"]: dragonTailDust,
   [Ability.SOAK]: onTargetScale2,
-  [Ability.IRON_TAIL]: onTargetScale2,
+  [Ability.IRON_TAIL]: ironTailAnimation,
   [Ability.ICICLE_CRASH]: onTargetScale2,
   [Ability.DRAIN_PUNCH]: onTargetScale2,
   [Ability.LICK]: onTargetScale2,
@@ -11817,11 +12786,7 @@ export const AbilitiesAnimations: {
   [Ability.PSYSTRIKE]: projectile({ duration: 1000 }),
   [Ability.EGG_BOMB]: projectile({ duration: 800, scale: 3 }),
   [Ability.SPARK]: projectile({ duration: 250 }),
-  [Ability.SUCTION_HEAL]: projectile({
-    scale: 3,
-    startCoords: "target",
-    endCoords: "caster"
-  }),
+  [Ability.SUCTION_HEAL]: suctionHealAnimation,
   [Ability.HORN_LEECH]: [
     projectile({
       ability: Ability.SUCTION_HEAL,
@@ -11865,10 +12830,7 @@ export const AbilitiesAnimations: {
       depth: DEPTH.ABILITY_GROUND_LEVEL
     })
   ],
-  [Ability.ERUPTION]: projectile({
-    startCoords: "target",
-    startPositionOffset: [72, 72]
-  }),
+  [Ability.ERUPTION]: eruptionAnimation,
 
   [Ability.THOUSAND_ARROWS]: (args) =>
     projectile({
@@ -11888,12 +12850,7 @@ export const AbilitiesAnimations: {
     scale: 1,
     duration: 800,
     tweenProps: { scale: 2 },
-    hitAnim: onTarget({
-      ability: Ability.DIVE,
-      scale: 3,
-      tint: 0xf060a0,
-      depth: DEPTH.ABILITY_GROUND_LEVEL
-    })
+    hitAnim: sludgeWaveSplash
   }),
   [Ability.LAVA_PLUME]: projectile({
     ability: Ability.SLUDGE_WAVE,
@@ -12248,6 +13205,7 @@ export const AbilitiesAnimations: {
     rotation: -Math.PI / 2
   }),
   [Ability.ROAR]: roarAnimation,
+  [Ability.BEAT_UP]: beatUpHowlAnimation,
   [Ability.FLEUR_CANNON]: projectile({ duration: 2000, distance: 8 }),
   [Ability.SANDSEAR_STORM]: projectile({ duration: 2000, distance: 12 }),
   [Ability.WILDBOLT_STORM]: projectile({ duration: 2000, distance: 12 }),
@@ -12392,11 +13350,7 @@ export const AbilitiesAnimations: {
     scale: 2.5,
     animOptions: { repeat: 1 }
   }),
-  [Ability.AURASPHERE]: projectile({
-    distance: 8,
-    duration: 2000,
-    oriented: true
-  }),
+  [Ability.AURASPHERE]: auraSphereAnimation,
   [Ability.ULTRA_THRUSTERS]: [
     onCaster({ ability: Ability.LANDS_WRATH }),
     (args) => {
@@ -13058,7 +14012,7 @@ export const AbilitiesAnimations: {
       })
     })
   ],
-  [Ability.RISING_VOLTAGE]: onTarget({ positionOffset: [0, -70], scale: 0.9 }),
+  [Ability.RISING_VOLTAGE]: risingVoltageAnimation,
   ["SUPERCHARGE"]: ({ scene, pokemonsOnBoard, positionX, positionY }) => {
     const pokemon = pokemonsOnBoard.find(
       (p) => p.positionX === positionX && p.positionY === positionY
