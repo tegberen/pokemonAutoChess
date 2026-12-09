@@ -11,6 +11,7 @@ import {
   WeatherRocksByWeather
 } from "../../../../../types/enum/Item"
 import { Pkm, PkmFamily } from "../../../../../types/enum/Pokemon"
+import { isMegaWithoutWish } from "../../../../../types/enum/SpecialGameRule"
 import {
   SynergyAssociatedToWeather,
   Weather
@@ -197,7 +198,7 @@ const pokemonsInfluencingWeather = new Map([
   [Weather.MISTY, [Pkm.ENAMORUS]],
   [Weather.RAIN, [Pkm.PRIMAL_KYOGRE, Pkm.CASTFORM_RAIN]],
   [Weather.SNOW, [Pkm.ARTICUNO, Pkm.CASTFORM_HAIL, Pkm.TORNADUS]],
-  [Weather.STORM, [Pkm.ZAPDOS, Pkm.THUNDURUS, Pkm.PRIMAL_KYOGRE, Pkm.MEGA_DRAMPA]],
+  [Weather.STORM, [Pkm.ZAPDOS, Pkm.THUNDURUS, Pkm.PRIMAL_KYOGRE]],
   [Weather.SANDSTORM, [Pkm.LANDORUS, Pkm.PRIMAL_GROUDON]],
   [Weather.NEUTRAL, [Pkm.MEGA_RAYQUAZA]],
   [Weather.MAGNET_STORM, [Pkm.SOLGALEO]],
@@ -215,6 +216,7 @@ const pokemonsInfluencingWeather = new Map([
 const weatherSupportPokemons: Map<Weather, Pkm[]> = (() => {
   const result = new Map<Weather, Pkm[]>()
   for (const name of Object.keys(PRECOMPUTED_POKEMONS_DATA) as Pkm[]) {
+    if (isMegaWithoutWish(name)) continue
     const data = PRECOMPUTED_POKEMONS_DATA[name]!
     const weather =
       WeatherSupportPassives[data.passive] ??

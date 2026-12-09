@@ -1306,11 +1306,11 @@ export class MegaSteelix extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.ROCK, Synergy.GROUND, Synergy.STEEL])
   rarity = Rarity.EPIC
   stars = 3
-  hp = 350
-  atk = 28
+  hp = 300
+  atk = 22
   speed = 35
-  def = 40
-  speDef = 10
+  def = 50
+  speDef = 20
   maxPP = 100
   range = 1
   skill = Ability.IRON_TAIL
@@ -2468,7 +2468,7 @@ export class MegaAlakazam extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.PSYCHIC, Synergy.HUMAN])
   rarity = Rarity.RARE
   stars = 4
-  hp = 380
+  hp = 350
   atk = 34
   speed = 63
   def = 8
@@ -9951,11 +9951,11 @@ export class MegaHoundoom extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.FIRE, Synergy.DARK, Synergy.FIELD])
   rarity = Rarity.EPIC
   stars = 3
-  hp = 310
+  hp = 360
   atk = 35
   speed = 55
-  def = 10
-  speDef = 14
+  def = 14
+  speDef = 18
   maxPP = 140
   range = 1
   skill = Ability.BEAT_UP
@@ -13881,10 +13881,10 @@ export class MegaSableye extends Pokemon {
   rarity = Rarity.UNIQUE
   stars = 4
   hp = 350
-  atk = 24
-  speed = 41
-  def = 8
-  speDef = 8
+  atk = 20
+  speed = 31
+  def = 24
+  speDef = 24
   maxPP = 100
   range = 1
   skill = Ability.GEM_SHIELD
@@ -18987,11 +18987,11 @@ export class MegaDragalge extends Pokemon {
   ])
   rarity = Rarity.UNCOMMON
   stars = 3
-  hp = 280
+  hp = 260
   atk = 30
   speed = 39
-  def = 4
-  speDef = 4
+  def = 8
+  speDef = 16
   maxPP = 100
   range = 3
   skill = Ability.SLUDGE_WAVE
@@ -19703,11 +19703,11 @@ export class MegaEelektross extends Pokemon {
   ])
   rarity = Rarity.UNCOMMON
   stars = 4
-  hp = 400
-  atk = 39
-  speed = 41
+  hp = 380
+  atk = 37
+  speed = 53
   def = 12
-  speDef = 12
+  speDef = 16
   maxPP = 80
   range = 1
   skill = Ability.SUCTION_HEAL
@@ -20545,8 +20545,8 @@ export class MegaExcadrill extends Pokemon {
   stars = 3
   hp = 330
   atk = 34
-  speed = 56
-  def = 8
+  speed = 63
+  def = 16
   speDef = 8
   maxPP = 100
   range = 1

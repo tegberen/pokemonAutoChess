@@ -346,6 +346,7 @@ function PokemonPickerTab(props: {
       preferences.showRegularPool,
       preferences.showEvolutions,
       preferences.showAltForms,
+      preferences.showMegaEvolutions,
       preferences.filterAvailableAddsAndRegionals,
       additionalPokemons,
       regionalPokemons,

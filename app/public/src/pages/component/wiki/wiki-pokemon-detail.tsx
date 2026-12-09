@@ -7,7 +7,10 @@ import { Ability } from "../../../../../types/enum/Ability"
 import { Stat } from "../../../../../types/enum/Game"
 import { Passive } from "../../../../../types/enum/Passive"
 import { Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
-import { isMegaStackPassiveHidden } from "../../../../../types/enum/SpecialGameRule"
+import {
+  isMegaStackPassiveHidden,
+  isMegaWithoutWish
+} from "../../../../../types/enum/SpecialGameRule"
 import { getPortraitSrc } from "../../../../../utils/avatar"
 import { addIconsToDescription } from "../../utils/descriptions"
 import { AbilityTooltip } from "../ability/ability-tooltip"
@@ -30,9 +33,9 @@ export default function WikiPokemonDetail(props: {
     () => getPokemonData(props.pokemon),
     [props.pokemon]
   )
-  const evolutions = pokemonData.evolution
-    ? [pokemonData.evolution]
-    : pokemonData.evolutions
+  const evolutions = (
+    pokemonData.evolution ? [pokemonData.evolution] : pokemonData.evolutions
+  ).filter((evolution) => !isMegaWithoutWish(evolution))
 
   const prevolution = useMemo(() => {
     const allPkm = Object.values(Pkm)

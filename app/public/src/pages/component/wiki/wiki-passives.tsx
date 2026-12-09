@@ -8,7 +8,8 @@ import { type Blessing, MEGA_WISHES } from "../../../../../types/enum/Blessing"
 import { Passive } from "../../../../../types/enum/Passive"
 import { Pkm, PkmFamily, PkmIndex } from "../../../../../types/enum/Pokemon"
 import {
-  isMegaStackPassiveHidden
+  isMegaStackPassiveHidden,
+  isMegaWithoutWish
 } from "../../../../../types/enum/SpecialGameRule"
 import { Synergy, SynergyArray } from "../../../../../types/enum/Synergy"
 import { PassivesAssociatedToWeather } from "../../../../../types/enum/Weather"
@@ -69,6 +70,7 @@ export default function WikiPassives() {
   const sections = useMemo(() => {
     const pokemonsByPassive = new Map<Passive, Pokemon[]>()
     precomputedPokemonsImplemented.forEach((pokemon) => {
+      if (isMegaWithoutWish(pokemon.name)) return
       new Set([pokemon.passive, pokemon.passive2]).forEach((passive) => {
         if (!passive || passive === Passive.NONE) return
         if (passivesShownOnWeatherTab.has(passive)) return

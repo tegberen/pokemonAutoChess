@@ -486,13 +486,12 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
-### 6 December 2026
+### 9 December 2026
 
 **Items**
 - REVEAL_GLASS {{new}} | {{item:REVEAL_GLASS}}
 - TINKAGEAR {{new}} | {{item:TINKAGEAR}}
 - AMORPHOUS_MEMORY {{new}} | {{item:AMORPHOUS_MEMORY}}
-- PRISON_BOTTLE | sending a crystallizing Pokémon returns your weather rock right away
 
 **Wishes**
 - Mega Evolution {{new}} | some hero Wishes unlock a quest to gain a Mega Stone. A Mega takes 2 TEAM_SLOTS
@@ -528,12 +527,13 @@ Every balance change on this server, newest first.
 - Mega Gengar | HP 420 → 500, ATK 43 → 35, DEF 8 → 10, max PP 100 → 90, new passive: enemies hit by Phantom Force are LOCKED for 2 seconds
 - Mega Manectric | HP 340 → 260, ATK 32 → 27, SPEED 74 → 100, DEF and SPE_DEF 9 → 16, new passive: at the start of the fight, allies and enemies gain ELECTRIC_FIELD
 - Mega Lucario | SPEED 54 → 65, passive Aura → allies with SHIELD gain 10% chance to dodge attacks, scaling with LUCK
-- Mega Excadrill | new passive: while fielded, your GROUND Pokémon dig twice as fast
-- Mega Steelix | new passive: can crystallize without ROCK active, and while fielded, collect up to 2 more weather rocks
-- Mega Dragalge | new passive: enemies lose 5 SPEED for each stack of POISONNED your team inflicts
-- Mega Eelektross | no longer charges CELL_BATTERY on KO
-- Mega Houndoom | new passive: allies gain 10% CRIT_CHANCE and 5% CRIT_POWER for each ally ADJACENT to their target, including themselves
-- Mega Sableye | ability Knock Off → Gem Shield
+- Mega Alakazam | HP 380 → 350
+- Mega Excadrill | DEF 8 → 16, SPEED 56 → 63, new passive: while fielded, your GROUND Pokémon dig twice as fast
+- Mega Steelix | HP 350 → 300, ATK 28 → 22, DEF 40 → 50, SPE_DEF 10 → 20, new passive: can crystallize without ROCK active, and while fielded, collect up to 2 more weather rocks
+- Mega Dragalge | HP 280 → 260, DEF 4 → 8, SPE_DEF 4 → 16, new passive: enemies lose 5 SPEED for each stack of POISONNED your team inflicts
+- Mega Eelektross | HP 400 → 380, ATK 39 → 37, SPE_DEF 12 → 16, SPEED 41 → 53, no longer charges CELL_BATTERY on KO
+- Mega Houndoom | HP 310 → 360, DEF 10 → 14, SPE_DEF 14 → 18, new passive: allies gain 10% CRIT_CHANCE and 5% CRIT_POWER for each ally ADJACENT to their target, including themselves
+- Mega Sableye | ATK 24 → 20, DEF and SPE_DEF 8 → 24, SPEED 41 → 31, ability Knock Off → Gem Shield
 
 **Abilities**
 - Mystical Fire | flames 4 → 3, damage per hit 40% → 50% ATK, hits now land one after another, starting 0.4 seconds after the cast
@@ -543,7 +543,6 @@ Every balance change on this server, newest first.
 - Phantom Force | SILENCE 2 → 1 second
 - Sludge Wave | stacks of POISONNED 1 → 1/1/2/4
 - Rising Voltage | no longer gives ELECTRIC_FIELD to the caster and ADJACENT Pokémon
-- RUNNING_SHOES, Acceleration, Stench, TERRAIN | also trigger when moved by an ability
 
 ### 29 November 2026
 

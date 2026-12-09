@@ -16,6 +16,7 @@ import type { Pokemon } from "../../../../../models/colyseus-models/pokemon"
 import { precomputedPokemonsImplemented } from "../../../../../models/precomputed/precomputed-pokemons"
 import { Stat } from "../../../../../types/enum/Game"
 import { NonPkm, Pkm, PkmFamily } from "../../../../../types/enum/Pokemon"
+import { isMegaWithoutWish } from "../../../../../types/enum/SpecialGameRule"
 import { isIn } from "../../../../../utils/array"
 import { getPortraitSrc } from "../../../../../utils/avatar"
 import { clamp } from "../../../../../utils/number"
@@ -31,7 +32,8 @@ const listPokemonsToGuess = precomputedPokemonsImplemented
   .filter(
     (p) =>
       !(PkmFamily[p.name] === Pkm.UNOWN_A && p.name !== Pkm.UNOWN_A) &&
-      !isIn(NonPkm, p.name)
+      !isIn(NonPkm, p.name) &&
+      !isMegaWithoutWish(p.name)
   )
   .sort(
     (a, b) => parseInt(a.index.split("-")[0]) - parseInt(b.index.split("-")[0])

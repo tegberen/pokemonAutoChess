@@ -13,7 +13,10 @@ import { Ability } from "../../../../../types/enum/Ability"
 import { Rarity } from "../../../../../types/enum/Game"
 import { NonPkm, type Pkm, PkmFamily } from "../../../../../types/enum/Pokemon"
 import type { PoolType } from "../../../../../types/enum/PoolType"
-import { isMegaEvolutionLocked } from "../../../../../types/enum/SpecialGameRule"
+import {
+  isMegaEvolutionLocked,
+  isMegaWithoutWish
+} from "../../../../../types/enum/SpecialGameRule"
 
 export function PokemonFilters() {
   const { t } = useTranslation()
@@ -109,6 +112,7 @@ export function filterPokemonsAccordingToPreferences(
       return false
 
     if (PkmAltForms.includes(p) && !preferences.showAltForms) return false
+    if (isMegaWithoutWish(p)) return false
     if (!preferences.showMegaEvolutions && isMegaEvolutionLocked(p)) {
       return false
     }

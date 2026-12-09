@@ -14,6 +14,7 @@ import {
   TMsSilver
 } from "../../../../../types/enum/Item"
 import { PkmFamily, PkmIndex } from "../../../../../types/enum/Pokemon"
+import { isMegaWithoutWish } from "../../../../../types/enum/SpecialGameRule"
 import { isIn } from "../../../../../utils/array"
 import { getPortraitSrc } from "../../../../../utils/avatar"
 import { ItemDetailTooltip } from "../../../game/components/item-detail"
@@ -34,6 +35,7 @@ export default function WikiAbility() {
     () =>
       Object.keys(Ability).reduce((o, ability) => {
         o[ability] = PRECOMPUTED_POKEMONS_PER_ABILITY[ability]
+          .filter((p) => !isMegaWithoutWish(p))
           .map((p) => getPokemonData(p))
           .sort((a, b) => {
             /* keys run most- to least-significant, so comparing unlockable

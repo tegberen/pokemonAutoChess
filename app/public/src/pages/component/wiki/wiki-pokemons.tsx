@@ -143,7 +143,8 @@ export function WikiPokemon(props: {
       preferences.showSpecialPool,
       preferences.showRegularPool,
       preferences.showEvolutions,
-      preferences.showAltForms
+      preferences.showAltForms,
+      preferences.showMegaEvolutions
     ]
   ) as Pkm[]
 
@@ -207,7 +208,8 @@ export function WikiAllPokemons() {
     preferences.showSpecialPool,
     preferences.showRegularPool,
     preferences.showEvolutions,
-    preferences.showAltForms
+    preferences.showAltForms,
+    preferences.showMegaEvolutions
   ])
 
   return (

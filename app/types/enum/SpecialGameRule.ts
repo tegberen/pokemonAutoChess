@@ -1,3 +1,4 @@
+import { getFormBeforeWishMega } from "./Blessing"
 import { Passive } from "./Passive"
 import { Pkm } from "./Pokemon"
 import { type TownEncounter, TownEncounters } from "./TownEncounter"
@@ -38,6 +39,11 @@ export const MISFITS_EXCLUDED_ENCOUNTERS: TownEncounter[] = [
 // its Green Orb evolution in every game
 export function isMegaEvolutionLocked(evolution: Pkm): boolean {
   return evolution.startsWith("MEGA_") && evolution !== Pkm.MEGA_RAYQUAZA
+}
+
+// no game can reach these, so the wiki and the team builder leave them out
+export function isMegaWithoutWish(pkm: Pkm): boolean {
+  return isMegaEvolutionLocked(pkm) && !getFormBeforeWishMega(pkm)
 }
 
 // passives whose only purpose is reaching a Mega Evolution
