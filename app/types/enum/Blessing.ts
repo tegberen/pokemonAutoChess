@@ -1470,6 +1470,7 @@ export const MEGA_DRAGALGE_SPEED_LOSS_PER_STACK = 5
 export const EELEVATION_STEAL_BY_STAR = [2, 4, 6, 8] as const
 export const EELEVATION_STAT_REQUIRED = 200
 export const GEM_FEAST_GEMS = 1
+export const GEM_FEAST_CAROUSEL_STAGE = 10
 export const GEM_FEAST_SYNERGIES_REQUIRED = 6
 
 export type MegaWish = {
@@ -1680,8 +1681,8 @@ export const BEING_OF_KNOWLEDGE_UXIE_ATTACK = 0
 export const BEING_OF_KNOWLEDGE_UXIE_DEFENSE = 0
 export const BEING_OF_KNOWLEDGE_MAX_LEVEL = 10
 
-// FOGBOUND_LAKE trades the stage 10 movement for the Illumise and Volbeat duo,
-// so it has no single guaranteedPick of its own
+// FOGBOUND_LAKE trades the stage 10 movement for the Illumise and Volbeat duo
+// and GEM_FEAST for Sableye, so they have no single guaranteedPick of their own
 export function isCarouselLockedForStage(
   blessings: Blessing[] | undefined,
   stage: number
@@ -1689,7 +1690,9 @@ export function isCarouselLockedForStage(
   return (
     getCarouselLockForStage(blessings, stage) !== undefined ||
     (blessings?.includes(Blessing.FOGBOUND_LAKE) === true &&
-      stage === FOGBOUND_LAKE_CAROUSEL_STAGE)
+      stage === FOGBOUND_LAKE_CAROUSEL_STAGE) ||
+    (blessings?.includes(Blessing.GEM_FEAST) === true &&
+      stage === GEM_FEAST_CAROUSEL_STAGE)
   )
 }
 
