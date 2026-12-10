@@ -1,0 +1,55 @@
+.preparation-side-tabs
+  .react-tabs__tab-panel--selected:has(> .lobby-victory-road) {
+  padding: 0;
+}
+
+.lobby-victory-road {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lobby-victory-road-points,
+.lobby-victory-road-payout {
+  margin: 0;
+  background-color: var(--solo-wishes-bg);
+  background-image: var(--solo-wishes-stripes);
+  text-shadow:
+    -1px 1px 2px black,
+    1px -1px 2px black,
+    1px 1px 2px black,
+    -1px -1px 2px black;
+}
+
+.lobby-victory-road-points {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.45em 1em;
+  font-size: 1.15em;
+  font-weight: bold;
+  border-bottom: 3px solid black;
+}
+
+.lobby-victory-road-track {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.lobby-victory-road-art {
+  position: relative;
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.lobby-victory-road-art .victory-road-player-icon {
+  width: 2.2em;
+  height: 2.2em;
+}
+
+.lobby-victory-road-payout {
+  padding: 0.45em 1em 0.6em;
+  border-top: 3px solid black;
+}

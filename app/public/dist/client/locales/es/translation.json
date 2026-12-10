@@ -3392,7 +3392,6 @@
 		"ETERNAL": "Eterno",
 		"ANNIHILATOR": "Aniquilador",
 		"RUNNER": "Corredor",
-		"FINISHER": "Rematador",
 		"VICTORIOUS": "Victorioso",
 		"MOLE": "Topo",
 		"BLOSSOMED": "Florista",
@@ -3486,8 +3485,6 @@
 		"BLOODY": "Consigue Ursaluna Luna Carmesí",
 		"ETERNAL": "Conoce a Arceus en la etapa 40",
 		"RUNNER": "Consigue 100 puntos en la Calle Victoria",
-		"FINISHER": "Completa la carrera de la Calle Victoria",
-		"VICTORIOUS": "Completa la carrera de la Calle Victoria en primer lugar",
 		"MOLE": "Excava completamente todo tu tablero",
 		"BLOSSOMED": "Consigue 5 macetas Pokémon totalmente evolucionadas",
 		"AQUARIOPHILE": "Ten a $t(pkm.BASCULIN_RED), $t(pkm.BASCULIN_BLUE) y a $t(pkm.BASCULIN_WHITE) en el mismo equipo"
@@ -4401,13 +4398,7 @@
 	},
 	"victory_road": {
 		"title": "Calle Victoria",
-		"points": "{{points}} puntos",
-		"your_points": "Tus puntos: {{points}}",
-		"instructions": "¡Alcanza la meta de la Calle Victoria!",
-		"help1": "Obtendrás puntos al alcanzar una buena posición en partidas clasificatorias",
-		"help2": "¡Sé el primero en llegar a 500 puntos para ganar la carrera y obtener un título exclusivo!",
-		"runners": "Participantes",
-		"finishers": "Campeones"
+		"points": "{{points}} puntos"
 	},
 	"events_reset_info": "Todos los puntos se actualizarán las 00:00 UTC el primer día de cada mes, faltan {{resetCountdown}}. El marcador se actualiza cada 10 minutos.",
 	"stage_type": {

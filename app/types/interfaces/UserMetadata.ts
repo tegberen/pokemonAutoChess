@@ -28,7 +28,6 @@ interface IUserMetadata {
   level: number
   eventPoints: number
   maxEventPoints: number
-  eventFinishTime: Date | null
   booster: number
   titles: Title[]
   guideLessonsCompleted?: Synergy[]

@@ -138,7 +138,6 @@ export class OnJoinCommand extends Command<
           level: 0,
           eventPoints: 0,
           maxEventPoints: 0,
-          eventFinishTime: null,
           pokemonCollection: starterCollection,
           booster: starterBoosters,
           wonderPicks: WELCOME_BUNDLE_WONDER_PICKS,

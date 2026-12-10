@@ -39,6 +39,8 @@ const HIDDEN_TITLES = new Set<Title>([
 const EASTER_EGG_TITLES = new Set<Title>([Title.SHADY])
 
 const JAC_TITLES = new Set<Title>([
+  Title.VICTORIOUS,
+  Title.FINISHER,
   Title.IKEBANA,
   Title.WHALE,
   Title.ANCIENT,

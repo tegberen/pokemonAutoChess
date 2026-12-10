@@ -3641,7 +3641,6 @@
 		"ETERNAL": "永恒者",
 		"ANNIHILATOR": "弃世者",
 		"RUNNER": "参赛者",
-		"FINISHER": "冲线者",
 		"VICTORIOUS": "胜利者",
 		"MOLE": "鼹鼠",
 		"BLOSSOMED": "怒放之花",
@@ -3739,8 +3738,6 @@
 		"BLOODY": "获得赫月月月熊",
 		"ETERNAL": "在第40轮，遇到阿尔宙斯",
 		"RUNNER": "在胜利之路上达到100分",
-		"FINISHER": "完成一轮胜利之路比赛",
-		"VICTORIOUS": "以第一名完成一轮胜利之路比赛",
 		"MOLE": "完全挖穿整个己方半场",
 		"BLOSSOMED": "将5个花盆中的宝可梦均培养至最终进化",
 		"AQUARIOPHILE": "同时派出$t(pkm.BASCULIN_RED)，$t(pkm.BASCULIN_BLUE)和$t(pkm.BASCULIN_WHITE)出战",
@@ -4847,13 +4844,7 @@
 	},
 	"victory_road": {
 		"title": "胜利之路",
-		"points": "{{points}}分",
-		"your_points": "你的分数：{{points}}",
-		"instructions": "在胜利之路上竞速冲向终点！",
-		"help1": "玩排位赛会基于最终名次获得胜利之路分数。",
-		"help2": "第一个集满500分的玩家会赢得竞速，首次获胜还有专属头衔解锁！",
-		"runners": "参赛选手",
-		"finishers": "已完赛选手"
+		"points": "{{points}}分"
 	},
 	"events_reset_info": "每月第一天的午夜12点（UTC）重置所有分数，当前距离重置还有{{resetCountdown}}。活动排行榜每10分钟刷新一次。",
 	"stage_type": {
@@ -4965,8 +4956,6 @@
 		"new_theme_message": "你解锁了一个新主题：{{theme}}.\n去选项界面更改吧！",
 		"elo_rank_change_title": "段位变更！",
 		"elo_rank_change_message": "你的段位现在是：\n{{rank}}",
-		"victory_road_finished_title": "胜利之路已完成！",
-		"victory_road_finished_message": "恭喜！\n你完成了胜利之路，你的名次是：{{place}}！",
 		"expedition_completed_title": "探险任务完成！",
 		"expedition_completed_message": "干得好！\n你完成了{{rank}}级任务{{expedition}}，获得了{{points}}经验值！",
 		"tournament_win_title": "胜利！",

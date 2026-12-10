@@ -96,18 +96,18 @@ export async function fetchBotsLeaderboard() {
 export async function fetchEventLeaderboard() {
   const users = await UserMetadata.find(
     { eventPoints: { $gt: 0 } },
-    "displayName avatar eventPoints eventFinishTime uid twitchLogin " +
-      "twitchDisplayName",
-    { limit: 100, sort: { eventPoints: -1, eventFinishTime: 1 } }
+    "displayName avatar eventPoints uid twitchLogin twitchDisplayName",
+    { limit: 100, sort: { eventPoints: -1 } }
   ).lean()
 
   if (users) {
-    eventLeaderboard = users.map((user, i) => ({
+    eventLeaderboard = users.map((user) => ({
       name: user.displayName,
-      rank: i + 1,
+      // tied players share a rank, as in the waiting room's standing
+      rank:
+        users.findIndex((other) => other.eventPoints === user.eventPoints) + 1,
       avatar: user.avatar,
       value: user.eventPoints,
-      eventFinishTime: user.eventFinishTime,
       id: user.uid,
       twitchLogin: user.twitchLogin,
       twitchDisplayName: user.twitchDisplayName

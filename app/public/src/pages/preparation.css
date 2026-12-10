@@ -98,6 +98,17 @@
   height: 1.4em;
 }
 
+.preparation-side-tabs .tab-unread-count {
+  min-width: 1.4em;
+  padding: 0 0.3em;
+  font-size: 0.75em;
+  line-height: 1.4em;
+  text-align: center;
+  border: var(--border-thin);
+  border-radius: 0.7em;
+  background-color: var(--color-bg-accent);
+}
+
 /* the active panel fills the column; its content manages its own scroll */
 .preparation-side-tabs .react-tabs__tab-panel--selected {
   flex: 1;

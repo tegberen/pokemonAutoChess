@@ -89,10 +89,6 @@ const userMetadataSchema = new Schema({
     type: Number,
     default: 0
   },
-  eventFinishTime: {
-    type: Date,
-    sparse: true
-  },
   booster: {
     type: Number,
     default: 0
@@ -278,6 +274,7 @@ userMetadataSchema.index(
   { collation: { locale: "en", strength: 2 } }
 )
 userMetadataSchema.index({ titles: 1 })
+userMetadataSchema.index({ eventPoints: -1 })
 userMetadataSchema.index({ twitchUserId: 1 }, { unique: true, sparse: true })
 userMetadataSchema.index({ twitchLogin: 1 }, { unique: true, sparse: true })
 

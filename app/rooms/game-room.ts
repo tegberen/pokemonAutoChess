@@ -33,7 +33,6 @@ import {
   SCHOLAR_HUMANS_REQUIRED,
   THEME_BY_TITLE,
   TITLES_UNLOCKING_THEMES,
-  VICTORY_ROAD_MAX_EVENT_POINTS,
   VictoryRoadPointsPerRank
 } from "../config"
 import {
@@ -1539,7 +1538,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
 
       if (countsForProgress) {
         if (
-          usr.eventFinishTime == null &&
           getCurrentGameEvent() === GameEvent.VICTORY_ROAD &&
           this.startedFromHourlyWishesLobby &&
           this.startedWithEightHumans
@@ -1547,34 +1545,8 @@ export default class GameRoom extends Room<{ state: GameState }> {
           try {
             const eventPointsGained =
               VictoryRoadPointsPerRank[clamp(rank - 1, 0, 7)]
-            usr.eventPoints = clamp(
-              usr.eventPoints + eventPointsGained,
-              0,
-              VICTORY_ROAD_MAX_EVENT_POINTS
-            )
+            usr.eventPoints = Math.max(0, usr.eventPoints + eventPointsGained)
             usr.maxEventPoints = Math.max(usr.maxEventPoints, usr.eventPoints)
-            if (usr.maxEventPoints >= VICTORY_ROAD_MAX_EVENT_POINTS) {
-              usr.eventFinishTime = new Date()
-              usr.markModified("eventFinishTime")
-
-              const nbFinishers = await UserMetadata.countDocuments({
-                eventFinishTime: { $exists: true, $ne: null }
-              })
-              if (nbFinishers === 0) {
-                player.titles.add(Title.VICTORIOUS)
-                this.presence.publish(
-                  "announcement",
-                  `${player.name} won the Victory Road race !`
-                )
-              }
-              player.titles.add(Title.FINISHER)
-              notificationsService.addNotification(
-                player.id,
-                "victory_road_finished",
-                `${nbFinishers + 1}`
-              )
-              shouldRefetchEventLeaderboard = true
-            }
 
             if (usr.maxEventPoints >= 100) {
               player.titles.add(Title.RUNNER)

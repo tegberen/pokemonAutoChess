@@ -11,10 +11,7 @@ import type {
   IPreparationMetadata
 } from "../../../types"
 import { Language } from "../../../types/enum/Language"
-import type {
-  ILeaderboardEventInfo,
-  ILeaderboardInfo
-} from "../../../types/interfaces/LeaderboardInfo"
+import type { ILeaderboardInfo } from "../../../types/interfaces/LeaderboardInfo"
 import type { IRecentVictory } from "../../../types/interfaces/RecentVictory"
 import type { IUserMetadataClient } from "../../../types/interfaces/UserMetadata"
 
@@ -47,7 +44,7 @@ export interface IEventNpcState {
 export interface IUserLobbyState {
   messages: IChatV2[]
   levelLeaderboard: ILeaderboardInfo[]
-  eventLeaderboard: ILeaderboardEventInfo[]
+  eventLeaderboard: ILeaderboardInfo[]
   recentVictories: IRecentVictory[]
   recentVictoriesLoaded: boolean
   user: IUserMetadataClient | undefined
@@ -121,7 +118,7 @@ const lobbySlice = createSlice({
     },
     setEventLeaderboard: (
       state,
-      action: PayloadAction<ILeaderboardEventInfo[]>
+      action: PayloadAction<ILeaderboardInfo[]>
     ) => {
       state.eventLeaderboard = action.payload
     },

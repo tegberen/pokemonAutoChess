@@ -1,6 +1,6 @@
 import { type GameEvent, GameEvents } from "../../types/events"
 
-export const VICTORY_ROAD_MAX_EVENT_POINTS = 500
+export const VICTORY_ROAD_TOP_RANKS = 10
 
 export const VictoryRoadPointsPerRank = [
   +15, // 1st

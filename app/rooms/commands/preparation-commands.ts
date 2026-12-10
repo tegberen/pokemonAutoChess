@@ -93,6 +93,22 @@ export function autoAssignPartner(
   unpaired.doubleUpTeamId = teamId
 }
 
+async function setVictoryRoadStanding(
+  user: GameUser,
+  eventPoints: number | undefined,
+  room: PreparationRoom
+) {
+  user.eventPoints = eventPoints ?? 0
+  if (!room.isSoloWishesLobby || user.eventPoints === 0) {
+    user.eventRank = 0
+    return
+  }
+  const playersAhead = await UserMetadata.countDocuments({
+    eventPoints: { $gt: user.eventPoints }
+  })
+  user.eventRank = playersAhead + 1
+}
+
 export class OnJoinCommand extends Command<
   PreparationRoom,
   {
@@ -136,6 +152,7 @@ export class OnJoinCommand extends Command<
 
       if (this.state.users.has(auth.uid)) {
         const user = this.state.users.get(auth.uid)!
+        await setVictoryRoadStanding(user, u.eventPoints, this.room)
         this.state.addMessage({
           authorId: "server",
           payload: `${user.name} is back.`,
@@ -159,22 +176,21 @@ export class OnJoinCommand extends Command<
           return
         }
 
-        this.state.users.set(
-          client.auth.uid,
-          new GameUser(
-            u.uid,
-            u.displayName,
-            u.games,
-            u.avatar,
-            false,
-            false,
-            u.title,
-            u.role,
-            auth.email === undefined && auth.photoURL === undefined,
-            u.twitchLogin ?? "",
-            u.twitchDisplayName ?? ""
-          )
+        const joiningUser = new GameUser(
+          u.uid,
+          u.displayName,
+          u.games,
+          u.avatar,
+          false,
+          false,
+          u.title,
+          u.role,
+          auth.email === undefined && auth.photoURL === undefined,
+          u.twitchLogin ?? "",
+          u.twitchDisplayName ?? ""
         )
+        await setVictoryRoadStanding(joiningUser, u.eventPoints, this.room)
+        this.state.users.set(client.auth.uid, joiningUser)
         this.room.updatePlayersInfo()
 
         // auto-pair in Double Up mode

@@ -3624,7 +3624,6 @@
 		"ETERNAL": "Eternel",
 		"ANNIHILATOR": "Annihilateur",
 		"RUNNER": "Coureur",
-		"FINISHER": "Finisseur",
 		"VICTORIOUS": "Victorieux",
 		"MOLE": "Taupe",
 		"BLOSSOMED": "Fleuri",
@@ -3721,8 +3720,6 @@
 		"BLOODY": "Obtenez Ursaking en forme Lune Vermeille",
 		"ETERNAL": "Rencontrez Arceus au tour 40",
 		"RUNNER": "Atteignez 100 points sur la Route Victoire",
-		"FINISHER": "Terminez la course sur la Route Victoire",
-		"VICTORIOUS": "Terminez premier à la course sur la Route Victoire",
 		"MOLE": "Creusez entièrement votre plateau",
 		"BLOSSOMED": "Obtenez 5 Pots de Fleurs totalement fleuris",
 		"AQUARIOPHILE": "Ayez $t(pkm.BASCULIN_RED), $t(pkm.BASCULIN_BLUE) et $t(pkm.BASCULIN_WHITE) dans la même équipe",
@@ -4749,13 +4746,7 @@
 	},
 	"victory_road": {
 		"title": "Route Victoire",
-		"points": "{{points}} points",
-		"your_points": "Vos points : {{points}}",
-		"instructions": "Course vers la ligne d'arrivée de la Route Victoire !",
-		"help1": "Jouer à des Parties Classées vous rapporte des points en fonction de votre rang final.",
-		"help2": "Soyez le premier à atteindre 500 points pour remporter la course et obtenir un titre exclusif !",
-		"runners": "Coureurs",
-		"finishers": "Finisseurs"
+		"points": "{{points}} points"
 	},
 	"stage_type": {
 		"pve": "Rencontre PvE",
@@ -4887,8 +4878,6 @@
 		"new_title_message": "Vous avez débloqué ce titre:\\n{{title}}: {{description}}",
 		"elo_rank_change_title": "Nouveau Rang !",
 		"elo_rank_change_message": "Votre nouveau rang d'Elo est:\\n{{rank}}",
-		"victory_road_finished_title": "Route Victoire terminée !",
-		"victory_road_finished_message": "Félicitations!\\nVous avez terminé la Route Victoire à la position {{place}} !",
 		"expedition_completed_title": "Expédition terminée !",
 		"expedition_completed_message": "Bon travail !\\nVous avez complété la mission {{expedition}} de rang {{rank}} et gagné {{points}} XP !",
 		"tournament_win_title": "Victoire !",

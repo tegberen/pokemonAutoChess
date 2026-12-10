@@ -68,8 +68,6 @@ export function NotificationModal({
         return t("notification.new_gadget_title")
       case "new_theme":
         return t("notification.new_theme_title")
-      case "victory_road_finished":
-        return t("notification.victory_road_finished_title")
       case "expedition_completed":
         return t("notification.expedition_completed_title")
       case "tournament_finished":
@@ -106,10 +104,6 @@ export function NotificationModal({
       case "new_theme":
         return t("notification.new_theme_message", {
           theme: t(`theme.${notification.message as Theme}`)
-        })
-      case "victory_road_finished":
-        return t("notification.victory_road_finished_message", {
-          place: getRankLabel(Number(notification.message))
         })
       case "expedition_completed": {
         const [expeditionType, rank, points] = notification.message.split("|")
@@ -159,8 +153,6 @@ export function NotificationModal({
         return `/assets/ui/${GADGETS[notification.message as keyof typeof GADGETS].icon}.svg`
       case "new_theme":
         return `/assets/ui/palette.svg`
-      case "victory_road_finished":
-        return `/assets/notifications/victory-road.png`
       case "expedition_completed": {
         const [expeditionType, rank] = notification.message.split("|")
         return `/assets/notifications/${expeditionType}_${rank}.jpg`

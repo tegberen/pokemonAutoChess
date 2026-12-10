@@ -3,7 +3,11 @@ import { CronJob } from "cron"
 import dayjs from "dayjs"
 import admin from "firebase-admin"
 import type { UserRecord } from "firebase-admin/lib/auth/user-record"
-import { CRON_HISTORY_CLEANUP_DELAY, getCurrentGameEvent } from "../config"
+import {
+  CRON_HISTORY_CLEANUP_DELAY,
+  getCurrentGameEvent,
+  VICTORY_ROAD_TOP_RANKS
+} from "../config"
 import DetailledStatistic from "../models/mongo-models/detailled-statistic-v2"
 import TitleStatistic from "../models/mongo-models/title-statistic"
 import UserMetadata from "../models/mongo-models/user-metadata"
@@ -148,26 +152,71 @@ async function deleteOldHistory() {
   logger.info(`${deleteResults.deletedCount} detailed statistics deleted`)
 }
 
+async function awardVictoryRoadRanking() {
+  const topRunners = await UserMetadata.find(
+    { eventPoints: { $gt: 0 } },
+    "uid displayName eventPoints",
+    { limit: VICTORY_ROAD_TOP_RANKS, sort: { eventPoints: -1 } }
+  ).lean()
+  if (topRunners.length === 0) return
+
+  // players tied with the last top rank share it, so the list can exceed 10
+  const lastTopRankPoints = topRunners[topRunners.length - 1].eventPoints
+  const topRanked = await UserMetadata.find(
+    { eventPoints: { $gte: lastTopRankPoints } },
+    "uid displayName eventPoints"
+  ).lean()
+  const winningPoints = topRunners[0].eventPoints
+  const winners = topRanked.filter(
+    (user) => user.eventPoints === winningPoints
+  )
+
+  await UserMetadata.updateMany(
+    { uid: { $in: topRanked.map((user) => user.uid) } },
+    { $addToSet: { titles: Title.FINISHER } }
+  )
+  await UserMetadata.updateMany(
+    { uid: { $in: winners.map((user) => user.uid) } },
+    { $addToSet: { titles: Title.VICTORIOUS } }
+  )
+  topRanked.forEach((user) =>
+    notificationsService.addNotification(user.uid, "new_title", Title.FINISHER)
+  )
+  winners.forEach((user) =>
+    notificationsService.addNotification(
+      user.uid,
+      "new_title",
+      Title.VICTORIOUS
+    )
+  )
+  const winnerNames = winners.map((user) => user.displayName).join(", ")
+  matchMaker.presence.publish(
+    "announcement",
+    `${winnerNames} won Victory Road with ${winningPoints} points!`
+  )
+  logger.info(
+    `Victory Road titles: ${topRanked.length} top ranked, ` +
+      `${winners.length} winners`
+  )
+}
+
 async function resetEventScores() {
   try {
     logger.info("[CRON] Starting event scores reset...")
 
+    if (getCurrentGameEvent() === GameEvent.VICTORY_ROAD) {
+      // a failed award must not keep last month's points alive
+      await awardVictoryRoadRanking().catch((error) =>
+        logger.error("Error awarding Victory Road titles:", error)
+      )
+    }
+
     // Reset event-related fields for all users in a single operation
     const result = await UserMetadata.updateMany(
       {
-        $or: [
-          { eventPoints: { $gt: 0 } },
-          { maxEventPoints: { $gt: 0 } },
-          { eventFinishTime: { $exists: true, $ne: null } }
-        ]
+        $or: [{ eventPoints: { $gt: 0 } }, { maxEventPoints: { $gt: 0 } }]
       },
-      {
-        $set: {
-          eventPoints: 0,
-          maxEventPoints: 0,
-          eventFinishTime: null
-        }
-      }
+      { $set: { eventPoints: 0, maxEventPoints: 0 } }
     )
 
     logger.info(
@@ -180,7 +229,7 @@ async function resetEventScores() {
         case GameEvent.VICTORY_ROAD:
           matchMaker.presence.publish(
             "announcement",
-            "Victory Road has started! Be the first to reach the finish line!"
+            "Victory Road has started! Climb to the top of the ranking!"
           )
           break
         case GameEvent.EXPEDITIONS:

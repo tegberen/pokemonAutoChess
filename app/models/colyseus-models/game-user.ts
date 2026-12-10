@@ -17,6 +17,9 @@ export interface IGameUser {
   doubleUpTeamId: string
   // bots only: the difficulty they were built with
   elo: number
+  eventPoints: number
+  // 0 while the player has no Victory Road points
+  eventRank: number
 }
 export class GameUser extends Schema implements IGameUser {
   @type("string") uid: string
@@ -33,6 +36,8 @@ export class GameUser extends Schema implements IGameUser {
   @type("string") doubleUpPartnerId: string = ""
   @type("string") doubleUpTeamId: string = ""
   @type("uint16") elo = 0
+  @type("uint16") eventPoints = 0
+  @type("uint32") eventRank = 0
 
   constructor(
     uid: string,

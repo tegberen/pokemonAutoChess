@@ -3290,7 +3290,6 @@
 		"ETERNAL": "Ewig",
 		"ANNIHILATOR": "Vernichter",
 		"RUNNER": "Sprinter",
-		"FINISHER": "Finisher",
 		"VICTORIOUS": "Siegreich",
 		"MOLE": "Maulwurf",
 		"GUILDMASTER": "Gildenmeister"
@@ -3377,8 +3376,6 @@
 		"BLOODY": "Erhalte Ursaluna (Butmond)",
 		"ETERNAL": "Treffe Arceus auf Ebene 40",
 		"RUNNER": "Erreiche 100 Punkte auf der Siegesstraße",
-		"FINISHER": "Schließe eine Siegesstraßen Rennen ab",
-		"VICTORIOUS": "Schließe ein Siegesstraßen Rennen als Erster ab",
 		"MOLE": "Grabe dein gesamtes Feld komplett aus.",
 		"POFFIN_MASTER": "Koche eine POFFIN aus drei verschiedenen goldenen Beeren"
 	},
@@ -4271,13 +4268,7 @@
 	},
 	"victory_road": {
 		"title": "Siegesstraße",
-		"points": "{{points}} Punkte",
-		"your_points": "Deine Punkte: {{points}}",
-		"instructions": "Rase zum Ende der Siegesstraße",
-		"help1": "Ranglistenspiele gewährt dir Punkte basierend auf deiner Platzierung.",
-		"help2": "Sei der Erste der 500 Punkte erreicht um das Rennen zu gewinnen und einen exclusiven Titel zu erhalten!",
-		"runners": "Teilnehmer",
-		"finishers": "Finisher"
+		"points": "{{points}} Punkte"
 	},
 	"events_reset_info": "Alle Punkte werden am ersten Tag des Monats um Mitternacht zurückgesetzt, das ist in {{resetCountdown}}. Die Ereignis-Rangliste wird alle 10 Minuten aktualisiert.",
 	"stage_type": {

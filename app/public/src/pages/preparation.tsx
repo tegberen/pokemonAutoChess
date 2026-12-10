@@ -1,9 +1,9 @@
 import { getStateCallbacks, type Room } from "@colyseus/sdk"
 import firebase from "firebase/compat/app"
-import { useCallback, useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router"
-import { MAX_LOADING_TIME } from "../../../config"
+import { getCurrentGameEvent, MAX_LOADING_TIME } from "../../../config"
 import type { GameUser } from "../../../models/colyseus-models/game-user"
 import type GameState from "../../../rooms/states/game-state"
 import type PreparationState from "../../../rooms/states/preparation-state"
@@ -11,6 +11,7 @@ import { Transfer } from "../../../types"
 import { CloseCodes, CloseCodesMessages } from "../../../types/enum/CloseCodes"
 import { ConnectionStatus } from "../../../types/enum/ConnectionStatus"
 import { GameMode } from "../../../types/enum/Game"
+import { GameEvent } from "../../../types/events"
 import type { NonFunctionPropNames } from "../../../types/HelperTypes"
 import { logger } from "../../../utils/logger"
 import { useAppDispatch, useAppSelector } from "../hooks"
@@ -53,7 +54,9 @@ import {
 import { Tab, TabList, TabPanel, Tabs } from "react-tabs"
 import Chat from "./component/chat/chat"
 import { MainSidebar } from "./component/main-sidebar/main-sidebar"
+import { LobbyVictoryRoad } from "./component/preparation/lobby-victory-road"
 import PreparationMenu from "./component/preparation/preparation-menu"
+import { HOURLY_WISHES_ICON } from "./component/room-menu/daily-events"
 import PreparationSettings from "./component/preparation/preparation-settings"
 import { ConnectionStatusNotification } from "./component/system/connection-status-notification"
 import { playSound, SOUNDS } from "./utils/audio"
@@ -74,6 +77,21 @@ export default function Preparation() {
     (state) => state.preparation.rainbowFinale
   )
   const soloWishes = useAppSelector((state) => state.preparation.soloWishes)
+  const isVictoryRoadLobby =
+    soloWishes && getCurrentGameEvent() === GameEvent.VICTORY_ROAD
+  const chatTabIndex = isVictoryRoadLobby ? 1 : 0
+  const [selectedSideTab, setSelectedSideTab] = useState(0)
+  const isChatOpen = selectedSideTab === chatTabIndex
+  const messageCount = useAppSelector(
+    (state) => state.preparation.messages.length
+  )
+  const [seenMessageCount, setSeenMessageCount] = useState(0)
+  useEffect(() => {
+    if (isChatOpen) setSeenMessageCount(messageCount)
+  }, [isChatOpen, messageCount])
+  const unreadMessageCount = isChatOpen
+    ? 0
+    : Math.max(0, messageCount - seenMessageCount)
   const initialized = useRef<boolean>(false)
   const connectingToGame = useRef<boolean>(false)
 
@@ -234,7 +252,9 @@ export default function Preparation() {
           "twitchLogin",
           "twitchDisplayName",
           "doubleUpPartnerId",
-          "doubleUpTeamId"
+          "doubleUpTeamId",
+          "eventPoints",
+          "eventRank"
         ] satisfies NonFunctionPropNames<GameUser>[]
 
         fields.forEach((field) => {
@@ -374,8 +394,23 @@ export default function Preparation() {
       <main>
         <PreparationMenu />
         <div className="preparation-side my-container custom-bg">
-          <Tabs className="preparation-side-tabs" forceRenderTabPanel>
+          <Tabs
+            className="preparation-side-tabs"
+            forceRenderTabPanel
+            selectedIndex={selectedSideTab}
+            onSelect={(index) => setSelectedSideTab(index)}
+          >
             <TabList>
+              {isVictoryRoadLobby && (
+                <Tab>
+                  <img
+                    src={HOURLY_WISHES_ICON}
+                    alt=""
+                    className="tab-icon"
+                  />
+                  {t("victory_road.title")}
+                </Tab>
+              )}
               <Tab>
                 <img
                   src="assets/icons/LOBBY_CHAT.svg"
@@ -383,38 +418,50 @@ export default function Preparation() {
                   className="tab-icon"
                 />
                 {t("chat")}
+                {unreadMessageCount > 0 && (
+                  <span className="tab-unread-count">{unreadMessageCount}</span>
+                )}
               </Tab>
-              <Tab
-                disabled={
-                  isTournamentLobby ||
-                  rainbowFinale ||
-                  soloWishes
-                }
-                title={
-                  isTournamentLobby
-                    ? t("tournament.lobby_settings_locked")
-                    : rainbowFinale || soloWishes
-                      ? t("rainbow_hours.settings_locked")
-                      : undefined
-                }
-              >
-                <img
-                  src="assets/icons/LOBBY_SETTINGS.svg"
-                  alt=""
-                  className="tab-icon"
-                />
-                {t("lobby_settings")}
-              </Tab>
+              {!isVictoryRoadLobby && (
+                <Tab
+                  disabled={
+                    isTournamentLobby ||
+                    rainbowFinale ||
+                    soloWishes
+                  }
+                  title={
+                    isTournamentLobby
+                      ? t("tournament.lobby_settings_locked")
+                      : rainbowFinale || soloWishes
+                        ? t("rainbow_hours.settings_locked")
+                        : undefined
+                  }
+                >
+                  <img
+                    src="assets/icons/LOBBY_SETTINGS.svg"
+                    alt=""
+                    className="tab-icon"
+                  />
+                  {t("lobby_settings")}
+                </Tab>
+              )}
             </TabList>
+            {isVictoryRoadLobby && (
+              <TabPanel>
+                <LobbyVictoryRoad />
+              </TabPanel>
+            )}
             <TabPanel>
               <Chat
                 source="preparation"
                 canWrite={user ? !user.anonymous : false}
               />
             </TabPanel>
-            <TabPanel>
-              <PreparationSettings />
-            </TabPanel>
+            {!isVictoryRoadLobby && (
+              <TabPanel>
+                <PreparationSettings />
+              </TabPanel>
+            )}
           </Tabs>
         </div>
       </main>

@@ -1,18 +1,66 @@
-import React, { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Tooltip } from "../tooltip/tooltip"
 import { VictoryRoadPointsPerRank } from "../../../../../config"
 import type { ILeaderboardInfo } from "../../../../../types/interfaces/LeaderboardInfo"
-import { getRankLabel } from "../../../../../types/strings/Strings"
 import { clamp } from "../../../../../utils/number"
 import { useAppSelector, useGameEventResetCountdown } from "../../../hooks"
 import { searchById } from "../../../network"
 import { setEventLeaderboard } from "../../../stores/LobbyStore"
-import { formatDate, formatDuration } from "../../utils/date"
+import { formatDuration } from "../../utils/date"
 import { cc } from "../../utils/jsx"
 import PokemonPortrait from "../pokemon-portrait"
 import { HOURLY_WISHES_ICON } from "../room-menu/daily-events"
 import "./victory-road.css"
+
+export const VICTORY_ROAD_ART_WIDTH = 600
+export const VICTORY_ROAD_ART_HEIGHT = 2640
+
+// the leader stands at the gate, everyone else by their share of its points
+export function victoryRoadRunnerTop(points: number, leaderPoints: number) {
+  const shareOfLeader = clamp(points / Math.max(1, leaderPoints), 0, 1)
+  return 245 + (1 - shareOfLeader) * 2400
+}
+
+export function victoryRoadRunnerLeft(isLeading: boolean, index: number) {
+  return isLeading ? 45.5 + ((index * 7) % 9) : 34 + ((index * 7) % 9) * 4
+}
+
+export function VictoryRoadPayout(props: { className?: string }) {
+  const { t } = useTranslation()
+  return (
+    <dl className={cc("victory-road-payout", props.className ?? "")}>
+      {VictoryRoadPointsPerRank.map((points, index) => (
+        <div key={index}>
+          <dt>
+            {t("victory_road.placement", {
+              count: index + 1,
+              ordinal: true
+            })}
+          </dt>
+          <dd className={points > 0 ? "positive" : "negative"}>
+            {points > 0 ? `+${points}` : points}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function findScrollingAncestor(element: HTMLElement) {
+  let parent = element.parentElement
+  while (parent) {
+    const overflowY = getComputedStyle(parent).overflowY
+    if (
+      (overflowY === "auto" || overflowY === "scroll") &&
+      parent.scrollHeight > parent.clientHeight
+    ) {
+      return parent
+    }
+    parent = parent.parentElement
+  }
+  return null
+}
 
 export function VictoryRoad() {
   const { t } = useTranslation()
@@ -40,12 +88,37 @@ export function VictoryRoad() {
     null
   )
 
-  const markers = [50, 100, 150, 200, 250, 300, 350, 400, 450].map(
-    (value, index) => ({
-      top: `${230 + clamp(500 - value, 0, 500) * (2400 / 500)}px`,
-      value
+  const leaderPoints = eventLeaderboard[0]?.value ?? 0
+  const myRank =
+    eventLeaderboard.find((player) => player.id === profile?.uid)?.rank ?? 0
+
+  const roadRef = useRef<HTMLDivElement>(null)
+  const myIconRef = useRef<HTMLDivElement>(null)
+  const [roadWidth, setRoadWidth] = useState(VICTORY_ROAD_ART_WIDTH)
+  const scale = roadWidth / VICTORY_ROAD_ART_WIDTH
+
+  useLayoutEffect(() => {
+    const road = roadRef.current
+    if (!road) return
+    const observer = new ResizeObserver(() => {
+      if (road.clientWidth > 0) setRoadWidth(road.clientWidth)
     })
-  )
+    observer.observe(road)
+    return () => observer.disconnect()
+  }, [])
+
+  const hasScrolledToMe = useRef(false)
+  useEffect(() => {
+    const myIcon = myIconRef.current
+    if (hasScrolledToMe.current || !myIcon) return
+    const scroller = findScrollingAncestor(myIcon)
+    if (!scroller) return
+    hasScrolledToMe.current = true
+    const iconRect = myIcon.getBoundingClientRect()
+    const scrollerRect = scroller.getBoundingClientRect()
+    scroller.scrollTop +=
+      iconRect.top - scrollerRect.top - scrollerRect.height / 2
+  }, [eventLeaderboard, roadWidth])
 
   const handleLeaderboardClick = () => {
     if (showLeaderboard) {
@@ -65,21 +138,16 @@ export function VictoryRoad() {
     }
   }
 
-  function getPlayerCoords(player: ILeaderboardInfo, index: number) {
-    let x = 34 + ((index * 7) % 9) * 4
-    if (player.value >= 500) {
-      x = 45.5 + ((index * 7) % 9)
-    }
-    const y = 245 + clamp(500 - player.value, 0, 500) * (2400 / 500)
-    return { left: `${x}%`, top: `${y}px` }
-  }
-
   const resetCountdown = useGameEventResetCountdown()
 
   return (
     <div
       className="my-container hidden-scrollable victory-road"
-      style={{ backgroundImage: "url(/assets/ui/victory-road.webp)" }}
+      ref={roadRef}
+      style={{
+        backgroundImage: "url(/assets/ui/victory-road.webp)",
+        height: `${VICTORY_ROAD_ART_HEIGHT * scale}px`
+      }}
     >
       <header>
         <div className="leaderboard button" onClick={handleLeaderboardClick}>
@@ -89,17 +157,20 @@ export function VictoryRoad() {
             title={t("leaderboard")}
           />
         </div>
-        <h2>
-          <img
-            className="victory-road-flag"
-            src={HOURLY_WISHES_ICON}
-            width={24}
-            height={24}
-            alt=""
-          />
-          {t("victory_road.title")}
-          <br />
-          {t("victory_road.your_points", { points: profile?.eventPoints ?? 0 })}
+        <h2 className="victory-road-standing">
+          <span>
+            <img
+              className="victory-road-flag"
+              src={HOURLY_WISHES_ICON}
+              width={24}
+              height={24}
+              alt=""
+            />
+            {t("victory_road.points", { points: profile?.eventPoints ?? 0 })}
+          </span>
+          {myRank > 0 && (
+            <span>{t("victory_road.rank", { rank: myRank })}</span>
+          )}
         </h2>
         <div className="help button" onClick={handleHelpClick}>
           <img src="/assets/ui/help.svg" alt={t("help")} title={t("help")} />
@@ -107,32 +178,25 @@ export function VictoryRoad() {
       </header>
 
       <div>
-        {markers.map((marker, index) => (
-          <div
-            className="victory-road-marker"
-            key={index}
-            style={{ [index % 2 ? "left" : "right"]: "5%", top: marker.top }}
-          >
-            <span>
-              {index % 2 ? "" : "◄"}
-              {marker.value}
-              {index % 2 ? "►" : ""}
-            </span>
-          </div>
-        ))}
         {eventLeaderboard.map((player, index) => {
+          const isMe = player.id === profile?.uid
           return (
             <div
               key={player.id || index}
-              className={cc("victory-road-player-icon", {
-                me: player.id === profile?.uid
-              })}
+              ref={isMe ? myIconRef : undefined}
+              className={cc("victory-road-player-icon", { me: isMe })}
               data-tooltip-id="victory-road-player-detail"
               onMouseOver={() => setPlayerHovered(player)}
               onClick={() => searchById(player.id)}
               style={{
                 position: "absolute",
-                ...getPlayerCoords(player, index)
+                left: `${victoryRoadRunnerLeft(
+                  player.value >= leaderPoints,
+                  index
+                )}%`,
+                top: `${
+                  victoryRoadRunnerTop(player.value, leaderPoints) * scale
+                }px`
               }}
             >
               <PokemonPortrait avatar={player.avatar} />
@@ -159,49 +223,23 @@ export function VictoryRoad() {
 
       {showLeaderboard && (
         <div className="victory-road-leaderboard-container my-container">
-          <h3>{t("victory_road.finishers")}</h3>
+          <h3>{t("victory_road.ranking")}</h3>
           <div className="leaderboard-list">
-            {eventLeaderboard
-              .filter((p) => p.eventFinishTime != null)
-              .sort((a, b) => a.rank - b.rank)
-              .map((player, index) => (
-                <div
-                  key={player.id || index}
-                  className={cc("leaderboard-item", {
-                    me: player.id === profile?.uid
-                  })}
-                >
-                  <span className="rank">#{player.rank}</span>
-                  <PokemonPortrait avatar={player.avatar} />
-                  <span className="player-name">{player.name}</span>
-                  <span className="finish-time">
-                    {formatDate(new Date(player.eventFinishTime!))}
-                  </span>
-                </div>
-              ))}
-            {eventLeaderboard.length === 0 && (
-              <div className="no-data">{t("no_data_available")}</div>
-            )}
-          </div>
-          <h3>{t("victory_road.runners")}</h3>
-          <div className="leaderboard-list">
-            {eventLeaderboard
-              .filter((p) => p.eventFinishTime == null)
-              .map((player, index) => (
-                <div
-                  key={player.id || index}
-                  className={cc("leaderboard-item", {
-                    me: player.id === profile?.uid
-                  })}
-                >
-                  <span className="rank">#{player.rank}</span>
-                  <PokemonPortrait avatar={player.avatar} />
-                  <span className="player-name">{player.name}</span>
-                  <span className="event-points">
-                    {t("victory_road.points", { points: player.value })}
-                  </span>
-                </div>
-              ))}
+            {eventLeaderboard.map((player, index) => (
+              <div
+                key={player.id || index}
+                className={cc("leaderboard-item", {
+                  me: player.id === profile?.uid
+                })}
+              >
+                <span className="rank">#{player.rank}</span>
+                <PokemonPortrait avatar={player.avatar} />
+                <span className="player-name">{player.name}</span>
+                <span className="event-points">
+                  {t("victory_road.points", { points: player.value })}
+                </span>
+              </div>
+            ))}
             {eventLeaderboard.length === 0 && (
               <div className="no-data">{t("no_data_available")}</div>
             )}
@@ -214,26 +252,9 @@ export function VictoryRoad() {
           <h3>{t("victory_road.instructions")}</h3>
           <div className="help-content">
             <p>{t("victory_road.help1")}</p>
-            <dl>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((rank) => (
-                <React.Fragment key={rank}>
-                  <dt>{getRankLabel(rank)}</dt>
-                  <dd
-                    className={cc({
-                      positive: VictoryRoadPointsPerRank[rank - 1] > 0,
-                      negative: VictoryRoadPointsPerRank[rank - 1] < 0
-                    })}
-                  >
-                    {(VictoryRoadPointsPerRank[rank - 1] > 0 ? "+" : "") +
-                      t("victory_road.points", {
-                        points: VictoryRoadPointsPerRank[rank - 1]
-                      })}
-                  </dd>
-                </React.Fragment>
-              ))}
-            </dl>
+            <VictoryRoadPayout />
             <p>{t("victory_road.help2")}</p>
-            <p style={{ fontStyle: "italic" }}>
+            <p className="victory-road-reset-info">
               {t("events_reset_info", {
                 resetCountdown: formatDuration(resetCountdown)
               })}

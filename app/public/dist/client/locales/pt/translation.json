@@ -3683,7 +3683,6 @@
 		"ETERNAL": "Eterno",
 		"ANNIHILATOR": "Aniquilador",
 		"RUNNER": "Corredor",
-		"FINISHER": "Finalizador",
 		"VICTORIOUS": "Vitorioso",
 		"BLOSSOMED": "Florescido",
 		"AQUARIOPHILE": "Aquariófilo",
@@ -3781,8 +3780,6 @@
 		"AQUARIOPHILE": "Tenha $t(pkm.BASCULIN_RED), $t(pkm.BASCULIN_BLUE) e $t(pkm.BASCULIN_WHITE) na mesma equipe",
 		"BLOSSOMED": "Tenha 5 vasos de flores totalmente crescidos",
 		"MOLE": "Cave completamente toda o seu tabuleiro",
-		"VICTORIOUS": "Termine em primeiro lugar na corrida da Victory Road",
-		"FINISHER": "Termine a corrida da Victory Road",
 		"RUNNER": "Alcance 100 pontos na Victory Road",
 		"ETERNAL": "Encontre Arceus no estágio 40",
 		"BLOODY": "Obtenha Ursaluna Lua de Sangue",
@@ -4704,13 +4701,7 @@
 	},
 	"victory_road": {
 		"title": "Victory Road",
-		"points": "{{points}} pontos",
-		"your_points": "Seus pontos: {{points}}",
-		"instructions": "Corrida até a chegada da Victory Road!",
-		"help1": "Jogar partidas ranqueadas lhe concede pontos com base na sua classificação final.",
-		"help2": "Seja o primeiro a atingir 500 pontos para vencer a corrida e ganhar um título exclusivo!",
-		"runners": "Corredores",
-		"finishers": "Finalistas"
+		"points": "{{points}} pontos"
 	},
 	"events_reset_info": "Todas as pontuações serão zeradas à meia-noite UTC do primeiro dia de cada mês, que será em {{resetCountdown}}. A classificação do evento é atualizada a cada 10 minutos.",
 	"stage_type": {
@@ -4784,8 +4775,6 @@
 		"new_title_message": "Você desbloqueou um novo titulo:\n{{title}}: {{description}}",
 		"elo_rank_change_title": "Mudança de Ranque!",
 		"elo_rank_change_message": "Seu novo ranque é:\n{{rank}}",
-		"victory_road_finished_title": "Rota da Vitória Finalizada!",
-		"victory_road_finished_message": "Parabéns!\nVocê finalizou a Rota da Vitória em {{place}}!",
 		"next": "Próximo",
 		"close": "Fechar",
 		"dismiss_all": "Fechar Tudo",

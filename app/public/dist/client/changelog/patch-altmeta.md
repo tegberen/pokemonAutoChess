@@ -515,6 +515,7 @@ Every balance change on this server, newest first.
 
 **Game Mode**
 - Mega Evolution Scribble | removed
+- Victory Road | no 500 point finish line, points have no cap. When the month ends, the top 10 gain Frontrunner (formerly Finisher) and the leader gains Victorious
 
 **Pokémon**
 - Fennekin, Braixen, Delphox | max PP 70 → 80

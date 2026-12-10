@@ -3437,7 +3437,6 @@
 		"ETERNAL": "Eterno",
 		"ANNIHILATOR": "Annichilitore",
 		"RUNNER": "Corridore",
-		"FINISHER": "Tagliatraguardi",
 		"VICTORIOUS": "Vincitore",
 		"MOLE": "Talpa",
 		"BLOSSOMED": "Sbocciato",
@@ -3528,8 +3527,6 @@
 		"BLOODY": "Ottieni Ursaluna Luna Cremisi",
 		"ETERNAL": "Incontra Arceus allo stage 40",
 		"RUNNER": "Raggiungi 100 punti nella Via Vittoria",
-		"FINISHER": "Finisci la gara della Via Vittoria",
-		"VICTORIOUS": "Arriva primo alla gara della Via Vittoria",
 		"MOLE": "Scava la tua scacchiera fino a fondo",
 		"BLOSSOMED": "Ottieni 5 Pokémon in vaso completamente cresciuti",
 		"AQUARIOPHILE": "Usa nello stesso team $t(pkm.BASCULIN_RED), $t(pkm.BASCULIN_BLUE) e $t(pkm.BASCULIN_WHITE)",
@@ -4491,13 +4488,7 @@
 	},
 	"victory_road": {
 		"title": "Via Vittoria",
-		"points": "{{points}} punti",
-		"your_points": "I tuoi punti: {{points}}",
-		"instructions": "Gareggia fino al traguardo della Via Vittoria !",
-		"help1": "Giocare partite classificate ti dà punti in base al tuo rango finale.",
-		"help2": "Sii il primo a raggiungere 500 punti per vincere la corsa e ottenere un titolo esclusivo !",
-		"runners": "Corridori",
-		"finishers": "Arrivati"
+		"points": "{{points}} punti"
 	},
 	"events_reset_info": "Tutti i punteggi vengono resettati a mezzanote UTC del primo giorno di ogni mese, ossia tra {{resetCountdown}}. La classifica dell'evento si aggiorna ogni 10 minuti.",
 	"stage_type": {

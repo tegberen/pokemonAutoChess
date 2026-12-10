@@ -36,22 +36,17 @@
         )
         48px 64px
     );
-  /* the hourly Solo Wishes lobby: the Daily Duel's look in the Silver Wish
-     tier's colours, since gold belongs to the Daily Duel */
-  --solo-wishes-bg: color-mix(in srgb, var(--color-rarity-common) 8%, var(--color-blessing-card));
+  /* the hourly Solo Wishes lobby: Victory Road's own plum under Silver
+     stripes, apart from the Daily Duel's gold it shares a folder with */
+  --solo-wishes-bg: #3e3644;
   --solo-wishes-stripes:
     linear-gradient(rgb(0 0 0 / 12%), rgb(0 0 0 / 12%)),
     repeating-linear-gradient(
       135deg,
-      color-mix(in srgb, var(--color-fg-secondary) 26%, transparent) 0 16px,
-      color-mix(in srgb, var(--color-rarity-common) 26%, transparent) 16px 32px,
-      color-mix(in srgb, var(--color-blessing-card-shade) 26%, transparent) 32px 48px,
-      color-mix(
-          in srgb,
-          color-mix(in srgb, var(--color-rarity-common) 60%, white) 26%,
-          transparent
-        )
-        48px 64px
+      color-mix(in srgb, #9aa3b8 26%, transparent) 0 16px,
+      color-mix(in srgb, #211c27 26%, transparent) 16px 32px,
+      color-mix(in srgb, #5d5266 26%, transparent) 32px 48px,
+      color-mix(in srgb, #d6d9e3 26%, transparent) 48px 64px
     );
   --tournament-bg: color-mix(in srgb, var(--color-rarity-epic) 8%, var(--color-blessing-card));
   --tournament-stripes:

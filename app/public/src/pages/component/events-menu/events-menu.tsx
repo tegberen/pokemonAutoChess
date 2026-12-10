@@ -73,6 +73,11 @@ export function EventsMenu() {
     >
       <h2>{t("events")}</h2>
       <TabList>
+        {currentGameEvent === GameEvent.VICTORY_ROAD && (
+          <Tab>
+            <span>{t("victory_road.title")}</span>
+          </Tab>
+        )}
         {tournaments.length > 0 && (
           <Tab>
             <span>{t("game_modes.TOURNAMENT")}</span>
@@ -94,12 +99,12 @@ export function EventsMenu() {
             <span>{t("expeditions.title")}</span>
           </Tab>
         )}
-        {currentGameEvent === GameEvent.VICTORY_ROAD && (
-          <Tab>
-            <span>{t("victory_road.title")}</span>
-          </Tab>
-        )}
       </TabList>
+      {currentGameEvent === GameEvent.VICTORY_ROAD && (
+        <TabPanel>
+          <VictoryRoad />
+        </TabPanel>
+      )}
       {tournaments.length > 0 && (
         <TabPanel>
           <TournamentsList />
@@ -119,11 +124,6 @@ export function EventsMenu() {
       {currentGameEvent === GameEvent.EXPEDITIONS && (
         <TabPanel>
           <Expeditions />
-        </TabPanel>
-      )}
-      {currentGameEvent === GameEvent.VICTORY_ROAD && (
-        <TabPanel>
-          <VictoryRoad />
         </TabPanel>
       )}
       {!user && <p className="subtitle">{t("loading")}</p>}
