@@ -79,7 +79,13 @@ export function carryOverPermanentStats(
       critPower: Stat.CRIT_POWER,
       pp: Stat.PP
     }
-    pokemonEvolved.applyStat(statMapping[stat], sumOfPermaStatsModifier) // can be negative or positive
+    // critPower is stored as a multiplier but applied in percent
+    pokemonEvolved.applyStat(
+      statMapping[stat],
+      stat === "critPower"
+        ? sumOfPermaStatsModifier * 100
+        : sumOfPermaStatsModifier
+    ) // can be negative or positive
   }
 
   if (pokemonsBeforeEvolution.some((p) => p.wildCardLeader)) {

@@ -7,7 +7,7 @@ import { RemoveButton } from "../buttons/remove-button"
 import { EloBadge } from "../profile/elo-badge"
 import { InlineAvatar } from "../profile/inline-avatar"
 import "./preparation-menu-user.css"
-import { preference } from "../../../preferences"
+import { usePreference } from "../../../preferences"
 import { GameMode } from "../../../../../types/enum/Game"
 import { selectPartner } from "../../../network"
 
@@ -39,6 +39,7 @@ export default function PreparationMenuUser(props: {
   ) : null
   const gameMode = useAppSelector((state) => state.preparation.gameMode)
   const users = useAppSelector((state) => state.preparation.users)
+  const [colorblindMode] = usePreference("colorblindMode")
   const myUid = user?.uid
   const isDoubleUp = gameMode === GameMode.DOUBLE_UP
   const isMe = props.user.uid === myUid
@@ -64,7 +65,15 @@ return (
         twitchLogin={props.user?.twitchLogin || undefined}
         twitchDisplayName={props.user?.twitchDisplayName || undefined}
       />
-      {preference("colorblindMode") && props.user.ready && t("ready")}
+      {colorblindMode && (
+        <span
+          className="ready-check-mark"
+          style={{ visibility: props.user.ready ? "visible" : "hidden" }}
+          title={t("ready")}
+        >
+          ✔
+        </span>
+      )}
       {isDoubleUp && !teamsAreFixed && !isMe && !myReady && !isPaired && (
         <button
           className="bubbly orange"

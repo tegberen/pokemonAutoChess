@@ -446,8 +446,8 @@ export const PVEStages: { [turn: number]: PVEStage } = {
     shinyChance: 1 / 40,
     rewards: [...ItemComponentsNoFossilOrScarf, Item.RED_SCALE],
     getRewards(_player: Player, shinyEncounter: boolean) {
-      if (shinyEncounter) return [Item.RED_SCALE]
-      return [pickRandomIn(ItemComponentsNoFossilOrScarf)]
+      const component = pickRandomIn(ItemComponentsNoFossilOrScarf)
+      return shinyEncounter ? [Item.RED_SCALE, component] : [component]
     }
   },
 

@@ -497,6 +497,9 @@ Every balance change on this server, newest first.
 - Sell price | 2 STAR: 2/4/6/8/10 → 3/5/7/9/12, 3 STAR: 3/6/9/12/15 → 7/14/21/27/34, Megas and Annihilape same as before evolving
 - STRONGEST | ties on items and STAR now go by rarity: Legendary, Unique, Hatch, Ultra, Epic, Rare, Uncommon, Common
 - Ditto | shop chance 0.5%, +0.01% per reroll until you find one
+- Level 7 shop odds | Common 16% → 15%, Uncommon 33% → 35%, Ultra 1% → 0%
+- FOSSIL_STONE | chance to show up in component carousels 40% → 80%
+- Red Gyarados | also drops a component
 
 **Synergies**
 - FIRE (8) | ATK after every hit 4 → 3, IGNITE SHIELD 50 → 30
@@ -518,6 +521,10 @@ Every balance change on this server, newest first.
 **Pokémon**
 - Oricorio {{new}} | {{ability:REVELATION_DANCE}}
 - Gyarados | DEF 10 → 6, SPE_DEF 2 → 5, Hydro Pump → Dragon Rage. {{ability:DRAGON_RAGE}}
+- Falinks | No Retreat now also gives 1 ATK and 5 SPEED per Falinks
+- Unown-D | only appears from stage 20
+- Metronome | no longer adds Hatch Pokémon to the Special pool
+- Urshifu (Single Strike) | trained Pokémon now keep their CRIT_POWER when they evolve
 - Tandemaus Line | evolution stage 14 → 15
 - Swinub Line | Icicle Crash 20/40/80/160 → 15/30/60/120
 - Magneton, Magnezone | HP 140/240 → 120/220
