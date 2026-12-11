@@ -26,7 +26,7 @@ export function EventsMenu() {
   )
   const [showTwitchTab, setShowTwitchTab] = useState(false)
   const [savedTabOrder, saveTabOrder] = usePreference("eventTabOrder")
-  const [openedTab, setOpenedTab] = useState<EventTab | null>(null)
+  const [openedTab, setOpenedTab] = usePreference("openedEventTab")
   const [draggedTab, setDraggedTab] = useState<EventTab | null>(null)
   const [dropTargetTab, setDropTargetTab] = useState<EventTab | null>(null)
   const currentGameEvent = getCurrentGameEvent()
@@ -68,7 +68,7 @@ export function EventsMenu() {
   }
   const tabOrder = completeEventTabOrder(savedTabOrder)
   const visibleTabs = tabOrder.filter((tab) => tabs[tab].isVisible)
-  // the front tab stays open until the player opens another one
+  // the front tab opens until the player has clicked another one
   const selectedIndex = Math.max(
     0,
     visibleTabs.findIndex((tab) => tab === openedTab)

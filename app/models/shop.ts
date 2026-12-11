@@ -48,6 +48,7 @@ import type { IPokemon, IPokemonEntity } from "../types"
 import { EffectEnum } from "../types/enum/Effect"
 import { JuggernautFeedStats, Rarity } from "../types/enum/Game"
 import {
+  CraftableNoStonesOrScarves,
   type FishingRod,
   Item,
   ItemComponentsNoFossilOrScarf
@@ -122,6 +123,21 @@ import {
   getRegularsTier1
 } from "./precomputed/precomputed-pokemon-data"
 import { PRECOMPUTED_POKEMONS_PER_RARITY } from "./precomputed/precomputed-rarity"
+
+// read from the 1 STAR lines, which leaves out forms only taken in combat
+const TwoStarEpics: Pkm[] = [
+  ...new Set(
+    PRECOMPUTED_POKEMONS_PER_RARITY.EPIC.map((pkm) => getPokemonData(pkm))
+      .filter(({ stars }) => stars === 1)
+      .flatMap(({ evolution, evolutions }) =>
+        evolution ? [evolution, ...evolutions] : evolutions
+      )
+      .filter((pkm) => {
+        const { stars, rarity } = getPokemonData(pkm)
+        return stars === 2 && rarity === Rarity.EPIC
+      })
+  )
+]
 
 export function getPoolSize(rarity: Rarity, maxStars: number): number {
   return PoolSize[rarity][clamp(maxStars, 1, 3) - 1]
@@ -877,7 +893,13 @@ export default class Shop {
       legendary: [...LegendaryPool, ...player.legendaryUnlockPool]
     }
 
-    let allCandidates: PkmProposition[] = poolByType[type] || []
+    const offersTwoStarEpics =
+      type === "legendary" &&
+      player.blessings?.includes(Blessing.EPIC_REVENGE) === true
+
+    let allCandidates: PkmProposition[] = offersTwoStarEpics
+      ? [...TwoStarEpics]
+      : poolByType[type] || []
 
     if (
       stageLevel === 0 &&
@@ -1027,7 +1049,8 @@ export default class Shop {
         !guideForcesThisScreen &&
         stageLevel === PortalCarouselStages[2] &&
         pokemonsProposed.includes(Pkm.ARCEUS) === false &&
-        (guaranteedPick === Pkm.ARCEUS || chance(ARCEUS_RATE))
+        (guaranteedPick === Pkm.ARCEUS ||
+          (!offersTwoStarEpics && chance(ARCEUS_RATE)))
       ) {
         selected = Pkm.ARCEUS
       }
@@ -1144,6 +1167,21 @@ export default class Shop {
         }
         itemsProposed[forcedIndex] = guideItem
       }
+    }
+
+    // a Legendary promised by another Wish goes last: it comes without an item
+    if (offersTwoStarEpics) {
+      const isTwoStarEpic = (proposition: PkmProposition) =>
+        getPokemonData(proposition as Pkm).rarity === Rarity.EPIC
+      pokemonsProposed.sort(
+        (a, b) => Number(isTwoStarEpic(b)) - Number(isTwoStarEpic(a))
+      )
+      itemsProposed.push(
+        ...pickNRandomIn(
+          CraftableNoStonesOrScarves,
+          pokemonsProposed.filter(isTwoStarEpic).length
+        )
+      )
     }
 
     player.choices.push(

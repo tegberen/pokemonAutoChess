@@ -514,6 +514,8 @@ Every balance change on this server, newest first.
 
 **Wishes**
 - Tooth and Nail | Gold → Silver
+- Epic Revenge | your Legendary options are now 2 STAR EPIC Pokémon with a random completed item instead
+- Mother Yarn | stages to weave at 1/2/3 STAR 3/2/1 → 2/2/1
 
 **Game Mode**
 - Victory Road | added Duo ranking. *I know there's not much interest in Solo on JAC, but we're keeping it as a practice option for future Solo tournaments*

@@ -1170,7 +1170,7 @@ export const BP_REWARDS_COMPONENTS = 1
 export const BP_REWARDS_RECURRING_COMPONENTS = 1
 export const BP_REWARDS_ROUND_INTERVAL = 5
 export const SILVER_SPOON_ROUNDS_BY_STAR = [3, 2, 1] as const
-export const MOTHER_YARN_STAGES_BY_STAR = [3, 2, 1] as const
+export const MOTHER_YARN_STAGES_BY_STAR = [2, 2, 1] as const
 // the length of motherYarnWovenAnimation on the client, so the item swaps as it lands
 export const MOTHER_YARN_WEAVE_ANIMATION_DURATION = 2000
 export const HAIL_TO_THE_KING_MAX_HP = 100

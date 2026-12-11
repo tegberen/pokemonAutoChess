@@ -65,6 +65,7 @@ export interface IPreferencesState {
   theme: string
   lastForcedTheme: string
   eventTabOrder: EventTab[]
+  openedEventTab: EventTab | null
   victoryRoadShowsDuo: boolean
 }
 
@@ -102,6 +103,7 @@ const defaultPreferences: IPreferencesState = {
   theme: FORCED_THEME,
   lastForcedTheme: FORCED_THEME,
   eventTabOrder: [],
+  openedEventTab: null,
   victoryRoadShowsDuo: false,
   keybindings: {
     sell: "E",

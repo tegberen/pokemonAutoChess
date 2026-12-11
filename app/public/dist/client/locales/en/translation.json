@@ -4862,6 +4862,7 @@
 		"choose_mission_order": "Choose your mission",
 		"choose_unique": "Choose one Unique for your team. You only get to choose once, make it count!",
 		"choose_legendary": "Choose one Legendary for your team. You only get to choose once, make it count!",
+		"choose_epic": "Choose one Epic for your team. You only get to choose once, make it count!",
 		"choose_wand": "Choose one Wand to give additional effects to your Fairy Pokémon attacks",
 		"choose_armory": "Choose one gift to send to your partner",
 		"scribble_quiz_title": "Smeargle's question",
@@ -6337,7 +6338,7 @@
 		},
 		"MOTHER_YARN": {
 			"name": "Mother Yarn",
-			"description": "You can find Sewaddle in every region. Sewaddle gains NORMAL and returns its items when benched. After 3/2/1 stages at 1/2/3 STAR, your STRONGEST Sewaddle on board completes its held component with a SILK_SCARF, and permanently gains the crafted item's stats (SHIELD counts as HP). Gain a Sewaddle."
+			"description": "You can find Sewaddle in every region. Sewaddle gains NORMAL and returns its items when benched. After 2/2/1 stages at 1/2/3 STAR, your STRONGEST Sewaddle on board completes its held component with a SILK_SCARF, and permanently gains the crafted item's stats (SHIELD counts as HP). Gain a Sewaddle."
 		},
 		"MOUNTAIN_EGG": {
 			"name": "Mountain Egg",
@@ -7053,7 +7054,7 @@
 		},
 		"EPIC_REVENGE": {
 			"name": "Epic Revenge",
-			"description": "EPIC allies gain +4 SPEED and +4% CRIT_CHANCE per distinct EPIC you field, doubled with 8. The next 4 times you lose a PvP round, gain a random EPIC."
+			"description": "EPIC allies gain +4 SPEED and +4% CRIT_CHANCE per distinct EPIC you field, doubled with 8. The next 4 times you lose a PvP round, gain a random EPIC. Your Legendary pick options are 2 STAR EPIC Pokémon with a random completed item instead."
 		},
 		"HEAL_PULSE_I": {
 			"name": "Heal Pulse I",

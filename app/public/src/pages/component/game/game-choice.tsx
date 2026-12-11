@@ -7,6 +7,7 @@ import {
 } from "../../../../../config"
 import type { ScribbleShapeType } from "../../../../../config/game/scribble-shapes"
 import type { PlayerChoice } from "../../../../../models/colyseus-models/player-choice"
+import { getPokemonData } from "../../../../../models/precomputed/precomputed-pokemon-data"
 import {
   Item,
   ShinyItems,
@@ -22,6 +23,7 @@ import {
 } from "../../../../../types/enum/Pokemon"
 import { SpecialGameRule } from "../../../../../types/enum/SpecialGameRule"
 import { isIn } from "../../../../../utils/array"
+import { ItemDetailTooltipContent } from "../../../game/components/item-detail"
 import { DEPTH } from "../../../game/depths"
 import { selectConnectedPlayer, useAppSelector } from "../../../hooks"
 import { usePreference } from "../../../preferences"
@@ -40,12 +42,13 @@ import {
 } from "../../../../../types/enum/AvatarCosmetic"
 import { GuideLessons } from "../../../../../core/guide/lessons"
 import { useGuideIsReading } from "../guide/use-guide-action"
-import { GameMode } from "../../../../../types/enum/Game"
+import { GameMode, Rarity } from "../../../../../types/enum/Game"
 import { getGameScene } from "../../game"
 import { playSound, SOUNDS } from "../../utils/audio"
 import { addIconsToDescription, iconRegExp } from "../../utils/descriptions"
 import { BlessingDescription } from "../synergy/blessing-description"
 import { cc } from "../../utils/jsx"
+import { Tooltip } from "../tooltip/tooltip"
 import { LocalStoreKeys, localStore } from "../../utils/store"
 import { GameIncantationChoice } from "./game-incantation-choice"
 import GamePokemonDuoPortrait from "./game-pokemon-duo-portrait"
@@ -462,6 +465,12 @@ export default function GameChoice() {
     return <GameWildCardPick key="wild-card" choice={choice} />
   }
 
+  const offersTwoStarEpics =
+    choice.type === "legendary" &&
+    choice.pokemons.some(
+      (pkm) => getPokemonData(pkm as Pkm).rarity === Rarity.EPIC
+    )
+
   let message: string | null = null
   if (choice.type === "addPick") {
     message = t("player_choices.choose_add_pick")
@@ -472,7 +481,9 @@ export default function GameChoice() {
   } else if (choice.type === "unique") {
     message = t("player_choices.choose_unique")
   } else if (choice.type === "legendary") {
-    message = t("player_choices.choose_legendary")
+    message = offersTwoStarEpics
+      ? t("player_choices.choose_epic")
+      : t("player_choices.choose_legendary")
   } else if (
     choice.type === "item" ||
     choice.type === "glorious_battle" ||
@@ -855,7 +866,10 @@ export default function GameChoice() {
                             return PkmDuos[proposition].includes(pokemon.name)
                           }
 
-                          return PkmFamily[pokemon.name] === proposition
+                          return (
+                            PkmFamily[pokemon.name] ===
+                            PkmFamily[proposition as Pkm]
+                          )
                         }) ??
                           false) ||
                         hasMarkedSynergy(proposition as Pkm, markedSynergies)
@@ -880,8 +894,10 @@ export default function GameChoice() {
                           verticalAlign: "middle"
                         }}
                         src={"assets/item/" + item + ".png"}
+                        data-tooltip-id="epic-item-tooltip"
+                        data-tooltip-content={item}
                       />
-                      {choice.type !== "addPick" && (
+                      {choice.type !== "addPick" && !offersTwoStarEpics && (
                         <p>
                           {addIconsToDescription(t(`item_description.${item}`))}
                         </p>
@@ -1080,6 +1096,16 @@ export default function GameChoice() {
               {t("player_choices.reroll_add_pick_all")}
             </button>
           )}
+
+        {offersTwoStarEpics && (
+          <Tooltip
+            id="epic-item-tooltip"
+            className="custom-theme-tooltip item-detail-tooltip"
+            render={({ content }) =>
+              content ? <ItemDetailTooltipContent item={content as Item} /> : null
+            }
+          />
+        )}
 
         {isBenchFull && choice.pokemons.length > 0 && (
           <p>{t("player_choices.free_slot_hint")}</p>

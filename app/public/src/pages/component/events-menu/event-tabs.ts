@@ -1,10 +1,10 @@
 export const EVENT_TABS = [
-  "victory-road",
-  "tournaments",
   "calendar",
+  "victory-road",
+  "expeditions",
+  "tournaments",
   "streams",
-  "feedback",
-  "expeditions"
+  "feedback"
 ] as const
 
 export type EventTab = (typeof EVENT_TABS)[number]

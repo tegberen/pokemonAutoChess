@@ -150,6 +150,7 @@ import { Passive } from "../types/enum/Passive"
 import {
   Pkm,
   PkmDuos,
+  PkmFamily,
   PkmIndex,
   PkmRegionalVariants
 } from "../types/enum/Pokemon"
@@ -2466,6 +2467,18 @@ export default class GameRoom extends Room<{ state: GameState }> {
 
       if (pkm in PkmDuos) player.pickedDuo = true
 
+      if (
+        choice.type === "legendary" &&
+        pokemon.rarity === Rarity.EPIC &&
+        pokemon.additional
+      ) {
+        this.state.shop.addAdditionalPokemon(
+          PkmFamily[pokemon.name],
+          this.state,
+          true
+        )
+      }
+
       if (choice.type === "addPick") {
         if (pokemonsObtained[0]?.regional) {
           // If player picked their regional variant, we need to add the base pokemon to the shop pool
@@ -2599,7 +2612,8 @@ export default class GameRoom extends Room<{ state: GameState }> {
           player.items.push(it)
         }
       }
-      grantItem(choice.items[choiceIndex])
+      const pickedItem = choice.items[choiceIndex]
+      if (pickedItem) grantItem(pickedItem)
       // SIX_PACK: pokemon picks and item choices carry a paired second item
       const secondItem = choice.items2[choiceIndex]
       if (
