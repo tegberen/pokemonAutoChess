@@ -12,7 +12,9 @@ import {
   leaveAfter,
   setElligibilityToXP,
   setGameMode,
-  setGuideSynergy
+  setGuideSynergy,
+  setVictoryRoadPoints,
+  setVictoryRoadPointsChange
 } from "../stores/AfterGameStore"
 import AfterMenu from "./component/after/after-menu"
 import { playSound, SOUNDS } from "./utils/audio"
@@ -94,6 +96,12 @@ export default function AfterGame() {
       })
       $state.listen("guideSynergy", (value) => {
         dispatch(setGuideSynergy((value as Synergy) || null))
+      })
+      $state.listen("victoryRoadPoints", (value) => {
+        dispatch(setVictoryRoadPoints(value))
+      })
+      $state.listen("victoryRoadPointsChange", (value) => {
+        dispatch(setVictoryRoadPointsChange(value))
       })
     }
 

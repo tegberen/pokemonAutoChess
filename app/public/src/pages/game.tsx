@@ -6,6 +6,7 @@ import { useNavigate } from "react-router"
 import { toast } from "react-toastify"
 import {
   getCurrentGameEvent,
+  getVictoryRoadPointsAfterGame,
   MinStageForGameToCount,
   RegionDetails,
   SynergyTiersThresholds
@@ -212,6 +213,33 @@ function showMoneyToast(value: number) {
   )
 }
 
+function getVictoryRoadResult(state: GameState) {
+  const { uid, profile } = store.getState().network
+  const player = state.players.get(uid)
+  if (
+    !player ||
+    !profile ||
+    !state.startedAsFullHourlyWishesLobby ||
+    getCurrentGameEvent() !== GameEvent.VICTORY_ROAD
+  ) {
+    return undefined
+  }
+  // leaving while still in the game ranks the player last of those alive, but
+  // only once the server has handled the leave
+  const finalRank =
+    player.life > 0
+      ? schemaValues(state.players).filter((p) => p.alive).length
+      : player.rank
+  const victoryRoadPoints = getVictoryRoadPointsAfterGame(
+    profile.eventPoints,
+    finalRank
+  )
+  return {
+    victoryRoadPoints,
+    victoryRoadPointsChange: victoryRoadPoints - profile.eventPoints
+  }
+}
+
 const VICTORY_SCENE_DURATION_MS = 10000
 
 export default function Game() {
@@ -406,7 +434,8 @@ export default function Game() {
       idToken: token,
       eligibleToXP,
       gameMode,
-      guideSynergy: room?.state.guideSynergy
+      guideSynergy: room?.state.guideSynergy,
+      ...(room && getVictoryRoadResult(room.state))
     })
     localStore.set(
       LocalStoreKeys.RECONNECTION_AFTER_GAME,

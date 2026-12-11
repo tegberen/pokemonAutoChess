@@ -104,6 +104,9 @@ export default class GameState extends Schema {
   // WILD_CARD: lines a leader added to the pool
   @type(["string"]) wonderPickAdditionalPokemons = new ArraySchema<Pkm>()
   @type("boolean") jirachiWishSelection = false
+  // set at creation: a player who quits during loading is removed from the
+  // players, which must not cost everyone else their Victory Road points
+  @type("boolean") startedAsFullHourlyWishesLobby = false
   // server-only cursor recording which step already handed out its grants
   guideStepEntered = -1
   // server-only: true while a guide stage is being replayed with a different

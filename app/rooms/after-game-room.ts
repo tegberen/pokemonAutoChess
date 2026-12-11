@@ -22,6 +22,8 @@ export default class AfterGameRoom extends Room<{ state: AfterGameState }> {
     eligibleToXP: boolean
     gameMode: GameMode
     guideSynergy?: Synergy | null
+    victoryRoadPoints?: number
+    victoryRoadPointsChange?: number
   }) {
     logger.info("Create AfterGame ", this.roomId)
 

@@ -20,6 +20,7 @@ import {
   getCurrentGameEvent,
   getMaxedScholarSynergies,
   getScholarMaxRank,
+  getVictoryRoadPointsAfterGame,
   hasCompletedScholar,
   MAX_LOADING_TIME,
   MAX_PLAYERS_PER_GAME,
@@ -32,8 +33,7 @@ import {
   SCHOLAR_FINISHES_PER_SYNERGY,
   SCHOLAR_HUMANS_REQUIRED,
   THEME_BY_TITLE,
-  TITLES_UNLOCKING_THEMES,
-  VictoryRoadPointsPerRank
+  TITLES_UNLOCKING_THEMES
 } from "../config"
 import {
   Blessing,
@@ -184,7 +184,6 @@ import { isValidDate } from "../utils/date"
 import { logger } from "../utils/logger"
 import { cleanProfanity } from "../utils/profanity-filter"
 import chatV2 from "../models/mongo-models/chat-v2"
-import { clamp } from "../utils/number"
 import { pickNRandomIn, pickRandomIn, shuffleArray } from "../utils/random"
 import { getCurrentSeason } from "../utils/season"
 import { schemaValues } from "../utils/schemas"
@@ -251,10 +250,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
   // games started in the window pay their Rainbow Hours Tickets even if they
   // end after midnight
   startedInRainbowHours = false
-  // set at creation: a player who quits during loading is removed from the
-  // players, which must not cost everyone else their Victory Road points
-  startedWithEightHumans = false
-  startedFromHourlyWishesLobby = false
   private dailyDuelPodiumUids: string[] = []
   private dailyDuelPodiumSave: Promise<void> = Promise.resolve()
   private matchAvatarCosmetics = new Map<string, AvatarCosmeticId>()
@@ -311,7 +306,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
     logger.info("Create Game ", this.roomId)
     this.dailyDuel = dailyDuel ?? false
     this.rainbowFinale = rainbowFinale ?? false
-    this.startedFromHourlyWishesLobby = soloWishes ?? false
     this.startedInRainbowHours = isRainbowHours()
 
     this.onRoomDeleted = this.onRoomDeleted.bind(this)
@@ -486,7 +480,8 @@ export default class GameRoom extends Room<{ state: GameState }> {
         }
       })
     )
-    this.startedWithEightHumans =
+    this.state.startedAsFullHourlyWishesLobby =
+      soloWishes === true &&
       schemaValues(this.state.players).filter((player) => !player.isBot)
         .length === MAX_PLAYERS_PER_GAME
 
@@ -1539,13 +1534,13 @@ export default class GameRoom extends Room<{ state: GameState }> {
       if (countsForProgress) {
         if (
           getCurrentGameEvent() === GameEvent.VICTORY_ROAD &&
-          this.startedFromHourlyWishesLobby &&
-          this.startedWithEightHumans
+          this.state.startedAsFullHourlyWishesLobby
         ) {
           try {
-            const eventPointsGained =
-              VictoryRoadPointsPerRank[clamp(rank - 1, 0, 7)]
-            usr.eventPoints = Math.max(0, usr.eventPoints + eventPointsGained)
+            usr.eventPoints = getVictoryRoadPointsAfterGame(
+              usr.eventPoints,
+              rank
+            )
             usr.maxEventPoints = Math.max(usr.maxEventPoints, usr.eventPoints)
 
             if (usr.maxEventPoints >= 100) {

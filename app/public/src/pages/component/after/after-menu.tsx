@@ -15,6 +15,7 @@ import { GuideNotes } from "../guide/guide-notes"
 import { GameModeIcon } from "../icons/game-mode-icon"
 import SynergyIcon from "../icons/synergy-icon"
 import { Avatar } from "../profile/avatar"
+import { HOURLY_WISHES_ICON } from "../room-menu/daily-events"
 import Team from "./team"
 import "./after-menu.css"
 
@@ -28,6 +29,12 @@ export default function AfterMenu() {
   const gameMode = useAppSelector((state) => state.after.gameMode)
   const isGuide = gameMode === GameMode.GUIDE
   const guideSynergy = useAppSelector((state) => state.after.guideSynergy)
+  const victoryRoadPoints = useAppSelector(
+    (state) => state.after.victoryRoadPoints
+  )
+  const victoryRoadPointsChange = useAppSelector(
+    (state) => state.after.victoryRoadPointsChange
+  )
   const currentPlayerId: string = useAppSelector((state) => state.network.uid)
   const currentPlayer = players.find((p) => p.id === currentPlayerId)
   const playerRank = currentPlayer ? currentPlayer.rank : null
@@ -64,6 +71,14 @@ export default function AfterMenu() {
             <div className="player-gains">
               {eligibleToXP && (
                 <p className="player-exp">EXP + {ExpPlace[playerRank - 1]}</p>
+              )}
+              {victoryRoadPoints >= 0 && (
+                <p className="player-victory-road-points">
+                  <img src={HOURLY_WISHES_ICON} width={24} height={24} alt="" />
+                  {t("victory_road.points", { points: victoryRoadPoints })} (
+                  {victoryRoadPointsChange > 0 && "+"}
+                  {victoryRoadPointsChange})
+                </p>
               )}
             </div>
           </>

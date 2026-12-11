@@ -8,13 +8,17 @@ export interface IUserAfterState {
   eligibleToXP: boolean
   gameMode: GameMode
   guideSynergy: Synergy | null
+  victoryRoadPoints: number
+  victoryRoadPointsChange: number
 }
 
 const initialState: IUserAfterState = {
   players: new Array<IAfterGamePlayer>(),
   eligibleToXP: false,
   gameMode: GameMode.CUSTOM_LOBBY,
-  guideSynergy: null
+  guideSynergy: null,
+  victoryRoadPoints: -1,
+  victoryRoadPointsChange: 0
 }
 
 const afterSlice = createSlice({
@@ -33,6 +37,12 @@ const afterSlice = createSlice({
     },
     setGuideSynergy: (state, action: PayloadAction<Synergy | null>) => {
       state.guideSynergy = action.payload
+    },
+    setVictoryRoadPoints: (state, action: PayloadAction<number>) => {
+      state.victoryRoadPoints = action.payload
+    },
+    setVictoryRoadPointsChange: (state, action: PayloadAction<number>) => {
+      state.victoryRoadPointsChange = action.payload
     }
   }
 })
@@ -42,7 +52,9 @@ export const {
   leaveAfter,
   setElligibilityToXP,
   setGameMode,
-  setGuideSynergy
+  setGuideSynergy,
+  setVictoryRoadPoints,
+  setVictoryRoadPointsChange
 } = afterSlice.actions
 
 export default afterSlice.reducer

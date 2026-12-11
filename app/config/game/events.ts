@@ -1,4 +1,5 @@
 import { type GameEvent, GameEvents } from "../../types/events"
+import { clamp } from "../../utils/number"
 
 export const VICTORY_ROAD_TOP_RANKS = 10
 
@@ -12,6 +13,10 @@ export const VictoryRoadPointsPerRank = [
   -5, // 7th
   -8 // 8th
 ]
+
+export function getVictoryRoadPointsAfterGame(points: number, rank: number) {
+  return Math.max(0, points + VictoryRoadPointsPerRank[clamp(rank - 1, 0, 7)])
+}
 
 export const TOURNAMENT_CLEANUP_DELAY = 24 * 60 * 60 * 1000 // 1 day
 
