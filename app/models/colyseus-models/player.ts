@@ -276,9 +276,11 @@ export default class Player extends Schema implements IPlayer {
   holdsRocksWithMegaSteelix = false
   seasonalHerdUnlockedDeerlings: Pkm[] = []
   lifePriceRerolls = 0
+  rerollsSinceLastDitto = 0
   artificialItems: Item[] = pickNRandomIn(ArtificialItems, 3)
   buriedItems: (Item | null)[] = initBuriedItems()
   tms: Item[] = pickRandomTMs()
+  recycledTMs: Set<Item> = new Set<Item>()
   weatherRocks: Item[] = []
   randomComponentsGiven: Item[] = []
   randomEggsGiven: Pkm[] = []
@@ -1533,7 +1535,9 @@ export default class Player extends Schema implements IPlayer {
     const newNbTMs = getSynergyTier(updatedSynergies, Synergy.HUMAN)
     if (previousNbTMs < newNbTMs) {
       // some TMs are gained
-      const gainedTMs = this.tms.slice(previousNbTMs, newNbTMs)
+      const gainedTMs = this.tms
+        .slice(previousNbTMs, newNbTMs)
+        .filter((tm) => !this.recycledTMs.has(tm))
       this.items.push(...gainedTMs)
     } else if (newNbTMs < previousNbTMs) {
       // some TMs are lost, we need to remove them from the inventory and from the pokemons that hold them

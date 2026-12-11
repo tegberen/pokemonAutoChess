@@ -417,7 +417,11 @@ export enum Item {
   TRAINING_SEED = "TRAINING_SEED",
   VIOLENT_SEED = "VIOLENT_SEED",
   WARP_SEED = "WARP_SEED",
-  BALL = "BALL"
+  BALL = "BALL",
+  PURPLE_NECTAR = "PURPLE_NECTAR",
+  RED_NECTAR = "RED_NECTAR",
+  PINK_NECTAR = "PINK_NECTAR",
+  YELLOW_NECTAR = "YELLOW_NECTAR"
 }
 
 export const MemoryDiscs = [
@@ -485,6 +489,13 @@ export const MemoryDiscsBySynergy: {
   [Synergy.WILD]: Item.WILD_MEMORY,
   [Synergy.AMORPHOUS]: Item.AMORPHOUS_MEMORY
 }
+
+export const Nectars = [
+  Item.RED_NECTAR,
+  Item.PURPLE_NECTAR,
+  Item.YELLOW_NECTAR,
+  Item.PINK_NECTAR
+] satisfies Item[]
 
 export const MissionOrders = [
   Item.MISSION_ORDER_PINK,
@@ -597,7 +608,8 @@ export const SpecialItems: Item[] = [
   Item.TATSUGIRI_STRETCHY,
   Item.LETTER,
   Item.POKE_RADAR,
-  Item.BALL
+  Item.BALL,
+  ...Nectars
 ] satisfies Item[]
 
 export const FishingRods = [
@@ -1365,6 +1377,7 @@ export const UnholdableItems = [
   ...Dishes,
   ...SynergyGems,
   ...Mulches,
+  ...Nectars,
   ...MissionOrders,
   ...SevenTreasures,
   Item.METEORITE,

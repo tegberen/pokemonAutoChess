@@ -45,6 +45,7 @@ each tile of gap.
 
 #### Uniques and Legendaries
 
+- Oricorio: fully grown flower pots give nectars that change its style
 - Xerneas: new passive, the ally in your LIGHT spot gains +2 RANGE
 - Celebi: Time Travel heals the user and allies within RANGE and grants them
   +1 RANGE. Double Up: at most 2 player HP per round
@@ -488,20 +489,43 @@ Every balance change on this server, newest first.
 
 ### 11 December 2026
 
+*Added most of the content and bug fixes from patch 6.11*
+
 **Economy**
-- Sell price of 2 STAR Pokémon | Common 2 → 3, Uncommon 4 → 5, Rare 6 → 7, Epic 8 → 9, Ultra 10 → 12
-- Sell price of 3 STAR Pokémon | Common 3 → 7, Uncommon 6 → 14, Rare 9 → 21, Epic 12 → 27, Ultra 15 → 34
-- Sell price of Megas, Annihilape | same as the form they evolved from
+- Sell price | 2 STAR: 2/4/6/8/10 → 3/5/7/9/12, 3 STAR: 3/6/9/12/15 → 7/14/21/27/34, Megas and Annihilape same as before evolving
 - STRONGEST | ties on items and STAR now go by rarity: Legendary, Unique, Hatch, Ultra, Epic, Rare, Uncommon, Common
+- Ditto | shop chance 0.5%, +0.01% per reroll until you find one
 
 **Synergies**
+- FIRE (8) | ATK after every hit 4 → 3, IGNITE SHIELD 50 → 30
+- POISON (7) | enemies no longer burst on KO
 - AQUATIC | fixed some Tide Guardian quirks
 
 **Items**
 - TIGHT_BELT | excludes WONDER_BOX
+- RECYCLE_TICKET | also returns components
+- PUNCHING_GLOVE | bonus damage is part of the attack, no longer ON_HIT
+- SMOKE_BALL | also drops on KO, SHIELD 50 → 70
 
 **Wishes**
-- Crystal Guardian | Onix can also crystallize as the Tide Guardian
+- Tooth and Nail | Gold → Silver
+
+**Game Mode**
+- Victory Road | now has a Duo ranking, played in the Duo Wishes lobby at every half hour
+
+**Pokémon**
+- Oricorio {{new}} | {{ability:REVELATION_DANCE}}
+- Gyarados | DEF 10 → 6, SPE_DEF 2 → 5, Hydro Pump → Dragon Rage. {{ability:DRAGON_RAGE}}
+- Tandemaus Line | evolution stage 14 → 15
+- Swinub Line | Icicle Crash 20/40/80/160 → 15/30/60/120
+- Magneton, Magnezone | HP 140/240 → 120/220
+- Grubbin Line | Circuit Cannon damage lost per enemy passed through 20/10/0% → 30/20/10%
+
+**Interface**
+- Regional Pokémon | now have a pin on their portrait
+- Additional picks | now have a plus in the shop
+- Wiki | added Game Structure tab
+- Events | drag the tabs to change their order
 
 ### 9 December 2026
 

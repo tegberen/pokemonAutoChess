@@ -284,7 +284,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
     guideSynergy,
     dailyDuel,
     rainbowFinale,
-    soloWishes
+    hourlyWishes
   }: {
     users: Record<string, IGameUser>
     preparationId: string
@@ -301,7 +301,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
     guideSynergy?: Synergy | null
     dailyDuel?: boolean
     rainbowFinale?: boolean
-    soloWishes?: boolean
+    hourlyWishes?: boolean
   }) {
     logger.info("Create Game ", this.roomId)
     this.dailyDuel = dailyDuel ?? false
@@ -481,7 +481,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
       })
     )
     this.state.startedAsFullHourlyWishesLobby =
-      soloWishes === true &&
+      hourlyWishes === true &&
       schemaValues(this.state.players).filter((player) => !player.isBot)
         .length === MAX_PLAYERS_PER_GAME
 
@@ -1537,13 +1537,28 @@ export default class GameRoom extends Room<{ state: GameState }> {
           this.state.startedAsFullHourlyWishesLobby
         ) {
           try {
-            usr.eventPoints = getVictoryRoadPointsAfterGame(
-              usr.eventPoints,
-              rank
-            )
-            usr.maxEventPoints = Math.max(usr.maxEventPoints, usr.eventPoints)
+            if (this.state.gameMode === GameMode.DOUBLE_UP) {
+              usr.duoEventPoints = getVictoryRoadPointsAfterGame(
+                usr.duoEventPoints ?? 0,
+                rank,
+                true
+              )
+            } else {
+              usr.eventPoints = getVictoryRoadPointsAfterGame(
+                usr.eventPoints,
+                rank,
+                false
+              )
+              usr.maxEventPoints = Math.max(
+                usr.maxEventPoints,
+                usr.eventPoints
+              )
+            }
 
-            if (usr.maxEventPoints >= 100) {
+            if (
+              usr.maxEventPoints >= 100 ||
+              (usr.duoEventPoints ?? 0) >= 100
+            ) {
               player.titles.add(Title.RUNNER)
             }
           } catch (error) {

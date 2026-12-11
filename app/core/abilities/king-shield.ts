@@ -11,6 +11,15 @@ import { AbilityStrategy } from "./ability-strategy"
 
 const KING_SHIELD_FORM_CHANGE_DELAY = 1500
 
+export function applyAegislashBladeStats(
+  pokemon: PokemonEntity,
+  crit: boolean
+) {
+  pokemon.addAttack(10, pokemon, 1, crit)
+  pokemon.addDefense(-5, pokemon, 1, crit)
+  pokemon.addSpecialDefense(-5, pokemon, 1, crit)
+}
+
 export class KingShieldStrategy extends AbilityStrategy {
   process(
     pokemon: PokemonEntity,
@@ -35,9 +44,7 @@ export class KingShieldStrategy extends AbilityStrategy {
     if (pokemon.name === Pkm.AEGISLASH) {
       pokemon.commands.push(
         new DelayedCommand(() => {
-          pokemon.addAttack(10, pokemon, 1, crit)
-          pokemon.addDefense(-5, pokemon, 1, crit)
-          pokemon.addSpecialDefense(-5, pokemon, 1, crit)
+          applyAegislashBladeStats(pokemon, crit)
           pokemon.name = Pkm.AEGISLASH_BLADE
           pokemon.index = PkmIndex[Pkm.AEGISLASH_BLADE]
           if (pokemon.player) {

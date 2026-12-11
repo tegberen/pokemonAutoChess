@@ -305,12 +305,22 @@ export function GamePokemonDetail(props: {
           seasonPortraitId: props.seasonPortraitId
         }}
       />
-      {pokemon.name.startsWith("MEGA_") && (
+      {pokemon.name.startsWith("MEGA_") ? (
         <img
           className="game-pokemon-detail-mega-icon"
           src="assets/ui/mega.png"
           alt=""
         />
+      ) : (
+        pokemonData.regional && (
+          <img
+            className="game-pokemon-detail-regional-icon"
+            src="assets/ui/pinpoint.svg"
+            width={25}
+            height={25}
+            alt=""
+          />
+        )
       )}
       {pokemon.index === PkmIndex[Pkm.EGG] &&
         "evolution" in pokemon &&

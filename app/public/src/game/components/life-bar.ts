@@ -238,6 +238,7 @@ export default class LifeBar extends GameObjects.Graphics {
   setMaxPP(value: number) {
     this.maxPP = value
     if (this.pp === undefined) this.pp = 0
+    this.draw()
   }
 
   setTeam(team: number, flip: boolean) {

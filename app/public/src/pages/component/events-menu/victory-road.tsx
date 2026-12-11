@@ -1,12 +1,20 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Tooltip } from "../tooltip/tooltip"
-import { VictoryRoadPointsPerRank } from "../../../../../config"
+import { getVictoryRoadPointsPerRank } from "../../../../../config"
 import type { ILeaderboardInfo } from "../../../../../types/interfaces/LeaderboardInfo"
 import { clamp } from "../../../../../utils/number"
-import { useAppSelector, useGameEventResetCountdown } from "../../../hooks"
+import {
+  useAppDispatch,
+  useAppSelector,
+  useGameEventResetCountdown
+} from "../../../hooks"
 import { searchById } from "../../../network"
-import { setEventLeaderboard } from "../../../stores/LobbyStore"
+import { usePreference } from "../../../preferences"
+import {
+  setDuoEventLeaderboard,
+  setEventLeaderboard
+} from "../../../stores/LobbyStore"
 import { formatDuration } from "../../utils/date"
 import { cc } from "../../utils/jsx"
 import PokemonPortrait from "../pokemon-portrait"
@@ -26,11 +34,14 @@ export function victoryRoadRunnerLeft(isLeading: boolean, index: number) {
   return isLeading ? 45.5 + ((index * 7) % 9) : 34 + ((index * 7) % 9) * 4
 }
 
-export function VictoryRoadPayout(props: { className?: string }) {
+export function VictoryRoadPayout(props: {
+  isDuo: boolean
+  className?: string
+}) {
   const { t } = useTranslation()
   return (
     <dl className={cc("victory-road-payout", props.className ?? "")}>
-      {VictoryRoadPointsPerRank.map((points, index) => (
+      {getVictoryRoadPointsPerRank(props.isDuo).map((points, index) => (
         <div key={index}>
           <dt>
             {t("victory_road.placement", {
@@ -64,21 +75,26 @@ function findScrollingAncestor(element: HTMLElement) {
 
 export function VictoryRoad() {
   const { t } = useTranslation()
+  const dispatch = useAppDispatch()
   const profile = useAppSelector((state) => state.network.profile)
-  const eventLeaderboard = useAppSelector(
-    (state) => state.lobby.eventLeaderboard
+  const [isDuo, setIsDuo] = usePreference("victoryRoadShowsDuo")
+  const eventLeaderboard = useAppSelector((state) =>
+    isDuo ? state.lobby.duoEventLeaderboard : state.lobby.eventLeaderboard
   )
+  const myPoints =
+    (isDuo ? profile?.duoEventPoints : profile?.eventPoints) ?? 0
 
   useEffect(() => {
-    function fetchEventLeaderboard() {
+    function fetchEventLeaderboards() {
       fetch("/leaderboards/event")
         .then((res) => res.json())
-        .then((data) => {
-          setEventLeaderboard(data)
-        })
+        .then((data) => dispatch(setEventLeaderboard(data)))
+      fetch("/leaderboards/event-duo")
+        .then((res) => res.json())
+        .then((data) => dispatch(setDuoEventLeaderboard(data)))
     }
-    fetchEventLeaderboard()
-    const interval = setInterval(fetchEventLeaderboard, 60 * 1000 * 10)
+    fetchEventLeaderboards()
+    const interval = setInterval(fetchEventLeaderboards, 60 * 1000 * 10)
     return () => clearInterval(interval)
   }, [])
 
@@ -119,6 +135,13 @@ export function VictoryRoad() {
     scroller.scrollTop +=
       iconRect.top - scrollerRect.top - scrollerRect.height / 2
   }, [eventLeaderboard, roadWidth])
+
+  const selectFormat = (selectsDuo: boolean) => {
+    if (selectsDuo === isDuo) return
+    hasScrolledToMe.current = false
+    setPlayerHovered(null)
+    setIsDuo(selectsDuo)
+  }
 
   const handleLeaderboardClick = () => {
     if (showLeaderboard) {
@@ -166,7 +189,7 @@ export function VictoryRoad() {
               height={24}
               alt=""
             />
-            {t("victory_road.points", { points: profile?.eventPoints ?? 0 })}
+            {t("victory_road.points", { points: myPoints })}
           </span>
           {myRank > 0 && (
             <span>{t("victory_road.rank", { rank: myRank })}</span>
@@ -174,6 +197,19 @@ export function VictoryRoad() {
         </h2>
         <div className="help button" onClick={handleHelpClick}>
           <img src="/assets/ui/help.svg" alt={t("help")} title={t("help")} />
+        </div>
+        <div className="victory-road-formats" role="radiogroup">
+          {[false, true].map((selectsDuo) => (
+            <button
+              key={String(selectsDuo)}
+              role="radio"
+              aria-checked={isDuo === selectsDuo}
+              className={cc("bubbly", { blue: isDuo === selectsDuo })}
+              onClick={() => selectFormat(selectsDuo)}
+            >
+              {selectsDuo ? t("new_game_duo") : t("new_game_solo")}
+            </button>
+          ))}
         </div>
       </header>
 
@@ -251,8 +287,10 @@ export function VictoryRoad() {
         <div className="victory-road-help-container my-container">
           <h3>{t("victory_road.instructions")}</h3>
           <div className="help-content">
-            <p>{t("victory_road.help1")}</p>
-            <VictoryRoadPayout />
+            <p>
+              {isDuo ? t("victory_road.help1_duo") : t("victory_road.help1")}
+            </p>
+            <VictoryRoadPayout isDuo={isDuo} />
             <p>{t("victory_road.help2")}</p>
             <p className="victory-road-reset-info">
               {t("events_reset_info", {

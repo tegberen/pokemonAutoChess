@@ -69,6 +69,12 @@
   height: 24px;
 }
 
+.game-pokemon-detail-regional-icon {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+}
+
 .game-pokemon-detail-types {
   display: flex;
   flex-wrap: wrap;

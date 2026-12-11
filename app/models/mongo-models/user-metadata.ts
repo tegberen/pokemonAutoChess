@@ -89,6 +89,10 @@ const userMetadataSchema = new Schema({
     type: Number,
     default: 0
   },
+  duoEventPoints: {
+    type: Number,
+    default: 0
+  },
   booster: {
     type: Number,
     default: 0
@@ -275,6 +279,7 @@ userMetadataSchema.index(
 )
 userMetadataSchema.index({ titles: 1 })
 userMetadataSchema.index({ eventPoints: -1 })
+userMetadataSchema.index({ duoEventPoints: -1 })
 userMetadataSchema.index({ twitchUserId: 1 }, { unique: true, sparse: true })
 userMetadataSchema.index({ twitchLogin: 1 }, { unique: true, sparse: true })
 

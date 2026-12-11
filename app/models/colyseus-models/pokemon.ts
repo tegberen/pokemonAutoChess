@@ -12,7 +12,9 @@ import {
   getAltFormForPlayer,
   RegionDetails
 } from "../../config"
+import { InimitableAbilities } from "../../config/game/abilities"
 import { SynergyTiers } from "../../config/game/synergies"
+import { giveNectarsOfFullyGrownPots } from "../../core/flower-pots"
 import type Simulation from "../../core/simulation"
 import type GameState from "../../rooms/states/game-state"
 import {
@@ -4063,7 +4065,7 @@ export class Magneton extends Pokemon {
   rarity = Rarity.UNCOMMON
   stars = 2
   evolution = Pkm.MAGNEZONE
-  hp = 140
+  hp = 120
   atk = 9
   speed = 44
   def = 2
@@ -4081,7 +4083,7 @@ export class Magnezone extends Pokemon {
   ])
   rarity = Rarity.UNCOMMON
   stars = 3
-  hp = 240
+  hp = 220
   atk = 15
   speed = 44
   def = 4
@@ -5954,11 +5956,11 @@ export class Gyarados extends Pokemon {
   hp = 300
   atk = 28
   speed = 51
-  def = 10
-  speDef = 2
+  def = 6
+  speDef = 5
   maxPP = 100
   range = 1
-  skill = Ability.HYDRO_PUMP
+  skill = Ability.DRAGON_RAGE
   onAcquired(player: Player) {
     player.titles.add(Title.FISHERMAN)
   }
@@ -8059,6 +8061,7 @@ export class Uxie extends Pokemon {
   maxPP = 90
   range = 3
   skill = Ability.KNOWLEDGE_THIEF
+  passive = Passive.UXIE
 }
 
 export class Mesprit extends Pokemon {
@@ -15016,7 +15019,7 @@ export class Tandemaus extends Pokemon {
   evolution = Pkm.MAUSHOLD_THREE
   evolutionRule = {
     type: EvolutionRuleType.STATE,
-    condition: (pokemon, player, state) => state && state.stageLevel >= 14
+    condition: (pokemon, player, state) => state && state.stageLevel >= 15
   } satisfies StateEvolutionRule
   passive = Passive.FAMILY
 }
@@ -15547,7 +15550,11 @@ export class Smeargle extends Pokemon {
         this.positionX - 1,
         this.positionY
       )
-      if (allyOnTheLeft && entity.skill === Ability.SKETCH) {
+      if (
+        allyOnTheLeft &&
+        entity.skill === Ability.SKETCH &&
+        !InimitableAbilities.includes(allyOnTheLeft.skill)
+      ) {
         entity.maxPP = allyOnTheLeft.maxPP
         entity.skill = allyOnTheLeft.skill
         entity.stars = allyOnTheLeft.stars
@@ -22615,6 +22622,106 @@ export class Passimian extends Pokemon {
   }
 }
 
+export class OricorioBaile extends Pokemon {
+  types = new SetSchema<Synergy>([Synergy.FLORA, Synergy.SOUND, Synergy.FIRE])
+  rarity = Rarity.UNIQUE
+  stars = 3
+  hp = 175
+  atk = 15
+  speed = 60
+  def = 7
+  speDef = 7
+  maxPP = 100
+  range = 2
+  skill = Ability.REVELATION_DANCE
+  passive = Passive.NECTAR
+  regional = true
+  isInRegion(map: DungeonPMDO) {
+    return RegionDetails[map]?.synergies.includes(Synergy.FIRE) ?? false
+  }
+  onAcquired(player: Player) {
+    super.onAcquired(player)
+    giveNectarsOfFullyGrownPots(player)
+  }
+}
+
+export class OricorioPomPom extends Pokemon {
+  types = new SetSchema<Synergy>([
+    Synergy.FLORA,
+    Synergy.SOUND,
+    Synergy.ELECTRIC
+  ])
+  rarity = Rarity.UNIQUE
+  stars = 3
+  hp = 175
+  atk = 15
+  speed = 60
+  def = 7
+  speDef = 7
+  maxPP = 100
+  range = 2
+  skill = Ability.REVELATION_DANCE
+  passive = Passive.NECTAR
+  regional = true
+  isInRegion(map: DungeonPMDO) {
+    return RegionDetails[map]?.synergies.includes(Synergy.ELECTRIC) ?? false
+  }
+  onAcquired(player: Player) {
+    super.onAcquired(player)
+    giveNectarsOfFullyGrownPots(player)
+  }
+}
+
+export class OricorioPaU extends Pokemon {
+  types = new SetSchema<Synergy>([
+    Synergy.FLORA,
+    Synergy.SOUND,
+    Synergy.PSYCHIC
+  ])
+  rarity = Rarity.UNIQUE
+  stars = 3
+  hp = 175
+  atk = 15
+  speed = 60
+  def = 7
+  speDef = 7
+  maxPP = 100
+  range = 2
+  skill = Ability.REVELATION_DANCE
+  passive = Passive.NECTAR
+  regional = true
+  isInRegion(map: DungeonPMDO) {
+    return RegionDetails[map]?.synergies.includes(Synergy.PSYCHIC) ?? false
+  }
+  onAcquired(player: Player) {
+    super.onAcquired(player)
+    giveNectarsOfFullyGrownPots(player)
+  }
+}
+
+export class OricorioSensu extends Pokemon {
+  types = new SetSchema<Synergy>([Synergy.FLORA, Synergy.SOUND, Synergy.GHOST])
+  rarity = Rarity.UNIQUE
+  stars = 3
+  hp = 175
+  atk = 15
+  speed = 60
+  def = 7
+  speDef = 7
+  maxPP = 100
+  range = 2
+  skill = Ability.REVELATION_DANCE
+  passive = Passive.NECTAR
+  regional = true
+  isInRegion(map: DungeonPMDO) {
+    return RegionDetails[map]?.synergies.includes(Synergy.GHOST) ?? false
+  }
+  onAcquired(player: Player) {
+    super.onAcquired(player)
+    giveNectarsOfFullyGrownPots(player)
+  }
+}
+
 export const PokemonClasses: Record<
   Pkm,
   new (
@@ -23871,7 +23978,11 @@ export const PokemonClasses: Record<
   [Pkm.TAROUNTULA]: Tarountula,
   [Pkm.SPIDOPS]: Spidops,
   [Pkm.BUG_NEST]: BugNest,
-  [Pkm.PASSIMIAN]: Passimian
+  [Pkm.PASSIMIAN]: Passimian,
+  [Pkm.ORICORIO_BAILE]: OricorioBaile,
+  [Pkm.ORICORIO_POMPOM]: OricorioPomPom,
+  [Pkm.ORICORIO_PA_U]: OricorioPaU,
+  [Pkm.ORICORIO_SENSU]: OricorioSensu
 }
 
 // declare all the classes in colyseus schema TypeRegistry

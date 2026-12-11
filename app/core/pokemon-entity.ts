@@ -120,6 +120,7 @@ import {
   OnItemGainedEffect,
   OnItemRemovedEffect,
   OnKillEffect,
+  OnRevivedEffect,
   OnSkyDiveAttackEffect,
   OnSpawnEffect
 } from "./effects/effect"
@@ -255,6 +256,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   fightingThrowCount: number = 0
   commands = new Array<SimulationCommand>()
   effectsSet = new Set<EffectClass>()
+  effectsFromPassive: EffectClass[] = []
   sourcePlayer: Player | undefined = undefined
   darkSubstituteTriggered: boolean = false
   darkSubstituteEligible: boolean = false
@@ -374,15 +376,16 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
     this.shieldDamageTaken = 0
     this.healDone = 0
     this.shieldDone = 0
+
+    pokemon.types.forEach((type) => {
+      this.types.add(type)
+    })
+
     if (this.types.has(Synergy.DARK) && this.range === 1) {
       this.cooldown = 300 // ensure dark assassins move first
     } else {
       this.resetCooldown(500)
     }
-
-    pokemon.types.forEach((type) => {
-      this.types.add(type)
-    })
 
     /* MIND_RUSH also covers the Unowns summoned mid fight, which are built
        straight into the simulation and never pass through onAcquired */
@@ -1133,13 +1136,20 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
     }
   }
 
-  removeItem(item: Item, permanent = false) {
-    if (this.unremovableItems.has(item)) return
+  removeItem(item: Item, permanent = false): boolean {
+    if (this.unremovableItems.has(item)) return false
     this.items.delete(item)
     this.removeItemEffect(item)
     if (permanent && !this.isGhostOpponent) {
       this.refToBoardPokemon.items.delete(item)
     }
+    return true
+  }
+
+  getRemovableItems(): Item[] {
+    return schemaValues(this.items).filter(
+      (item) => !this.unremovableItems.has(item)
+    )
   }
 
   applyItemEffect(item: Item) {
@@ -2405,6 +2415,10 @@ flyAway(
     this.hp = this.maxHP
     this.pp = 0
     this.shield = 0
+
+    this.getEffects(OnRevivedEffect).forEach((effect) => {
+      effect.apply({ pokemon: this })
+    })
   }
 
   eatBerry(
@@ -2619,11 +2633,8 @@ flyAway(
 
     // remove old passive effects
     if (this.passive) {
-      const oldPassiveEffects = PassiveEffects[this.passive] ?? []
-      oldPassiveEffects.forEach((effect) => {
-        if (effect instanceof EffectClass) {
-          this.effectsSet.delete(effect)
-        }
+      this.effectsFromPassive.forEach((effect) => {
+        this.effectsSet.delete(effect)
       })
     }
 
@@ -2631,11 +2642,10 @@ flyAway(
     this.passive = newPassive
 
     // apply new passive effects
-    const newPassiveEffects = PassiveEffects[newPassive] ?? []
-    for (const effect of newPassiveEffects) {
-      if (isPlainFunction(effect)) this.effectsSet.add(effect())
-      else if (effect instanceof EffectClass) this.effectsSet.add(effect)
-    }
+    this.effectsFromPassive = (PassiveEffects[newPassive] ?? []).map(
+      (effect) => (isPlainFunction(effect) ? effect() : effect)
+    )
+    this.effectsFromPassive.forEach((effect) => this.effectsSet.add(effect))
   }
 
   getEffects<T extends new (...args: any[]) => any>(

@@ -612,6 +612,13 @@ export const server = defineServer({
       res.send(getLeaderboard()?.eventLeaderboard)
     })
 
+    app.get("/leaderboards/event-duo", async (req, res) => {
+      if (!isDevelopment) {
+        res.set("Cache-Control", "no-cache")
+      }
+      res.send(getLeaderboard()?.duoEventLeaderboard)
+    })
+
     app.get("/daily-duel-results", async (req, res) => {
       if (!isDevelopment) {
         res.set("Cache-Control", "no-cache")

@@ -11,7 +11,7 @@ export class IcicleCrashStrategy extends AbilityStrategy {
     crit: boolean
   ) {
     super.process(pokemon, board, target, crit)
-    const damage = [20, 40, 80, 160][pokemon.stars - 1] ?? 160
+    const damage = [15, 30, 60, 120][pokemon.stars - 1] ?? 120
 
     board
       .getAdjacentCells(target.positionX, target.positionY, true)

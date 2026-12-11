@@ -227,6 +227,8 @@ export default function GamePokemonPortrait(props: {
           props.origin === "shop" &&
           preferences.outlineShopUpgrades,
         disabled: !canBuy && props.origin === "shop",
+        regional: pokemon.regional,
+        additional: pokemon.additional,
         planned: props.inPlanner ?? false,
         "juggernaut-copy":
           !!juggernautColor &&
@@ -285,6 +287,9 @@ export default function GamePokemonPortrait(props: {
         <div className="game-pokemon-portrait-cost">
           <Money value={cost} />
         </div>
+      )}
+      {props.origin === "shop" && (pokemon.regional || pokemon.additional) && (
+        <div className="game-pokemon-portrait-pool-indicator" />
       )}
       <ul className="game-pokemon-portrait-types">
         {Array.from(pokemonInPortrait.types.values()).map((type) => {

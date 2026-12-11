@@ -9,6 +9,7 @@ import WikiData from "./wiki-data"
 import WikiDoubleUp from "./wiki-double-up"
 import WikiPassives from "./wiki-passives"
 import WikiFaq from "./wiki-faq"
+import WikiGameStructure from "./wiki-game-structure"
 import WikiGlossary from "./wiki-glossary"
 import WikiItems from "./wiki-items"
 import WikiPokemons from "./wiki-pokemons"
@@ -55,6 +56,10 @@ export default function Wiki({
       label: t("wiki.nav.modes_label", { defaultValue: "Modes" }),
       tabs: [
         {
+          key: "game-structure",
+          label: t("wiki.nav.game_structure_label")
+        },
+        {
           key: "blessings",
           label: (
             <>
@@ -67,21 +72,15 @@ export default function Wiki({
       ]
     },
     {
-      key: "world",
-      label: t("wiki.nav.world_label", { defaultValue: "World" }),
-      tabs: [
-        { key: "town", label: t("wiki.nav.town_label") },
-        { key: "dungeon", label: t("wiki.nav.dungeon_label") }
-      ]
-    },
-    {
       key: "reference",
       label: t("wiki.nav.reference_label", { defaultValue: "Reference" }),
       tabs: [
-        { key: "stages", label: t("stages") },
-        { key: "statistic", label: t("wiki.nav.statistics_label") },
         { key: "glossary", label: t("wiki.nav.glossary_label") },
-        { key: "data", label: t("wiki.nav.data_label") }
+        { key: "data", label: t("wiki.nav.data_label") },
+        { key: "town", label: t("wiki.nav.town_label") },
+        { key: "dungeon", label: t("wiki.nav.dungeon_label") },
+        { key: "stages", label: t("stages") },
+        { key: "statistic", label: t("wiki.nav.statistics_label") }
       ]
     },
     ...(!inGame
@@ -186,11 +185,20 @@ export default function Wiki({
         <TabPanel key="weather">
           <WikiWeather onGoToAwakening={() => goToTab("types", Synergy.ROCK)} />
         </TabPanel>
+        <TabPanel key="game-structure">
+          <WikiGameStructure />
+        </TabPanel>
         <TabPanel key="blessings">
           <WikiBlessings />
         </TabPanel>
         <TabPanel key="double-up">
           <WikiDoubleUp />
+        </TabPanel>
+        <TabPanel key="glossary">
+          <WikiGlossary />
+        </TabPanel>
+        <TabPanel key="data">
+          <WikiData />
         </TabPanel>
         <TabPanel key="town">
           <WikiTown />
@@ -203,12 +211,6 @@ export default function Wiki({
         </TabPanel>
         <TabPanel key="statistic">
           <WikiStatistic />
-        </TabPanel>
-        <TabPanel key="glossary">
-          <WikiGlossary />
-        </TabPanel>
-        <TabPanel key="data">
-          <WikiData />
         </TabPanel>
         {!inGame && (
           <>

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { GameMode } from "../../../../../types/enum/Game"
 import type { ILeaderboardInfo } from "../../../../../types/interfaces/LeaderboardInfo"
 import { useAppSelector } from "../../../hooks"
 import { cc } from "../../utils/jsx"
@@ -26,6 +27,9 @@ export function LobbyVictoryRoad() {
   const { t } = useTranslation()
   const users = useAppSelector((state) => state.preparation.users)
   const me = useAppSelector((state) => state.preparation.user)
+  const isDuo = useAppSelector(
+    (state) => state.preparation.gameMode === GameMode.DOUBLE_UP
+  )
   const myStanding = users.find((user) => user.uid === me?.uid)
   const lobbyRunners: RoadRunner[] = users
     .filter((user) => !user.isBot)
@@ -38,7 +42,7 @@ export function LobbyVictoryRoad() {
 
   const [leader, setLeader] = useState<RoadRunner | null>(null)
   useEffect(() => {
-    fetch("/leaderboards/event")
+    fetch(isDuo ? "/leaderboards/event-duo" : "/leaderboards/event")
       .then((res) => res.json())
       .then((leaderboard: ILeaderboardInfo[]) => {
         const top = leaderboard?.[0]
@@ -52,7 +56,7 @@ export function LobbyVictoryRoad() {
         }
       })
       .catch(() => setLeader(null))
-  }, [])
+  }, [isDuo])
 
   const leaderIsSeated = lobbyRunners.some(
     (runner) => runner.uid === leader?.uid
@@ -135,7 +139,10 @@ export function LobbyVictoryRoad() {
           ))}
         </div>
       </div>
-      <VictoryRoadPayout className="lobby-victory-road-payout" />
+      <VictoryRoadPayout
+        isDuo={isDuo}
+        className="lobby-victory-road-payout"
+      />
       {hoveredRunner && (
         <Tooltip
           id="lobby-victory-road-runner"

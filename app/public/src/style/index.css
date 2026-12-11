@@ -36,7 +36,7 @@
         )
         48px 64px
     );
-  /* the hourly Solo Wishes lobby: Victory Road's own plum under Silver
+  /* the hourly Wishes lobbies: Victory Road's own plum under Silver
      stripes, apart from the Daily Duel's gold it shares a folder with */
   --solo-wishes-bg: #3e3644;
   --solo-wishes-stripes:
@@ -606,7 +606,7 @@ summary,
   content: "";
   position: absolute;
   top: 2px;
-  right: 0px;
+  left: 0px;
   height: 12px;
   width: 12px;
   background-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABISURBVChTjZABCgAgCAO1///ZWqlpRXggQptNZMqIduBa0+6IRN/iMr2ACaNWEX9H7kg49Q0zz+WSAwMQfuBXi3FKixfuRNQBW78Y/CRSBzwAAAAASUVORK5CYII=);
@@ -621,7 +621,7 @@ summary,
   content: "";
   position: absolute;
   top: 2px;
-  right: 0px;
+  left: 0px;
   height: 12px;
   width: 12px;
   background-image: url("assets/icons/FOSSIL_CLOSE_ICON.svg");
@@ -631,19 +631,13 @@ summary,
 }
 
 .pokemon-portrait.regional::after {
-  content: "R";
+  content: "";
   position: absolute;
-  top: -2px;
-  right: 0px;
-  height: 12px;
-  width: 12px;
-  font-size: 14px;
-  color: black;
-  text-shadow:
-    1px 1px 1px white,
-    -1px 1px 1px white,
-    1px -1px 1px white,
-    -1px -1px 1px white;
+  top: 0px;
+  left: 0px;
+  height: 16px;
+  width: 16px;
+  background: url("assets/ui/pinpoint.svg") center / contain no-repeat;
 }
 
 .pokemon-portrait.acquired::before {

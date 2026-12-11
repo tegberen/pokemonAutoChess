@@ -1,6 +1,7 @@
 import { type IPokemonEntity, Transfer } from "../types"
 import { type BoardEffect, EffectEnum } from "../types/enum/Effect"
 import { Orientation, OrientationKnockback, Team } from "../types/enum/Game"
+import { Item } from "../types/enum/Item"
 import { distanceC, distanceM } from "../utils/distance"
 import { logger } from "../utils/logger"
 import { OrientationArray, OrientationVector } from "../utils/orientation"
@@ -684,7 +685,11 @@ export class Board {
   ) {
     const previousEffects = this.boardEffects[y * this.columns + x]
     const entityOnCell = this.getEntityOnCell(x, y)
-    if (entityOnCell) {
+    if (
+      entityOnCell &&
+      !entityOnCell.items.has(Item.HEAVY_DUTY_BOOTS) &&
+      !entityOnCell.effects.has(EffectEnum.IMMUNITY_BOARD_EFFECTS)
+    ) {
       entityOnCell.effects.add(effect)
     }
 
@@ -907,7 +912,7 @@ export function effectInOrientation(
       break
 
     case Orientation.RIGHT:
-      for (let x = pokemon.positionX + 1; x < board.rows; x++) {
+      for (let x = pokemon.positionX + 1; x < board.columns; x++) {
         applyEffect(x, pokemon.positionY)
       }
       break

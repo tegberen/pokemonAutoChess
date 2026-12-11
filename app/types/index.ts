@@ -619,7 +619,7 @@ export interface IPokemonEntity {
     crit: boolean
   ): void
   addItem(item: Item, permanent?: boolean): void
-  removeItem(item: Item, permanent?: boolean): void
+  removeItem(item: Item, permanent?: boolean): boolean
   update(dt: number, board: Board, player: Player | undefined): void
   skydiveTo(x: number, y: number, board: Board): void
   toIdleState(): void
@@ -768,7 +768,7 @@ export interface IPreparationMetadata {
   specialGameRule: SpecialGameRule | null
   dailyDuel: boolean
   rainbowFinale: boolean
-  soloWishes: boolean
+  hourlyWishes: boolean
   // when the lobby starts by itself, so staff can show a countdown
   autoStartAt: string | null
 }

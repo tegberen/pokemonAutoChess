@@ -2,7 +2,8 @@ import { Fragment, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import {
   ARCEUS_RATE,
-  DITTO_RATE,
+  DITTO_BASE_RATE,
+  DITTO_RATE_PER_REROLL,
   ExpPlace,
   ExpTable,
   FishRarityProbability,
@@ -270,7 +271,11 @@ export default function WikiData() {
             <tbody>
               <tr>
                 <td>{t("wiki.data.ditto_rate")}</td>
-                <td>{percentage.format(DITTO_RATE)}</td>
+                <td>{percentage.format(DITTO_BASE_RATE)}</td>
+              </tr>
+              <tr>
+                <td>{t("wiki.data.ditto_rate_per_reroll")}</td>
+                <td>+{percentage.format(DITTO_RATE_PER_REROLL)}</td>
               </tr>
               <tr>
                 <td>{t("wiki.data.kecleon_rate")}</td>

@@ -445,6 +445,9 @@ export default abstract class PokemonState {
           pokemon.def * (stoneEdgeMult + pokemon.ap / 100)
         )
       }
+      if (isAttackSuccessful && pokemon.items.has(Item.PUNCHING_GLOVE)) {
+        physicalDamage += Math.round(0.1 * target.maxHP)
+      }
       if (pokemon.items.has(Item.FAIRY_FEATHER)) {
         const fairyFeatherDamage = (pokemon.def * 0.3)
         specialDamage += fairyFeatherDamage
@@ -1033,7 +1036,11 @@ export default abstract class PokemonState {
           damageOnShield = reducedDamage
           residualDamage = 0
         }
-        if (attacker && attacker.items.has(Item.PROTECTIVE_PADS)) {
+        if (
+          attacker &&
+          attacker.id !== pokemon.id &&
+          attacker.items.has(Item.PROTECTIVE_PADS)
+        ) {
           damageOnShield *= 2 // double damage on shield
         }
         if (damageOnShield >= pokemon.shield) {

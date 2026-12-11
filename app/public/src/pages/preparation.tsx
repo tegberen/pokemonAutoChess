@@ -46,7 +46,7 @@ import {
   setWhimsy,
   setDailyDuel,
   setRainbowFinale,
-  setSoloWishes,
+  setHourlyWishes,
   setTournamentTeams,
   setUser,
   setWhiteList
@@ -76,9 +76,9 @@ export default function Preparation() {
   const rainbowFinale = useAppSelector(
     (state) => state.preparation.rainbowFinale
   )
-  const soloWishes = useAppSelector((state) => state.preparation.soloWishes)
+  const hourlyWishes = useAppSelector((state) => state.preparation.hourlyWishes)
   const isVictoryRoadLobby =
-    soloWishes && getCurrentGameEvent() === GameEvent.VICTORY_ROAD
+    hourlyWishes && getCurrentGameEvent() === GameEvent.VICTORY_ROAD
   const chatTabIndex = isVictoryRoadLobby ? 1 : 0
   const [selectedSideTab, setSelectedSideTab] = useState(0)
   const isChatOpen = selectedSideTab === chatTabIndex
@@ -221,8 +221,8 @@ export default function Preparation() {
         dispatch(setRainbowFinale(value))
       })
 
-      $state.listen("soloWishes", (value) => {
-        dispatch(setSoloWishes(value))
+      $state.listen("hourlyWishes", (value) => {
+        dispatch(setHourlyWishes(value))
       })
 
       $state.users.onAdd((user) => {
@@ -427,12 +427,12 @@ export default function Preparation() {
                   disabled={
                     isTournamentLobby ||
                     rainbowFinale ||
-                    soloWishes
+                    hourlyWishes
                   }
                   title={
                     isTournamentLobby
                       ? t("tournament.lobby_settings_locked")
-                      : rainbowFinale || soloWishes
+                      : rainbowFinale || hourlyWishes
                         ? t("rainbow_hours.settings_locked")
                         : undefined
                   }

@@ -527,24 +527,24 @@ function scatterSmokeBallSpikes(pokemon: PokemonEntity, board: Board) {
   })
 }
 
-const smokeBallEffect = new OnDamageReceivedEffect(({ pokemon, board }) => {
-  if (pokemon.hp > 0 && pokemon.hp < 0.4 * pokemon.maxHP) {
-    const cells = board.getAdjacentCells(pokemon.positionX, pokemon.positionY)
-    cells.forEach((cell) => {
-      if (cell.value && cell.value.team !== pokemon.team) {
-        cell.value.status.triggerParalysis(4000, cell.value, pokemon)
-        cell.value.status.triggerBlinded(4000, cell.value, pokemon)
-      }
-    })
-    if (hasBlessing(pokemon, Blessing.SMOKE_BALL_BLESSING)) {
-      scatterSmokeBallSpikes(pokemon, board)
+function dropSmokeBall(pokemon: PokemonEntity, board: Board) {
+  const cells = board.getAdjacentCells(pokemon.positionX, pokemon.positionY)
+  cells.forEach((cell) => {
+    if (cell.value && cell.value.team !== pokemon.team) {
+      cell.value.status.triggerParalysis(4000, cell.value, pokemon)
+      cell.value.status.triggerBlinded(4000, cell.value, pokemon)
     }
-    pokemon.broadcastAbility({ skill: "SMOKE_BALL" })
-    pokemon.removeItem(Item.SMOKE_BALL)
-    pokemon.addShield(50, pokemon, 0, false)
+  })
+  if (hasBlessing(pokemon, Blessing.SMOKE_BALL_BLESSING)) {
+    scatterSmokeBallSpikes(pokemon, board)
+  }
+  pokemon.broadcastAbility({ skill: "SMOKE_BALL" })
+  pokemon.removeItem(Item.SMOKE_BALL)
+  if (pokemon.hp > 0) {
+    pokemon.addShield(70, pokemon, 0, false)
     pokemon.flyAway(board, false, false)
   }
-})
+}
 
 class ChampionsMaskRageEffect extends PeriodicEffect {
   constructor() {
@@ -670,6 +670,14 @@ class ChampionsMaskEffect extends OnDamageReceivedEffect {
     )
   }
 }
+
+const createNectarEffect = (style: Pkm) =>
+  new OnItemDroppedEffect(({ pokemon, player }) => {
+    if (pokemon?.passive === Passive.NECTAR && pokemon.name !== style) {
+      player.transformPokemon(pokemon, style)
+    }
+    return false // prevent item from being equipped
+  })
 
 const ogerponMaskEffect = new OnItemDroppedEffect(
   ({ pokemon, player, item }) => {
@@ -1134,15 +1142,6 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
   ],
 
   [Item.PUNCHING_GLOVE]: [
-    new OnHitEffect(({ attacker, target, board }) => {
-      target.handleDamage({
-        damage: Math.round(0.1 * target.maxHP),
-        board,
-        attackType: AttackType.PHYSICAL,
-        attacker,
-        shouldTargetGainMana: true
-      })
-    }),
     () => {
       let attacksSinceLastPunch = 0
       return new OnAttackEffect(({ pokemon, target, board, crit }) => {
@@ -1579,7 +1578,14 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
       }
     })
   ],
-  [Item.SMOKE_BALL]: [smokeBallEffect],
+  [Item.SMOKE_BALL]: [
+    new OnDamageReceivedEffect(({ pokemon, board }) => {
+      if (pokemon.hp > 0 && pokemon.hp < 0.4 * pokemon.maxHP) {
+        dropSmokeBall(pokemon, board)
+      }
+    }),
+    new OnDeathEffect(({ pokemon, board }) => dropSmokeBall(pokemon, board))
+  ],
 
   [Item.COMFEY]: [
     new OnItemGainedEffect((pokemon) => {
@@ -1999,6 +2005,11 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
     })
   ],
 
+  [Item.PINK_NECTAR]: [createNectarEffect(Pkm.ORICORIO_PA_U)],
+  [Item.YELLOW_NECTAR]: [createNectarEffect(Pkm.ORICORIO_POMPOM)],
+  [Item.RED_NECTAR]: [createNectarEffect(Pkm.ORICORIO_BAILE)],
+  [Item.PURPLE_NECTAR]: [createNectarEffect(Pkm.ORICORIO_SENSU)],
+
   [Item.ROTOM_CATALOG]: [
     new OnItemDroppedEffect(({ pokemon, player }) => {
       if (pokemon?.passive === Passive.ROTOM) {
@@ -2123,6 +2134,10 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
         const recipe = ItemRecipe[heldItem]
         if (recipe) {
           player.items.push(...recipe)
+          pokemon.removeItem(heldItem, player)
+          consummed = true
+        } else if (isIn(ItemComponents, heldItem)) {
+          player.items.push(heldItem)
           pokemon.removeItem(heldItem, player)
           consummed = true
         }

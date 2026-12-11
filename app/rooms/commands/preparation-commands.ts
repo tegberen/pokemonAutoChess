@@ -95,17 +95,21 @@ export function autoAssignPartner(
 
 async function setVictoryRoadStanding(
   user: GameUser,
-  eventPoints: number | undefined,
+  userData: { eventPoints?: number; duoEventPoints?: number },
   room: PreparationRoom
 ) {
-  user.eventPoints = eventPoints ?? 0
-  if (!room.isSoloWishesLobby || user.eventPoints === 0) {
+  const isDuo = room.state.gameMode === GameMode.DOUBLE_UP
+  user.eventPoints =
+    (isDuo ? userData.duoEventPoints : userData.eventPoints) ?? 0
+  if (!room.isHourlyWishesLobby || user.eventPoints === 0) {
     user.eventRank = 0
     return
   }
-  const playersAhead = await UserMetadata.countDocuments({
-    eventPoints: { $gt: user.eventPoints }
-  })
+  const playersAhead = await UserMetadata.countDocuments(
+    isDuo
+      ? { duoEventPoints: { $gt: user.eventPoints } }
+      : { eventPoints: { $gt: user.eventPoints } }
+  )
   user.eventRank = playersAhead + 1
 }
 
@@ -138,7 +142,7 @@ export class OnJoinCommand extends Command<
       if (
         this.state.ownerId == "" &&
         !this.room.isTournamentLobby &&
-        !this.room.isSoloWishesLobby &&
+        !this.room.isHourlyWishesLobby &&
         (this.state.gameMode === GameMode.CUSTOM_LOBBY || this.state.gameMode === GameMode.DOUBLE_UP)
       ) {
         this.state.ownerId = auth.uid
@@ -152,7 +156,7 @@ export class OnJoinCommand extends Command<
 
       if (this.state.users.has(auth.uid)) {
         const user = this.state.users.get(auth.uid)!
-        await setVictoryRoadStanding(user, u.eventPoints, this.room)
+        await setVictoryRoadStanding(user, u, this.room)
         this.state.addMessage({
           authorId: "server",
           payload: `${user.name} is back.`,
@@ -189,7 +193,7 @@ export class OnJoinCommand extends Command<
           u.twitchLogin ?? "",
           u.twitchDisplayName ?? ""
         )
-        await setVictoryRoadStanding(joiningUser, u.eventPoints, this.room)
+        await setVictoryRoadStanding(joiningUser, u, this.room)
         this.state.users.set(client.auth.uid, joiningUser)
         this.room.updatePlayersInfo()
 
@@ -253,7 +257,7 @@ export class OnJoinCommand extends Command<
       }
 
       if (
-        this.room.isSoloWishesLobby &&
+        this.room.isHourlyWishesLobby &&
         this.state.users.size === MAX_PLAYERS_PER_GAME
       ) {
         this.state.addMessage({
@@ -280,7 +284,7 @@ export class OnGameStartRequestCommand extends Command<
         return // game already started
       }
       if (client && this.room.isTournamentLobby) return
-      if (client && this.room.isSoloWishesLobby) return
+      if (client && this.room.isHourlyWishesLobby) return
       let allUsersReady = true
       let nbHumanPlayers = 0
 
@@ -337,7 +341,7 @@ export class OnGameStartRequestCommand extends Command<
         }
       }
 
-      if (!allUsersReady && !this.room.isSoloWishesLobby && (this.state.gameMode === GameMode.CUSTOM_LOBBY || this.state.gameMode === GameMode.DOUBLE_UP)) {
+      if (!allUsersReady && !this.room.isHourlyWishesLobby && (this.state.gameMode === GameMode.CUSTOM_LOBBY || this.state.gameMode === GameMode.DOUBLE_UP)) {
         this.state.addMessage({
           authorId: "Server",
           payload: `Not all players are ready.`,
@@ -444,7 +448,7 @@ export class OnGameStartRequestCommand extends Command<
           guideSynergy: this.state.guideSynergy,
           dailyDuel: this.room.metadata?.dailyDuel ?? false,
           rainbowFinale: this.room.metadata?.rainbowFinale ?? false,
-          soloWishes: this.room.isSoloWishesLobby
+          hourlyWishes: this.room.isHourlyWishesLobby
         })
 
         this.state.users.forEach((user) => {

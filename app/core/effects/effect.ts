@@ -240,6 +240,22 @@ export class OnResurrectEffect extends Effect {
   }
 }
 
+interface OnRevivedEffectArgs {
+  pokemon: PokemonEntity
+}
+
+// OnResurrectEffect is the start of a resurrection, this is its end: the stats
+// are rebuilt, so a form taken mid fight applies its stat changes again here
+export class OnRevivedEffect extends Effect {
+  apply(args: OnRevivedEffectArgs) {}
+  constructor(
+    effect?: (args: OnRevivedEffectArgs) => void,
+    origin?: EffectOrigin
+  ) {
+    super(effect, origin)
+  }
+}
+
 export class PeriodicEffect extends Effect {
   intervalMs: number
   timer: number

@@ -124,7 +124,11 @@ export const UniquePool = new Array<PkmProposition>(
   Pkm.MILCERY,
   Pkm.PASSIMIAN,
   Pkm.CARBINK,
-  Pkm.SLITHER_WING
+  Pkm.SLITHER_WING,
+  Pkm.ORICORIO_BAILE,
+  Pkm.ORICORIO_POMPOM,
+  Pkm.ORICORIO_PA_U,
+  Pkm.ORICORIO_SENSU
 )
 
 export const LegendaryPool = new Array<PkmProposition>(

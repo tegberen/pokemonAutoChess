@@ -152,24 +152,57 @@ async function deleteOldHistory() {
   logger.info(`${deleteResults.deletedCount} detailed statistics deleted`)
 }
 
-async function awardVictoryRoadRanking() {
+type VictoryRoadRunner = { uid: string; displayName: string; points: number }
+
+// players tied with the last top rank share it, so the list can exceed 10
+async function getSoloVictoryRoadTopRanked(): Promise<VictoryRoadRunner[]> {
   const topRunners = await UserMetadata.find(
     { eventPoints: { $gt: 0 } },
-    "uid displayName eventPoints",
+    "eventPoints",
     { limit: VICTORY_ROAD_TOP_RANKS, sort: { eventPoints: -1 } }
   ).lean()
-  if (topRunners.length === 0) return
-
-  // players tied with the last top rank share it, so the list can exceed 10
-  const lastTopRankPoints = topRunners[topRunners.length - 1].eventPoints
+  if (topRunners.length === 0) return []
   const topRanked = await UserMetadata.find(
-    { eventPoints: { $gte: lastTopRankPoints } },
+    { eventPoints: { $gte: topRunners[topRunners.length - 1].eventPoints } },
     "uid displayName eventPoints"
   ).lean()
-  const winningPoints = topRunners[0].eventPoints
-  const winners = topRanked.filter(
-    (user) => user.eventPoints === winningPoints
-  )
+  return topRanked.map(({ uid, displayName, eventPoints }) => ({
+    uid,
+    displayName,
+    points: eventPoints
+  }))
+}
+
+async function getDuoVictoryRoadTopRanked(): Promise<VictoryRoadRunner[]> {
+  const topRunners = await UserMetadata.find(
+    { duoEventPoints: { $gt: 0 } },
+    "duoEventPoints",
+    { limit: VICTORY_ROAD_TOP_RANKS, sort: { duoEventPoints: -1 } }
+  ).lean()
+  if (topRunners.length === 0) return []
+  const topRanked = await UserMetadata.find(
+    {
+      duoEventPoints: {
+        $gte: topRunners[topRunners.length - 1].duoEventPoints
+      }
+    },
+    "uid displayName duoEventPoints"
+  ).lean()
+  return topRanked.map(({ uid, displayName, duoEventPoints }) => ({
+    uid,
+    displayName,
+    points: duoEventPoints ?? 0
+  }))
+}
+
+async function awardVictoryRoadRanking(
+  topRanked: VictoryRoadRunner[],
+  rankingName: string
+) {
+  if (topRanked.length === 0) return
+
+  const winningPoints = Math.max(...topRanked.map((user) => user.points))
+  const winners = topRanked.filter((user) => user.points === winningPoints)
 
   await UserMetadata.updateMany(
     { uid: { $in: topRanked.map((user) => user.uid) } },
@@ -192,10 +225,10 @@ async function awardVictoryRoadRanking() {
   const winnerNames = winners.map((user) => user.displayName).join(", ")
   matchMaker.presence.publish(
     "announcement",
-    `${winnerNames} won Victory Road with ${winningPoints} points!`
+    `${winnerNames} won ${rankingName} with ${winningPoints} points!`
   )
   logger.info(
-    `Victory Road titles: ${topRanked.length} top ranked, ` +
+    `${rankingName} titles: ${topRanked.length} top ranked, ` +
       `${winners.length} winners`
   )
 }
@@ -206,17 +239,32 @@ async function resetEventScores() {
 
     if (getCurrentGameEvent() === GameEvent.VICTORY_ROAD) {
       // a failed award must not keep last month's points alive
-      await awardVictoryRoadRanking().catch((error) =>
-        logger.error("Error awarding Victory Road titles:", error)
-      )
+      await getSoloVictoryRoadTopRanked()
+        .then((topRanked) =>
+          awardVictoryRoadRanking(topRanked, "Victory Road")
+        )
+        .catch((error) =>
+          logger.error("Error awarding Victory Road titles:", error)
+        )
+      await getDuoVictoryRoadTopRanked()
+        .then((topRanked) =>
+          awardVictoryRoadRanking(topRanked, "Duo Victory Road")
+        )
+        .catch((error) =>
+          logger.error("Error awarding Duo Victory Road titles:", error)
+        )
     }
 
     // Reset event-related fields for all users in a single operation
     const result = await UserMetadata.updateMany(
       {
-        $or: [{ eventPoints: { $gt: 0 } }, { maxEventPoints: { $gt: 0 } }]
+        $or: [
+          { eventPoints: { $gt: 0 } },
+          { maxEventPoints: { $gt: 0 } },
+          { duoEventPoints: { $gt: 0 } }
+        ]
       },
-      { $set: { eventPoints: 0, maxEventPoints: 0 } }
+      { $set: { eventPoints: 0, maxEventPoints: 0, duoEventPoints: 0 } }
     )
 
     logger.info(

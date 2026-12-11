@@ -14,12 +14,10 @@ export class PickupStrategy extends AbilityStrategy {
     super.process(pokemon, board, target, crit)
     const damage = [30, 60, 120, 240][pokemon.stars - 1] ?? 240
 
-    if (target.items.size > 0 && pokemon.items.size < 3) {
-      const item = target.items.values().next().value
-      if (item) {
-        target.removeItem(item)
-        pokemon.addItem(item)
-      }
+    const itemToSteal = target.getRemovableItems()[0]
+    if (itemToSteal && pokemon.items.size < 3) {
+      target.removeItem(itemToSteal)
+      pokemon.addItem(itemToSteal)
     } else {
       if (target.player) {
         const moneyStolen = max(target.player.money)(pokemon.stars)

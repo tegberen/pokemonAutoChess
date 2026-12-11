@@ -92,9 +92,9 @@ export default function RoomItem(props: {
   const isScribbleTournament =
     isTournament && metadata?.gameMode === GameMode.CUSTOM_LOBBY
   const isRainbowFinale = metadata?.rainbowFinale === true
-  const isSoloWishes = metadata?.soloWishes === true
+  const isHourlyWishes = metadata?.hourlyWishes === true
   const isEvent =
-    isDailyDuel || isTournament || isRainbowFinale || isSoloWishes
+    isDailyDuel || isTournament || isRainbowFinale || isHourlyWishes
   // the Rainbow Hours finale wears the Scribble tournament's rainbow stripes
   const hasRainbowStripes = isScribbleTournament || isRainbowFinale
   const folderRef = useFolderGlowGeometry<HTMLDivElement>(hasRainbowStripes)
@@ -106,7 +106,7 @@ export default function RoomItem(props: {
         "event-folder": isEvent,
         "tournament-folder": isTournament,
         "scribble-tournament-folder": hasRainbowStripes,
-        "solo-wishes-folder": isSoloWishes
+        "solo-wishes-folder": isHourlyWishes
       })}
       title={title}
     >
@@ -142,7 +142,7 @@ export default function RoomItem(props: {
         </div>
       </div>
       <div className={cc("room-item my-box", { "daily-duel": isEvent })}>
-        {isEvent && !isSoloWishes && (
+        {isEvent && !isHourlyWishes && (
           <img
             alt=""
             aria-hidden="true"

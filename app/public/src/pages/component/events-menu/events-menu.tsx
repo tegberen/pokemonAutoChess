@@ -1,12 +1,19 @@
 import { t } from "i18next"
-import { useEffect, useState } from "react"
+import { type DragEvent, type ReactNode, useEffect, useState } from "react"
 import { Tab, TabList, TabPanel, Tabs } from "react-tabs"
 import { getCurrentGameEvent } from "../../../../../config"
 import type { TournamentSchema } from "../../../../../models/colyseus-models/tournament"
 import { GameEvent } from "../../../../../types/events"
 import { useAppSelector } from "../../../hooks"
+import { usePreference } from "../../../preferences"
+import { cc } from "../../utils/jsx"
 import { Announcements } from "./announcements"
 import { Calendar } from "./calendar"
+import {
+  completeEventTabOrder,
+  type EventTab,
+  moveEventTab
+} from "./event-tabs"
 import { Expeditions } from "./expeditions"
 import { TournamentsList } from "./tournaments-list"
 import { TwitchStreams } from "./twitch-streams"
@@ -18,18 +25,71 @@ export function EventsMenu() {
     (state) => state.lobby.tournaments
   )
   const [showTwitchTab, setShowTwitchTab] = useState(false)
-  const [selectedIndex, setSelectedIndex] = useState(0)
+  const [savedTabOrder, saveTabOrder] = usePreference("eventTabOrder")
+  const [openedTab, setOpenedTab] = useState<EventTab | null>(null)
+  const [draggedTab, setDraggedTab] = useState<EventTab | null>(null)
+  const [dropTargetTab, setDropTargetTab] = useState<EventTab | null>(null)
   const currentGameEvent = getCurrentGameEvent()
 
-  const hasTournamentTab = tournaments.length > 0
-  const hasExpeditionsTab = currentGameEvent === GameEvent.EXPEDITIONS
-  const hasVictoryRoadTab = currentGameEvent === GameEvent.VICTORY_ROAD
-  const tabCount =
-    2 +
-    Number(hasTournamentTab) +
-    Number(hasExpeditionsTab) +
-    Number(hasVictoryRoadTab) +
-    Number(showTwitchTab)
+  const tabs: Record<
+    EventTab,
+    { label: string; isVisible: boolean; panel: ReactNode }
+  > = {
+    "victory-road": {
+      label: t("victory_road.title"),
+      isVisible: currentGameEvent === GameEvent.VICTORY_ROAD,
+      panel: <VictoryRoad />
+    },
+    tournaments: {
+      label: t("game_modes.TOURNAMENT"),
+      isVisible: tournaments.length > 0,
+      panel: <TournamentsList />
+    },
+    calendar: {
+      label: t("event_calendar"),
+      isVisible: true,
+      panel: <Calendar />
+    },
+    streams: {
+      label: t("twitch_streams.title"),
+      isVisible: showTwitchTab,
+      panel: <TwitchStreams />
+    },
+    feedback: {
+      label: t("feedback"),
+      isVisible: true,
+      panel: <Announcements />
+    },
+    expeditions: {
+      label: t("expeditions.title"),
+      isVisible: currentGameEvent === GameEvent.EXPEDITIONS,
+      panel: <Expeditions />
+    }
+  }
+  const tabOrder = completeEventTabOrder(savedTabOrder)
+  const visibleTabs = tabOrder.filter((tab) => tabs[tab].isVisible)
+  // the front tab stays open until the player opens another one
+  const selectedIndex = Math.max(
+    0,
+    visibleTabs.findIndex((tab) => tab === openedTab)
+  )
+
+  const stopDragging = () => {
+    setDraggedTab(null)
+    setDropTargetTab(null)
+  }
+  const hoverTab = (e: DragEvent, tab: EventTab) => {
+    if (!draggedTab) return
+    e.preventDefault()
+    setDropTargetTab(tab)
+  }
+  const dropOnTab = (targetTab: EventTab) => {
+    if (draggedTab && draggedTab !== targetTab) {
+      setOpenedTab(visibleTabs[selectedIndex])
+      saveTabOrder(moveEventTab(tabOrder, draggedTab, targetTab))
+    }
+    stopDragging()
+  }
 
   useEffect(() => {
     let isMounted = true
@@ -59,73 +119,48 @@ export function EventsMenu() {
     }
   }, [])
 
-  useEffect(() => {
-    if (selectedIndex >= tabCount) {
-      setSelectedIndex(Math.max(0, tabCount - 1))
-    }
-  }, [selectedIndex, tabCount])
-
   return (
     <Tabs
       className="my-container events-menu custom-bg hidden-scrollable"
-      onSelect={(index) => setSelectedIndex(index)}
+      onSelect={(index) => setOpenedTab(visibleTabs[index])}
       selectedIndex={selectedIndex}
     >
       <h2>{t("events")}</h2>
       <TabList>
-        {currentGameEvent === GameEvent.VICTORY_ROAD && (
-          <Tab>
-            <span>{t("victory_road.title")}</span>
+        {visibleTabs.map((tab) => (
+          <Tab
+            key={tab}
+            className={cc("react-tabs__tab", {
+              "is-dragged": tab === draggedTab,
+              "is-drop-target": tab === dropTargetTab && tab !== draggedTab
+            })}
+            title={t("drag_to_reorder")}
+            draggable
+            onDragStart={(e) => {
+              e.dataTransfer.effectAllowed = "move"
+              // Firefox only starts a drag that carries data
+              e.dataTransfer.setData("application/x-event-tab", tab)
+              setDraggedTab(tab)
+            }}
+            onDragEnter={(e) => hoverTab(e, tab)}
+            onDragOver={(e) => hoverTab(e, tab)}
+            onDragLeave={(e) => {
+              if (e.currentTarget.contains(e.relatedTarget as Node)) return
+              setDropTargetTab((target) => (target === tab ? null : target))
+            }}
+            onDrop={(e) => {
+              e.preventDefault()
+              dropOnTab(tab)
+            }}
+            onDragEnd={stopDragging}
+          >
+            <span>{tabs[tab].label}</span>
           </Tab>
-        )}
-        {tournaments.length > 0 && (
-          <Tab>
-            <span>{t("game_modes.TOURNAMENT")}</span>
-          </Tab>
-        )}
-        <Tab>
-          <span>{t("event_calendar")}</span>
-        </Tab>
-        {showTwitchTab && (
-          <Tab>
-            <span>{t("twitch_streams.title")}</span>
-          </Tab>
-        )}
-        <Tab>
-          <span>{t("feedback")}</span>
-        </Tab>
-        {currentGameEvent === GameEvent.EXPEDITIONS && (
-          <Tab>
-            <span>{t("expeditions.title")}</span>
-          </Tab>
-        )}
+        ))}
       </TabList>
-      {currentGameEvent === GameEvent.VICTORY_ROAD && (
-        <TabPanel>
-          <VictoryRoad />
-        </TabPanel>
-      )}
-      {tournaments.length > 0 && (
-        <TabPanel>
-          <TournamentsList />
-        </TabPanel>
-      )}
-      <TabPanel>
-        <Calendar />
-      </TabPanel>
-      {showTwitchTab && (
-        <TabPanel>
-          <TwitchStreams />
-        </TabPanel>
-      )}
-      <TabPanel>
-        <Announcements />
-      </TabPanel>
-      {currentGameEvent === GameEvent.EXPEDITIONS && (
-        <TabPanel>
-          <Expeditions />
-        </TabPanel>
-      )}
+      {visibleTabs.map((tab) => (
+        <TabPanel key={tab}>{tabs[tab].panel}</TabPanel>
+      ))}
       {!user && <p className="subtitle">{t("loading")}</p>}
     </Tabs>
   )

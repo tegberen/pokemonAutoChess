@@ -19,11 +19,11 @@ export const SMEARGLE_PACK_ICON = "/assets/ui/smeargle_packs.svg"
 export function getEventRoomIcon(room: {
   dailyDuel?: boolean
   rainbowFinale?: boolean
-  soloWishes?: boolean
+  hourlyWishes?: boolean
 }) {
   if (room.rainbowFinale) return SMEARGLE_PACK_ICON
   if (room.dailyDuel) return DAILY_DUEL_ICON
-  if (room.soloWishes) return HOURLY_WISHES_ICON
+  if (room.hourlyWishes) return HOURLY_WISHES_ICON
   return "/assets/icons/fire_week_streak.svg"
 }
 // 4 January 2026 is a Sunday, so a UTC day number is a day offset from it
@@ -45,6 +45,15 @@ function atUtc(utcDay: number, utcHour: number) {
 }
 
 const formatUtcHour = (utcHour: number) => formatLocalTime(atUtc(0, utcHour))
+
+// the hourly lobbies open on the same minute everywhere, except in time zones
+// that are half an hour off
+export function formatUtcMinute(utcMinute: number) {
+  const localMinute = new Date(
+    REFERENCE_SUNDAY_UTC + utcMinute * 60000
+  ).getMinutes()
+  return `:${String(localMinute).padStart(2, "0")}`
+}
 
 const TICKETS_ICON = "/assets/icons/season_poke.svg"
 const WONDER_PICK_ICON = "/assets/ui/pokecard.png"

@@ -109,7 +109,8 @@ import { EvolutionManager } from "../../core/evolution-logic/evolution-manager"
 import {
   canItemGoOnFlowerPot,
   getFlowerPotsUnlocked,
-  getWishItemOnPot
+  getWishItemOnPot,
+  giveNectarsOfFullyGrownPots
 } from "../../core/flower-pots"
 import { canEatGems, feedGem } from "../../core/gem-feast"
 import { selectDoubleUpMatchups, selectMatchups } from "../../core/matchmaking"
@@ -237,6 +238,7 @@ import {
   SynergyGivenByGem,
   SynergyGivenByItem,
   SynergyStones,
+  TMs,
   Tools,
   UnholdableItems
 } from "../../types/enum/Item"
@@ -1421,6 +1423,12 @@ export class OnDragDropItemCommand extends Command<
         ) {
           player.items.push(Item.AMAZE_MULCH)
         }
+        const hasOricorio = schemaValues(player.board).some(
+          (p) => p.passive === Passive.NECTAR
+        )
+        if (hasOricorio) {
+          giveNectarsOfFullyGrownPots(player)
+        }
         removeInArray(player.items, item)
         client.send(Transfer.DRAG_DROP_CANCEL, message)
         return
@@ -1623,8 +1631,11 @@ export class OnDragDropItemCommand extends Command<
       return
     }
 
+    // TMs and mulches refuse any other Pokemon before its passive gets a say
+    const isFoodForRecycler =
+      pokemon.passive === Passive.RECYCLE && isIn([...TMs, ...Mulches], item)
     const onItemDroppedEffects: OnItemDroppedEffect[] = [
-      ...(ItemEffects[item]?.filter(
+      ...((isFoodForRecycler ? undefined : ItemEffects[item])?.filter(
         (effect) => effect instanceof OnItemDroppedEffect
       ) ?? []),
       ...(PassiveEffects[pokemon.passive]?.filter(
@@ -2009,6 +2020,7 @@ export class OnShopRerollCommand extends Command<GameRoom, string> {
         if (lifePriceDue) this.payLifePrice(player)
       }
       player.gameStats.rerollCount++
+      player.rerollsSinceLastDitto++
       player.advancePrismaticQuest(PrismaticQuest.REROLL)
       player.money -= rollCost
       onFossilUnlockReroll(player)

@@ -28,6 +28,8 @@ interface IUserMetadata {
   level: number
   eventPoints: number
   maxEventPoints: number
+  // the Duo ranking of Victory Road, apart from the Solo eventPoints
+  duoEventPoints?: number
   booster: number
   titles: Title[]
   guideLessonsCompleted?: Synergy[]

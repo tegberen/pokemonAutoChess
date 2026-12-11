@@ -2370,7 +2370,7 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     grantsPokemonImmediately: true
   },
   [Blessing.REGROWING_FANGS]: {
-    tier: BlessingTier.GOLD,
+    tier: BlessingTier.SILVER,
     availableAtStages: [4],
     icon: "regrowing_fangs",
     grantsPokemonImmediately: true,

@@ -25,7 +25,7 @@ export interface IUserPreparationState {
   whimsy: boolean
   dailyDuel: boolean
   rainbowFinale: boolean
-  soloWishes: boolean
+  hourlyWishes: boolean
   whitelist: string[]
   blacklist: string[]
   tournamentTeams: TournamentLobbyTeamOption[]
@@ -47,7 +47,7 @@ const initialState: IUserPreparationState = {
   whimsy: false,
   dailyDuel: false,
   rainbowFinale: false,
-  soloWishes: false,
+  hourlyWishes: false,
   whitelist: [],
   blacklist: [],
   tournamentTeams: []
@@ -126,8 +126,8 @@ export const preparationSlice = createSlice({
     setRainbowFinale: (state, action: PayloadAction<boolean>) => {
       state.rainbowFinale = action.payload
     },
-    setSoloWishes: (state, action: PayloadAction<boolean>) => {
-      state.soloWishes = action.payload
+    setHourlyWishes: (state, action: PayloadAction<boolean>) => {
+      state.hourlyWishes = action.payload
     },
     setGameMode: (state, action: PayloadAction<GameMode>) => {
       state.gameMode = action.payload
@@ -169,7 +169,7 @@ export const {
   setWhimsy,
   setDailyDuel,
   setRainbowFinale,
-  setSoloWishes,
+  setHourlyWishes,
   setTournamentTeams,
   resetPreparation
 } = preparationSlice.actions

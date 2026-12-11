@@ -5,6 +5,7 @@ import { THEMES } from "../../config/game/theme"
 import { isHalloweenGhostSeason } from "../../config/game/town-encounters"
 import { removeInArray } from "../../utils/array"
 import type { AvatarCosmeticId } from "./cosmetics/avatar-cosmetics"
+import type { EventTab } from "./pages/component/events-menu/event-tabs"
 import { LocalStoreKeys, localStore } from "./pages/utils/store"
 
 export type Keybindings = {
@@ -63,6 +64,8 @@ export interface IPreferencesState {
   colorblindMode: boolean
   theme: string
   lastForcedTheme: string
+  eventTabOrder: EventTab[]
+  victoryRoadShowsDuo: boolean
 }
 
 export type PreferenceKey = keyof IPreferencesState
@@ -98,6 +101,8 @@ const defaultPreferences: IPreferencesState = {
   colorblindMode: false,
   theme: FORCED_THEME,
   lastForcedTheme: FORCED_THEME,
+  eventTabOrder: [],
+  victoryRoadShowsDuo: false,
   keybindings: {
     sell: "E",
     buy_xp: "F",

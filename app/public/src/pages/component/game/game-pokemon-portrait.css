@@ -97,6 +97,41 @@
   filter: contrast(0.8) brightness(0.8);
 }
 
+.game-pokemon-portrait-pool-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.4vw;
+  height: 1.4vw;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.game-pokemon-portrait.regional .game-pokemon-portrait-pool-indicator {
+  background-image: url("assets/ui/pinpoint.svg");
+}
+
+.game-pokemon-portrait.additional:not(.regional)
+  .game-pokemon-portrait-pool-indicator {
+  top: 4px;
+  left: 4px;
+  width: 1vw;
+  height: 1vw;
+  background-image: url("assets/ui/plus.svg");
+}
+
+.game-pokemon-portrait.additional.regional
+  .game-pokemon-portrait-pool-indicator::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 1.5vw;
+  width: 1vw;
+  height: 1vw;
+  background: url("assets/ui/plus.svg") center / contain no-repeat;
+}
+
 .game-pokemon-portrait-cost {
   position: absolute;
   left: 5px;
@@ -159,8 +194,10 @@
 }
 
 .game-pokemon-portrait-planned-icon {
-  width: 1.4vw;
-  height: 1.4vw;
+  left: auto;
+  right: calc(100% - var(--portrait-size) + 4px);
+  width: 1vw;
+  height: 1vw;
   animation: rotateY 1s linear infinite;
 }
 

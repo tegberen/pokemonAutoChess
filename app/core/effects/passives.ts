@@ -29,7 +29,8 @@ import {
   type OgerponMasks,
   SpecialBerries,
   SynergyFlavors,
-  SynergyItems
+  SynergyItems,
+  TMs
 } from "../../types/enum/Item"
 import { Passive } from "../../types/enum/Passive"
 import { Pkm, PkmFamily, PkmIndex } from "../../types/enum/Pokemon"
@@ -48,6 +49,7 @@ import { chance, pickRandomIn } from "../../utils/random"
 import { schemaValues } from "../../utils/schemas"
 import { AbilityStrategies } from "../abilities/abilities"
 import { castAbility } from "../abilities/cast"
+import { applyAegislashBladeStats } from "../abilities/king-shield"
 import { roarAt } from "../abilities/roar"
 import type { Board, Cell } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
@@ -69,6 +71,7 @@ import {
   OnKillEffect,
   OnMoveEffect,
   OnResurrectEffect,
+  OnRevivedEffect,
   OnShieldDepletedEffect,
   OnSimulationStartEffect,
   OnSpawnEffect,
@@ -366,13 +369,17 @@ export const WaterSpringEffect = new OnAbilityCastEffect((pokemon, board) => {
   })
 }, EffectEnum.WATER_SPRING)
 
+function applyBustedMimikyuStats(pokemon: PokemonEntity) {
+  pokemon.addAttack(8, pokemon, 0, false)
+}
+
 const MimikuBustedTransformEffect = new OnDamageReceivedEffect(
   ({ pokemon }) => {
     if (pokemon.hp / pokemon.maxHP < 0.5) {
       pokemon.index = PkmIndex[Pkm.MIMIKYU_BUSTED]
       pokemon.name = Pkm.MIMIKYU_BUSTED
       pokemon.changePassive(Passive.MIMIKYU_BUSTED)
-      pokemon.addAttack(8, pokemon, 0, false)
+      applyBustedMimikyuStats(pokemon)
       pokemon.status.triggerProtect(1500)
       if (pokemon.player) {
         pokemon.player.pokemonsPlayed.add(Pkm.MIMIKYU_BUSTED)
@@ -381,6 +388,14 @@ const MimikuBustedTransformEffect = new OnDamageReceivedEffect(
   },
   Passive.MIMIKYU
 )
+
+function applyDarmanitanZenStats(pokemon: PokemonEntity) {
+  pokemon.addAttack(-10, pokemon, 0, false)
+  pokemon.addSpeed(-20, pokemon, 0, false)
+  pokemon.addDefense(6, pokemon, 0, false)
+  pokemon.addSpecialDefense(6, pokemon, 0, false)
+  pokemon.range += 4
+}
 
 const DarmanitanZenTransformEffect = new OnDamageReceivedEffect(
   ({ pokemon, board }) => {
@@ -401,11 +416,7 @@ const DarmanitanZenTransformEffect = new OnDamageReceivedEffect(
       if (destination)
         pokemon.moveTo(destination.x, destination.y, board, false)
       pokemon.toIdleState()
-      pokemon.addAttack(-10, pokemon, 0, false)
-      pokemon.addSpeed(-20, pokemon, 0, false)
-      pokemon.addDefense(6, pokemon, 0, false)
-      pokemon.addSpecialDefense(6, pokemon, 0, false)
-      pokemon.range += 4
+      applyDarmanitanZenStats(pokemon)
       pokemon.effects.add(EffectEnum.SPECIAL_ATTACKS)
       if (pokemon.player) {
         pokemon.player.pokemonsPlayed.add(Pkm.DARMANITAN_ZEN)
@@ -414,6 +425,11 @@ const DarmanitanZenTransformEffect = new OnDamageReceivedEffect(
   },
   Passive.DARMANITAN
 )
+
+function applyGalarianDarmanitanZenStats(pokemon: PokemonEntity) {
+  pokemon.addAttack(6, pokemon, 0, false)
+  pokemon.addSpeed(-60, pokemon, 0, false)
+}
 
 const GalarianDarmanitanZenTransformEffect = new OnDamageReceivedEffect(
   ({ pokemon }) => {
@@ -435,8 +451,7 @@ const GalarianDarmanitanZenTransformEffect = new OnDamageReceivedEffect(
       )
 
       pokemon.toIdleState()
-      pokemon.addAttack(6, pokemon, 0, false)
-      pokemon.addSpeed(-60, pokemon, 0, false)
+      applyGalarianDarmanitanZenStats(pokemon)
 
       if (pokemon.player) {
         pokemon.player.pokemonsPlayed.add(Pkm.GALARIAN_DARMANITAN_ZEN)
@@ -453,35 +468,36 @@ const DarmanitanZenOnHitEffect = new OnHitEffect(
   Passive.DARMANITAN_ZEN
 )
 
-const GalarianDarmanitanBurnEffect = new PeriodicEffect(
-  (pokemon, board) => {
-    if (pokemon.name === Pkm.GALARIAN_DARMANITAN_ZEN) {
-      // inflict special damage and burn adjacent enemies
-      pokemon.broadcastAbility({ skill: "GALARIAN_DARMANITAN_ZEN_BURN" })
-      const crit =
-        pokemon.effects.has(EffectEnum.ABILITY_CRIT) &&
-        chance(pokemon.critChance / 100, pokemon)
-      pokemon.handleHeal(10, pokemon, 1, crit)
-      const damage = 0.25 * pokemon.atk
-      board
-        .getAdjacentCells(pokemon.positionX, pokemon.positionY, false)
-        .forEach((cell) => {
-          if (cell.value && cell.value.team !== pokemon.team) {
-            cell.value.handleSpecialDamage(
-              damage,
-              board,
-              AttackType.SPECIAL,
-              pokemon,
-              crit
-            )
-            cell.value.status.triggerBurn(2000, pokemon, cell.value)
-          }
-        })
-    }
-  },
-  Passive.GALARIAN_DARMANITAN_ZEN,
-  1000
-)
+const createGalarianDarmanitanBurnEffect = () =>
+  new PeriodicEffect(
+    (pokemon, board) => {
+      if (pokemon.name === Pkm.GALARIAN_DARMANITAN_ZEN) {
+        // inflict special damage and burn adjacent enemies
+        pokemon.broadcastAbility({ skill: "GALARIAN_DARMANITAN_ZEN_BURN" })
+        const crit =
+          pokemon.effects.has(EffectEnum.ABILITY_CRIT) &&
+          chance(pokemon.critChance / 100, pokemon)
+        pokemon.handleHeal(10, pokemon, 1, crit)
+        const damage = 0.25 * pokemon.atk
+        board
+          .getAdjacentCells(pokemon.positionX, pokemon.positionY, false)
+          .forEach((cell) => {
+            if (cell.value && cell.value.team !== pokemon.team) {
+              cell.value.handleSpecialDamage(
+                damage,
+                board,
+                AttackType.SPECIAL,
+                pokemon,
+                crit
+              )
+              cell.value.status.triggerBurn(2000, pokemon, cell.value)
+            }
+          })
+      }
+    },
+    Passive.GALARIAN_DARMANITAN_ZEN,
+    1000
+  )
 
 const PikachuSurferBuffEffect = new OnSpawnEffect((pkm) => {
   if (!pkm.player) return
@@ -1146,15 +1162,16 @@ const chinglingCountCastsEffect = new OnSimulationStartEffect(
   Passive.CHINGLING
 )
 
-const SudowoodoGainAttackEffect = new PeriodicEffect(
-  (pokemon) => {
-    if (pokemon.status.tree) {
-      pokemon.addAttack(pokemon.stars === 1 ? 1 : 2, pokemon, 0, false)
-    }
-  },
-  Passive.SUDOWOODO,
-  1000
-)
+const createSudowoodoGainAttackEffect = () =>
+  new PeriodicEffect(
+    (pokemon) => {
+      if (pokemon.status.tree) {
+        pokemon.addAttack(pokemon.stars === 1 ? 1 : 2, pokemon, 0, false)
+      }
+    },
+    Passive.SUDOWOODO,
+    1000
+  )
 
 const PoipoleOnKillEffect = new OnKillEffect(({ attacker, board }) => {
   const familyMembers: PokemonEntity[] = board.cells.filter<PokemonEntity>(
@@ -1418,9 +1435,34 @@ export const PassiveEffects: Partial<
   ],
   [Passive.MIMIKYU]: [MimikuBustedTransformEffect],
   [Passive.DARMANITAN]: [DarmanitanZenTransformEffect],
-  [Passive.DARMANITAN_ZEN]: [DarmanitanZenOnHitEffect],
+  [Passive.MIMIKYU_BUSTED]: [
+    new OnRevivedEffect(({ pokemon }) => {
+      if (pokemon.name === Pkm.MIMIKYU_BUSTED) applyBustedMimikyuStats(pokemon)
+    })
+  ],
+  [Passive.DARMANITAN_ZEN]: [
+    DarmanitanZenOnHitEffect,
+    new OnRevivedEffect(({ pokemon }) => {
+      if (pokemon.name === Pkm.DARMANITAN_ZEN) applyDarmanitanZenStats(pokemon)
+    })
+  ],
   [Passive.GALARIAN_DARMANITAN]: [GalarianDarmanitanZenTransformEffect],
-  [Passive.GALARIAN_DARMANITAN_ZEN]: [GalarianDarmanitanBurnEffect, treeEffect],
+  [Passive.GALARIAN_DARMANITAN_ZEN]: [
+    createGalarianDarmanitanBurnEffect,
+    treeEffect,
+    new OnRevivedEffect(({ pokemon }) => {
+      if (pokemon.name === Pkm.GALARIAN_DARMANITAN_ZEN) {
+        applyGalarianDarmanitanZenStats(pokemon)
+      }
+    })
+  ],
+  [Passive.AEGISLASH]: [
+    new OnRevivedEffect(({ pokemon }) => {
+      if (pokemon.name === Pkm.AEGISLASH_BLADE) {
+        applyAegislashBladeStats(pokemon, false)
+      }
+    })
+  ],
   [Passive.GLIMMORA]: [ToxicSpikesEffect],
   [Passive.FUR_COAT]: [FurCoatEffect],
   [Passive.CREAM]: [MilceryFlavorEffect],
@@ -1539,7 +1581,7 @@ export const PassiveEffects: Partial<
     treeEffect
   ],
   [Passive.WOBBUFFET]: [treeEffect],
-  [Passive.SUDOWOODO]: [treeEffect, SudowoodoGainAttackEffect],
+  [Passive.SUDOWOODO]: [treeEffect, createSudowoodoGainAttackEffect],
   [Passive.INANIMATE]: [inanimateObjectEffect],
   [Passive.SKARMORY]: [skarmorySpikesOnSimulationStartEffect],
   [Passive.DRY_SKIN]: [drySkinOnSpawnEffect],
@@ -1628,6 +1670,7 @@ export const PassiveEffects: Partial<
         pokemon.addMaxHP(30)
         player.items.push(Item.TRASH)
         removeInArray(player.items, item)
+        if (isIn(TMs, item)) player.recycledTMs.add(item)
         return false
       }
       return true
@@ -1715,19 +1758,24 @@ export const PassiveEffects: Partial<
       let nbAllies = 0
       let transformed = false
 
+      const applyHeroStats = () => {
+        entity.addAttack(18, entity, 0, false)
+        entity.addSpeed(16, entity, 0, false)
+        entity.addDefense(5, entity, 0, false)
+        entity.addSpecialDefense(5, entity, 0, false)
+      }
+
       const transformToHero = () => {
         transformed = true
         const isFinizenOnBoard = entity.refToBoardPokemon.name === Pkm.FINIZEN
         entity.index = PkmIndex[Pkm.PALAFIN_HERO]
         entity.name = Pkm.PALAFIN_HERO
-        entity.addAttack(18, entity, 0, false)
-        entity.addSpeed(16, entity, 0, false)
-        entity.addDefense(5, entity, 0, false)
-        entity.addSpecialDefense(5, entity, 0, false)
+        applyHeroStats()
         entity.hp = entity.maxHP
+        entity.effectsSet.add(new OnRevivedEffect(applyHeroStats))
         if (entity.player && !entity.isGhostOpponent && isFinizenOnBoard) {
           entity.player.pokemonsPlayed.add(Pkm.PALAFIN_HERO)
-          entity.player.transformPokemon(
+          entity.refToBoardPokemon = entity.player.transformPokemon(
             entity.refToBoardPokemon as Pokemon,
             Pkm.PALAFIN
           )
@@ -1887,9 +1935,12 @@ export const PassiveEffects: Partial<
   ],
   [Passive.PRISM]: [
     new OnSpotlightChangeEffect(({ pokemon, player, inSpotlight }) => {
-      if (pokemon.name === Pkm.NECROZMA && inSpotlight) {
+      // the stone holds the ultra form on its own: reverting would hand it
+      // back to Necrozma, which transforms again with the old form still there
+      const isUltra = inSpotlight || pokemon.items.has(Item.SHINY_STONE)
+      if (pokemon.name === Pkm.NECROZMA && isUltra) {
         player.transformPokemon(pokemon, Pkm.ULTRA_NECROZMA)
-      } else if (pokemon.name === Pkm.ULTRA_NECROZMA && !inSpotlight) {
+      } else if (pokemon.name === Pkm.ULTRA_NECROZMA && !isUltra) {
         player.transformPokemon(pokemon, Pkm.NECROZMA)
       }
     })

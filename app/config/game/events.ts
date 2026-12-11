@@ -14,8 +14,26 @@ export const VictoryRoadPointsPerRank = [
   -8 // 8th
 ]
 
-export function getVictoryRoadPointsAfterGame(points: number, rank: number) {
-  return Math.max(0, points + VictoryRoadPointsPerRank[clamp(rank - 1, 0, 7)])
+// both partners gain the points of their team's rank
+export const VictoryRoadDuoPointsPerRank = [
+  +10, // 1st
+  +4, // 2nd
+  -2, // 3rd
+  -5 // 4th
+]
+
+export function getVictoryRoadPointsPerRank(isDuo: boolean) {
+  return isDuo ? VictoryRoadDuoPointsPerRank : VictoryRoadPointsPerRank
+}
+
+export function getVictoryRoadPointsAfterGame(
+  points: number,
+  rank: number,
+  isDuo: boolean
+) {
+  const pointsPerRank = getVictoryRoadPointsPerRank(isDuo)
+  const rankIndex = clamp(rank - 1, 0, pointsPerRank.length - 1)
+  return Math.max(0, points + pointsPerRank[rankIndex])
 }
 
 export const TOURNAMENT_CLEANUP_DELAY = 24 * 60 * 60 * 1000 // 1 day

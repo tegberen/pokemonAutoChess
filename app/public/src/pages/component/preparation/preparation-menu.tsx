@@ -70,8 +70,8 @@ export default function PreparationMenu() {
   const rainbowFinale = useAppSelector(
     (state) => state.preparation.rainbowFinale
   )
-  // the hourly lobby has fixed settings and starts on the full hour by itself
-  const soloWishes = useAppSelector((state) => state.preparation.soloWishes)
+  // the hourly lobbies have fixed settings and start by themselves when full
+  const hourlyWishes = useAppSelector((state) => state.preparation.hourlyWishes)
   const blessingsEnabled = useAppSelector(
     (state) => state.preparation.blessingsEnabled
   )
@@ -147,7 +147,7 @@ export default function PreparationMenu() {
         </p>
       </div>
     </div>
-  ) : soloWishes ? (
+  ) : hourlyWishes ? (
     <div className="rule-banner event-banner solo-wishes-banner my-box">
       <img
         className="rule-banner-icon"
@@ -243,8 +243,9 @@ export default function PreparationMenu() {
     </>
   )
 
+  // being ready is what locks a Duo pair, so the hourly lobby keeps it there
   const readyButton = (gameMode === GameMode.CUSTOM_LOBBY || gameMode === GameMode.DOUBLE_UP || !isReady) &&
-    !soloWishes &&
+    (!hourlyWishes || gameMode === GameMode.DOUBLE_UP) &&
     users.length > 0 && (
       <button
         className={cc("bubbly", "ready-button", isReady ? "green" : "orange")}
@@ -258,7 +259,7 @@ export default function PreparationMenu() {
 
   const addBotButton = process.env.MODE === "dev" &&
     !isTournamentLobby &&
-    !soloWishes &&
+    !hourlyWishes &&
     (isOwner || isAdmin) &&
     users.length < MAX_PLAYERS_PER_GAME && (
       <button
@@ -274,7 +275,7 @@ export default function PreparationMenu() {
     (isOwner || hasModeratorRights(user?.role)) &&
     (gameMode === GameMode.CUSTOM_LOBBY || gameMode === GameMode.DOUBLE_UP) &&
     !isTournamentLobby &&
-    !soloWishes
+    !hourlyWishes
   const modificationSwitch = canPickModification && (
     <div className="modification-switch" role="radiogroup">
       {Object.values(GameModification).map((option) => (
@@ -295,7 +296,7 @@ export default function PreparationMenu() {
   )
 
   const startGameButton = !isTournamentLobby &&
-    !soloWishes &&
+    !hourlyWishes &&
     (isOwner || isAdmin) && (
     <button
       className={cc("bubbly", {

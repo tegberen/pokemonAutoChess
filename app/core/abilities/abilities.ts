@@ -5,6 +5,7 @@ import { Transfer } from "../../types"
 import { Ability } from "../../types/enum/Ability"
 import { Blessing, LUNARIAN_STAR_UP_CHANCE } from "../../types/enum/Blessing"
 import { Rarity, Team } from "../../types/enum/Game"
+import { Passive } from "../../types/enum/Passive"
 import type { DisplayText } from "../../types/strings/DisplayText"
 import { chance, pickRandomIn } from "../../utils/random"
 import type { Board } from "../board"
@@ -132,6 +133,7 @@ import { DragonClawStrategy } from "./dragon-claw"
 import { DragonDartsStrategy } from "./dragon-darts"
 import { DragonEnergyStrategy } from "./dragon-energy"
 import { DragonPulseStrategy } from "./dragon-pulse"
+import { DragonRageStrategy } from "./dragon-rage"
 import { DragonTailStrategy } from "./dragon-tail"
 import { DrainPunchStrategy } from "./drain-punch"
 import { DreamEaterStrategy } from "./dream-eater"
@@ -433,6 +435,7 @@ import { ReflectStrategy } from "./reflect"
 import { RelicSongStrategy } from "./relic-song"
 import { RetaliateStrategy } from "./retaliate"
 import { ReturnStrategy } from "./return"
+import { RevelationDanceStrategy } from "./revelation-dance"
 import { RisingVoltageStrategy } from "./rising-voltage"
 import { RoarStrategy } from "./roar"
 import { RoarOfTimeStrategy } from "./roar-of-time"
@@ -671,6 +674,12 @@ export class KnowledgeThiefStrategy extends AbilityStrategy {
     } else super.process(pokemon, board, target, crit)
     if (pokemon.player && !pokemon.isGhostOpponent) {
       const xpGain = [1, 1, 1, 2, 3][pokemon.stars - 1] ?? 3
+      if (
+        pokemon.passive === Passive.UXIE &&
+        pokemon.player.experienceManager.canLevelUp()
+      ) {
+        pokemon.addStack(xpGain)
+      }
       pokemon.player.addExperience(xpGain)
     }
   }
@@ -933,6 +942,7 @@ export const AbilityStrategies: { [key in Ability]: AbilityStrategy } = {
   [Ability.DRAGON_DARTS]: new DragonDartsStrategy(),
   [Ability.DRAGON_ENERGY]: new DragonEnergyStrategy(),
   [Ability.DRAGON_PULSE]: new DragonPulseStrategy(),
+  [Ability.DRAGON_RAGE]: new DragonRageStrategy(),
   [Ability.DRAGON_TAIL]: new DragonTailStrategy(),
   [Ability.DRAIN_PUNCH]: new DrainPunchStrategy(),
   [Ability.DREAM_EATER]: new DreamEaterStrategy(),
@@ -1218,6 +1228,7 @@ export const AbilityStrategies: { [key in Ability]: AbilityStrategy } = {
   [Ability.RELIC_SONG]: new RelicSongStrategy(),
   [Ability.RETALIATE]: new RetaliateStrategy(),
   [Ability.RETURN]: new ReturnStrategy(),
+  [Ability.REVELATION_DANCE]: new RevelationDanceStrategy(),
   [Ability.ROAR]: new RoarStrategy(),
   [Ability.ROAR_OF_TIME]: new RoarOfTimeStrategy(),
   [Ability.ROCK_ARTILLERY]: new RockArtilleryStrategy(),

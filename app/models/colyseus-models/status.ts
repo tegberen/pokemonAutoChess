@@ -810,7 +810,10 @@ export default class Status extends Schema implements IStatus {
         }
       }
 
-      if (pkm.effects.has(EffectEnum.POISON_GAS)) {
+      if (
+        pkm.effects.has(EffectEnum.POISON_GAS) &&
+        !pkm.items.has(Item.HEAVY_DUTY_BOOTS)
+      ) {
         // reapply poison stack on every poison tick if in poison gas
         this.triggerPoison(1500, pkm, undefined)
       }

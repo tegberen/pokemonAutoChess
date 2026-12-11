@@ -12,6 +12,7 @@ import { fetchBotsList } from "./bots"
 let levelLeaderboard = new Array<ILeaderboardInfo>()
 let botLeaderboard = new Array<ILeaderboardBotInfo>()
 let eventLeaderboard = new Array<ILeaderboardInfo>()
+let duoEventLeaderboard = new Array<ILeaderboardInfo>()
 let doubleUpChampions = new Array<ILeaderboardInfo>()
 let smeargleScribbleChampion = new Array<ILeaderboardInfo>()
 let dailyDuelPodium = new Array<ILeaderboardInfo>()
@@ -22,6 +23,7 @@ export function fetchLeaderboards() {
     fetchBotsLeaderboard(),
     fetchLevelLeaderboard(),
     fetchEventLeaderboard(),
+    fetchDuoEventLeaderboard(),
     fetchDoubleUpChampions(),
     fetchSmeargleScribbleChampion(),
     fetchDailyDuelPodium()
@@ -116,6 +118,28 @@ export async function fetchEventLeaderboard() {
   return eventLeaderboard
 }
 
+async function fetchDuoEventLeaderboard() {
+  const users = await UserMetadata.find(
+    { duoEventPoints: { $gt: 0 } },
+    "displayName avatar duoEventPoints uid twitchLogin twitchDisplayName",
+    { limit: 100, sort: { duoEventPoints: -1 } }
+  ).lean()
+
+  duoEventLeaderboard = users.map((user) => ({
+    name: user.displayName,
+    // partners and other tied players share a rank
+    rank:
+      users.findIndex(
+        (other) => other.duoEventPoints === user.duoEventPoints
+      ) + 1,
+    avatar: user.avatar,
+    value: user.duoEventPoints ?? 0,
+    id: user.uid,
+    twitchLogin: user.twitchLogin,
+    twitchDisplayName: user.twitchDisplayName
+  }))
+}
+
 export async function fetchDoubleUpChampions() {
   const uids = (await getDoubleUpChampionUids()).filter((uid) => uid !== "")
   const users = await UserMetadata.find(
@@ -173,6 +197,7 @@ export function getLeaderboard() {
     botLeaderboard,
     levelLeaderboard,
     eventLeaderboard,
+    duoEventLeaderboard,
     doubleUpChampions,
     smeargleScribbleChampion,
     dailyDuelPodium

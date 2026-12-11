@@ -29,14 +29,15 @@ export const AwakeningEffects: Partial<
   Record<Awakening, (Effect | (() => Effect))[]>
 > = {
   [Awakening.SUN_STONE]: [
-    new PeriodicEffect(
-      (pokemon) => {
-        pokemon.addAbilityPower(5, pokemon, 0, false)
-        pokemon.addAttack(2, pokemon, 0, false)
-      },
-      O,
-      3000
-    ),
+    () =>
+      new PeriodicEffect(
+        (pokemon) => {
+          pokemon.addAbilityPower(5, pokemon, 0, false)
+          pokemon.addAttack(2, pokemon, 0, false)
+        },
+        O,
+        3000
+      ),
     () => {
       let triggered = false
       return new OnDamageReceivedEffect(({ pokemon }) => {
@@ -126,20 +127,21 @@ export const AwakeningEffects: Partial<
   ],
 
   [Awakening.ICY_ROCK]: [
-    new PeriodicEffect(
-      (pokemon, board) => {
-        board
-          .getCellsInRadius(pokemon.positionX, pokemon.positionY, pokemon.range, false)
-          .forEach((cell) => {
-            if (cell.value && cell.value.team !== pokemon.team) {
-              cell.value.addSpeed(-3, pokemon, 0, false)
-              pokemon.addSpeed(3, pokemon, 0, false)
-            }
-          })
-      },
-      O,
-      5000
-    ),
+    () =>
+      new PeriodicEffect(
+        (pokemon, board) => {
+          board
+            .getCellsInRadius(pokemon.positionX, pokemon.positionY, pokemon.range, false)
+            .forEach((cell) => {
+              if (cell.value && cell.value.team !== pokemon.team) {
+                cell.value.addSpeed(-3, pokemon, 0, false)
+                pokemon.addSpeed(3, pokemon, 0, false)
+              }
+            })
+        },
+        O,
+        5000
+      ),
     new OnHitEffect(({ attacker, target, board }) => {
       target.handleSpecialDamage(
         0.2 * attacker.speDef,
@@ -160,25 +162,26 @@ export const AwakeningEffects: Partial<
         false
       )
     }),
-    new PeriodicEffect(
-      (pokemon, board) => {
-        board
-          .getAdjacentCells(pokemon.positionX, pokemon.positionY)
-          .forEach((cell) => {
-            if (cell.value && cell.value.team !== pokemon.team) {
-              cell.value.handleSpecialDamage(
-                0.01 * pokemon.maxHP,
-                board,
-                AttackType.TRUE,
-                pokemon,
-                false
-              )
-            }
-          })
-      },
-      O,
-      3000
-    )
+    () =>
+      new PeriodicEffect(
+        (pokemon, board) => {
+          board
+            .getAdjacentCells(pokemon.positionX, pokemon.positionY)
+            .forEach((cell) => {
+              if (cell.value && cell.value.team !== pokemon.team) {
+                cell.value.handleSpecialDamage(
+                  0.01 * pokemon.maxHP,
+                  board,
+                  AttackType.TRUE,
+                  pokemon,
+                  false
+                )
+              }
+            })
+        },
+        O,
+        3000
+      )
   ],
 
   // "reduce incoming damage by 15% per 100% CRIT_POWER" handled in pokemon-state.ts; handleDamage
@@ -367,24 +370,25 @@ export const AwakeningEffects: Partial<
   [Awakening.FOSSIL_FRAGMENT]: [],
 
   [Awakening.CLOUD_ORB]: [
-    new PeriodicEffect(
-      (pokemon) => {
-        if (pokemon.status.hasNegativeStatus() && !pokemon.status.runeProtect) {
-          const defLoss = Math.round(0.2 * pokemon.def)
-          if (defLoss > 0) {
-            pokemon.addDefense(-defLoss, pokemon, 0, false)
-            pokemon.commands.push(
-              new DelayedCommand(() => {
-                pokemon.addDefense(defLoss, pokemon, 0, false)
-              }, 5000)
-            )
+    () =>
+      new PeriodicEffect(
+        (pokemon) => {
+          if (pokemon.status.hasNegativeStatus() && !pokemon.status.runeProtect) {
+            const defLoss = Math.round(0.2 * pokemon.def)
+            if (defLoss > 0) {
+              pokemon.addDefense(-defLoss, pokemon, 0, false)
+              pokemon.commands.push(
+                new DelayedCommand(() => {
+                  pokemon.addDefense(defLoss, pokemon, 0, false)
+                }, 5000)
+              )
+            }
+            pokemon.status.triggerRuneProtect(5000, pokemon, pokemon)
           }
-          pokemon.status.triggerRuneProtect(5000, pokemon, pokemon)
-        }
-      },
-      O,
-      250
-    )
+        },
+        O,
+        250
+      )
   ],
 
   [Awakening.PEAT_BLOCK]: [

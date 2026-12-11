@@ -5,8 +5,14 @@ import { Pkm, PkmIndex } from "../../types/enum/Pokemon"
 import { LegendaryPool } from "../../config/game/pools"
 import PokemonFactory from "../../models/pokemon-factory"
 import type { Board } from "../board"
+import { OnRevivedEffect } from "../effects/effect"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+
+function applyHoopaUnboundStats(pokemon: PokemonEntity) {
+  pokemon.addAttack(7, pokemon, 0, false)
+  pokemon.addMaxHP(70, pokemon, 0, false)
+}
 
 const HoopaLegendaryPool = LegendaryPool.filter((p): p is Pkm => p in Pkm)
 
@@ -29,8 +35,10 @@ export class UnboundStrategy extends AbilityStrategy {
         // Transform while still invisible
         pokemon.index = PkmIndex[Pkm.HOOPA_UNBOUND]
         pokemon.skill = Ability.HYPERSPACE_FURY
-        pokemon.addAttack(7, pokemon, 0, false)
-        pokemon.addMaxHP(70, pokemon, 0, false)
+        applyHoopaUnboundStats(pokemon)
+        pokemon.effectsSet.add(
+          new OnRevivedEffect(({ pokemon }) => applyHoopaUnboundStats(pokemon))
+        )
         pokemon.toMovingState()
         if (pokemon.player) {
           pokemon.player.pokemonsPlayed.add(Pkm.HOOPA_UNBOUND)

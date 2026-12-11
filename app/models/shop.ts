@@ -2,7 +2,8 @@ import {
   ARCEUS_RATE,
   BAZAAR_SPECIAL_POKEMON_CHANCE,
   BuyPrices,
-  DITTO_RATE,
+  DITTO_BASE_RATE,
+  DITTO_RATE_PER_REROLL,
   EEVEE_RATE,
   EVOLVED_SELL_PRICE_RATIO,
   FALINKS_TROOPER_RATE,
@@ -224,7 +225,7 @@ export function getSellPrice(
     price = hasRareCandy ? SellPrices.WISHIWASHI : SellPrices.WISHIWASHI_SCHOOL
   } else if (Unowns.includes(name)) {
     price = SellPrices.UNOWN
-  } else if (name === Pkm.PIKACHU_SURFER) {
+  } else if (name === Pkm.PIKACHU_SURFER || name === Pkm.PIKACHU_LIBRE) {
     // the Pikachu it was: Special units have no sell price of their own
     price = getPriceOfMergedCopies(RarityCost[Rarity.COMMON], 2)
   } else if (pokemon.rarity === Rarity.HATCH) {
@@ -1253,12 +1254,15 @@ export default class Shop {
       return PkmFamily[player.firstPartner]
     }
 
+    const dittoRate =
+      DITTO_BASE_RATE + DITTO_RATE_PER_REROLL * player.rerollsSinceLastDitto
     if (
       state.specialGameRule !== SpecialGameRule.EVOLUTION_LAB &&
-      chance(DITTO_RATE) &&
+      chance(dittoRate) &&
       state.stageLevel >= MIN_STAGE_FOR_DITTO &&
       !noSpecial
     ) {
+      player.rerollsSinceLastDitto = 0
       return player.items.includes(Item.MYSTERY_BOX) ? Pkm.MELTAN : Pkm.DITTO
     }
 

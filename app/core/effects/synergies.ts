@@ -21,7 +21,6 @@ import {
   GROUND_ATK_BUFF_PER_SYNERGY_TIER,
   GROUND_DEF_BUFF_PER_SYNERGY_TIER,
   NORMAL_SHIELD_PER_ALLY_PER_SYNERGY_TIER,
-  POISON_EXPLOSION_PP_RATIO_PER_SYNERGY_TIER,
   SOUND_ATK_BUFF_PER_SYNERGY_TIER,
   SOUND_PP_GAIN_PER_SYNERGY_TIER,
   SOUND_SPEED_BUFF_PER_SYNERGY_TIER,
@@ -719,7 +718,7 @@ export const onFlowerMonDeath = new OnDeathEffect(({ pokemon, board }) => {
       }
 
       if (nextPot === FlowerPot.BLUE && blessings?.includes(Blessing.SPORE_CLOUDS)) {
-        entity.effectsSet.add(sporeCloudEffect)
+        entity.effectsSet.add(createSporeCloudEffect())
       }
 
       if (
@@ -749,37 +748,38 @@ export const onFlowerMonDeath = new OnDeathEffect(({ pokemon, board }) => {
   }
 })
 
-const sporeCloudEffect = new PeriodicEffect(
-  (entity, board) => {
-    const inflictStatus = pickRandomIn([
-      (enemy: PokemonEntity) =>
-        enemy.status.triggerPoison(
-          SPORE_CLOUDS_STATUS_DURATION,
-          enemy,
-          entity
-        ),
-      (enemy: PokemonEntity) =>
-        enemy.status.triggerParalysis(
-          SPORE_CLOUDS_STATUS_DURATION,
-          enemy,
-          entity
-        ),
-      (enemy: PokemonEntity) =>
-        enemy.status.triggerBurn(SPORE_CLOUDS_STATUS_DURATION, enemy, entity),
-      (enemy: PokemonEntity) =>
-        enemy.status.triggerSleep(SPORE_CLOUDS_STATUS_DURATION, enemy)
-    ])
-    board
-      .getCellsInRange(entity.positionX, entity.positionY, entity.range, false)
-      .forEach((cell) => {
-        if (cell.value && cell.value.team !== entity.team) {
-          inflictStatus(cell.value)
-        }
-      })
-  },
-  Item.KINGS_ROCK,
-  SPORE_CLOUDS_INTERVAL
-)
+const createSporeCloudEffect = () =>
+  new PeriodicEffect(
+    (entity, board) => {
+      const inflictStatus = pickRandomIn([
+        (enemy: PokemonEntity) =>
+          enemy.status.triggerPoison(
+            SPORE_CLOUDS_STATUS_DURATION,
+            enemy,
+            entity
+          ),
+        (enemy: PokemonEntity) =>
+          enemy.status.triggerParalysis(
+            SPORE_CLOUDS_STATUS_DURATION,
+            enemy,
+            entity
+          ),
+        (enemy: PokemonEntity) =>
+          enemy.status.triggerBurn(SPORE_CLOUDS_STATUS_DURATION, enemy, entity),
+        (enemy: PokemonEntity) =>
+          enemy.status.triggerSleep(SPORE_CLOUDS_STATUS_DURATION, enemy)
+      ])
+      board
+        .getCellsInRange(entity.positionX, entity.positionY, entity.range, false)
+        .forEach((cell) => {
+          if (cell.value && cell.value.team !== entity.team) {
+            inflictStatus(cell.value)
+          }
+        })
+    },
+    Item.KINGS_ROCK,
+    SPORE_CLOUDS_INTERVAL
+  )
 
 export const wildBerserkEffect = new OnDamageReceivedEffect(
   ({ pokemon }: OnDamageReceivedEffectArgs) => {
@@ -1297,39 +1297,6 @@ function rockDeathExplosion(
     target.status.triggerArmorReduction(armorBreakMs, target)
     onFossilUnlockRockExplosion(pokemon, target)
   })
-}
-
-export class PoisonPPExplosionEffect extends OnKillEffect {
-  constructor(effect: SynergyTier<Synergy.POISON>) {
-    super(({ attacker, target, board }) => {
-      const synergyTier = SynergyTiers[Synergy.POISON].indexOf(effect) + 1
-      const ppRatio =
-        POISON_EXPLOSION_PP_RATIO_PER_SYNERGY_TIER[synergyTier] ?? 0
-      const damage = Math.round(target.pp * ppRatio)
-      if (damage <= 0) return
-
-      /* ap: 0 on both broadcasts because addAbilitySprite scales sprites by
-         (1 + ap/200); the burst size must read as constant, and the hit would
-         otherwise size itself off the victim's AP */
-      target.broadcastAbility({ skill: "POISON_PP_EXPLOSION", ap: 0 })
-      board
-        .getAdjacentCells(target.positionX, target.positionY)
-        .forEach((cell) => {
-          const neighbour = cell.value
-          if (!neighbour || neighbour.team !== target.team) return
-          if (neighbour.hp <= 0) return
-          neighbour.broadcastAbility({ skill: "POISON_PP_HIT", ap: 0 })
-          neighbour.handleSpecialDamage(
-            damage,
-            board,
-            AttackType.SPECIAL,
-            attacker,
-            false,
-            false
-          )
-        })
-    }, effect)
-  }
 }
 
 export const cloneBugs = ({

@@ -8677,6 +8677,13 @@ const onTargetScale2 = onTarget({ scale: 2 })
 const onTargetScale3 = onTarget({ scale: 3 })
 const onTargetScale4 = onTarget({ scale: 4 })
 
+const REVELATION_DANCE_TINT_BY_STYLE: { [pkm in Pkm]?: number } = {
+  [Pkm.ORICORIO_BAILE]: 0xe8535e,
+  [Pkm.ORICORIO_POMPOM]: 0xebe13f,
+  [Pkm.ORICORIO_PA_U]: 0xec8099,
+  [Pkm.ORICORIO_SENSU]: 0x9898cb
+}
+
 const onSprite =
   (
     handler: (
@@ -11635,6 +11642,22 @@ export const AbilitiesAnimations: {
   [Ability.AROMATHERAPY]: onCasterScale2,
   [Ability.BOUNCE]: onCasterScale2,
   [Ability.BRICK_BREAK]: onTargetScale2,
+  [Ability.REVELATION_DANCE]: onSprite(({ casterSprite, ...args }) => {
+    const tint = casterSprite
+      ? REVELATION_DANCE_TINT_BY_STYLE[casterSprite.pokemon.name]
+      : undefined
+    const spread = ((casterSprite?.pokemon.range ?? 2) / 2) * CELL_WIDTH
+    const featherOffsets: [number, number][] = [
+      [0, 0],
+      [-spread, -spread],
+      [spread, -spread],
+      [-spread, spread],
+      [spread, spread]
+    ]
+    featherOffsets.forEach((positionOffset) =>
+      onCaster({ scale: 2, tint, positionOffset })(args)
+    )
+  }),
   [Ability.RETURN]: onTarget({ ability: Ability.BRICK_BREAK, scale: 2 }),
   [Ability.BULK_UP]: onCasterScale2,
   [Ability.VICTORY_DANCE]: victoryDanceAnimation(),
@@ -12159,8 +12182,6 @@ export const AbilitiesAnimations: {
   }),
   // poison rework sprites
   ["CORROSION"]: onCasterScale4,
-  ["POISON_PP_EXPLOSION"]: onCaster({ scale: 5 }),
-  ["POISON_PP_HIT"]: onCaster({ scale: 4, delay: 250 }), 
   ["TOXIC_BURST"]: onCaster({
     ability: Ability.SMOG,
     scale: 3,
@@ -13591,6 +13612,11 @@ export const AbilitiesAnimations: {
     })(args)
   },
 
+  [Ability.DRAGON_RAGE]: projectile({
+    duration: 300,
+    scale: 2,
+    depth: DEPTH.ABILITY_BELOW_POKEMON
+  }),
   [Ability.DARK_HARVEST]: ({ scene, positionX, positionY, flip, ap }) => {
     const darkHarvestGroup = scene.add.group()
     const [x, y] = transformEntityCoordinates(positionX, positionY, flip)

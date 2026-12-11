@@ -45,6 +45,7 @@ export interface IUserLobbyState {
   messages: IChatV2[]
   levelLeaderboard: ILeaderboardInfo[]
   eventLeaderboard: ILeaderboardInfo[]
+  duoEventLeaderboard: ILeaderboardInfo[]
   recentVictories: IRecentVictory[]
   recentVictoriesLoaded: boolean
   user: IUserMetadataClient | undefined
@@ -63,6 +64,7 @@ const initialState: IUserLobbyState = {
   messages: [],
   levelLeaderboard: [],
   eventLeaderboard: [],
+  duoEventLeaderboard: [],
   recentVictories: [],
   recentVictoriesLoaded: false,
   user: undefined,
@@ -121,6 +123,12 @@ const lobbySlice = createSlice({
       action: PayloadAction<ILeaderboardInfo[]>
     ) => {
       state.eventLeaderboard = action.payload
+    },
+    setDuoEventLeaderboard: (
+      state,
+      action: PayloadAction<ILeaderboardInfo[]>
+    ) => {
+      state.duoEventLeaderboard = action.payload
     },
     setRecentVictories: (state, action: PayloadAction<IRecentVictory[]>) => {
       state.recentVictories = action.payload
@@ -297,6 +305,7 @@ export const {
   pushMessage,
   setLevelLeaderboard,
   setEventLeaderboard,
+  setDuoEventLeaderboard,
   setRecentVictories,
   setTabIndex,
   addRoom,

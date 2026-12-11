@@ -4,6 +4,7 @@ import { Tab, TabList, TabPanel, Tabs } from "react-tabs"
 import type { IRecentVictory } from "../../../../../types/interfaces/RecentVictory"
 import { useAppDispatch, useAppSelector } from "../../../hooks"
 import {
+  setDuoEventLeaderboard,
   setEventLeaderboard,
   setLevelLeaderboard,
   setRecentVictories,
@@ -26,6 +27,7 @@ export default function LeaderboardMenu() {
       .then((data) => {
         dispatch(setLevelLeaderboard(data.levelLeaderboard))
         dispatch(setEventLeaderboard(data.eventLeaderboard))
+        dispatch(setDuoEventLeaderboard(data.duoEventLeaderboard))
       })
 
     // the newspaper refreshes with the lobby, no polling

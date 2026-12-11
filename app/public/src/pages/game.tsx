@@ -226,17 +226,22 @@ function getVictoryRoadResult(state: GameState) {
   }
   // leaving while still in the game ranks the player last of those alive, but
   // only once the server has handled the leave
-  const finalRank =
-    player.life > 0
-      ? schemaValues(state.players).filter((p) => p.alive).length
-      : player.rank
+  const isDuo = state.gameMode === GameMode.DOUBLE_UP
+  const alivePlayers = schemaValues(state.players).filter((p) => p.alive)
+  const lastRankAlive = isDuo
+    ? new Set(alivePlayers.map((p) => p.doubleUpTeamId)).size
+    : alivePlayers.length
+  const finalRank = player.life > 0 ? lastRankAlive : player.rank
+  const pointsBeforeGame =
+    (isDuo ? profile.duoEventPoints : profile.eventPoints) ?? 0
   const victoryRoadPoints = getVictoryRoadPointsAfterGame(
-    profile.eventPoints,
-    finalRank
+    pointsBeforeGame,
+    finalRank,
+    isDuo
   )
   return {
     victoryRoadPoints,
-    victoryRoadPointsChange: victoryRoadPoints - profile.eventPoints
+    victoryRoadPointsChange: victoryRoadPoints - pointsBeforeGame
   }
 }
 

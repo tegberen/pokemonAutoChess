@@ -193,7 +193,7 @@ export default class BattleManager {
         pokemon.name === Pkm.FALINKS_BRASS ||
         pokemon.passive === Passive.AVALUGG
       ) {
-        this.addTroopers(pokemon, pokemonUI, simulationId)
+        this.addTroopers(pokemon, pokemonUI, playerId)
       }
       if (pokemon.ridesSurfboard) {
         if (isRebuildingFight) {
@@ -1035,6 +1035,9 @@ export default class BattleManager {
           pkmSprite.lifebar?.setPP(
             max(pokemon.maxPP)(value as IPokemonEntity["pp"])
           )
+          break
+        case "maxPP":
+          pkmSprite.lifebar?.setMaxPP(pokemon.maxPP)
           break
         case "atk":
           if (previousValue != null && value && value > previousValue) {
@@ -1909,7 +1912,7 @@ export default class BattleManager {
   addTroopers(
     trooperChief: IPokemonEntity,
     trooperChiefSprite: PokemonSprite,
-    simulationId: string
+    playerId: string
   ) {
     const trooperName =
       trooperChief.name === Pkm.FALINKS_BRASS
@@ -1921,7 +1924,10 @@ export default class BattleManager {
 
     const troopersBenchSprites = [...this.scene.board!.pokemons.values()]
       .filter(
-        (p) => p.name === trooperName && isOnBenchOutsideTideGuardianSlot(p)
+        (p) =>
+          p.name === trooperName &&
+          p.playerId === playerId &&
+          isOnBenchOutsideTideGuardianSlot(p)
       )
       .slice(0, MaxTroopersPerPkm[trooperChief.name])
 
@@ -1956,7 +1962,7 @@ export default class BattleManager {
         coordinates[0] + dx,
         coordinates[1] + dy,
         trooperInBattle,
-        simulationId,
+        playerId,
         true,
         this.flip
       )

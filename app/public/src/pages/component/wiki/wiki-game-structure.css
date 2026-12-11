@@ -1,0 +1,151 @@
+#wiki-page .wiki-game-structure {
+  --structure-gap: 3.5em;
+  --structure-row-gap: 0.5em;
+  --structure-line: 2px solid #aaa;
+  padding: 0.5em 0;
+  overflow-x: auto;
+}
+
+#wiki-page .wiki-game-structure ul {
+  position: relative;
+  margin: 0;
+}
+
+#wiki-page .structure-columns {
+  display: flex;
+  gap: var(--structure-gap);
+  width: max-content;
+  margin-bottom: 0.75em;
+}
+
+#wiki-page .structure-column-format {
+  width: 9em;
+}
+
+#wiki-page .structure-column-game-mode {
+  width: 11em;
+}
+
+#wiki-page .structure-column-event {
+  width: 30em;
+}
+
+#wiki-page .structure-columns h2 {
+  margin: 0;
+  font-size: 1.5em;
+}
+
+#wiki-page .structure-columns > div,
+#wiki-page .structure-node {
+  flex: none;
+  box-sizing: border-box;
+}
+
+#wiki-page .structure-tree,
+#wiki-page .structure-tree ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--structure-row-gap);
+  width: max-content;
+}
+
+#wiki-page .structure-tree {
+  gap: 1.5em;
+}
+
+/* keeps the events of one mode apart from the next mode's */
+#wiki-page .structure-tree > li > ul {
+  --structure-row-gap: 1em;
+}
+
+#wiki-page .structure-tree > li > ul ul {
+  --structure-row-gap: 0.5em;
+}
+
+#wiki-page .structure-tree li {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+#wiki-page .structure-tree ul {
+  margin-left: var(--structure-gap);
+}
+
+/* parent to trunk */
+#wiki-page .structure-tree ul::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  left: calc(var(--structure-gap) * -1);
+  width: calc(var(--structure-gap) / 2);
+  border-top: var(--structure-line);
+}
+
+/* trunk to child */
+#wiki-page .structure-tree ul > li::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  left: calc(var(--structure-gap) / -2);
+  width: calc(var(--structure-gap) / 2);
+  border-top: var(--structure-line);
+}
+
+/* the trunk, reaching over the gap to the next child */
+#wiki-page .structure-tree ul > li::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: calc(var(--structure-row-gap) * -1);
+  left: calc(var(--structure-gap) / -2);
+  border-left: var(--structure-line);
+}
+
+#wiki-page .structure-tree ul > li:first-child::after {
+  top: calc(50% - 1px);
+}
+
+#wiki-page .structure-tree ul > li:last-child::after {
+  bottom: calc(50% - 1px);
+}
+
+#wiki-page .structure-tree ul > li:only-child::after {
+  display: none;
+}
+
+#wiki-page .structure-node {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.5em 0.75em;
+}
+
+#wiki-page .structure-node > img {
+  flex: none;
+  object-fit: contain;
+}
+
+#wiki-page .structure-event-details {
+  min-width: 0;
+}
+
+#wiki-page .wiki-game-structure p {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  color: var(--color-fg-secondary);
+  font-size: 0.9em;
+}
+
+#wiki-page .wiki-game-structure p img {
+  flex: none;
+}
+
+#wiki-page .structure-any-game {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: 1.5em;
+}

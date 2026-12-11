@@ -2,7 +2,6 @@ import PokemonFactory from "../../models/pokemon-factory"
 import type { Item } from "../../types/enum/Item"
 import { min } from "../../utils/number"
 import { pickRandomIn } from "../../utils/random"
-import { schemaValues } from "../../utils/schemas"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
@@ -26,8 +25,9 @@ export class ShadowCloneStrategy extends AbilityStrategy {
         shiny: pokemon.shiny
       })
       let itemStolen: Item | null = null
-      if (target.hexes.length > 0 && target.items.size > 0) {
-        itemStolen = pickRandomIn(schemaValues(target.items))
+      const stealableItems = target.getRemovableItems()
+      if (target.hexes.length > 0 && stealableItems.length > 0) {
+        itemStolen = pickRandomIn(stealableItems)
         target.removeItem(itemStolen)
       }
 

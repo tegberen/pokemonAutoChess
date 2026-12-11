@@ -74,6 +74,22 @@ const WishItemByPot: Partial<
   [FlowerPot.BLUE]: { blessing: Blessing.SPORE_CLOUDS, item: Item.KINGS_ROCK }
 }
 
+const NectarByPot: Partial<Record<FlowerPot, Item>> = {
+  [FlowerPot.PINK]: Item.RED_NECTAR,
+  [FlowerPot.YELLOW]: Item.YELLOW_NECTAR,
+  [FlowerPot.WHITE]: Item.PINK_NECTAR,
+  [FlowerPot.BLUE]: Item.PURPLE_NECTAR
+}
+
+export function giveNectarsOfFullyGrownPots(player: Player) {
+  player.flowerPots.forEach((pot) => {
+    if (pot.evolution !== Pkm.DEFAULT) return
+    const potColor = getFlowerPotOf(pot.name)
+    const nectar = potColor && NectarByPot[potColor]
+    if (nectar && !player.items.includes(nectar)) player.items.push(nectar)
+  })
+}
+
 function getFlowerPotOf(pkm: Pkm): FlowerPot | undefined {
   return FlowerPots.find((pot) => FlowerMonByPot[pot].includes(pkm))
 }

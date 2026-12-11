@@ -18,6 +18,7 @@ async function main() {
         $or: [
           { eventPoints: { $gt: 0 } },
           { maxEventPoints: { $gt: 0 } },
+          { duoEventPoints: { $gt: 0 } },
           { eventFinishTime: { $exists: true, $ne: null } }
         ]
       },
@@ -25,6 +26,7 @@ async function main() {
         $set: {
           eventPoints: 0,
           maxEventPoints: 0,
+          duoEventPoints: 0,
           eventFinishTime: null
         }
       }

@@ -21,7 +21,12 @@ export class EntrainmentStrategy extends AbilityStrategy {
         []
       board.forEach(
         (x: number, y: number, value: PokemonEntity | undefined) => {
-          if (value && value.team !== pokemon.team && value.hp > 0) {
+          if (
+            value &&
+            value.team !== pokemon.team &&
+            value.hp > 0 &&
+            value.skill !== Ability.ENTRAINMENT
+          ) {
             potentialTargets.push({ x, y, value })
           }
         }

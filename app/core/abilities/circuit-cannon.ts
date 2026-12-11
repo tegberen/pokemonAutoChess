@@ -59,7 +59,7 @@ export class CircuitCannonStrategy extends AbilityStrategy {
       CIRCUIT_CANNON_DURATION * (1 + pokemon.ap / 100)
     )
     const speedGain = [10, 20, 30][pokemon.stars - 1] ?? 30
-    const falloffPerEnemy = [0.2, 0.1, 0][pokemon.stars - 1] ?? 0
+    const falloffPerEnemy = [0.3, 0.2, 0.1][pokemon.stars - 1] ?? 0.1
 
     pokemon.status.triggerSilence(duration, pokemon, pokemon)
     pokemon.resetCooldown(0)

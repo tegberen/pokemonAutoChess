@@ -454,7 +454,6 @@ import {
   normalShieldEffect,
   OnFieldDeathEffect,
   onFlowerMonDeath,
-  PoisonPPExplosionEffect,
   pounceWandEffect,
   SoundCryEffect,
   wildBerserkEffect,
@@ -6073,7 +6072,6 @@ export default class Simulation extends Schema implements ISimulation {
       case EffectEnum.TOXIC:
         if (types.has(Synergy.POISON)) {
           pokemon.effects.add(effect)
-          pokemon.effectsSet.add(new PoisonPPExplosionEffect(effect))
         }
         break
 

@@ -1,6 +1,5 @@
 import { Ability } from "../../types/enum/Ability"
 import { Pkm, PkmIndex } from "../../types/enum/Pokemon"
-import { schemaValues } from "../../utils/schemas"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { DelayedCommand } from "../simulation-command"
@@ -15,11 +14,11 @@ export class TrickOrTreatStrategy extends AbilityStrategy {
   ) {
     super.process(pokemon, board, target, crit)
 
-    if (target.items.size > 0) {
-      const item = schemaValues(target.items)[0]!
-      target.removeItem(item)
-      pokemon.addItem(item)
-    } else {
+    const itemToSteal = target.getRemovableItems()[0]
+    if (itemToSteal) {
+      target.removeItem(itemToSteal)
+      pokemon.addItem(itemToSteal)
+    } else if (target.index !== PkmIndex[Pkm.MAGIKARP]) {
       // transforms the unit into magikarp for X seconds, replacing its ability with splash
       const originalAbility = target.skill
       const originalAttack = target.atk
