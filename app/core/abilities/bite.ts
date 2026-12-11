@@ -1,7 +1,6 @@
 import {
   Blessing,
   JOLLY_ROGER_ABILITY_KO_GOLD,
-  MAX_LODGED_FANGS,
   REGROWING_FANGS_DAMAGE_PER_FANG,
   SHRAPNEL_FANGS_ARMOR_BREAK_DURATION
 } from "../../types/enum/Blessing"
@@ -44,8 +43,8 @@ export class BiteStrategy extends AbilityStrategy {
     if (death && pokemon.heroBlessings.has(Blessing.JOLLY_ROGER)) {
       stealGoldOnKO(pokemon, target, JOLLY_ROGER_ABILITY_KO_GOLD)
     }
-    if (rippedFangs === MAX_LODGED_FANGS && !pokemon.isGhostOpponent) {
-      pokemon.player?.advanceMegaQuest(Blessing.REGROWING_FANGS)
+    if (rippedFangs > 0 && !pokemon.isGhostOpponent) {
+      pokemon.player?.advanceMegaQuest(Blessing.REGROWING_FANGS, rippedFangs)
     }
     if (rippedFangs > 0 && pokemon.passive === Passive.MEGA_FERALIGATR) {
       throwShrapnelFangs(pokemon, board, target, rippedFangs)

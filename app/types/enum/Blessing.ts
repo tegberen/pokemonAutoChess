@@ -1456,7 +1456,7 @@ export const VANISHING_ACT_ENEMIES_HIT_REQUIRED = 6
 export const SHADOW_TAG_LOCKED_DURATION = 2000
 export const MAX_LODGED_FANGS = 5
 export const REGROWING_FANGS_DAMAGE_PER_FANG = 0.2
-export const REGROWING_FANGS_FULL_BITES_REQUIRED = 10
+export const REGROWING_FANGS_RIPPED_FANGS_REQUIRED = 50
 export const SHRAPNEL_FANGS_ARMOR_BREAK_DURATION = 3000
 export const SILVER_SPOON_TELEPORTS_REQUIRED = 100
 export const MOLE_MAZE_KOS_REQUIRED = 20
@@ -1555,7 +1555,7 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
     questGoals: [
       {
         progressKey: Blessing.REGROWING_FANGS,
-        target: REGROWING_FANGS_FULL_BITES_REQUIRED
+        target: REGROWING_FANGS_RIPPED_FANGS_REQUIRED
       }
     ]
   },
