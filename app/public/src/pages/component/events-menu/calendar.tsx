@@ -23,7 +23,6 @@ function formatEventCountdown(milliseconds: number): string {
 export type CalendarCardVariant =
   | "smeargle"
   | "doubleup"
-  | "misfits"
   | "news"
 
 type CalendarEvent = {
@@ -100,18 +99,6 @@ export function Calendar() {
       start: tournament.doubleUpDate
         ? new Date(tournament.doubleUpDate)
         : new Date(),
-      showCountdown: false
-    })
-  }
-
-  if (tournament.misfitsEnabled) {
-    events.push({
-      id: "misfits",
-      name: tournament.misfitsTitle || "Misfits Tournament",
-      description: tournament.misfitsMessage,
-      image: "",
-      variant: "misfits",
-      start: tournament.misfitsDate ? new Date(tournament.misfitsDate) : null,
       showCountdown: false
     })
   }

@@ -21,10 +21,6 @@ export interface IEventNpc {
   newsTitle: string
   newsMessage: string
   newsDate: string
-  misfitsEnabled: boolean
-  misfitsTitle: string
-  misfitsMessage: string
-  misfitsDate: string
 }
 
 const eventNpcSchema = new Schema<IEventNpc>({
@@ -46,11 +42,7 @@ const eventNpcSchema = new Schema<IEventNpc>({
   newsEnabled: { type: Boolean, default: false },
   newsTitle: { type: String, default: "News" },
   newsMessage: { type: String, default: "" },
-  newsDate: { type: String, default: "" },
-  misfitsEnabled: { type: Boolean, default: false },
-  misfitsTitle: { type: String, default: "Misfits Tournament" },
-  misfitsMessage: { type: String, default: "" },
-  misfitsDate: { type: String, default: "" }
+  newsDate: { type: String, default: "" }
 })
 
 export const EventNpc = model<IEventNpc>("EventNpc", eventNpcSchema)

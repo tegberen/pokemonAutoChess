@@ -63,26 +63,6 @@
   text-shadow: none;
 }
 
-.calendar-event-card.misfits {
-  min-height: 12em;
-  background-color: #3d4a1f;
-  background-image:
-    radial-gradient(ellipse at 0% 0%, rgb(22 40 14 / 60%), transparent 70%),
-    url("assets/ui/cards/misfits_tournament_card.png");
-  background-position: center 30%;
-  background-size: cover;
-}
-
-.calendar-event-card.misfits .calendar-event-content,
-.calendar-event-card.misfits .calendar-event-content p,
-.calendar-event-card.misfits .calendar-event-content time {
-  color: #fff;
-}
-
-.calendar-event-card.misfits .calendar-event-copy {
-  padding: 0.25em 0.4em;
-}
-
 .calendar-event-card.news {
   min-height: 12em;
   background-color: #1f4f86;

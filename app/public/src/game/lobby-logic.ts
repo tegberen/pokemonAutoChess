@@ -168,10 +168,6 @@ export async function joinLobbyRoom(
           $state.listen("newsTitle", (value) => dispatch(setEventNpc({ newsTitle: value })))
           $state.listen("newsMessage", (value) => dispatch(setEventNpc({ newsMessage: value })))
           $state.listen("newsDate", (value) => dispatch(setEventNpc({ newsDate: value })))
-          $state.listen("misfitsEnabled", (value) => dispatch(setEventNpc({ misfitsEnabled: value })))
-          $state.listen("misfitsTitle", (value) => dispatch(setEventNpc({ misfitsTitle: value })))
-          $state.listen("misfitsMessage", (value) => dispatch(setEventNpc({ misfitsMessage: value })))
-          $state.listen("misfitsDate", (value) => dispatch(setEventNpc({ misfitsDate: value })))
 
           $state.tournaments.onAdd((tournament) => {
             dispatch(addTournament(tournament))

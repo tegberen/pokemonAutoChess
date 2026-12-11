@@ -12,6 +12,7 @@ export type TournamentRules = {
   // every team is one player, playing a fixed Scribble rule
   solo: boolean
   specialGameRule?: SpecialGameRule
+  blessingsEnabled: boolean
   teamsPerLobby: number
   placementPoints: { [placement: number]: number }
   // two semifinal lobbies, so twice the lobby size
@@ -21,9 +22,10 @@ export type TournamentRules = {
 export const TOURNAMENT_RULES: Record<TournamentFormat, TournamentRules> = {
   duo: {
     label: "Duo",
-    gameMode: "Classic",
+    gameMode: "Wishes",
     suggestedName: "Double Up Tournament",
     solo: false,
+    blessingsEnabled: true,
     teamsPerLobby: 4,
     placementPoints: { 1: 8, 2: 4, 3: 2, 4: 1 },
     semifinalists: 8
@@ -34,6 +36,7 @@ export const TOURNAMENT_RULES: Record<TournamentFormat, TournamentRules> = {
     suggestedName: "Smeargle Pack Tournament",
     solo: true,
     specialGameRule: SpecialGameRule.SMEARGLE_PACK,
+    blessingsEnabled: false,
     teamsPerLobby: 8,
     placementPoints: { 1: 8, 2: 7, 3: 6, 4: 5, 5: 4, 6: 3, 7: 2, 8: 1 },
     semifinalists: 16
@@ -44,11 +47,15 @@ export const TOURNAMENT_RULES: Record<TournamentFormat, TournamentRules> = {
     suggestedName: "Misfits Tournament",
     solo: true,
     specialGameRule: SpecialGameRule.MISFITS,
+    blessingsEnabled: false,
     teamsPerLobby: 8,
     placementPoints: { 1: 8, 2: 7, 3: 6, 4: 5, 5: 4, 6: 3, 7: 2, 8: 1 },
     semifinalists: 16
   }
 }
+
+// Misfits is no longer offered, its rules stay for tournaments saved with it
+export const SELECTABLE_TOURNAMENT_FORMATS: TournamentFormat[] = ["duo", "solo"]
 
 export const SWISS_ROUNDS = 3
 export const TOURNAMENT_LOBBY_START_DELAY_IN_SECONDS = 15 * 60

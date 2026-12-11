@@ -21,7 +21,7 @@ import {
   TOURNAMENT_CLEANUP_DELAY
 } from "../config"
 import { RAINBOW_FINALE_ROOM_NAME } from "../config/game/rainbow-hours"
-import { TOURNAMENT_RULES } from "../core/tournament-swiss"
+import { SELECTABLE_TOURNAMENT_FORMATS } from "../core/tournament-swiss"
 import Message from "../models/colyseus-models/message"
 import { TournamentSchema } from "../models/colyseus-models/tournament"
 import ChatV2 from "../models/mongo-models/chat-v2"
@@ -233,7 +233,7 @@ export default class CustomLobbyRoom extends Room {
           client,
           name: message.name,
           startDate: message.startDate,
-          format: Object.hasOwn(TOURNAMENT_RULES, message.format)
+          format: SELECTABLE_TOURNAMENT_FORMATS.includes(message.format)
             ? message.format
             : "duo"
         })
@@ -474,11 +474,7 @@ export default class CustomLobbyRoom extends Room {
           newsEnabled,
           newsTitle,
           newsMessage,
-          newsDate,
-          misfitsEnabled,
-          misfitsTitle,
-          misfitsMessage,
-          misfitsDate
+          newsDate
         }: {
           enabled: boolean
           pokemon: string
@@ -499,10 +495,6 @@ export default class CustomLobbyRoom extends Room {
           newsTitle: string
           newsMessage: string
           newsDate: string
-          misfitsEnabled: boolean
-          misfitsTitle: string
-          misfitsMessage: string
-          misfitsDate: string
         }
       ) => {
         this.dispatcher.dispatch(new SetEventNpcCommand(), {
@@ -525,11 +517,7 @@ export default class CustomLobbyRoom extends Room {
           newsEnabled,
           newsTitle,
           newsMessage,
-          newsDate,
-          misfitsEnabled,
-          misfitsTitle,
-          misfitsMessage,
-          misfitsDate
+          newsDate
         })
       }
     )

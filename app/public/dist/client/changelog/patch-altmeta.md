@@ -441,7 +441,7 @@ Played in Double Up. Join from the Tournament tab, then team up in **Find a part
 - **Qualification**: 3 Swiss rounds of 4 teams, scored 8/4/2/1 by team placement. Ties are broken by Buchholz, then average placement
 - **Knockout**: the top 8 play two semi-finals and the top 2 of each play the final. With 8 teams or fewer, the top 4 go straight to the final
 - **Lobbies**: start once everyone is ready, or after 15 minutes without the teams missing a player. Those forfeit the round and score 0 points
-- **Wishes**: off unless enabled for the tournament
+- **Wishes**: always on
 - **Substitutes**: players without a team sit on the bench. A team that swaps one in keeps its points
 
 ### Wish Festival
@@ -489,6 +489,8 @@ Every balance change on this server, newest first.
 
 ### 11 December 2026
 
+*Monthly Duo Tournaments are now played with Wishes*
+
 *Added most of the content and bug fixes from patch 6.11*
 
 **Economy**
@@ -511,7 +513,7 @@ Every balance change on this server, newest first.
 - Tooth and Nail | Gold → Silver
 
 **Game Mode**
-- Victory Road | now has a Duo ranking, played in the Duo Wishes lobby at every half hour
+- Victory Road | added Duo ranking. *I know there's not much interest in Solo on JAC, but we're keeping it as a practice option for future Solo tournaments*
 
 **Pokémon**
 - Oricorio {{new}} | {{ability:REVELATION_DANCE}}

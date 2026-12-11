@@ -231,10 +231,6 @@ export class SetEventNpcCommand extends Command<
     newsTitle: string
     newsMessage: string
     newsDate: string
-    misfitsEnabled: boolean
-    misfitsTitle: string
-    misfitsMessage: string
-    misfitsDate: string
   }
 > {
   async execute({
@@ -257,11 +253,7 @@ export class SetEventNpcCommand extends Command<
     newsEnabled,
     newsTitle,
     newsMessage,
-    newsDate,
-    misfitsEnabled,
-    misfitsTitle,
-    misfitsMessage,
-    misfitsDate
+    newsDate
   }: {
     client: Client
     enabled: boolean
@@ -283,10 +275,6 @@ export class SetEventNpcCommand extends Command<
     newsTitle: string
     newsMessage: string
     newsDate: string
-    misfitsEnabled: boolean
-    misfitsTitle: string
-    misfitsMessage: string
-    misfitsDate: string
   }) {
     try {
       const u = this.room.users.get(client.auth.uid)
@@ -313,11 +301,7 @@ export class SetEventNpcCommand extends Command<
         newsEnabled: !!newsEnabled,
         newsTitle: newsTitle ?? "News",
         newsMessage: newsMessage ?? "",
-        newsDate: newsDate ?? "",
-        misfitsEnabled: !!misfitsEnabled,
-        misfitsTitle: misfitsTitle ?? "Misfits Tournament",
-        misfitsMessage: misfitsMessage ?? "",
-        misfitsDate: misfitsDate ?? ""
+        newsDate: newsDate ?? ""
       })
     } catch (error) {
       logger.error(error)

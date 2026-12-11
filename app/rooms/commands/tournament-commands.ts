@@ -703,7 +703,7 @@ async function createTournamentLobby(
     ownerId: null,
     roomName: bracket.name,
     autoStartDelayInSeconds: TOURNAMENT_LOBBY_START_DELAY_IN_SECONDS,
-    blessingsEnabled: false,
+    blessingsEnabled: rules.blessingsEnabled,
     whitelist: [...bracket.playersId],
     tournamentTeams: lobbyTeams(tournament, bracket.teamsId),
     tournamentId: tournament.id,

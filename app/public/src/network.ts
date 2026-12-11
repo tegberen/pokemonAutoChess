@@ -736,10 +736,6 @@ export function setEventNpc(params: {
   newsTitle: string
   newsMessage: string
   newsDate: string
-  misfitsEnabled: boolean
-  misfitsTitle: string
-  misfitsMessage: string
-  misfitsDate: string
 }) {
   rooms.lobby?.send(Transfer.SET_EVENT_NPC, params)
 }

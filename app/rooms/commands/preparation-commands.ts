@@ -137,12 +137,18 @@ export class OnJoinCommand extends Command<
       //   return
       // }
 
-      // a tournament or hourly lobby has no owner: its settings and start are
-      // not a player's
+      // an hourly lobby stays open when its leader was the last one to leave
+      const hasNoLeader =
+        this.state.ownerId == "" ||
+        (this.room.isHourlyWishesLobby &&
+          !this.state.users.has(this.state.ownerId))
+
+      // a tournament or hourly Solo lobby has no owner: its settings and start
+      // are not a player's
       if (
-        this.state.ownerId == "" &&
+        hasNoLeader &&
         !this.room.isTournamentLobby &&
-        !this.room.isHourlyWishesLobby &&
+        !this.room.startsByItselfWhenFull &&
         (this.state.gameMode === GameMode.CUSTOM_LOBBY || this.state.gameMode === GameMode.DOUBLE_UP)
       ) {
         this.state.ownerId = auth.uid
@@ -257,7 +263,7 @@ export class OnJoinCommand extends Command<
       }
 
       if (
-        this.room.isHourlyWishesLobby &&
+        this.room.startsByItselfWhenFull &&
         this.state.users.size === MAX_PLAYERS_PER_GAME
       ) {
         this.state.addMessage({
@@ -284,7 +290,21 @@ export class OnGameStartRequestCommand extends Command<
         return // game already started
       }
       if (client && this.room.isTournamentLobby) return
-      if (client && this.room.isHourlyWishesLobby) return
+      if (client && this.room.startsByItselfWhenFull) return
+      if (client && this.room.isHourlyWishesLobby) {
+        const isLeader = client.auth?.uid === this.state.ownerId
+        const user = this.state.users.get(client.auth?.uid)
+        if (!isLeader && !hasModeratorRights(user?.role)) return
+        // fewer players would use up the lobby for a game without points
+        if (this.state.users.size < MAX_PLAYERS_PER_GAME) {
+          this.state.addMessage({
+            authorId: "Server",
+            payload: `Victory Road games need ${MAX_PLAYERS_PER_GAME} players.`,
+            avatar: "0079/Sigh"
+          })
+          return
+        }
+      }
       let allUsersReady = true
       let nbHumanPlayers = 0
 
@@ -341,7 +361,7 @@ export class OnGameStartRequestCommand extends Command<
         }
       }
 
-      if (!allUsersReady && !this.room.isHourlyWishesLobby && (this.state.gameMode === GameMode.CUSTOM_LOBBY || this.state.gameMode === GameMode.DOUBLE_UP)) {
+      if (!allUsersReady && !this.room.startsByItselfWhenFull && (this.state.gameMode === GameMode.CUSTOM_LOBBY || this.state.gameMode === GameMode.DOUBLE_UP)) {
         this.state.addMessage({
           authorId: "Server",
           payload: `Not all players are ready.`,
@@ -869,6 +889,16 @@ export class OnKickPlayerCommand extends Command<
                 avatar: this.state.users.get(client.auth.uid)?.avatar
               })
               this.state.users.delete(userId)
+              const partner = this.state.users.get(user.doubleUpPartnerId)
+              if (partner) {
+                partner.doubleUpPartnerId = ""
+                partner.doubleUpTeamId = ""
+                autoAssignPartner(
+                  this.state,
+                  partner.uid,
+                  this.room.doubleUpPairs
+                )
+              }
               this.room.setMetadata({
                 blacklist: this.room.metadata.blacklist.concat(userId)
               })

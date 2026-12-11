@@ -93,9 +93,11 @@ export default function WikiGameStructure() {
     {
       name: t("new_game_duo"),
       modes: [
+        { modification: GameModification.CLASSIC, events: [] },
         {
-          modification: GameModification.CLASSIC,
+          modification: GameModification.WISHES,
           events: [
+            victoryRoad,
             {
               name: t("wiki.game_structure.monthly_tournament"),
               icon: TOURNAMENT_ICON,
@@ -104,7 +106,6 @@ export default function WikiGameStructure() {
             }
           ]
         },
-        { modification: GameModification.WISHES, events: [victoryRoad] },
         { modification: GameModification.SCRIBBLE, events: [] }
       ]
     }

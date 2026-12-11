@@ -46,13 +46,6 @@ const CARD_SETTINGS: {
     hint: "The duo tournament.",
     defaultTitle: "Double Up Tournament",
     dateRequired: true
-  },
-  {
-    variant: "misfits",
-    label: "Misfits Tournament",
-    hint: "The solo tournament played under the Misfits rule.",
-    defaultTitle: "Misfits Tournament",
-    dateRequired: true
   }
 ]
 
@@ -75,12 +68,6 @@ function draftFromState(eventNpc: IEventNpcState): CalendarDraft {
       title: eventNpc.doubleUpTitle,
       message: eventNpc.doubleUpMessage,
       date: eventNpc.doubleUpDate.slice(0, 10)
-    },
-    misfits: {
-      enabled: eventNpc.misfitsEnabled,
-      title: eventNpc.misfitsTitle,
-      message: eventNpc.misfitsMessage,
-      date: eventNpc.misfitsDate.slice(0, 10)
     }
   }
 }
@@ -127,11 +114,7 @@ export function CalendarAdmin() {
       newsEnabled: draft.news.enabled,
       newsTitle: draft.news.title,
       newsMessage: draft.news.message,
-      newsDate: draft.news.date,
-      misfitsEnabled: draft.misfits.enabled,
-      misfitsTitle: draft.misfits.title,
-      misfitsMessage: draft.misfits.message,
-      misfitsDate: draft.misfits.date
+      newsDate: draft.news.date
     })
   }
 

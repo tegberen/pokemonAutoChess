@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react"
 import { useTranslation } from "react-i18next"
 import type { IGameUser } from "../../../../../models/colyseus-models/game-user"
 import { hasModeratorRights } from "../../../../../utils/roles"
@@ -17,7 +16,6 @@ export default function PreparationMenuUser(props: {
   user: IGameUser
   isOwner: boolean
   ownerId: string
-  colorIndex?: number
 }) {
   const { t } = useTranslation()
   const user = useAppSelector((state) => state.preparation.user)
@@ -46,8 +44,6 @@ export default function PreparationMenuUser(props: {
   const isMe = props.user.uid === myUid
   const myPartner = users.find((u) => u.uid === myUid)?.doubleUpPartnerId
   const isPaired = myPartner === props.user.uid
-  const DOUBLE_UP_TEAM_COLORS = ["#f9e07f", "#f4a7b9", "#a8e6e6", "#b8e6a0"]
-  const teamColor = isDoubleUp ? DOUBLE_UP_TEAM_COLORS[(props.colorIndex ?? 0) % DOUBLE_UP_TEAM_COLORS.length] : undefined
   const myReady = users.find((u) => u.uid === myUid)?.ready
   const teamsAreFixed = useAppSelector(
     (state) => state.preparation.tournamentTeams.length > 0
@@ -58,14 +54,6 @@ return (
       className={`my-container player my-box preparation-menu-user ${
         props.user.ready ? "ready" : "not-ready"
       }`}
-      style={
-        isDoubleUp
-          ? ({
-              "--team-color": teamColor,
-              position: "relative"
-            } as CSSProperties)
-          : undefined
-      }
     >
       {props.user.isBot && <EloBadge elo={props.user.elo} />}
       <InlineAvatar
@@ -77,9 +65,6 @@ return (
         twitchDisplayName={props.user?.twitchDisplayName || undefined}
       />
       {preference("colorblindMode") && props.user.ready && t("ready")}
-      {isDoubleUp && props.user.ready && (
-        <span style={{ color: "#76c442", fontSize: "1.2em", textShadow: "0 0 4px black" }}>✔</span>
-      )}
       {isDoubleUp && !teamsAreFixed && !isMe && !myReady && !isPaired && (
         <button
           className="bubbly orange"

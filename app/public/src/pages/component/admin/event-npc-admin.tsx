@@ -101,11 +101,7 @@ export function EventNpcAdmin() {
       newsEnabled: eventNpc.newsEnabled,
       newsTitle: eventNpc.newsTitle,
       newsMessage: eventNpc.newsMessage,
-      newsDate: eventNpc.newsDate,
-      misfitsEnabled: eventNpc.misfitsEnabled,
-      misfitsTitle: eventNpc.misfitsTitle,
-      misfitsMessage: eventNpc.misfitsMessage,
-      misfitsDate: eventNpc.misfitsDate
+      newsDate: eventNpc.newsDate
     })
     setApplied(true)
   }

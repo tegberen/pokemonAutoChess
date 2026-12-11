@@ -34,10 +34,6 @@ export default class LobbyState extends Schema {
   @type("string") newsTitle = ""
   @type("string") newsMessage = ""
   @type("string") newsDate = ""
-  @type("boolean") misfitsEnabled = false
-  @type("string") misfitsTitle = ""
-  @type("string") misfitsMessage = ""
-  @type("string") misfitsDate = ""
 
   addMessage(
     payload: string,
@@ -136,10 +132,6 @@ export default class LobbyState extends Schema {
     this.newsTitle = config.newsTitle
     this.newsMessage = config.newsMessage
     this.newsDate = config.newsDate
-    this.misfitsEnabled = config.misfitsEnabled
-    this.misfitsTitle = config.misfitsTitle
-    this.misfitsMessage = config.misfitsMessage
-    this.misfitsDate = config.misfitsDate
     await eventNpc.findOneAndUpdate({}, config, { upsert: true })
   }
 
@@ -165,10 +157,6 @@ export default class LobbyState extends Schema {
       this.newsTitle = doc.newsTitle ?? "News"
       this.newsMessage = doc.newsMessage ?? ""
       this.newsDate = doc.newsDate ?? ""
-      this.misfitsEnabled = doc.misfitsEnabled ?? false
-      this.misfitsTitle = doc.misfitsTitle ?? "Misfits Tournament"
-      this.misfitsMessage = doc.misfitsMessage ?? ""
-      this.misfitsDate = doc.misfitsDate ?? ""
     }
   }
 }

@@ -71,6 +71,13 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
     return this.state.hourlyWishes
   }
 
+  // the Duo one waits for its leader, so partners can be sorted out first
+  get startsByItselfWhenFull(): boolean {
+    return (
+      this.isHourlyWishesLobby && this.state.gameMode !== GameMode.DOUBLE_UP
+    )
+  }
+
   get doubleUpPairs(): string[][] {
     return this.state.tournamentTeams.map((team) => [...team.playersId])
   }

@@ -4512,6 +4512,7 @@
 	"player": "Player",
 	"stats": "Stats",
 	"team": "Team",
+	"team_name": "Team {{name}}",
 	"bench": "Bench",
 	"mega": {
 		"title": "Mega Pokémon",
@@ -4596,7 +4597,7 @@
 	"new_game_duo_description": "Team up with a partner and outlast every other duo.",
 	"game_modification_label": "Game mode",
 	"game_modification_description": {
-		"CLASSIC": "The standard game. Tournaments are hosted in this format.",
+		"CLASSIC": "The standard game, without modifications.",
 		"WISHES": "Make your wish while the star is near. Two blessings await: one early, one late."
 	},
 	"game_modification": {
@@ -4626,6 +4627,7 @@
 	"daily_duel": "Daily Duel",
 	"daily_duel_hint": "A single ranked match. The top 3 take the town podium.",
 	"solo_wishes_hint": "Eligible for Victory Road. Starts when 8 players join.",
+	"duo_wishes_hint": "Eligible for Victory Road. The room leader starts the game with 8 players.",
 	"daily_duel_no_results": "No Daily Duel has been played in the last 2 days.",
 	"daily_duel_in": "in {{time}}",
 	"rainbow_hours": {
@@ -8105,7 +8107,7 @@
 			"twice_a_year": "Twice a year",
 			"monthly_tournament": "Monthly Tournament",
 			"duo_tournament_reward": "Duo Podium",
-			"scribble_tournament_reward": "Scribble Podium, played with Smeargle Pack or Misfits",
+			"scribble_tournament_reward": "Scribble Podium, played with Smeargle Pack",
 			"victory_road_reward": "Titles for the top 10 of the month",
 			"wish_cup": "Half-Yearly Wish Cup",
 			"wish_cup_reward": "A custom Wish named after the winner"

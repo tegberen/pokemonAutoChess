@@ -1,5 +1,5 @@
 import firebase from "firebase/compat/app"
-import { useEffect } from "react"
+import { Fragment, useEffect } from "react"
 import { useTranslation } from "react-i18next"
 import { MAX_PLAYERS_PER_GAME } from "../../../../../config"
 import {
@@ -41,6 +41,23 @@ import {
 import PreparationMenuUser from "./preparation-menu-user"
 import "./preparation-menu.css"
 
+const DOUBLE_UP_TEAM_COLOR_COUNT = 4
+
+function DoubleUpTeamName(props: { teamIndex: number }) {
+  const { t } = useTranslation()
+  // more teams than colors when nobody has a partner yet
+  const colorNumber = (props.teamIndex % DOUBLE_UP_TEAM_COLOR_COUNT) + 1
+  return (
+    <div className="double-up-team-name">
+      <span
+        className="double-up-team-color"
+        style={{ backgroundColor: `var(--color-team${colorNumber})` }}
+      />
+      {t("team_name", { name: props.teamIndex + 1 })}
+    </div>
+  )
+}
+
 export default function PreparationMenu() {
   const { t } = useTranslation()
   const users: IGameUser[] = useAppSelector((state) => state.preparation.users)
@@ -70,8 +87,9 @@ export default function PreparationMenu() {
   const rainbowFinale = useAppSelector(
     (state) => state.preparation.rainbowFinale
   )
-  // the hourly lobbies have fixed settings and start by themselves when full
+  // the hourly lobbies have fixed settings
   const hourlyWishes = useAppSelector((state) => state.preparation.hourlyWishes)
+  const startsByItselfWhenFull = hourlyWishes && gameMode !== GameMode.DOUBLE_UP
   const blessingsEnabled = useAppSelector(
     (state) => state.preparation.blessingsEnabled
   )
@@ -157,7 +175,11 @@ export default function PreparationMenu() {
       />
       <div className="rule-banner-text">
         <h3>{t("game_modification.WISHES")}</h3>
-        <p>{t("solo_wishes_hint")}</p>
+        <p>
+          {startsByItselfWhenFull
+            ? t("solo_wishes_hint")
+            : t("duo_wishes_hint")}
+        </p>
       </div>
     </div>
   ) : dailyDuel ? (
@@ -184,7 +206,9 @@ export default function PreparationMenu() {
             aria-hidden="true"
           />
           <div className="rule-banner-text">
-            <h3>{t("game_event_tag.TOURNAMENT")}</h3>
+            <h3>
+              {t("game_event_tag.TOURNAMENT")} · {modificationLabel}
+            </h3>
             <p>
               {t("tournament.lobby_hint", {
                 players: nbExpectedPlayers,
@@ -243,9 +267,8 @@ export default function PreparationMenu() {
     </>
   )
 
-  // being ready is what locks a Duo pair, so the hourly lobby keeps it there
   const readyButton = (gameMode === GameMode.CUSTOM_LOBBY || gameMode === GameMode.DOUBLE_UP || !isReady) &&
-    (!hourlyWishes || gameMode === GameMode.DOUBLE_UP) &&
+    !startsByItselfWhenFull &&
     users.length > 0 && (
       <button
         className={cc("bubbly", "ready-button", isReady ? "green" : "orange")}
@@ -296,7 +319,7 @@ export default function PreparationMenu() {
   )
 
   const startGameButton = !isTournamentLobby &&
-    !hourlyWishes &&
+    !startsByItselfWhenFull &&
     (isOwner || isAdmin) && (
     <button
       className={cc("bubbly", {
@@ -342,7 +365,7 @@ export default function PreparationMenu() {
 
       <div className={`preparation-menu-users${gameMode === GameMode.DOUBLE_UP ? " double-up" : ""}`}>
         {isTournamentLobby
-          ? tournamentTeams.map((team, colorIndex) => {
+          ? tournamentTeams.map((team, teamIndex) => {
               const seats = team.playersId.map((playerId, i) => {
                 const seated = users.find((u) => u.uid === playerId)
                 return seated ? (
@@ -351,9 +374,6 @@ export default function PreparationMenu() {
                     user={seated}
                     isOwner={false}
                     ownerId={ownerId}
-                    colorIndex={
-                      gameMode === GameMode.DOUBLE_UP ? colorIndex : undefined
-                    }
                   />
                 ) : (
                   <div
@@ -368,12 +388,10 @@ export default function PreparationMenu() {
               })
               // a Solo tournament seats its players one by one, unpaired
               return gameMode === GameMode.DOUBLE_UP ? (
-                <div
-                  key={team.playersId.join()}
-                  className="double-up-pair paired"
-                >
-                  {seats}
-                </div>
+                <Fragment key={team.playersId.join()}>
+                  <DoubleUpTeamName teamIndex={teamIndex} />
+                  <div className="double-up-pair paired">{seats}</div>
+                </Fragment>
               ) : (
                 seats
               )
@@ -399,21 +417,22 @@ export default function PreparationMenu() {
                   groups.push([u])
                 }
               })
-              return groups.map((group, colorIndex) => (
-                <div
-                  key={group.map((u) => u.uid).join("-")}
-                  className={`double-up-pair ${group.length === 2 ? "paired" : "unpaired"}`}
-                >
-                  {group.map((u) => (
-                    <PreparationMenuUser
-                      key={u.uid}
-                      user={u}
-                      isOwner={isOwner}
-                      ownerId={ownerId}
-                      colorIndex={colorIndex}
-                    />
-                  ))}
-                </div>
+              return groups.map((group, teamIndex) => (
+                <Fragment key={group.map((u) => u.uid).join("-")}>
+                  <DoubleUpTeamName teamIndex={teamIndex} />
+                  <div
+                    className={`double-up-pair ${group.length === 2 ? "paired" : "unpaired"}`}
+                  >
+                    {group.map((u) => (
+                      <PreparationMenuUser
+                        key={u.uid}
+                        user={u}
+                        isOwner={isOwner}
+                        ownerId={ownerId}
+                      />
+                    ))}
+                  </div>
+                </Fragment>
               ))
             })()
           : users.map((u) => (

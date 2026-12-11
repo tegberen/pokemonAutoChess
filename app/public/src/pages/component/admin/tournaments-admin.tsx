@@ -9,6 +9,7 @@ import {
   isSoloTournament
 } from "../../../../../core/tournament-logic"
 import {
+  SELECTABLE_TOURNAMENT_FORMATS,
   TOURNAMENT_LOBBY_START_DELAY_IN_SECONDS,
   TOURNAMENT_RULES
 } from "../../../../../core/tournament-swiss"
@@ -77,14 +78,12 @@ export function TournamentsAdmin() {
                 setFormat(event.target.value as TournamentFormat)
               }
             >
-              {(Object.keys(TOURNAMENT_RULES) as TournamentFormat[]).map(
-                (option) => (
-                  <option key={option} value={option}>
-                    {TOURNAMENT_RULES[option].label} ·{" "}
-                    {TOURNAMENT_RULES[option].gameMode}
-                  </option>
-                )
-              )}
+              {SELECTABLE_TOURNAMENT_FORMATS.map((option) => (
+                <option key={option} value={option}>
+                  {TOURNAMENT_RULES[option].label} ·{" "}
+                  {TOURNAMENT_RULES[option].gameMode}
+                </option>
+              ))}
             </select>
           </label>
           <button type="submit" className="bubbly blue">
