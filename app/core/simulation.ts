@@ -479,6 +479,7 @@ import {
 } from "../types/enum/SpecialGameRule"
 import {
   getStrongestUnit,
+  getFieldedHeroOfFamily,
   getStrongestUnitOfFamily,
   getStrongestUnits,
   getUnitScore
@@ -1025,10 +1026,7 @@ export default class Simulation extends Schema implements ISimulation {
               entity.player === player &&
               entity.heroBlessings.has(Blessing.LANCES_ACE)
           )
-          if (lancesAce) {
-            lancesAce.isLancesAceThisFight = true
-            lancesAce.skill = Ability.HYPER_BEAM
-          }
+          if (lancesAce) this.crownLancesAce(lancesAce)
         }
         // DOOM_SEED - random Flying ally, decided once
         if (player.activeSeed === Item.DOOM_SEED) {
@@ -1048,22 +1046,8 @@ export default class Simulation extends Schema implements ISimulation {
         team.forEach((entity: PokemonEntity) => {
           const boardPokemon = entity.refToBoardPokemon as Pokemon
           if (boardPokemon && boardPokemon.dishes.size > 0) {
-            if (
-              entity.player?.blessings?.includes(Blessing.FAST_FOOD_DELIVERY)
-            ) {
-              this.applyFastFoodDeliveryDistanceBonus(entity, team)
-            }
-            boardPokemon.dishes.forEach((dish) => {
-              this.applyDishEffects(dish, boardPokemon, entity, entity.player)
-            })
-            boardPokemon.mountainEggDishes.forEach((dish) => {
-              if (boardPokemon.dishes.has(dish)) return
-              this.grantDishEffects(dish, boardPokemon, entity, entity.player)
-            })
+            this.consumeDishes(entity, team)
             boardPokemon.action = PokemonActionState.IDLE
-            boardPokemon.dishes.clear() // consume all dishes
-            boardPokemon.dishChefMaxHP.clear()
-            boardPokemon.mountainEggDishes = []
           }
           const nbUtilityUmbrellas =
             entity.player && this.weather !== Weather.NEUTRAL
@@ -2574,6 +2558,95 @@ export default class Simulation extends Schema implements ISimulation {
     unit.rebaseSpeed(DECELERATE_BASE_SPEED)
   }
 
+  startDecelerate() {
+    if (this.decelerateActive) return
+    this.decelerateActive = true
+    this.blueTeam.forEach((unit) => this.applyDecelerateBaseSpeed(unit))
+    this.redTeam.forEach((unit) => this.applyDecelerateBaseSpeed(unit))
+  }
+
+  // SILVER_SPOON, for a unit holding anything made with a TWISTED_SPOON
+  teleportOnAttackAfterCast(holder: PokemonEntity) {
+    const holdsSpoon = schemaValues(holder.items).some((item) =>
+      isIn(TwistedSpoonItems, item)
+    )
+    if (!holdsSpoon) return
+    // abilities that move the caster themselves, like Volt Switch, are still
+    // mid-flight when the cast resolves and would swallow a teleport, so it
+    // waits for the next attack
+    let teleportPending = false
+    holder.effectsSet.add(
+      new OnAbilityCastEffect(() => {
+        teleportPending = true
+      })
+    )
+    holder.effectsSet.add(
+      new OnAttackEffect(({ pokemon, board }) => {
+        if (!teleportPending) return
+        const safeCell = board.getFlyAwayCell(pokemon)
+        if (!safeCell) return
+        teleportPending = false
+        pokemon.moveTo(safeCell.x, safeCell.y, board, false)
+        pokemon.effects.add(EffectEnum.TELEPORT_NEXT_ATTACK)
+        advanceAlakazamQuest(pokemon)
+      })
+    )
+  }
+
+  applyStarCrossedSeas(ownUnits: PokemonEntity[]) {
+    const seaHeroes = [Pkm.SHELLOS_EAST_SEA, Pkm.SHELLOS_WEST_SEA].map(
+      (shellos) => getStrongestUnitOfFamily(ownUnits, shellos)
+    )
+    if (!seaHeroes.every((hero): hero is PokemonEntity => hero !== undefined)) {
+      return
+    }
+    seaHeroes.forEach((hero) => {
+      hero.isBlessedHero = true
+      hero.heroBlessings.add(Blessing.STAR_CROSSED_SEAS)
+      hero.addMaxHP(STAR_CROSSED_SEAS_MAX_HP, hero, 0, false)
+      hero.addAbilityPower(STAR_CROSSED_SEAS_ABILITY_POWER, hero, 0, false)
+    })
+  }
+
+  eatBerryDishes(eater: PokemonEntity) {
+    schemaValues(eater.refToBoardPokemon.dishes)
+      .filter((dish) => isIn(Berries, dish))
+      .forEach((berry) => {
+        // healToShield, unscaled — flat like the Poffin dish
+        eater.eatBerry(berry, undefined, true, 0, false)
+      })
+  }
+
+  crownLancesAce(champion: PokemonEntity) {
+    champion.isLancesAceThisFight = true
+    champion.skill = Ability.HYPER_BEAM
+  }
+
+  consumeDishes(
+    eater: PokemonEntity,
+    team: MapSchema<PokemonEntity>
+  ): Item[] {
+    const boardPokemon = eater.refToBoardPokemon as Pokemon
+    if (boardPokemon.dishes.size === 0) return []
+    if (eater.player?.blessings?.includes(Blessing.FAST_FOOD_DELIVERY)) {
+      this.applyFastFoodDeliveryDistanceBonus(eater, team)
+    }
+    const dishes = schemaValues(boardPokemon.dishes)
+    const extraDishes = boardPokemon.mountainEggDishes.filter(
+      (dish) => !dishes.includes(dish)
+    )
+    dishes.forEach((dish) =>
+      this.applyDishEffects(dish, boardPokemon, eater, eater.player)
+    )
+    extraDishes.forEach((dish) =>
+      this.grantDishEffects(dish, boardPokemon, eater, eater.player)
+    )
+    boardPokemon.dishes.clear()
+    boardPokemon.dishChefMaxHP.clear()
+    boardPokemon.mountainEggDishes = []
+    return [...dishes, ...extraDishes]
+  }
+
   applyCombatStartBlessings(
     sides: { teamIndex: Team; player: Player | undefined }[]
   ) {
@@ -2597,44 +2670,14 @@ export default class Simulation extends Schema implements ISimulation {
 
       // runs after spawn-time weather, so it overrides MAGNET_STORM's base too
       if (
-        !this.decelerateActive &&
         blessings.includes(Blessing.DECELERATE) &&
         ownUnits.some((unit) => PkmFamily[unit.name] === Pkm.DUSKULL)
       ) {
-        this.decelerateActive = true
-        this.blueTeam.forEach((unit) => this.applyDecelerateBaseSpeed(unit))
-        this.redTeam.forEach((unit) => this.applyDecelerateBaseSpeed(unit))
+        this.startDecelerate()
       }
 
       if (blessings.includes(Blessing.SILVER_SPOON)) {
-        allies
-          .filter((ally) =>
-            schemaValues(ally.items).some((item) =>
-              isIn(TwistedSpoonItems, item)
-            )
-          )
-          .forEach((ally) => {
-            /* abilities that move the caster themselves, like Volt Switch,
-               are still mid-flight when the cast resolves and would swallow a
-               teleport, so it waits for the next attack */
-            let teleportPending = false
-            ally.effectsSet.add(
-              new OnAbilityCastEffect(() => {
-                teleportPending = true
-              })
-            )
-            ally.effectsSet.add(
-              new OnAttackEffect(({ pokemon, board }) => {
-                if (!teleportPending) return
-                const safeCell = board.getFlyAwayCell(pokemon)
-                if (!safeCell) return
-                teleportPending = false
-                pokemon.moveTo(safeCell.x, safeCell.y, board, false)
-                pokemon.effects.add(EffectEnum.TELEPORT_NEXT_ATTACK)
-                advanceAlakazamQuest(pokemon)
-              })
-            )
-          })
+        allies.forEach((ally) => this.teleportOnAttackAfterCast(ally))
       }
 
       if (blessings.includes(Blessing.BURNING_FORCE)) {
@@ -4229,35 +4272,11 @@ export default class Simulation extends Schema implements ISimulation {
       }
 
       if (blessings.includes(Blessing.STAR_CROSSED_SEAS)) {
-        const seaHeroes = [Pkm.SHELLOS_EAST_SEA, Pkm.SHELLOS_WEST_SEA].map(
-          (shellos) => getStrongestUnitOfFamily(ownUnits, shellos)
-        )
-        if (
-          seaHeroes.every((hero): hero is PokemonEntity => hero !== undefined)
-        ) {
-          seaHeroes.forEach((hero) => {
-            hero.isBlessedHero = true
-            hero.heroBlessings.add(Blessing.STAR_CROSSED_SEAS)
-            hero.addMaxHP(STAR_CROSSED_SEAS_MAX_HP, hero, 0, false)
-            hero.addAbilityPower(
-              STAR_CROSSED_SEAS_ABILITY_POWER,
-              hero,
-              0,
-              false
-            )
-          })
-        }
+        this.applyStarCrossedSeas(ownUnits)
       }
 
       if (blessings.includes(Blessing.BERRY_BREAKFAST)) {
-        allies.forEach((ally) => {
-          schemaValues(ally.refToBoardPokemon.dishes)
-            .filter((dish) => isIn(Berries, dish))
-            .forEach((berry) => {
-              // healToShield, unscaled — flat like the Poffin dish
-              ally.eatBerry(berry, undefined, true, 0, false)
-            })
-        })
+        allies.forEach((ally) => this.eatBerryDishes(ally))
       }
 
       if (blessings.includes(Blessing.NOT_THE_BEES)) {
@@ -4621,7 +4640,8 @@ export default class Simulation extends Schema implements ISimulation {
     blessings: Blessing[],
     ownUnits: PokemonEntity[],
     teamEffects: Set<EffectEnum>,
-    player: Player
+    player: Player,
+    heroCandidates = ownUnits
   ) {
     const championOf = new Map<Blessing, PokemonEntity>()
     blessings.forEach((blessing) => {
@@ -4630,8 +4650,13 @@ export default class Simulation extends Schema implements ISimulation {
       /* alt forms are their own family: the player's Flabebe colour is decided
          by their first flower pot, so the champion must be resolved per player */
       const champion =
-        ownUnits.find(({ name }) => name === MEGA_WISHES[blessing]?.mega) ??
-        getStrongestUnitOfFamily(ownUnits, getAltFormForPlayer(family, player))
+        heroCandidates.find(
+          ({ name }) => name === MEGA_WISHES[blessing]?.mega
+        ) ??
+        getStrongestUnitOfFamily(
+          heroCandidates,
+          getAltFormForPlayer(family, player)
+        )
       if (!champion) return
       champion.heroBlessings.add(blessing)
       champion.isBlessedHero = true
@@ -7134,10 +7159,7 @@ export default class Simulation extends Schema implements ISimulation {
 
   collectGaleWingsEmbers(player: Player) {
     if (!player.blessings?.includes(Blessing.GALE_WINGS)) return
-    const collector = getStrongestUnitOfFamily(
-      schemaValues(player.board).filter((pokemon) => !isOnBench(pokemon)),
-      Pkm.FLETCHLING
-    )
+    const collector = getFieldedHeroOfFamily(player, Pkm.FLETCHLING)
     if (!collector) return
     const embers = this.board.boardEffects.filter((effects) =>
       effects.has(EffectEnum.EMBER)
@@ -7486,6 +7508,79 @@ export default class Simulation extends Schema implements ISimulation {
           this.spareFromCurrentTideWave(team, clone)
         }
       }
+      this.makeTideGuardianHero(entity, player)
+      this.feedTideGuardian(entity, player)
+    })
+  }
+
+  // the guardian was not there at combat start, so it becomes the hero of the
+  // Wishes that found nobody of its family on the board
+  makeTideGuardianHero(guardian: PokemonEntity, player: Player) {
+    const { blessings } = player
+    if (blessings.length === 0) return
+    const wishesWithHero = new Set(
+      (this.entities as PokemonEntity[])
+        .filter((entity) => entity.player === player)
+        .flatMap((entity) => [...entity.heroBlessings])
+    )
+    const wishesWithoutHero = blessings.filter(
+      (blessing) => !wishesWithHero.has(blessing)
+    )
+    const ownUnits = [...this.getTeamEntities(guardian.team).values()].filter(
+      (entity): entity is PokemonEntity =>
+        entity.player === player && entity.hp > 0 && !entity.isSpawn
+    )
+    if (
+      blessings.includes(Blessing.DECELERATE) &&
+      PkmFamily[guardian.name] === Pkm.DUSKULL
+    ) {
+      this.startDecelerate()
+    }
+    if (blessings.includes(Blessing.SILVER_SPOON)) {
+      this.teleportOnAttackAfterCast(guardian)
+    }
+    if (wishesWithoutHero.includes(Blessing.STAR_CROSSED_SEAS)) {
+      this.applyStarCrossedSeas(ownUnits)
+    }
+    this.applyHeroBlessings(
+      wishesWithoutHero,
+      ownUnits,
+      guardian.team === Team.BLUE_TEAM ? this.blueEffects : this.redEffects,
+      player,
+      [guardian]
+    )
+    if (guardian.heroBlessings.has(Blessing.LANCES_ACE)) {
+      this.crownLancesAce(guardian)
+    }
+    if (guardian.heroBlessings.has(Blessing.INFINITE_CONVERSION)) {
+      guardian
+        .getEffects(OnSimulationStartEffect)
+        .filter(({ origin }) => origin === Passive.CONVERSION)
+        .forEach((effect) =>
+          effect.apply({
+            simulation: this,
+            player,
+            team: this.getTeamEntities(guardian.team),
+            entity: guardian
+          })
+        )
+    }
+  }
+
+  feedTideGuardian(guardian: PokemonEntity, player: Player) {
+    const team = this.getTeamEntities(guardian.team)
+    // a ghost's dish belongs to a player fighting their own battle, and a
+    // King's Gambit hero has already left the board again
+    if (guardian.isGhostOpponent || !team.has(guardian.id)) return
+    if (player.blessings.includes(Blessing.BERRY_BREAKFAST)) {
+      this.eatBerryDishes(guardian)
+    }
+    this.consumeDishes(guardian, team).forEach((dish) => {
+      DishEffects[dish]?.forEach((effect) => {
+        if (effect instanceof OnSimulationStartEffect) {
+          effect.apply({ simulation: this, player, team, entity: guardian })
+        }
+      })
     })
   }
 

@@ -19,7 +19,7 @@ import { RarityCost } from "../config/game/shop"
 import { rollWaterPonds } from "../config/game/water-ponds"
 import { giveRandomEgg } from "../core/eggs"
 import { EvolutionManager } from "../core/evolution-logic/evolution-manager"
-import { getStrongestUnitOfFamily } from "../core/unit-score"
+import { getFieldedHeroOfFamily } from "../core/unit-score"
 import {
   getUnlockedFlowerPots,
   grantWishItemToFlowerPot
@@ -1145,8 +1145,7 @@ export function forgeSilverSpoons(player: Player) {
 // a unit holds at most one loose component: a second one crafts with it on drop
 export function weaveMotherYarn(player: Player, room: GameRoom) {
   if (player.blessings?.includes(Blessing.MOTHER_YARN) !== true) return
-  const fieldedUnits = schemaValues(player.board).filter((p) => !isOnBench(p))
-  const weaver = getStrongestUnitOfFamily(fieldedUnits, Pkm.SEWADDLE)
+  const weaver = getFieldedHeroOfFamily(player, Pkm.SEWADDLE)
   if (!weaver) return
   const component = schemaValues(weaver.items).find((item) =>
     isIn(ItemComponents, item)
@@ -1173,7 +1172,7 @@ export function weaveMotherYarn(player: Player, room: GameRoom) {
     room.clock.setTimeout(() => {
       const stillWeaving =
         player.board.get(weaver.id) === weaver &&
-        !isOnBench(weaver) &&
+        !isOnBenchOutsideTideGuardianSlot(weaver) &&
         weaver.items.has(component)
       if (!stillWeaving) return
       // items are a set, so a copy already held would swallow the new one

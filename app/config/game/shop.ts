@@ -169,6 +169,8 @@ export const SellPrices = {
   LEGENDARY_DUO: 10
 }
 
+export const EVOLVED_SELL_PRICE_RATIO = 0.75
+
 export const BuyPrices = {
   DITTO: 5,
   FALINKS_TROOPER: 3,

@@ -1,13 +1,21 @@
-import { getSellPrice } from "../models/shop"
+import { RarityCost } from "../config/game/shop"
+import type Player from "../models/colyseus-models/player"
+import type { Pokemon } from "../models/colyseus-models/pokemon"
 import type { IPokemon, IPokemonEntity } from "../types"
 import { Pkm, PkmFamily } from "../types/enum/Pokemon"
+import {
+  findTideGuardian,
+  isOnBench,
+  isTideGuardianSlotUnlocked
+} from "../utils/board"
 import { pickRandomIn } from "../utils/random"
+import { schemaValues } from "../utils/schemas"
 
 export function getUnitScore(pokemon: IPokemonEntity | IPokemon) {
   let score = 0
   score += 100 * pokemon.items.size
   score += 10 * pokemon.stars
-  score += getSellPrice(pokemon, null, true)
+  score += RarityCost[pokemon.rarity]
   return score
 }
 
@@ -31,6 +39,22 @@ export function getStrongestUnitOfFamily<T extends IPokemon | IPokemonEntity>(
 ): T | undefined {
   const members = pokemons.filter((p) => PkmFamily[p.name] === family)
   return members.length === 0 ? undefined : getStrongestUnit(members)
+}
+
+// the Tide Guardian is the hero only when nobody of its family is on the board,
+// the same rule as when it dives into a fight
+export function getFieldedHeroOfFamily(
+  player: Player,
+  family: Pkm
+): Pokemon | undefined {
+  const heroOnBoard = getStrongestUnitOfFamily(
+    schemaValues(player.board).filter((pokemon) => !isOnBench(pokemon)),
+    family
+  )
+  if (heroOnBoard) return heroOnBoard
+  if (!isTideGuardianSlotUnlocked(player.synergies)) return undefined
+  const guardian = findTideGuardian(player.board)
+  return guardian && PkmFamily[guardian.name] === family ? guardian : undefined
 }
 
 export function getStrongestUnits<T extends IPokemon | IPokemonEntity>(

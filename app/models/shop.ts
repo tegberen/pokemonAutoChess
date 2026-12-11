@@ -4,6 +4,7 @@ import {
   BuyPrices,
   DITTO_RATE,
   EEVEE_RATE,
+  EVOLVED_SELL_PRICE_RATIO,
   FALINKS_TROOPER_RATE,
   FishRarityProbability,
   getAltFormForPlayer,
@@ -125,6 +126,12 @@ export function getPoolSize(rarity: Rarity, maxStars: number): number {
   return PoolSize[rarity][clamp(maxStars, 1, 3) - 1]
 }
 
+// these gain a star without merging three copies
+const STARS_PAID_IN_COPIES: { [pkm in Pkm]?: number } = {
+  [Pkm.ANNIHILAPE]: 2,
+  [Pkm.MOTHIM]: 1
+}
+
 export function getSellPrice(
   pokemon: IPokemon | IPokemonEntity,
   specialGameRule?: SpecialGameRule | null,
@@ -171,12 +178,25 @@ export function getSellPrice(
   const duo = Object.entries(PkmDuos).find(([key, duo]) => duo.includes(name))
 
   let price = 1
-  let stars = pokemon.stars
+  const formBeforeMega = getFormBeforeWishMega(name)
+  let stars = formBeforeMega
+    ? getPokemonData(formBeforeMega).stars
+    : pokemon.stars
   const hasRareCandy = pokemon.items && pokemon.items.has(Item.RARE_CANDY)
 
   if (hasRareCandy && !ignoreRareCandy) {
     stars = min(1)(stars - 1)
   }
+  stars = Math.min(stars, STARS_PAID_IN_COPIES[name] ?? stars)
+
+  // the same discount getBuyPrice applies, or a WILD unit bought for 0 would
+  // still sell for full price, which is an unbounded gold loop
+  const hordesDiscount =
+    sellerBoard &&
+    blessings?.includes(Blessing.BERSERKER_HORDES) &&
+    getPokemonData(name).types.includes(Synergy.WILD)
+      ? countWildsThreeStarsOrMore(sellerBoard, pokemon.id)
+      : 0
 
   if (name === Pkm.EGG) {
     price = pokemon.shiny ? SellPrices.SHINY_EGG : SellPrices.EGG
@@ -206,7 +226,7 @@ export function getSellPrice(
     price = SellPrices.UNOWN
   } else if (name === Pkm.PIKACHU_SURFER) {
     // the Pikachu it was: Special units have no sell price of their own
-    price = RarityCost[Rarity.COMMON] * 2
+    price = getPriceOfMergedCopies(RarityCost[Rarity.COMMON], 2)
   } else if (pokemon.rarity === Rarity.HATCH) {
     price = SellPrices.HATCH[stars - 1] ?? SellPrices.HATCH.at(-1)
   } else if (pokemon.rarity === Rarity.UNIQUE) {
@@ -217,27 +237,23 @@ export function getSellPrice(
     price = SellPrices.EEVEE
   } else if (duo) {
     price = Math.ceil((RarityCost[pokemon.rarity] * stars) / 2)
-  } else if (name === Pkm.MOTHIM) {
-    price = RarityCost[pokemon.rarity] * 1
   } else {
-    price = RarityCost[pokemon.rarity] * stars
+    const copyCost = Math.max(0, RarityCost[pokemon.rarity] - hordesDiscount)
+    return getPriceOfMergedCopies(copyCost, stars)
   }
 
-  /* the same discount getBuyPrice applies, scaled by stars so that merging free
-     copies cannot refund more than they cost either. Without it a WILD unit
-     bought for 0 still sells for full price, which is an unbounded gold loop */
-  if (
-    sellerBoard &&
-    blessings?.includes(Blessing.BERSERKER_HORDES) &&
-    getPokemonData(name).types.includes(Synergy.WILD)
-  ) {
-    price = Math.max(0, price - countWildsThreeStarsOrMore(sellerBoard) * stars)
-  }
-
-  return price
+  return Math.max(0, price - hordesDiscount * stars)
 }
 
-export function countWildsThreeStarsOrMore(board: Player["board"]): number {
+function getPriceOfMergedCopies(copyCost: number, stars: number): number {
+  if (stars === 1) return copyCost
+  return Math.ceil(copyCost * 3 ** (stars - 1) * EVOLVED_SELL_PRICE_RATIO)
+}
+
+export function countWildsThreeStarsOrMore(
+  board: Player["board"],
+  ignoredPokemonId?: string
+): number {
   const pokemons: any[] =
     typeof (board as any)?.values === "function"
       ? [...(board as any).values()]
@@ -245,6 +261,7 @@ export function countWildsThreeStarsOrMore(board: Player["board"]): number {
   return pokemons.filter(
     (pokemon) =>
       pokemon?.stars >= 3 &&
+      pokemon.id !== ignoredPokemonId &&
       (typeof pokemon.types?.has === "function"
         ? pokemon.types.has(Synergy.WILD)
         : Array.isArray(pokemon?.types) &&
@@ -427,7 +444,9 @@ export default class Shop {
     }
     const { rarity, regional } = getPokemonData(pkm)
     // a mega stone adds a star without using up more copies
-    const { stars } = getPokemonData(getFormBeforeWishMega(pkm) ?? pkm)
+    const stars =
+      STARS_PAID_IN_COPIES[pkm] ??
+      getPokemonData(getFormBeforeWishMega(pkm) ?? pkm).stars
     const baseline = getPokemonBaseline(pkm)
     let entityNumber = stars >= 3 ? 9 : stars === 2 ? 3 : 1
     const duo = Object.entries(PkmDuos).find(([_key, duo]) => duo.includes(pkm))

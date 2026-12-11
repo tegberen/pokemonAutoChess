@@ -1725,7 +1725,8 @@ export const groundDigEffect = new OnStageStartEffect(({ player, room }) => {
     player.blessings?.includes(Blessing.SNIFFER_DOG) &&
     schemaValues(player.board).some(
       (pokemon) =>
-        !isOnBench(pokemon) && PkmFamily[pokemon.name] === Pkm.LILLIPUP
+        !isOnBenchOutsideTideGuardianSlot(pokemon) &&
+        PkmFamily[pokemon.name] === Pkm.LILLIPUP
     )
   /* TREASURE_TRAIL adds the strongest ally as a digger even when it is not a
      Ground type. Below Ground 2 this effect is never reached through the

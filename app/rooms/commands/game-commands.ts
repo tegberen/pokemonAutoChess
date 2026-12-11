@@ -3495,8 +3495,12 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       // back to the bench once it is full (the Pokémon shatters into its
       // awakened state) — never mid-charge.
       // Crystallisation only progresses while the Pokémon is fielded on the
-      // board; a charging Pokémon parked on the bench simply pauses.
-      if (pokemon.awakeningRock !== "" && !isOnBench(pokemon)) {
+      // board, or is the Crystal Guardian on the Tide Guardian chair; a
+      // charging Pokémon parked on the bench simply pauses.
+      if (
+        pokemon.awakeningRock !== "" &&
+        (!isOnBench(pokemon) || isCrystalGuardian(pokemon, player))
+      ) {
         if (!canCrystallise(pokemon, player)) {
           pokemon.awakeningRock = ""
           pokemon.awakeningCharge = 0

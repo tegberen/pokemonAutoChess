@@ -486,6 +486,23 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 11 December 2026
+
+**Economy**
+- Sell price of 2 STAR Pokémon | Common 2 → 3, Uncommon 4 → 5, Rare 6 → 7, Epic 8 → 9, Ultra 10 → 12
+- Sell price of 3 STAR Pokémon | Common 3 → 7, Uncommon 6 → 14, Rare 9 → 21, Epic 12 → 27, Ultra 15 → 34
+- Sell price of Megas, Annihilape | same as the form they evolved from
+- STRONGEST | ties on items and STAR now go by rarity: Legendary, Unique, Hatch, Ultra, Epic, Rare, Uncommon, Common
+
+**Synergies**
+- AQUATIC | fixed some Tide Guardian quirks
+
+**Items**
+- TIGHT_BELT | excludes WONDER_BOX
+
+**Wishes**
+- Crystal Guardian | Onix can also crystallize as the Tide Guardian
+
 ### 9 December 2026
 
 **Items**

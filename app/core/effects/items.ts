@@ -144,7 +144,7 @@ import type { PokemonEntity } from "../pokemon-entity"
 import { DelayedCommand } from "../simulation-command"
 import {
   getStrongestUnit,
-  getStrongestUnitOfFamily,
+  getFieldedHeroOfFamily,
   getUnitScore
 } from "../unit-score"
 import {
@@ -853,15 +853,19 @@ const chefCookEffect = new OnStageStartEffect(({ pokemon, player, room }) => {
 // the same fielded champion the simulation will stamp with the hero blessing
 function isMountainEggChef(chef: Pokemon, player: Player) {
   if (!player.blessings?.includes(Blessing.MOUNTAIN_EGG)) return false
-  const fieldedUnits = schemaValues(player.board).filter((p) => !isOnBench(p))
-  return getStrongestUnitOfFamily(fieldedUnits, Pkm.HAPPINY) === chef
+  return getFieldedHeroOfFamily(player, Pkm.HAPPINY) === chef
 }
 
 // one of each dish your fielded GOURMET units cook, rolled when the egg is served
 function rollMountainEggDishes(eater: Pokemon, player: Player): Item[] {
   const chefByDish = new Map<Item, Pokemon>()
   schemaValues(player.board).forEach((chef) => {
-    if (isOnBench(chef) || !chef.types.has(Synergy.GOURMET)) return
+    if (
+      isOnBenchOutsideTideGuardianSlot(chef) ||
+      !chef.types.has(Synergy.GOURMET)
+    ) {
+      return
+    }
     const dish = getChefDish(chef)
     if (dish && !chefByDish.has(dish)) chefByDish.set(dish, chef)
   })
@@ -2726,7 +2730,7 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
             !isIn(SynergyStones, i) &&
             !newItems.includes(i) &&
             !entity.items.has(i) &&
-            i !== Item.TIGHT_BELT
+            i !== Item.WONDER_BOX
         )
         newItems.push(pickRandomIn(eligibleItems))
       }
@@ -2906,7 +2910,7 @@ const weatherRockAwakeningEffect = new OnItemDroppedEffect(
       !pokemon.types.has(rockSynergy)
     if (
       !canCrystallise(pokemon, player) ||
-      isOnBench(pokemon) ||
+      (isOnBench(pokemon) && !isCrystalGuardian(pokemon, player)) ||
       (pokemon.awakening !== Awakening.NONE && !canCrystalliseAgain) ||
       pokemon.awakeningRock !== "" ||
       schemaValues(player.board).filter((p) => p.awakeningRock !== "").length >=
