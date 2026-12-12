@@ -493,7 +493,7 @@ Every balance change on this server, newest first.
 *Solo Tournaments are now played with Wishes*
 
 **Pokémon**
-- Mudkip Line | Mud Splash now hits the target only instead of all ADJACENT enemies
+- Mudkip Line | Mud Splash now hits the target only instead of all ADJACENT enemies, heal 15/30/60/120 → 10/20/40/80
 
 ### 11 December 2026
 
