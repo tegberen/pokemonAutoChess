@@ -1,8 +1,8 @@
 export const EVENT_TABS = [
+  "tournaments",
   "calendar",
   "victory-road",
   "expeditions",
-  "tournaments",
   "streams",
   "feedback"
 ] as const

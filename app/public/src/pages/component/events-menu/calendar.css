@@ -73,11 +73,9 @@
 
 .calendar-event-card.doubleup {
   min-height: 15em;
-  background-color: #34283f;
-  background-image:
-    radial-gradient(ellipse at 0% 0%, rgb(84 30 12 / 68%), transparent 80%),
-    url("assets/ui/cards/duo_card.png");
-  background-position: center 40%;
+  background-color: #4fa9a0;
+  background-image: url("assets/ui/cards/duo_wishes_card.webp");
+  background-position: center;
   background-size: cover;
 }
 
@@ -181,6 +179,50 @@
   padding: 0;
 }
 
+.calendar-event-format {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  margin-bottom: 0.15em;
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.calendar-event-format img {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.calendar-event-card.solo .calendar-event-content,
+.calendar-event-card.doubleup .calendar-event-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-event-card.solo .calendar-event-content h3,
+.calendar-event-card.doubleup .calendar-event-content h3 {
+  font-size: 1.45em;
+  line-height: 1.1;
+}
+
+.calendar-event-card.solo .calendar-event-copy > p,
+.calendar-event-card.doubleup .calendar-event-copy > p {
+  max-width: 22em;
+  margin-top: 0.9em;
+  font-size: 0.88em;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.calendar-event-card.solo .calendar-event-timer,
+.calendar-event-card.doubleup .calendar-event-timer {
+  margin-top: auto;
+  padding-top: 0.8em;
+}
+
 .calendar-event-timer {
   display: flex;
   align-items: flex-start;
@@ -225,11 +267,6 @@
 
 .calendar-event-card.doubleup .calendar-event-copy h3 {
   font-weight: 700;
-}
-
-.calendar-event-card.doubleup .calendar-event-copy > p {
-  font-size: 1em;
-  font-weight: 600;
 }
 
 .calendar-event-card.doubleup .calendar-event-copy h3,

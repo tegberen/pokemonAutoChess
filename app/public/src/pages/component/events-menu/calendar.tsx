@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { TOURNAMENT_RULES } from "../../../../../core/tournament-swiss"
+import { GameModification } from "../../../../../types/enum/Game"
+import type {
+  TournamentFormat
+} from "../../../../../types/interfaces/Tournament"
 import { useAppSelector } from "../../../hooks"
 import { formatDate } from "../../utils/date"
+import { GameModificationIcon } from "../preparation/game-modification-banner"
 import "./calendar.css"
 
 function useCalendarNow() {
@@ -35,15 +41,43 @@ type CalendarEvent = {
   showCountdown: boolean
 }
 
+const TOURNAMENT_FORMAT_BY_CARD: Partial<
+  Record<CalendarCardVariant, TournamentFormat>
+> = {
+  solo: "solo_wishes",
+  doubleup: "duo"
+}
+
+function CalendarEventFormat(props: { format: TournamentFormat }) {
+  const rules = TOURNAMENT_RULES[props.format]
+  return (
+    <div className="calendar-event-format">
+      <span>{`${rules.label} ·`}</span>
+      {rules.blessingsEnabled && (
+        <img
+          src={GameModificationIcon[GameModification.WISHES]}
+          alt=""
+          aria-hidden="true"
+        />
+      )}
+      <span>{rules.gameMode}</span>
+    </div>
+  )
+}
+
 export function CalendarEventCard(props: Omit<CalendarEvent, "id"> & {
   now: Date
 }) {
   const { t } = useTranslation()
+  const tournamentFormat = TOURNAMENT_FORMAT_BY_CARD[props.variant]
   return (
     <article className={`calendar-event-card ${props.variant}`}>
       {props.image && <img src={`assets/ui/${props.image}`} alt="" />}
       <div className="calendar-event-content">
         <div className="calendar-event-copy">
+          {tournamentFormat && (
+            <CalendarEventFormat format={tournamentFormat} />
+          )}
           <h3>{props.name}</h3>
           <p>{props.description}</p>
         </div>
