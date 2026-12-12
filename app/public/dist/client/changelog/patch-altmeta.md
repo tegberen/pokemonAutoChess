@@ -487,6 +487,11 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 12 December 2026
+
+**Pokémon**
+- Mudkip Line | Mud Splash now hits the target only instead of all ADJACENT enemies
+
 ### 11 December 2026
 
 *Monthly Duo Tournaments are now played with Wishes*

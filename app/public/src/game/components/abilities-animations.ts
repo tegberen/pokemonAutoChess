@@ -868,13 +868,17 @@ function unisonNovaAnimation(): AbilityAnimation {
 }
 
 function mudBubbleAnimation(args: AbilityAnimationArgs) {
-  const { scene, positionX, positionY, flip } = args
+  const { scene, positionX, positionY, targetX, targetY, flip } = args
   const [x, y] = transformEntityCoordinates(positionX, positionY, flip)
   addAbilitySprite(scene, Ability.MUD_BUBBLE, 0, [x, y], { scale: 2 })
+  const [splashX, splashY] =
+    targetX >= 0
+      ? transformEntityCoordinates(targetX, targetY, flip)
+      : [x, y]
 
   hopThen(args, MUD_BUBBLE_HOP_MS, () => {
     scene.shakeCamera({ duration: 160, intensity: 0.004 })
-    addAbilitySprite(scene, Ability.SMASHING_WING, 0, [x, y], {
+    addAbilitySprite(scene, Ability.SMASHING_WING, 0, [splashX, splashY], {
       scale: 2.5,
       depth: DEPTH.ABILITY_BELOW_POKEMON,
       tint: 0x8b4513

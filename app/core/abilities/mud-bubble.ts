@@ -6,7 +6,12 @@ import { DelayedCommand } from "../simulation-command"
 import { AbilityStrategy } from "./ability-strategy"
 
 export class MudBubbleStrategy extends AbilityStrategy {
-  process(pokemon: PokemonEntity, board: Board, target: null, crit: boolean) {
+  process(
+    pokemon: PokemonEntity,
+    board: Board,
+    target: PokemonEntity,
+    crit: boolean
+  ) {
     super.process(pokemon, board, target, crit)
     const heal = [15, 30, 60, 120][pokemon.stars - 1] ?? 120
     const blindDuration = [1000, 2000, 4000, 8000][pokemon.stars - 1] ?? 8000
@@ -17,27 +22,18 @@ export class MudBubbleStrategy extends AbilityStrategy {
 
     pokemon.commands.push(
       new DelayedCommand(() => {
-        board
-          .getAdjacentCells(pokemon.positionX, pokemon.positionY)
-          .forEach((cell) => {
-            if (cell.value && cell.value.team !== pokemon.team) {
-              const wasBlinded = cell.value.status.blinded
-              if (!wasBlinded) {
-                cell.value.status.triggerBlinded(
-                  blindDuration,
-                  cell.value,
-                  pokemon
-                )
-              }
-              cell.value.handleSpecialDamage(
-                wasBlinded ? damage * 2 : damage,
-                board,
-                AttackType.SPECIAL,
-                pokemon,
-                crit
-              )
-            }
-          })
+        if (!target || target.hp <= 0) return
+        const wasBlinded = target.status.blinded
+        if (!wasBlinded) {
+          target.status.triggerBlinded(blindDuration, target, pokemon)
+        }
+        target.handleSpecialDamage(
+          wasBlinded ? damage * 2 : damage,
+          board,
+          AttackType.SPECIAL,
+          pokemon,
+          crit
+        )
       }, MUD_BUBBLE_HOP_MS)
     )
   }
