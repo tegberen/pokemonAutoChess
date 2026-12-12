@@ -32,7 +32,7 @@ const eventNpcSchema = new Schema<IEventNpc>({
   animation: { type: String, default: "" },
   emotion: { type: String, default: "" },
   tournamentEnabled: { type: Boolean, default: false },
-  tournamentTitle: { type: String, default: "Smeargle Pack Tournament" },
+  tournamentTitle: { type: String, default: "Solo Wishes Tournament" },
   tournamentMessage: { type: String, default: "" },
   tournamentDate: { type: String, default: "" },
   doubleUpEnabled: { type: Boolean, default: false },

@@ -30,6 +30,16 @@ export const TOURNAMENT_RULES: Record<TournamentFormat, TournamentRules> = {
     placementPoints: { 1: 8, 2: 4, 3: 2, 4: 1 },
     semifinalists: 8
   },
+  solo_wishes: {
+    label: "Solo",
+    gameMode: "Wishes",
+    suggestedName: "Solo Wishes Tournament",
+    solo: true,
+    blessingsEnabled: true,
+    teamsPerLobby: 8,
+    placementPoints: { 1: 8, 2: 7, 3: 6, 4: 5, 5: 4, 6: 3, 7: 2, 8: 1 },
+    semifinalists: 16
+  },
   solo: {
     label: "Solo",
     gameMode: "Scribble: Smeargle Pack",
@@ -54,8 +64,12 @@ export const TOURNAMENT_RULES: Record<TournamentFormat, TournamentRules> = {
   }
 }
 
-// Misfits is no longer offered, its rules stay for tournaments saved with it
-export const SELECTABLE_TOURNAMENT_FORMATS: TournamentFormat[] = ["duo", "solo"]
+// Smeargle Pack and Misfits are no longer offered, their rules stay for
+// tournaments saved with them
+export const SELECTABLE_TOURNAMENT_FORMATS: TournamentFormat[] = [
+  "duo",
+  "solo_wishes"
+]
 
 export const SWISS_ROUNDS = 3
 export const TOURNAMENT_LOBBY_START_DELAY_IN_SECONDS = 15 * 60

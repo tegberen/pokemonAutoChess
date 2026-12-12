@@ -88,9 +88,7 @@ export default function RoomItem(props: {
     ? t(`scribble.${metadata.specialGameRule}`)
     : t(`game_modification.${modification}`)
   const isTournament = !!metadata?.tournamentId
-  // Solo tournaments play Smeargle Pack custom games, Duo ones Double Up
-  const isScribbleTournament =
-    isTournament && metadata?.gameMode === GameMode.CUSTOM_LOBBY
+  const isScribbleTournament = isTournament && !!metadata?.specialGameRule
   const isRainbowFinale = metadata?.rainbowFinale === true
   const isHourlyWishes = metadata?.hourlyWishes === true
   const isEvent =

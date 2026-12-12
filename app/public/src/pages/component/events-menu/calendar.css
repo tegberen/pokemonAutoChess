@@ -45,6 +45,32 @@
   text-shadow: none;
 }
 
+.calendar-event-card.solo {
+  min-height: 15em;
+  background-color: #070b12;
+  background-image:
+    linear-gradient(rgb(40 44 52 / 40%), rgb(40 44 52 / 40%)),
+    url("assets/ui/cards/solo_wishes_card.webp");
+  background-position: center 35%;
+  background-size: cover;
+}
+
+.calendar-event-card.solo .calendar-event-content,
+.calendar-event-card.solo .calendar-event-timer,
+.calendar-event-card.solo .calendar-event-content p,
+.calendar-event-card.solo .calendar-event-content time {
+  color: #fff;
+}
+
+.calendar-event-card.solo .calendar-event-copy,
+.calendar-event-card.solo .calendar-event-timer {
+  padding: 0.25em 0.4em;
+}
+
+.calendar-event-card.solo .calendar-event-content time {
+  text-shadow: 1px 1px 0 #000;
+}
+
 .calendar-event-card.doubleup {
   min-height: 15em;
   background-color: #34283f;
@@ -161,7 +187,6 @@
   gap: 0.45em;
   margin-top: 0.65em;
   padding-top: 0.55em;
-  border-top: 1px solid color-mix(in srgb, #fff 22%, transparent);
   color: #dce7ff;
 }
 

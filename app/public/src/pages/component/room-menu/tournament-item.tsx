@@ -282,8 +282,8 @@ export default function TournamentItem(props: {
   return (
     <div
       className={cc("tournament-item my-box", {
-        "scribble-tournament": isSolo,
-        "duo-tournament": !isSolo
+        "scribble-tournament": rules.specialGameRule != null,
+        "duo-tournament": rules.specialGameRule == null
       })}
     >
       <span className="tournament-name">

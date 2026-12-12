@@ -78,15 +78,7 @@ export default function WikiGameStructure() {
         },
         {
           modification: GameModification.SCRIBBLE,
-          events: [
-            ...rainbowFinale,
-            {
-              name: t("wiki.game_structure.monthly_tournament"),
-              icon: TOURNAMENT_ICON,
-              when: t("wiki.game_structure.every_month"),
-              details: t("wiki.game_structure.scribble_tournament_reward")
-            }
-          ]
+          events: [...rainbowFinale]
         }
       ]
     },

@@ -291,7 +291,7 @@ export class SetEventNpcCommand extends Command<
         animation: isAdmin ? (animation ?? "") : state.eventNpcAnimation,
         emotion: isAdmin ? (emotion ?? "") : state.eventNpcEmotion,
         tournamentEnabled: !!tournamentEnabled,
-        tournamentTitle: tournamentTitle ?? "Smeargle Pack Tournament",
+        tournamentTitle: tournamentTitle ?? "Solo Wishes Tournament",
         tournamentMessage: tournamentMessage ?? "",
         tournamentDate: tournamentDate ?? "",
         doubleUpEnabled: !!doubleUpEnabled,

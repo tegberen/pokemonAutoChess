@@ -34,10 +34,10 @@ const CARD_SETTINGS: {
     dateRequired: false
   },
   {
-    variant: "smeargle",
-    label: "Smeargle Pack Tournament",
-    hint: "The solo tournament played under the Smeargle Pack rule.",
-    defaultTitle: "Smeargle Pack Tournament",
+    variant: "solo",
+    label: "Solo Tournament",
+    hint: "The solo tournament.",
+    defaultTitle: "Solo Wishes Tournament",
     dateRequired: true
   },
   {
@@ -57,7 +57,7 @@ function draftFromState(eventNpc: IEventNpcState): CalendarDraft {
       message: eventNpc.newsMessage,
       date: eventNpc.newsDate.slice(0, 10)
     },
-    smeargle: {
+    solo: {
       enabled: eventNpc.tournamentEnabled,
       title: eventNpc.tournamentTitle,
       message: eventNpc.tournamentMessage,
@@ -103,10 +103,10 @@ export function CalendarAdmin() {
       orientation: eventNpc.orientation,
       animation: eventNpc.animation,
       emotion: eventNpc.emotion,
-      tournamentEnabled: draft.smeargle.enabled,
-      tournamentTitle: draft.smeargle.title,
-      tournamentMessage: draft.smeargle.message,
-      tournamentDate: draft.smeargle.date,
+      tournamentEnabled: draft.solo.enabled,
+      tournamentTitle: draft.solo.title,
+      tournamentMessage: draft.solo.message,
+      tournamentDate: draft.solo.date,
       doubleUpEnabled: draft.doubleup.enabled,
       doubleUpTitle: draft.doubleup.title,
       doubleUpMessage: draft.doubleup.message,

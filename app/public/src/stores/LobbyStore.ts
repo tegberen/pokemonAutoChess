@@ -79,7 +79,7 @@ const initialState: IUserLobbyState = {
     animation: "",
     emotion: "",
     tournamentEnabled: false,
-    tournamentTitle: "Smeargle Pack Tournament",
+    tournamentTitle: "Solo Wishes Tournament",
     tournamentMessage: "",
     tournamentDate: "",
     doubleUpEnabled: false,

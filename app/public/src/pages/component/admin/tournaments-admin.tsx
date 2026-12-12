@@ -436,6 +436,7 @@ function TournamentLobbiesAdmin(props: { tournament: ITournament }) {
 
 const WINNER_TITLE_BY_FORMAT: Record<TournamentFormat, Title> = {
   duo: Title.CHAMPION,
+  solo_wishes: Title.CHAMPION,
   solo: Title.THE_SCRIBBLER,
   misfits: Title.THE_MISFIT
 }

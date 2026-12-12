@@ -46,9 +46,7 @@ export default function GameRoomItem(props: {
 ${metadata?.ownerName ? "Owner: " + metadata.ownerName : ""}\n${metadata?.playersInfo?.join("\n")}`
 
   const isTournament = !!metadata?.tournamentId
-  // Solo tournaments play Smeargle Pack custom games, Duo ones Double Up
-  const isScribbleTournament =
-    isTournament && metadata?.gameMode === GameMode.CUSTOM_LOBBY
+  const isScribbleTournament = isTournament && !!metadata?.specialGameRule
   const isRainbowFinale = metadata?.rainbowFinale === true
   const hasEventTag = metadata?.dailyDuel === true || isTournament
   // every event game shares the striped, sheened look of its lobby room

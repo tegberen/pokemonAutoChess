@@ -27,7 +27,7 @@ import { cc } from "../../utils/jsx"
 import Team from "../after/team"
 import { GameModeIcon } from "../icons/game-mode-icon"
 import { GameModificationIcon } from "../preparation/game-modification-banner"
-import { GameMode, getGameModification } from "../../../../../types/enum/Game"
+import { getGameModification } from "../../../../../types/enum/Game"
 import SynergyIcon from "../icons/synergy-icon"
 import {
   BlessingIcon,
@@ -179,9 +179,7 @@ function GameHistoryRow({
       : r.rainbowFinale
         ? t("rainbow_hours.title")
         : null
-  // Solo tournaments play Smeargle Pack custom games, Duo ones Double Up
-  const isScribbleTournament =
-    r.tournament === true && r.gameMode === GameMode.CUSTOM_LOBBY
+  const isScribbleTournament = r.tournament === true && !!r.specialGameRule
 
   return (
     <div style={style}>

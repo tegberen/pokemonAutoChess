@@ -21,7 +21,7 @@ function formatEventCountdown(milliseconds: number): string {
 }
 
 export type CalendarCardVariant =
-  | "smeargle"
+  | "solo"
   | "doubleup"
   | "news"
 
@@ -79,11 +79,11 @@ export function Calendar() {
 
   if (tournament.tournamentEnabled) {
     events.push({
-      id: "smeargle",
-      name: tournament.tournamentTitle || "Smeargle Pack Tournament",
+      id: "solo",
+      name: tournament.tournamentTitle || "Solo Wishes Tournament",
       description: tournament.tournamentMessage,
       image: "",
-      variant: "smeargle",
+      variant: "solo",
       start: tournamentStart,
       showCountdown: false
     })

@@ -12,10 +12,10 @@ export type TournamentStage =
   | "final"
   | "finished"
 
-// duo plays Double Up Wishes in teams of 2; solo and misfits play a Scribble
-// rule with every player as a team of 1. "solo" predates Misfits and stays the
+// duo plays Double Up Wishes in teams of 2; solo_wishes, solo and misfits
+// make every player a team of 1. "solo" predates Misfits and stays the
 // Smeargle Pack format
-export type TournamentFormat = "duo" | "solo" | "misfits"
+export type TournamentFormat = "duo" | "solo_wishes" | "solo" | "misfits"
 
 export interface ITournament {
   id: string

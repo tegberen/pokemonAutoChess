@@ -77,9 +77,7 @@ export default function PreparationMenu() {
     (state) => state.preparation.tournamentTeams
   )
   const isTournamentLobby = tournamentTeams.length > 0
-  // Solo tournaments play Smeargle Pack custom games, Duo ones Double Up
-  const isScribbleTournament =
-    isTournamentLobby && gameMode === GameMode.CUSTOM_LOBBY
+  const isScribbleTournament = isTournamentLobby && specialGameRule != null
   const rollsRandomScribble = useAppSelector(
     (state) => state.preparation.whimsy
   )
@@ -201,7 +199,7 @@ export default function PreparationMenu() {
         <div className="rule-banner event-banner tournament-banner my-box">
           <img
             className="rule-banner-icon"
-            src="/assets/ui/game_modes/duo_classic_tournament.webp"
+            src="/assets/ui/game_modes/wishes_tournament.webp"
             alt=""
             aria-hidden="true"
           />

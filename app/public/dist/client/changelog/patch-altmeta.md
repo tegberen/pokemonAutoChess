@@ -443,6 +443,7 @@ Played in Double Up. Join from the Tournament tab, then team up in **Find a part
 - **Lobbies**: start once everyone is ready, or after 15 minutes without the teams missing a player. Those forfeit the round and score 0 points
 - **Wishes**: always on
 - **Substitutes**: players without a team sit on the bench. A team that swaps one in keeps its points
+- **Solo**: every player is a team of 1, 8 per lobby, scored 8 to 1 by placement. The top 16 play the semi-finals
 
 ### Wish Festival
 
@@ -488,6 +489,8 @@ Smeargle Scribbles do not change your Elo.
 Every balance change on this server, newest first.
 
 ### 12 December 2026
+
+*Solo Tournaments are now played with Wishes*
 
 **Pokémon**
 - Mudkip Line | Mud Splash now hits the target only instead of all ADJACENT enemies

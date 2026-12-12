@@ -146,7 +146,7 @@ export default class LobbyState extends Schema {
       this.eventNpcAnimation = doc.animation ?? ""
       this.eventNpcEmotion = doc.emotion ?? ""
       this.tournamentEnabled = doc.tournamentEnabled ?? false
-      this.tournamentTitle = doc.tournamentTitle ?? "Smeargle Pack Tournament"
+      this.tournamentTitle = doc.tournamentTitle ?? "Solo Wishes Tournament"
       this.tournamentMessage = doc.tournamentMessage ?? ""
       this.tournamentDate = doc.tournamentDate ?? ""
       this.doubleUpEnabled = doc.doubleUpEnabled ?? false
