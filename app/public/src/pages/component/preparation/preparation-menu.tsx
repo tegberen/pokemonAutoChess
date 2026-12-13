@@ -199,7 +199,11 @@ export default function PreparationMenu() {
         <div className="rule-banner event-banner tournament-banner my-box">
           <img
             className="rule-banner-icon"
-            src="/assets/ui/game_modes/wishes_tournament.webp"
+            src={
+              gameMode === GameMode.DOUBLE_UP
+                ? "/assets/ui/game_modes/duo_wishes_tournament.webp"
+                : "/assets/ui/game_modes/wishes_tournament.webp"
+            }
             alt=""
             aria-hidden="true"
           />

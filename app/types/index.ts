@@ -903,8 +903,6 @@ export enum Title {
   THE_MISFIT = "THE_MISFIT",
   SHOW_OFF = "SHOW_OFF",
   ULTRA = "ULTRA",
-  // given by hand to the championship winner, never unlocked in game
-  GRAND_CHAMPION = "GRAND_CHAMPION",
   DUELIST = "DUELIST",
   HOT_STREAK = "HOT_STREAK",
   ANCIENT = "ANCIENT",

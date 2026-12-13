@@ -69,9 +69,9 @@ export default function WikiGameStructure() {
             ...dailyDuel,
             victoryRoad,
             {
-              name: t("wiki.game_structure.wish_cup"),
+              name: t("wiki.game_structure.monthly_tournament"),
               icon: TOURNAMENT_ICON,
-              when: t("wiki.game_structure.twice_a_year"),
+              when: t("wiki.game_structure.every_month"),
               details: t("wiki.game_structure.wish_cup_reward")
             }
           ]
