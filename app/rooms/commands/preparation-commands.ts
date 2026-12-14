@@ -3,7 +3,11 @@ import { setTimeout } from "node:timers/promises"
 import { Command } from "@colyseus/command"
 import { type Client, matchMaker } from "colyseus"
 import type { UserRecord } from "firebase-admin/lib/auth/user-record"
-import { MAX_PLAYERS_PER_GAME, MIN_HUMAN_PLAYERS } from "../../config"
+import {
+  getCurrentGameEvent,
+  MAX_PLAYERS_PER_GAME,
+  MIN_HUMAN_PLAYERS
+} from "../../config"
 import { Blessings } from "../../config/game/blessings"
 import { GADGETS } from "../../config/game/gadgets"
 import type { Blessing } from "../../types/enum/Blessing"
@@ -33,6 +37,7 @@ import {
   getGameModification
 } from "../../types/enum/Game"
 import type { SpecialGameRule } from "../../types/enum/SpecialGameRule"
+import { GameEvent } from "../../types/events"
 import type { IBot } from "../../types/models/bot-v2"
 import { logger } from "../../utils/logger"
 import { max } from "../../utils/number"
@@ -101,7 +106,10 @@ async function setVictoryRoadStanding(
   const isDuo = room.state.gameMode === GameMode.DOUBLE_UP
   user.eventPoints =
     (isDuo ? userData.duoEventPoints : userData.eventPoints) ?? 0
-  if (!room.isHourlyWishesLobby || user.eventPoints === 0) {
+  if (
+    getCurrentGameEvent() !== GameEvent.VICTORY_ROAD ||
+    user.eventPoints === 0
+  ) {
     user.eventRank = 0
     return
   }
@@ -137,18 +145,11 @@ export class OnJoinCommand extends Command<
       //   return
       // }
 
-      // an hourly lobby stays open when its leader was the last one to leave
-      const hasNoLeader =
-        this.state.ownerId == "" ||
-        (this.room.isHourlyWishesLobby &&
-          !this.state.users.has(this.state.ownerId))
-
-      // a tournament or hourly Solo lobby has no owner: its settings and start
-      // are not a player's
+      // a tournament lobby has no owner: its settings and start are not a
+      // player's
       if (
-        hasNoLeader &&
+        this.state.ownerId == "" &&
         !this.room.isTournamentLobby &&
-        !this.room.startsByItselfWhenFull &&
         (this.state.gameMode === GameMode.CUSTOM_LOBBY || this.state.gameMode === GameMode.DOUBLE_UP)
       ) {
         this.state.ownerId = auth.uid
@@ -261,17 +262,6 @@ export class OnJoinCommand extends Command<
           )
         }
       }
-
-      if (
-        this.room.startsByItselfWhenFull &&
-        this.state.users.size === MAX_PLAYERS_PER_GAME
-      ) {
-        this.state.addMessage({
-          authorId: "server",
-          payload: "Lobby is full, starting match in 5 seconds..."
-        })
-        this.room.dispatcher.dispatch(new CheckAutoStartRoom())
-      }
     } catch (error) {
       logger.error(error)
     }
@@ -290,21 +280,6 @@ export class OnGameStartRequestCommand extends Command<
         return // game already started
       }
       if (client && this.room.isTournamentLobby) return
-      if (client && this.room.startsByItselfWhenFull) return
-      if (client && this.room.isHourlyWishesLobby) {
-        const isLeader = client.auth?.uid === this.state.ownerId
-        const user = this.state.users.get(client.auth?.uid)
-        if (!isLeader && !hasModeratorRights(user?.role)) return
-        // fewer players would use up the lobby for a game without points
-        if (this.state.users.size < MAX_PLAYERS_PER_GAME) {
-          this.state.addMessage({
-            authorId: "Server",
-            payload: `Victory Road games need ${MAX_PLAYERS_PER_GAME} players.`,
-            avatar: "0079/Sigh"
-          })
-          return
-        }
-      }
       let allUsersReady = true
       let nbHumanPlayers = 0
 
@@ -361,7 +336,7 @@ export class OnGameStartRequestCommand extends Command<
         }
       }
 
-      if (!allUsersReady && !this.room.startsByItselfWhenFull && (this.state.gameMode === GameMode.CUSTOM_LOBBY || this.state.gameMode === GameMode.DOUBLE_UP)) {
+      if (!allUsersReady && (this.state.gameMode === GameMode.CUSTOM_LOBBY || this.state.gameMode === GameMode.DOUBLE_UP)) {
         this.state.addMessage({
           authorId: "Server",
           payload: `Not all players are ready.`,
@@ -467,8 +442,7 @@ export class OnGameStartRequestCommand extends Command<
           bracketId: this.room.metadata?.bracketId,
           guideSynergy: this.state.guideSynergy,
           dailyDuel: this.room.metadata?.dailyDuel ?? false,
-          rainbowFinale: this.room.metadata?.rainbowFinale ?? false,
-          hourlyWishes: this.room.isHourlyWishesLobby
+          rainbowFinale: this.room.metadata?.rainbowFinale ?? false
         })
 
         this.state.users.forEach((user) => {

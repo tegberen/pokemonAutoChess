@@ -46,7 +46,6 @@ import {
   setWhimsy,
   setDailyDuel,
   setRainbowFinale,
-  setHourlyWishes,
   setTournamentTeams,
   setUser,
   setWhiteList
@@ -56,7 +55,7 @@ import Chat from "./component/chat/chat"
 import { MainSidebar } from "./component/main-sidebar/main-sidebar"
 import { LobbyVictoryRoad } from "./component/preparation/lobby-victory-road"
 import PreparationMenu from "./component/preparation/preparation-menu"
-import { HOURLY_WISHES_ICON } from "./component/room-menu/daily-events"
+import { VICTORY_ROAD_ICON } from "./component/room-menu/daily-events"
 import PreparationSettings from "./component/preparation/preparation-settings"
 import { ConnectionStatusNotification } from "./component/system/connection-status-notification"
 import { playSound, SOUNDS } from "./utils/audio"
@@ -76,12 +75,14 @@ export default function Preparation() {
   const rainbowFinale = useAppSelector(
     (state) => state.preparation.rainbowFinale
   )
-  const hourlyWishes = useAppSelector((state) => state.preparation.hourlyWishes)
   const isVictoryRoadLobby =
-    hourlyWishes && getCurrentGameEvent() === GameEvent.VICTORY_ROAD
-  const chatTabIndex = isVictoryRoadLobby ? 1 : 0
+    getCurrentGameEvent() === GameEvent.VICTORY_ROAD &&
+    !isTournamentLobby &&
+    (gameMode === GameMode.CUSTOM_LOBBY ||
+      gameMode === GameMode.DOUBLE_UP ||
+      gameMode === GameMode.RANKED)
   const [selectedSideTab, setSelectedSideTab] = useState(0)
-  const isChatOpen = selectedSideTab === chatTabIndex
+  const isChatOpen = selectedSideTab === 0
   const messageCount = useAppSelector(
     (state) => state.preparation.messages.length
   )
@@ -219,10 +220,6 @@ export default function Preparation() {
 
       $state.listen("rainbowFinale", (value) => {
         dispatch(setRainbowFinale(value))
-      })
-
-      $state.listen("hourlyWishes", (value) => {
-        dispatch(setHourlyWishes(value))
       })
 
       $state.users.onAdd((user) => {
@@ -401,16 +398,6 @@ export default function Preparation() {
             onSelect={(index) => setSelectedSideTab(index)}
           >
             <TabList>
-              {isVictoryRoadLobby && (
-                <Tab>
-                  <img
-                    src={HOURLY_WISHES_ICON}
-                    alt=""
-                    className="tab-icon"
-                  />
-                  {t("victory_road.title")}
-                </Tab>
-              )}
               <Tab>
                 <img
                   src="assets/icons/LOBBY_CHAT.svg"
@@ -422,46 +409,48 @@ export default function Preparation() {
                   <span className="tab-unread-count">{unreadMessageCount}</span>
                 )}
               </Tab>
-              {!isVictoryRoadLobby && (
-                <Tab
-                  disabled={
-                    isTournamentLobby ||
-                    rainbowFinale ||
-                    hourlyWishes
-                  }
-                  title={
-                    isTournamentLobby
-                      ? t("tournament.lobby_settings_locked")
-                      : rainbowFinale || hourlyWishes
-                        ? t("rainbow_hours.settings_locked")
-                        : undefined
-                  }
-                >
+              {isVictoryRoadLobby && (
+                <Tab>
                   <img
-                    src="assets/icons/LOBBY_SETTINGS.svg"
+                    src={VICTORY_ROAD_ICON}
                     alt=""
                     className="tab-icon"
                   />
-                  {t("lobby_settings")}
+                  {t("victory_road.title")}
                 </Tab>
               )}
+              <Tab
+                disabled={isTournamentLobby || rainbowFinale}
+                title={
+                  isTournamentLobby
+                    ? t("tournament.lobby_settings_locked")
+                    : rainbowFinale
+                      ? t("rainbow_hours.settings_locked")
+                      : undefined
+                }
+              >
+                <img
+                  src="assets/icons/LOBBY_SETTINGS.svg"
+                  alt=""
+                  className="tab-icon"
+                />
+                {t("lobby_settings")}
+              </Tab>
             </TabList>
-            {isVictoryRoadLobby && (
-              <TabPanel>
-                <LobbyVictoryRoad />
-              </TabPanel>
-            )}
             <TabPanel>
               <Chat
                 source="preparation"
                 canWrite={user ? !user.anonymous : false}
               />
             </TabPanel>
-            {!isVictoryRoadLobby && (
+            {isVictoryRoadLobby && (
               <TabPanel>
-                <PreparationSettings />
+                <LobbyVictoryRoad />
               </TabPanel>
             )}
+            <TabPanel>
+              <PreparationSettings />
+            </TabPanel>
           </Tabs>
         </div>
       </main>

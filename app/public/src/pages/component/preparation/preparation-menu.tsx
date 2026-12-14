@@ -85,9 +85,6 @@ export default function PreparationMenu() {
   const rainbowFinale = useAppSelector(
     (state) => state.preparation.rainbowFinale
   )
-  // the hourly lobbies have fixed settings
-  const hourlyWishes = useAppSelector((state) => state.preparation.hourlyWishes)
-  const startsByItselfWhenFull = hourlyWishes && gameMode !== GameMode.DOUBLE_UP
   const blessingsEnabled = useAppSelector(
     (state) => state.preparation.blessingsEnabled
   )
@@ -160,23 +157,6 @@ export default function PreparationMenu() {
           })}{" "}
           <img className="booster" src="/assets/ui/booster.png" alt="" />{" "}
           {t("rainbow_hours.booster")}.
-        </p>
-      </div>
-    </div>
-  ) : hourlyWishes ? (
-    <div className="rule-banner event-banner solo-wishes-banner my-box">
-      <img
-        className="rule-banner-icon"
-        src="/assets/ui/game_modes/wishes.png"
-        alt=""
-        aria-hidden="true"
-      />
-      <div className="rule-banner-text">
-        <h3>{t("game_modification.WISHES")}</h3>
-        <p>
-          {startsByItselfWhenFull
-            ? t("solo_wishes_hint")
-            : t("duo_wishes_hint")}
         </p>
       </div>
     </div>
@@ -270,7 +250,6 @@ export default function PreparationMenu() {
   )
 
   const readyButton = (gameMode === GameMode.CUSTOM_LOBBY || gameMode === GameMode.DOUBLE_UP || !isReady) &&
-    !startsByItselfWhenFull &&
     users.length > 0 && (
       <button
         className={cc("bubbly", "ready-button", isReady ? "green" : "orange")}
@@ -284,7 +263,6 @@ export default function PreparationMenu() {
 
   const addBotButton = process.env.MODE === "dev" &&
     !isTournamentLobby &&
-    !hourlyWishes &&
     (isOwner || isAdmin) &&
     users.length < MAX_PLAYERS_PER_GAME && (
       <button
@@ -299,8 +277,7 @@ export default function PreparationMenu() {
   const canPickModification =
     (isOwner || hasModeratorRights(user?.role)) &&
     (gameMode === GameMode.CUSTOM_LOBBY || gameMode === GameMode.DOUBLE_UP) &&
-    !isTournamentLobby &&
-    !hourlyWishes
+    !isTournamentLobby
   const modificationSwitch = canPickModification && (
     <div className="modification-switch" role="radiogroup">
       {Object.values(GameModification).map((option) => (
@@ -321,7 +298,6 @@ export default function PreparationMenu() {
   )
 
   const startGameButton = !isTournamentLobby &&
-    !startsByItselfWhenFull &&
     (isOwner || isAdmin) && (
     <button
       className={cc("bubbly", {

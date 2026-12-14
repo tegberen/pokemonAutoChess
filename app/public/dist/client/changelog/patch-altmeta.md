@@ -503,6 +503,9 @@ Every balance change on this server, newest first.
 - Chef's Greed | removed CHEF_HAT holders eating 2 dishes
 - ELECTRIC / STEEL Gym Trainer | Duraludon → Togedemaru
 
+**Game Mode**
+- Victory Road | removed the hourly Wishes lobbies, any Wishes game with 8 players now grants points, Daily Duel included
+
 ### 12 December 2026
 
 *Solo Tournaments are now played with Wishes*

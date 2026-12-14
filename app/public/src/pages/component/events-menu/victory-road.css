@@ -20,8 +20,8 @@
   z-index: 5;
   border-bottom: 3px solid black;
   border-radius: 8px 8px 0 0;
-  background-color: var(--solo-wishes-bg);
-  background-image: var(--solo-wishes-stripes);
+  background-color: var(--victory-road-bg);
+  background-image: var(--victory-road-stripes);
 }
 
 .victory-road-formats {
@@ -128,8 +128,8 @@
 /* outranks the themes' see-through `.events-menu .my-container` */
 .victory-road .victory-road-leaderboard-container.my-container,
 .victory-road .victory-road-help-container.my-container {
-  background-color: var(--solo-wishes-bg);
-  background-image: var(--solo-wishes-stripes);
+  background-color: var(--victory-road-bg);
+  background-image: var(--victory-road-stripes);
   backdrop-filter: none;
 }
 

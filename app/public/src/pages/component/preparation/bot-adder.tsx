@@ -65,8 +65,33 @@ export function BotDifficultyToggles(props: {
   value: BotDifficulty | null
   onChange: (difficulty: BotDifficulty) => void
   counts?: Map<BotDifficulty, number>
+  segmented?: boolean
 }) {
   const { t } = useTranslation()
+  if (props.segmented) {
+    return (
+      <div className="modification-switch" role="radiogroup">
+        {BOT_DIFFICULTY_CHOICES.map((difficulty) => (
+          <button
+            key={difficulty}
+            type="button"
+            role="radio"
+            aria-checked={props.value === difficulty}
+            className={cc({ chosen: props.value === difficulty })}
+            title={t(BOT_DIFFICULTY_LABEL_KEYS[difficulty])}
+            onClick={() => props.onChange(difficulty)}
+          >
+            {t(BOT_DIFFICULTY_SHORT_KEYS[difficulty])}
+            {props.counts && (
+              <span className="bot-difficulty-count">
+                {props.counts.get(difficulty) ?? 0}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+    )
+  }
   return (
     <div className="bot-difficulty-toggles">
       {BOT_DIFFICULTY_CHOICES.map((difficulty) => (
@@ -125,31 +150,34 @@ export function BotAdder(props: {
         value={difficulty}
         onChange={setDifficulty}
         counts={counts}
+        segmented
       />
-      <button
-        type="button"
-        className="bubbly blue"
-        disabled={isFull}
-        onClick={() => addBot(difficulty)}
-      >
-        {t("add")}
-      </button>
-      <button
-        type="button"
-        className="bubbly green"
-        disabled={isFull}
-        onClick={() => fillWithBots(difficulty, props.seatsLeft)}
-      >
-        {t("fill_with_bots", { count: Math.max(0, props.seatsLeft) })}
-      </button>
-      <button
-        type="button"
-        className="bubbly"
-        disabled={isFull}
-        onClick={() => props.onPickCustom(difficulty)}
-      >
-        {t("custom_bot")}
-      </button>
+      <div className="bot-adder-actions">
+        <button
+          type="button"
+          className="bubbly green"
+          disabled={isFull}
+          onClick={() => addBot(difficulty)}
+        >
+          {t("add")}
+        </button>
+        <button
+          type="button"
+          className="bubbly green"
+          disabled={isFull}
+          onClick={() => fillWithBots(difficulty, props.seatsLeft)}
+        >
+          {t("fill_with_bots", { count: Math.max(0, props.seatsLeft) })}
+        </button>
+        <button
+          type="button"
+          className="bubbly"
+          disabled={isFull}
+          onClick={() => props.onPickCustom(difficulty)}
+        >
+          {t("custom_bot")}
+        </button>
+      </div>
     </div>
   )
 }

@@ -67,7 +67,6 @@ export default class PreparationState
   // replaced whole rather than edited, so the client's listen() sees the change
   @type([TournamentLobbyTeam]) tournamentTeams =
     new ArraySchema<TournamentLobbyTeam>()
-  @type("boolean") hourlyWishes = false
   abortOnPlayerLeave?: AbortController
 
   constructor(params: {
@@ -84,7 +83,6 @@ export default class PreparationState
     blessingsEnabled?: boolean
     dailyDuel?: boolean
     rainbowFinale?: boolean
-    hourlyWishes?: boolean
   }) {
     super()
     if (params.blessingsEnabled !== undefined) {
@@ -93,7 +91,6 @@ export default class PreparationState
     this.whimsy = params.whimsy ?? false
     this.dailyDuel = params.dailyDuel ?? false
     this.rainbowFinale = params.rainbowFinale ?? false
-    this.hourlyWishes = params.hourlyWishes ?? false
     // Wishes and Scribble are mutually exclusive modifications
     if (this.whimsy) this.blessingsEnabled = false
     // a lesson teaches the base game, never a modification

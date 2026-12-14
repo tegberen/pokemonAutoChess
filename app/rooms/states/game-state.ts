@@ -106,7 +106,7 @@ export default class GameState extends Schema {
   @type("boolean") jirachiWishSelection = false
   // set at creation: a player who quits during loading is removed from the
   // players, which must not cost everyone else their Victory Road points
-  @type("boolean") startedAsFullHourlyWishesLobby = false
+  @type("boolean") startedAsVictoryRoadGame = false
   // server-only cursor recording which step already handed out its grants
   guideStepEntered = -1
   // server-only: true while a guide stage is being replayed with a different

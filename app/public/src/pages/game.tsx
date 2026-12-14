@@ -219,7 +219,7 @@ function getVictoryRoadResult(state: GameState) {
   if (
     !player ||
     !profile ||
-    !state.startedAsFullHourlyWishesLobby ||
+    !state.startedAsVictoryRoadGame ||
     getCurrentGameEvent() !== GameEvent.VICTORY_ROAD
   ) {
     return undefined

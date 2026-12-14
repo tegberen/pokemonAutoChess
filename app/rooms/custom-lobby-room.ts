@@ -11,13 +11,10 @@ import admin from "firebase-admin"
 import {
   DAILY_DUEL_LOBBY_CRON,
   DAILY_DUEL_ROOM_NAME,
-  DUO_WISHES_LOBBY_CRON,
-  HOURLY_WISHES_ROOM_NAME,
   INACTIVITY_TIMEOUT,
   MAX_CONCURRENT_PLAYERS_ON_LOBBY,
   MAX_CONCURRENT_PLAYERS_ON_SERVER,
   RAINBOW_FINALE_LOBBY_CRON,
-  SOLO_WISHES_LOBBY_CRON,
   TOURNAMENT_CLEANUP_DELAY
 } from "../config"
 import { RAINBOW_FINALE_ROOM_NAME } from "../config/game/rainbow-hours"
@@ -880,44 +877,6 @@ export default class CustomLobbyRoom extends Room {
       start: true
     })
     this.cleanUpCronJobs.push(rainbowFinaleJob)
-
-    const soloWishesJob = CronJob.from({
-      cronTime: SOLO_WISHES_LOBBY_CRON,
-      timeZone: "UTC",
-      onTick: () => this.openHourlyWishesLobby(GameMode.CUSTOM_LOBBY),
-      start: true
-    })
-    this.cleanUpCronJobs.push(soloWishesJob)
-    this.openHourlyWishesLobby(GameMode.CUSTOM_LOBBY)
-
-    const duoWishesJob = CronJob.from({
-      cronTime: DUO_WISHES_LOBBY_CRON,
-      timeZone: "UTC",
-      onTick: () => this.openHourlyWishesLobby(GameMode.DOUBLE_UP),
-      start: true
-    })
-    this.cleanUpCronJobs.push(duoWishesJob)
-    this.openHourlyWishesLobby(GameMode.DOUBLE_UP)
-  }
-
-  async openHourlyWishesLobby(
-    gameMode: GameMode.CUSTOM_LOBBY | GameMode.DOUBLE_UP
-  ) {
-    // a lobby that did not fill is still the one to join
-    const alreadyWaiting = this.rooms?.some(
-      (room) =>
-        room.metadata?.type === "preparation" &&
-        room.metadata?.hourlyWishes === true &&
-        room.metadata?.gameMode === gameMode &&
-        room.metadata?.gameStartedAt == null
-    )
-    if (alreadyWaiting) return
-    await matchMaker.createRoom("preparation", {
-      gameMode,
-      roomName: HOURLY_WISHES_ROOM_NAME,
-      blessingsEnabled: true,
-      hourlyWishes: true
-    })
   }
 
   async openDailyDuelLobby() {

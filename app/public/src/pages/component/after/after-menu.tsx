@@ -15,7 +15,7 @@ import { GuideNotes } from "../guide/guide-notes"
 import { GameModeIcon } from "../icons/game-mode-icon"
 import SynergyIcon from "../icons/synergy-icon"
 import { Avatar } from "../profile/avatar"
-import { HOURLY_WISHES_ICON } from "../room-menu/daily-events"
+import { VICTORY_ROAD_ICON } from "../room-menu/daily-events"
 import Team from "./team"
 import "./after-menu.css"
 
@@ -74,7 +74,7 @@ export default function AfterMenu() {
               )}
               {victoryRoadPoints >= 0 && (
                 <p className="player-victory-road-points">
-                  <img src={HOURLY_WISHES_ICON} width={24} height={24} alt="" />
+                  <img src={VICTORY_ROAD_ICON} width={24} height={24} alt="" />
                   {t("victory_road.points", { points: victoryRoadPoints })} (
                   {victoryRoadPointsChange > 0 && "+"}
                   {victoryRoadPointsChange})

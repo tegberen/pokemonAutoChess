@@ -13,8 +13,8 @@
 .lobby-victory-road-points,
 .lobby-victory-road-payout {
   margin: 0;
-  background-color: var(--solo-wishes-bg);
-  background-image: var(--solo-wishes-stripes);
+  background-color: var(--victory-road-bg);
+  background-image: var(--victory-road-stripes);
   text-shadow:
     -1px 1px 2px black,
     1px -1px 2px black,

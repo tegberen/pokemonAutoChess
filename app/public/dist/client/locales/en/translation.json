@@ -4625,8 +4625,6 @@
 	"players": "Players",
 	"daily_duel": "Daily Duel",
 	"daily_duel_hint": "A single ranked match. The top 3 take the town podium.",
-	"solo_wishes_hint": "Eligible for Victory Road. Starts when 8 players join.",
-	"duo_wishes_hint": "Eligible for Victory Road. The room leader starts the game with 8 players.",
 	"daily_duel_no_results": "No Daily Duel has been played in the last 2 days.",
 	"daily_duel_in": "in {{time}}",
 	"rainbow_hours": {
@@ -4642,7 +4640,7 @@
 	"daily_events": {
 		"live": "Live",
 		"every_day": "Every day",
-		"every_hour": "Every hour",
+		"full_lobby": "Full lobbies of 8 players",
 		"any_game": "Any game",
 		"points": "Points",
 		"podium": "Podium",
@@ -8490,8 +8488,8 @@
 		"title": "Victory Road",
 		"points": "{{points}} points",
 		"instructions": "Climb the Victory Road ranking!",
-		"help1": "Games in the hourly Wishes lobby grant you points based on your final rank.",
-		"help1_duo": "Games in the hourly Duo Wishes lobby grant you and your partner points based on your team's final rank.",
+		"help1": "Wishes games with 8 players grant you points based on your final rank.",
+		"help1_duo": "Duo Wishes games with 8 players grant you and your partner points based on your team's final rank.",
 		"help2": "When the month ends, the top 10 gain the Frontrunner title and the leader gains Victorious.",
 		"ranking": "Ranking",
 		"rank": "Rank #{{rank}}",

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { GameModification } from "../../../../../types/enum/Game"
 import { GameModificationIcon } from "../preparation/game-modification-banner"
-import { getDailyEvents, HOURLY_WISHES_ICON } from "../room-menu/daily-events"
+import { getDailyEvents, VICTORY_ROAD_ICON } from "../room-menu/daily-events"
 import "./wiki-game-structure.css"
 
 type StructureEvent = {
@@ -53,8 +53,8 @@ export default function WikiGameStructure() {
   const rainbowHours = dailyEvents.filter(({ id }) => id === "rainbow-hours")
   const victoryRoad = {
     name: t("victory_road.title"),
-    icon: HOURLY_WISHES_ICON,
-    when: t("daily_events.every_hour"),
+    icon: VICTORY_ROAD_ICON,
+    when: t("daily_events.full_lobby"),
     details: t("wiki.game_structure.victory_road_reward")
   }
 

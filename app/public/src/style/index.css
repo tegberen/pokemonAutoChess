@@ -36,10 +36,9 @@
         )
         48px 64px
     );
-  /* the hourly Wishes lobbies: Victory Road's own plum under Silver
-     stripes, apart from the Daily Duel's gold it shares a folder with */
-  --solo-wishes-bg: #3e3644;
-  --solo-wishes-stripes:
+  /* Victory Road's own plum under Silver stripes */
+  --victory-road-bg: #3e3644;
+  --victory-road-stripes:
     linear-gradient(rgb(0 0 0 / 12%), rgb(0 0 0 / 12%)),
     repeating-linear-gradient(
       135deg,

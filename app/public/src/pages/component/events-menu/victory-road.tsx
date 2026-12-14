@@ -18,7 +18,7 @@ import {
 import { formatDuration } from "../../utils/date"
 import { cc } from "../../utils/jsx"
 import PokemonPortrait from "../pokemon-portrait"
-import { HOURLY_WISHES_ICON } from "../room-menu/daily-events"
+import { VICTORY_ROAD_ICON } from "../room-menu/daily-events"
 import "./victory-road.css"
 
 export const VICTORY_ROAD_ART_WIDTH = 600
@@ -184,7 +184,7 @@ export function VictoryRoad() {
           <span>
             <img
               className="victory-road-flag"
-              src={HOURLY_WISHES_ICON}
+              src={VICTORY_ROAD_ICON}
               width={24}
               height={24}
               alt=""

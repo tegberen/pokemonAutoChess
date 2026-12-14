@@ -284,8 +284,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
     bracketId,
     guideSynergy,
     dailyDuel,
-    rainbowFinale,
-    hourlyWishes
+    rainbowFinale
   }: {
     users: Record<string, IGameUser>
     preparationId: string
@@ -302,7 +301,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
     guideSynergy?: Synergy | null
     dailyDuel?: boolean
     rainbowFinale?: boolean
-    hourlyWishes?: boolean
   }) {
     logger.info("Create Game ", this.roomId)
     this.dailyDuel = dailyDuel ?? false
@@ -481,8 +479,12 @@ export default class GameRoom extends Room<{ state: GameState }> {
         }
       })
     )
-    this.state.startedAsFullHourlyWishesLobby =
-      hourlyWishes === true &&
+    this.state.startedAsVictoryRoadGame =
+      this.state.blessingsEnabled &&
+      !tournamentId &&
+      this.state.specialGameRule == null &&
+      this.state.gameMode !== GameMode.SCRIBBLE &&
+      this.state.gameMode !== GameMode.GUIDE &&
       schemaValues(this.state.players).filter((player) => !player.isBot)
         .length === MAX_PLAYERS_PER_GAME
 
@@ -1535,7 +1537,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
       if (countsForProgress) {
         if (
           getCurrentGameEvent() === GameEvent.VICTORY_ROAD &&
-          this.state.startedAsFullHourlyWishesLobby
+          this.state.startedAsVictoryRoadGame
         ) {
           try {
             if (this.state.gameMode === GameMode.DOUBLE_UP) {

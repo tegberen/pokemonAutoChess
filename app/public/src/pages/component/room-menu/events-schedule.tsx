@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { formatTimeUntil, useMinuteClock } from "./daily-duel-countdown"
 import {
-  formatUtcMinute,
   getDailyEvents,
-  HOURLY_WISHES_ICON
+  VICTORY_ROAD_ICON
 } from "./daily-events"
 
 function EventFormatLine(props: { format: string }) {
@@ -101,7 +100,7 @@ export function EventsSchedule() {
             <li key="training">
               <img
                 className="events-schedule-icon"
-                src={HOURLY_WISHES_ICON}
+                src={VICTORY_ROAD_ICON}
                 width={36}
                 height={36}
                 alt=""
@@ -119,8 +118,7 @@ export function EventsSchedule() {
               />
               <p>
                 <img src="/assets/ui/calendar.svg" alt="" />
-                {t("daily_events.every_hour")} · {t("new_game_solo")}{" "}
-                {formatUtcMinute(0)}, {t("new_game_duo")} {formatUtcMinute(30)}
+                {t("daily_events.full_lobby")}
               </p>
               <p>
                 <img src="/assets/ui/reward.svg" alt="" />
