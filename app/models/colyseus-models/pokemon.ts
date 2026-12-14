@@ -22062,7 +22062,7 @@ export class Wooloo extends Pokemon {
   skill = Ability.HEADBUTT
   passive = Passive.FUR_COAT
   stacksRequired: number = 10
-  regional = true
+  additional = true
 }
 
 export class Dubwool extends Pokemon {
@@ -22079,7 +22079,7 @@ export class Dubwool extends Pokemon {
   skill = Ability.HEADBUTT
   passive = Passive.FUR_COAT
   stacksRequired: number = 10
-  regional = true
+  additional = true
 }
 
 export class Yamper extends Pokemon {
@@ -22564,7 +22564,9 @@ export class Tarountula extends Pokemon {
   maxPP = 100
   range = 2
   skill = Ability.SILK_TRAP
-  additional = true
+  passive = Passive.SILK_WEB
+  stacksRequired: number = 10
+  regional = true
 }
 
 export class BugNest extends Pokemon {
@@ -22597,7 +22599,9 @@ export class Spidops extends Pokemon {
   maxPP = 100
   range = 2
   skill = Ability.SILK_TRAP
-  additional = true
+  passive = Passive.SILK_WEB
+  stacksRequired: number = 10
+  regional = true
 }
 
 export class Passimian extends Pokemon {

@@ -567,25 +567,31 @@ const ToxicSpikesEffect = new OnDamageReceivedEffect(({ pokemon, board }) => {
   }
 }, Passive.GLIMMORA)
 
-const FurCoatEffect = new OnStageStartEffect(({ pokemon, player }) => {
-  if (!pokemon) return
-  if (isOnBenchOutsideTideGuardianSlot(pokemon)) {
-    const { speed: initialSpeed, def: initialDef } = new PokemonClasses[
-      pokemon.name
-    ](pokemon.name)
-    pokemon.speed = initialSpeed
-    pokemon.def = initialDef
-    if (pokemon.stacks >= pokemon.stacksRequired && player) {
+function createGroomedOnBenchEffect(
+  passive: Passive,
+  grownStat: "def" | "speDef",
+  speedLossPerStage: number
+) {
+  return new OnStageStartEffect(({ pokemon, player }) => {
+    if (!pokemon) return
+    if (isOnBenchOutsideTideGuardianSlot(pokemon)) {
+      const initialStats = new PokemonClasses[pokemon.name](pokemon.name)
+      pokemon.speed = initialStats.speed
+      pokemon[grownStat] = initialStats[grownStat]
+      if (pokemon.stacks >= pokemon.stacksRequired && player) {
+        player.items.push(Item.SILK_SCARF)
+      }
       pokemon.stacks = 0
-      player.items.push(Item.SILK_SCARF)
+    } else if (pokemon.stacks < pokemon.stacksRequired) {
+      pokemon.speed = min(0)(pokemon.speed - speedLossPerStage)
+      pokemon[grownStat] += 2
+      pokemon.stacks += 1
     }
-    pokemon.stacks = 0
-  } else if (pokemon.stacks < pokemon.stacksRequired) {
-    pokemon.speed = min(0)(pokemon.speed - 5)
-    pokemon.def += 2
-    pokemon.stacks += 1
-  }
-}, Passive.FUR_COAT)
+  }, passive)
+}
+
+const FurCoatEffect = createGroomedOnBenchEffect(Passive.FUR_COAT, "def", 5)
+const SilkWebEffect = createGroomedOnBenchEffect(Passive.SILK_WEB, "speDef", 3)
 
 const MilceryFlavorEffect = new OnStageStartEffect(({ player, pokemon }) => {
   const milcery = pokemon
@@ -1465,6 +1471,7 @@ export const PassiveEffects: Partial<
   ],
   [Passive.GLIMMORA]: [ToxicSpikesEffect],
   [Passive.FUR_COAT]: [FurCoatEffect],
+  [Passive.SILK_WEB]: [SilkWebEffect],
   [Passive.CREAM]: [MilceryFlavorEffect],
   [Passive.CLEAR_WING]: [
     () => new ClearWingEffect() // needs new instance of effect for each pokemon due to internal stack counter

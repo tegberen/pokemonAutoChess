@@ -3491,7 +3491,7 @@
 		"BALM_MUSHROOM": "When consumed, gains RUNE_PROTECT, 30 SPEED and heals 10% of max HP per second for the next fight. Will be sold for 5 GOLD when returning to town.",
 		"RICE": "Gives 80 SHIELD. If a Tatsugiri is on the board, also provides the additional stats given by its form.",
 		"ROCK_SALT": "Start the next fight with RUNE_PROTECT for 5 seconds and 50% of max HP as SHIELD.",
-		"NUTRITIOUS_EGG": "Start the next fight with +30% base ATK, DEF and SPE_DEF.",
+		"NUTRITIOUS_EGG": "Start the next fight with +50% base ATK, DEF and SPE_DEF.",
 		"LEFTOVERS": "No effect. There is not much left to eat. (Disappears from your inventory after 1 round)",
 		"BLACK_SLUDGE": "POISONNED the Pokémon that eats it. If it has POISON type, restore 5% of max HP every 2 seconds instead.",
 		"BINDING_MOCHI": "The first attack in the next fight will cause POSSESSED for 5 seconds ON_HIT.",
@@ -3872,7 +3872,8 @@
 		"PIKACHU_SURFER": "Surfing Pikachu's power swells with the waves. Gain 50 SHIELD and 3 ATK for each AQUATIC synergy step reached, and fill PP bar when a wave approaches.",
 		"PIKACHU_LIBRE": "When FIGHTING is active, enrage for 2s every 10 hits blocked.",
 		"ESPURR": "Will evolve into Meowstic Male or Female based on the dominant synergy between PSYCHIC and FIELD.",
-		"FUR_COAT": "Its fur grows, giving +2 DEF and -5 SPEED each stage. Can get groomed by staying one stage on the bench, which reset its DEF and SPEED stats. When groomed at max stacks, get a SILK_SCARF.",
+		"FUR_COAT": "Each stage on the board, its fur grows: +2 DEF, -5 SPEED. Benching it for one stage grooms it and resets both stats. If groomed at max stacks, you gain a SILK_SCARF.",
+		"SILK_WEB": "Each stage on the board, it spins more web: +2 SPE_DEF, -3 SPEED. Benching it for one stage clears the web and resets both stats. If cleared at max stacks, you gain a SILK_SCARF.",
 		"ACCELERATION": "Acceleration: gain 15 SPEED every tile you move (jumps and dashes count for one)",
 		"MELTAN": "When used on $t(pkm.MELMETAL), merges with it to give it permanent 50 max HP and 5 ATK. If Meltan was holding items, they are dropped.",
 		"FALINKS": "Falinks Troopers now have a [4,LK]% chance to show up in your shop, costing 3 GOLD each, up to 6 troopers.\nAt the start of the battle, all troopers on your bench join Falinks Brass, combining their base ATK and DEF and giving their base HP as SHIELD.",
@@ -5532,7 +5533,7 @@
 		},
 		"ELECTRIC_STEEL_GYM_TRAINER": {
 			"name": "ELECTRIC STEEL Gym Trainer",
-			"description": "You cannot move on the stage 10 carousel, but your Unique Pokémon selection is guaranteed to include a Duraludon. Gain a Magnemite and a Nosepass. Your Nosepass is locked and sells for 0 GOLD until stage 9."
+			"description": "You cannot move on the stage 10 carousel, but your Unique Pokémon selection is guaranteed to include a Togedemaru. Gain a Magnemite and a Nosepass. Your Nosepass is locked and sells for 0 GOLD until stage 9."
 		},
 		"GYM_LEADER": {
 			"name": "Gym Leader",
@@ -5692,7 +5693,7 @@
 		},
 		"CHEFS_GREED": {
 			"name": "Chef's Greed",
-			"description": "Your chefs cook an extra portion of their dish for themselves. Pokémon holding a CHEF_HAT can eat 2 dishes, and gain Munchlax's Glutton passive. Gain a Nacli."
+			"description": "Your chefs cook an extra portion of their dish for themselves. Pokémon holding a CHEF_HAT gain Munchlax's Glutton passive. Gain a Nacli."
 		},
 		"BERRY_BREAKFAST": {
 			"name": "Berry Breakfast",
@@ -8073,7 +8074,7 @@
 			"fated": {
 				"title": "Fated Incantation",
 				"intro": "Written at GHOST (8) to FATED_EMPOWER your other incantations.",
-				"spirit_calling_note": "A GHOST Pokémon summoned by your FATED_INCANTATION is 1 STAR. Its rarity is rolled with your shop odds at your level. GHOST Pokémon that summon or clone are left out, and a summoned spirit's casts and attacks don't count for your RITUAL_INCANTATION."
+				"spirit_calling_note": "Summoned GHOST Pokémon are 1 STAR and their rarity depends on your current level (like the shop). GHOST Pokémon that summon (Shuppet etc.) cannot show up."
 			}
 		},
 		"nav": {

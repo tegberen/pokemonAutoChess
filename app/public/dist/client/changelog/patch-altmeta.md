@@ -490,10 +490,18 @@ Every balance change on this server, newest first.
 
 ### 14 December 2026
 
+**Pokémon**
+- Wooloo, Dubwool | now additional again instead of regional
+- Tarountula, Spidops | now regional instead of additional, added passive like Wooloo's
+
 **Synergies**
 - GHOST HEXING_INCANTATION | reduced ranks I/II/III → I/II
 - GHOST RITUAL_INCANTATION | removed the 3rd clause, standardized SILENCE duration to 1/2s
 - GHOST FATED_INCANTATION | NEGATIVE_STATUS to ADJACENT duration whole fight → 5s, STRONGEST GHOST now GAINS what its targets lose AGAIN when they're KO'd, new summoning incantation replaces the double SPIRIT_COIN one
+
+**Wishes**
+- Chef's Greed | removed CHEF_HAT holders eating 2 dishes
+- ELECTRIC / STEEL Gym Trainer | Duraludon → Togedemaru
 
 ### 12 December 2026
 

@@ -687,8 +687,6 @@ export function hasGluttonGrowth(
   )
 }
 
-export const CHEFS_GREED_DISHES = 2
-export const CHEFS_GREED_DISHES_WITH_BELT = 3
 export const GEM_RUSH_EXTRA_GEMS = 1
 export const CRYSTAL_CLUSTERS_SIMULTANEOUS = 2
 export const CRYSTAL_CLUSTERS_ROCKS_GRANTED = 2
@@ -2362,7 +2360,7 @@ export const GYM_TRAINER_ROSTERS: {
   [Blessing.ELECTRIC_STEEL_GYM_TRAINER]: {
     synergies: [Synergy.ELECTRIC, Synergy.STEEL],
     starters: [Pkm.MAGNEMITE, Pkm.NOSEPASS],
-    unique: Pkm.DURALUDON
+    unique: Pkm.TOGEDEMARU
   }
 }
 
