@@ -7182,7 +7182,7 @@
 		"activations": "{{count}} times",
 		"activations_attacks": "{{count}} times ({{attacks}} attacks)",
 		"sentence": {
-			"HEXING": "At the start of each fight, {{cause}} {{effect}} and {{bonus}}.",
+			"HEXING": "{{cause}} {{effect}} and {{bonus}}.",
 			"RITUAL": "{{cause}}, {{effect}}.",
 			"FATED_HEXING": "HEXING_INCANTATION: {{cause}}.",
 			"FATED_RITUAL": "RITUAL_INCANTATION: {{effect}}."
@@ -8063,6 +8063,7 @@
 			"hexing": {
 				"title": "Hexing Incantations",
 				"intro": "Written at GHOST (2) and (4). Ties go to the STRONGEST enemy. Your second hex can't reuse the first one's Cause, Effect or status.",
+				"timing_note": "Hexes land at the start of each fight and last the whole fight.",
 				"crit_chance_note": "When the enemy team loses CRIT_CHANCE from a KO'd hexed enemy, a Pokémon already at 0% CRIT_CHANCE loses that much CRIT_POWER instead."
 			},
 			"ritual": {

@@ -320,7 +320,13 @@ export function WikiGhostIncantations() {
           selection={hexingSelection}
           onSelectionChange={setHexingSelection}
         />
-        <WikiNotes t={t} notes={[t("wiki.ghost.hexing.crit_chance_note")]} />
+        <WikiNotes
+          t={t}
+          notes={[
+            t("wiki.ghost.hexing.timing_note"),
+            t("wiki.ghost.hexing.crit_chance_note")
+          ]}
+        />
       </div>
 
       <div className="my-box wiki-ghost-card ritual">

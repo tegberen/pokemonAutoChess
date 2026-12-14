@@ -491,9 +491,9 @@ Every balance change on this server, newest first.
 ### 14 December 2026
 
 **Synergies**
-- GHOST HEXING_INCANTATION | reduced ranks I/II/III → I/II, tweaked some values, KO hex now takes CRIT_CHANCE instead of CRIT_POWER
-- GHOST RITUAL_INCANTATION | removed the whole 3rd clause, nerfed SILENCE duration to 1/2s
-- GHOST FATED_INCANTATION | NEGATIVE_STATUS to ADJACENT duration whole fight → 5s, STRONGEST GHOST now gains what its targets lose again when they're KO'd, new summoning incantation replaces the double SPIRIT_COIN one
+- GHOST HEXING_INCANTATION | reduced ranks I/II/III → I/II
+- GHOST RITUAL_INCANTATION | removed the 3rd clause, standardized SILENCE duration to 1/2s
+- GHOST FATED_INCANTATION | NEGATIVE_STATUS to ADJACENT duration whole fight → 5s, STRONGEST GHOST now GAINS what its targets lose AGAIN when they're KO'd, new summoning incantation replaces the double SPIRIT_COIN one
 
 ### 12 December 2026
 

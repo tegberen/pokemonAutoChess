@@ -263,10 +263,7 @@ export function describeIncantationLines(
   }
   return [
     t(`ghost_incantations.sentence.${kind}`, {
-      cause:
-        kind === IncantationKind.HEXING
-          ? continuation(0, cause)
-          : part(0, cause),
+      cause: part(0, cause),
       effect: continuation(1, effect),
       bonus: continuation(2, bonus)
     })
