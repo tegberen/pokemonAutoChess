@@ -1,11 +1,14 @@
-import { SynergyTiersThresholds } from "../config"
+import { RarityProbabilityPerLevel, SynergyTiersThresholds } from "../config"
 import {
   FATED_DOOM_DELAY,
   FATED_ECHO_CHANCE,
   FATED_PLAGUE_SPREAD_MS,
+  FATED_PLAGUE_STATUS_DURATION,
   FATED_RESURRECT_ACTIVATIONS,
   FATED_SPAWN_GHOST_CHANCE,
   FATED_SPAWN_RARITY_WEIGHTS,
+  FATED_SPIRIT_CALLING_ACTIVATIONS,
+  FATED_SPIRIT_CALLING_EXCLUDED_ABILITIES,
   FatedHexing,
   FatedRitual,
   type GhostIncantation,
@@ -19,27 +22,20 @@ import {
   INCANTATION_ANIMATION_DELAY,
   INCANTATION_STATUS_DURATION,
   IncantationKind,
-  RITUAL_BONUS_VALUES,
   RITUAL_EFFECT_VALUES,
-  RITUAL_PERMANENT_STAT_CAP,
   RITUAL_SILENCE_VALUES,
-  RITUAL_SPIRIT_COIN_EVERY,
-  RITUAL_SPIRIT_COIN_PAYOUT,
-  RitualBonus,
   RitualEffect,
   RitualTrigger,
   SpiritCoinReward
 } from "../config/game/ghost-incantations"
 import { SynergyTiers } from "../config/game/synergies"
 import type Player from "../models/colyseus-models/player"
-import type { Pokemon } from "../models/colyseus-models/pokemon"
 import PokemonFactory from "../models/pokemon-factory"
 import { getPokemonData } from "../models/precomputed/precomputed-pokemon-data"
 import { PRECOMPUTED_POKEMONS_PER_TYPE_AND_CATEGORY } from "../models/precomputed/precomputed-types-and-categories"
 import { Blessing } from "../types/enum/Blessing"
 import type { EffectEnum } from "../types/enum/Effect"
 import { Rarity, Team } from "../types/enum/Game"
-import { Item } from "../types/enum/Item"
 import { Pkm } from "../types/enum/Pokemon"
 import { Synergy } from "../types/enum/Synergy"
 import {
@@ -210,6 +206,7 @@ function applyHexStatLoss(
   curser: PokemonEntity,
   reaper?: PokemonEntity
 ) {
+  if (reaper) reapHexStatLoss(side, incantation, target, reaper)
   const strength = side.hexingStrength
   const loss = incantation.effect as HexingEffect
   if (loss === HexingEffect.STAT) {
@@ -219,30 +216,78 @@ function applyHexStatLoss(
     if (cause === HexingTarget.HIGHEST_DEFENSES) {
       target.addDefense(-value, curser, 0, false)
       target.addSpecialDefense(-value, curser, 0, false)
-      reaper?.addDefense(value, reaper, 0, false)
-      reaper?.addSpecialDefense(value, reaper, 0, false)
     } else if (cause === HexingTarget.HIGHEST_AP) {
       target.addAbilityPower(-value, curser, 0, false)
-      reaper?.addAbilityPower(value, reaper, 0, false)
     } else if (cause === HexingTarget.HIGHEST_ATK) {
       const atkLoss = isPercent ? Math.round((target.atk * value) / 100) : value
       target.addAttack(-atkLoss, curser, 0, false)
-      reaper?.addAttack(atkLoss, reaper, 0, false)
     } else if (cause === HexingTarget.HIGHEST_SPEED) {
       target.addSpeed(-value, curser, 0, false)
-      reaper?.addSpeed(value, reaper, 0, false)
     }
   } else if (loss === HexingEffect.LUCK) {
     const luckLoss = HEXING_EFFECT_VALUES[loss][strength]
     target.addLuck(-luckLoss, curser, 0, false)
-    reaper?.addLuck(luckLoss, reaper, 0, false)
   } else if (loss === HexingEffect.MAX_HP) {
     const hpLoss = Math.round(
       (target.maxHP * HEXING_EFFECT_VALUES[loss][strength]) / 100
     )
     target.addMaxHP(-hpLoss, curser, 0, false)
-    reaper?.addMaxHP(hpLoss, reaper, 0, false)
   }
+}
+
+// applyHexStatLoss calls it before the target's loss, so a percent loss is
+// read from the full stat, as the target loses it
+function reapHexStatLoss(
+  side: IncantationSide,
+  incantation: GhostIncantation,
+  target: PokemonEntity,
+  reaper: PokemonEntity
+) {
+  const strength = side.hexingStrength
+  const loss = incantation.effect as HexingEffect
+  if (loss === HexingEffect.STAT) {
+    const cause = incantation.cause as HexingTarget
+    const { values, isPercent } = HEXING_STAT_LOSS_VALUES[cause]
+    const value = values[strength]
+    if (cause === HexingTarget.HIGHEST_DEFENSES) {
+      reaper.addDefense(value, reaper, 0, false)
+      reaper.addSpecialDefense(value, reaper, 0, false)
+    } else if (cause === HexingTarget.HIGHEST_AP) {
+      reaper.addAbilityPower(value, reaper, 0, false)
+    } else if (cause === HexingTarget.HIGHEST_ATK) {
+      const atkGain = isPercent ? Math.round((target.atk * value) / 100) : value
+      reaper.addAttack(atkGain, reaper, 0, false)
+    } else if (cause === HexingTarget.HIGHEST_SPEED) {
+      reaper.addSpeed(value, reaper, 0, false)
+    }
+  } else if (loss === HexingEffect.LUCK) {
+    reaper.addLuck(HEXING_EFFECT_VALUES[loss][strength], reaper, 0, false)
+  } else if (loss === HexingEffect.MAX_HP) {
+    const hpGain = Math.round(
+      (target.maxHP * HEXING_EFFECT_VALUES[loss][strength]) / 100
+    )
+    reaper.addMaxHP(hpGain, reaper, 0, false)
+  } else if (loss === HexingEffect.MAX_PP) {
+    const reduction = HEXING_EFFECT_VALUES[loss][strength]
+    reaper.maxPP = Math.round((reaper.maxPP * (100 - reduction)) / 100)
+  }
+}
+
+function reapHexAgainOnKnockOut(enemy: PokemonEntity, hex: Hex) {
+  const reaper = getReaper(enemy.simulation, hex.side)
+  if (!reaper) return
+  // per hexed enemy, so a revived enemy KO'd again never pays twice
+  const paidKey = `reap:${hex.slot}:${enemy.id}`
+  if (hex.side.koPaidHexes.has(paidKey)) return
+  hex.side.koPaidHexes.add(paidKey)
+  reapHexStatLoss(hex.side, hex.incantation, enemy, reaper)
+  reaper.broadcastAbility({
+    skill: "REAP",
+    positionX: enemy.positionX,
+    positionY: enemy.positionY,
+    targetX: reaper.positionX,
+    targetY: reaper.positionY
+  })
 }
 
 function getReaper(simulation: Simulation, side: IncantationSide) {
@@ -283,9 +328,6 @@ function applyHex(
       255,
       Math.round((target.maxPP * (100 + increase)) / 100)
     )
-    if (reaper) {
-      reaper.maxPP = Math.round((reaper.maxPP * (100 - increase)) / 100)
-    }
   }
   if (reaper) {
     // sent a moment later: at the start of a fight clients do not have the
@@ -311,8 +353,7 @@ function applyHex(
       .getAdjacentCells(target.positionX, target.positionY)
       .forEach(({ value: neighbour }) => {
         if (!neighbour || neighbour.team !== target.team) return
-        neighbour.plagueHexStatuses.add(status)
-        triggerHexStatus(neighbour, status, INCANTATION_STATUS_DURATION)
+        triggerHexStatus(neighbour, status, FATED_PLAGUE_STATUS_DURATION)
         // the spread is shown once clients have the board, and the mark only
         // appears when it lands
         neighbour.commands.push(
@@ -326,7 +367,10 @@ function applyHex(
           }, INCANTATION_ANIMATION_DELAY),
           new DelayedCommand(() => {
             neighbour.status.hexPlagued = true
-          }, INCANTATION_ANIMATION_DELAY + FATED_PLAGUE_SPREAD_MS)
+          }, INCANTATION_ANIMATION_DELAY + FATED_PLAGUE_SPREAD_MS),
+          new DelayedCommand(() => {
+            neighbour.status.hexPlagued = false
+          }, FATED_PLAGUE_STATUS_DURATION)
         )
       })
   }
@@ -377,7 +421,6 @@ export function reapplyHexStatuses(target: PokemonEntity) {
     }
   }
   for (const hex of target.hexes) reapply(hex.incantation.bonus as HexingStatus)
-  target.plagueHexStatuses.forEach(reapply)
   if (target.status.curseFate && !target.status.curse) {
     target.status.triggerCurse(FATED_DOOM_DELAY, target)
   }
@@ -390,8 +433,9 @@ export function onHexedEnemyKnockedOut(enemy: PokemonEntity) {
     const effect = incantation.effect as HexingEffect
     if (
       effect !== HexingEffect.SPIRIT_COIN_ON_KO &&
-      effect !== HexingEffect.CRIT_POWER_ON_KO
+      effect !== HexingEffect.CRIT_CHANCE_ON_KO
     ) {
+      reapHexAgainOnKnockOut(enemy, hex)
       continue
     }
     // per hexed enemy, so Two targets pays twice, but a revive never does
@@ -404,14 +448,23 @@ export function onHexedEnemyKnockedOut(enemy: PokemonEntity) {
     } else {
       const curser = getCurser(enemy.simulation, side)
       if (!curser) continue
-      getTeamEntities(enemy.simulation, enemy.team).forEach((teammate) =>
-        teammate.addCritPower(-value, curser, 0, false)
-      )
+      getTeamEntities(enemy.simulation, enemy.team).forEach((teammate) => {
+        const critChanceLoss = Math.min(
+          value,
+          Math.max(0, teammate.critChance)
+        )
+        if (critChanceLoss > 0) {
+          teammate.addCritChance(-critChanceLoss, curser, 0, false)
+        }
+        if (value > critChanceLoss) {
+          teammate.addCritPower(-(value - critChanceLoss), curser, 0, false)
+        }
+      })
       if (side.fated?.cause === FatedHexing.REAP) {
         getTeamEntities(enemy.simulation, side.team).forEach((ally) => {
-          ally.addCritPower(value, ally, 0, false)
+          ally.addCritChance(value, ally, 0, false)
           ally.broadcastAbility({
-            skill: "REAP_CRIT_POWER",
+            skill: "REAP_CRIT_CHANCE",
             positionX: enemy.positionX,
             positionY: enemy.positionY,
             targetX: ally.positionX,
@@ -454,6 +507,9 @@ export function triggerRitual(
   context: RitualContext
 ) {
   if (!side?.ritual || side.ritual.cause !== trigger) return
+  if (context.source?.isRitualSpirit && trigger !== RitualTrigger.ENEMY_KOD) {
+    return
+  }
   activateRitual(simulation, side, side.ritual, trigger, context)
   showRitual(simulation, side, context)
   if (
@@ -478,6 +534,12 @@ export function triggerRitual(
       )
     )
     strongestAlly?.status.addResurrection(strongestAlly)
+  }
+  if (
+    side.fated?.effect === FatedRitual.SPIRIT_CALLING &&
+    side.ritualActivations % FATED_SPIRIT_CALLING_ACTIVATIONS[trigger] === 0
+  ) {
+    callRitualSpirit(simulation, side, context)
   }
   if (
     side.fated?.effect === FatedRitual.SPAWN_GHOST &&
@@ -539,117 +601,6 @@ function activateRitual(
       ghostAllies.forEach((ally) => ally.addMaxHP(value, ally, 0, false))
     }
   }
-
-  const rewardMultiplier =
-    side.fated?.effect === FatedRitual.DOUBLE_REWARDS ? 2 : 1
-  const bonus = ritual.bonus as RitualBonus
-  if (bonus === RitualBonus.SPIRIT_COIN_EVERY) {
-    // a ghost fight must not move the real player's count
-    if (!side.canEarnRewards) return
-    side.player.ritualSpiritCoinCount += 1
-    const needed = RITUAL_SPIRIT_COIN_EVERY[trigger][strength]
-    if (side.player.ritualSpiritCoinCount >= needed) {
-      side.player.ritualSpiritCoinCount = 0
-      grantSpiritCoins(
-        simulation,
-        side,
-        RITUAL_SPIRIT_COIN_PAYOUT * rewardMultiplier
-      )
-    }
-    return
-  }
-
-  const ownUnits = allies.filter(
-    (ally) => ally.player === side.player && !ally.isSpawn
-  )
-  const value = RITUAL_BONUS_VALUES[bonus][trigger][strength] * rewardMultiplier
-  const isPveFight = simulation.redPlayerId === "pve"
-  const stacksPermanently = (ally: PokemonEntity) =>
-    !isPveFight && !ally.isGhostOpponent
-  const highestBy = (
-    units: PokemonEntity[],
-    score: (ally: PokemonEntity) => number
-  ) => {
-    const highest = Math.max(...units.map(score))
-    return getStrongestUnit(units.filter((ally) => score(ally) === highest))
-  }
-  if (bonus === RitualBonus.PERMANENT_HP) {
-    const ally = highestBy(
-      ownUnits.filter((unit) => getPermanentHPRoom(unit) > 0),
-      (unit) => unit.maxHP
-    )
-    if (ally) {
-      const gain = fitGainToRoom(ally, value, getPermanentHPRoom(ally))
-      ally.addMaxHP(gain, ally, 0, false, true)
-      if (stacksPermanently(ally)) {
-        const boardPokemon = ally.refToBoardPokemon as Pokemon
-        boardPokemon.ghostRitualHPGained += withBeltBonus(ally, gain)
-      }
-    }
-  } else if (bonus === RitualBonus.PERMANENT_PP) {
-    const ally = highestBy(
-      ownUnits.filter((unit) => getPermanentPPRoom(unit) > 0),
-      (unit) => unit.ap
-    )
-    if (ally) {
-      const gain = Math.min(value, getPermanentPPRoom(ally))
-      ally.addPP(gain, ally, 0, false)
-      const boardPokemon = ally.refToBoardPokemon as Pokemon
-      if (stacksPermanently(ally)) {
-        boardPokemon.addPP(gain)
-        boardPokemon.ghostRitualPPGained += gain
-      }
-    }
-  } else if (bonus === RitualBonus.PERMANENT_SPEED) {
-    const ally = highestBy(
-      ownUnits.filter((unit) => getPermanentSpeedRoom(unit) > 0),
-      (unit) => unit.atk
-    )
-    if (ally) {
-      const gain = fitGainToRoom(ally, value, getPermanentSpeedRoom(ally))
-      ally.addSpeed(gain, ally, 0, false, true)
-      if (stacksPermanently(ally)) {
-        const boardPokemon = ally.refToBoardPokemon as Pokemon
-        boardPokemon.ghostRitualSpeedGained += withBeltBonus(ally, gain)
-      }
-    }
-  }
-}
-
-// Big Eater Belt adds 25% on top, so the cap is checked on what really lands.
-// The SPEED a Melmetal turns into ATK still counts, or its gains never stop
-function withBeltBonus(unit: PokemonEntity, value: number) {
-  return unit.items.has(Item.BIG_EATER_BELT) ? Math.floor(value * 1.25) : value
-}
-
-function fitGainToRoom(unit: PokemonEntity, value: number, room: number) {
-  let gain = Math.min(value, room)
-  while (gain > 0 && withBeltBonus(unit, gain) > room) gain--
-  return gain
-}
-
-function getPermanentHPRoom(unit: PokemonEntity) {
-  const boardPokemon = unit.refToBoardPokemon as Pokemon
-  return (
-    Math.floor(getPokemonData(unit.name).hp * RITUAL_PERMANENT_STAT_CAP) -
-    boardPokemon.ghostRitualHPGained
-  )
-}
-
-function getPermanentPPRoom(unit: PokemonEntity) {
-  const boardPokemon = unit.refToBoardPokemon as Pokemon
-  return (
-    Math.floor(boardPokemon.maxPP * RITUAL_PERMANENT_STAT_CAP) -
-    boardPokemon.ghostRitualPPGained
-  )
-}
-
-function getPermanentSpeedRoom(unit: PokemonEntity) {
-  const boardPokemon = unit.refToBoardPokemon as Pokemon
-  return (
-    Math.floor(unit.baseSpeed * RITUAL_PERMANENT_STAT_CAP) -
-    boardPokemon.ghostRitualSpeedGained
-  )
 }
 
 function getEnemiesInLineBehindTarget(
@@ -742,6 +693,63 @@ function benchRandomGhost(simulation: Simulation, side: IncantationSide) {
   player.board.set(pokemon.id, pokemon)
   pokemon.onAcquired(player)
   simulation.room?.checkEvolutionsAfterPokemonAcquired(player.id)
+}
+
+function callRitualSpirit(
+  simulation: Simulation,
+  side: IncantationSide,
+  context: RitualContext
+) {
+  const name = pickRandomRitualSpirit(side.player)
+  const caller = context.source ?? context.origin
+  const cell = caller
+    ? simulation.getClosestFreeCellTo(
+        caller.positionX,
+        caller.positionY,
+        side.team
+      )
+    : simulation.getFirstFreeCell(side.team)
+  if (!name || !cell) return
+  const spirit = simulation.addPokemon(
+    PokemonFactory.createPokemonFromName(name, side.player),
+    cell.x,
+    cell.y,
+    side.team,
+    true,
+    false,
+    side.player
+  )
+  spirit.isRitualSpirit = true
+}
+
+function pickRandomRitualSpirit(player: Player): Pkm | undefined {
+  const odds = RarityProbabilityPerLevel[player.experienceManager.level]
+  if (!odds) return undefined
+  const shopRarities = [
+    Rarity.COMMON,
+    Rarity.UNCOMMON,
+    Rarity.RARE,
+    Rarity.EPIC,
+    Rarity.ULTRA
+  ]
+  const weights: { [rarity in Rarity]?: number } = {}
+  shopRarities.forEach((shopRarity, index) => {
+    weights[shopRarity] = odds[index]
+  })
+  const rarity = randomWeighted(weights)
+  const ghosts = PRECOMPUTED_POKEMONS_PER_TYPE_AND_CATEGORY[Synergy.GHOST]
+  const candidates = [
+    ...(ghosts?.pokemons ?? []),
+    ...(ghosts?.additionalPokemons ?? [])
+  ].filter((pkm) => {
+    const data = getPokemonData(pkm as Pkm)
+    return (
+      data.stars === 1 &&
+      data.rarity === rarity &&
+      !FATED_SPIRIT_CALLING_EXCLUDED_ABILITIES.includes(data.skill)
+    )
+  }) as Pkm[]
+  return pickRandomIn(candidates)
 }
 
 function pickRandomGhostToBench(): Pkm | undefined {

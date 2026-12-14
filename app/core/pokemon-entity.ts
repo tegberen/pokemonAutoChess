@@ -11,7 +11,6 @@ import {
   REVEAL_GLASS_HP_PER_SPEED
 } from "../config"
 import {
-  type HexingStatus,
   RITUAL_ATTACKS_PER_TRIGGER,
   RitualTrigger
 } from "../config/game/ghost-incantations"
@@ -301,8 +300,8 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   hasOwnSpotlight: boolean = false
   isProcessingAbility: boolean = false
   hexes: Hex[] = []
-  plagueHexStatuses = new Set<HexingStatus>()
   ghostAttacksSinceRitual = 0
+  isRitualSpirit = false
   castsAbyssalLegendWhirlpool: boolean = false
   overloadVoltSurged: boolean = false
   magnetosphereRangeBonus: number = 0

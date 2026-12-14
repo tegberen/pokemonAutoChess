@@ -1,3 +1,5 @@
+import { Ability } from "../../types/enum/Ability"
+
 export enum IncantationKind {
   HEXING = "HEXING",
   RITUAL = "RITUAL",
@@ -17,7 +19,7 @@ export enum HexingEffect {
   MAX_HP = "MAX_HP",
   MAX_PP = "MAX_PP",
   SPIRIT_COIN_ON_KO = "SPIRIT_COIN_ON_KO",
-  CRIT_POWER_ON_KO = "CRIT_POWER_ON_KO"
+  CRIT_CHANCE_ON_KO = "CRIT_CHANCE_ON_KO"
 }
 
 export enum SpiritCoinReward {
@@ -49,13 +51,6 @@ export enum RitualEffect {
   GHOST_MAX_HP = "GHOST_MAX_HP"
 }
 
-export enum RitualBonus {
-  SPIRIT_COIN_EVERY = "SPIRIT_COIN_EVERY",
-  PERMANENT_HP = "PERMANENT_HP",
-  PERMANENT_PP = "PERMANENT_PP",
-  PERMANENT_SPEED = "PERMANENT_SPEED"
-}
-
 export enum FatedHexing {
   TWO_TARGETS = "TWO_TARGETS",
   DOOM = "DOOM",
@@ -65,7 +60,7 @@ export enum FatedHexing {
 
 export enum FatedRitual {
   ECHO = "ECHO",
-  DOUBLE_REWARDS = "DOUBLE_REWARDS",
+  SPIRIT_CALLING = "SPIRIT_CALLING",
   RESURRECT = "RESURRECT",
   SPAWN_GHOST = "SPAWN_GHOST"
 }
@@ -76,8 +71,8 @@ export const RITUAL_ATTACKS_PER_TRIGGER = 8
 export const FATED_DOOM_DELAY = 8000
 export const INCANTATION_ANIMATION_DELAY = 500
 export const FATED_PLAGUE_SPREAD_MS = 700
+export const FATED_PLAGUE_STATUS_DURATION = 5000
 export const FATED_ECHO_CHANCE = 20
-export const RITUAL_PERMANENT_STAT_CAP = 1 / 3
 export const FATED_SPAWN_RARITY_WEIGHTS = { COMMON: 50, UNCOMMON: 30, RARE: 20 }
 
 export const GHOST_INCANTATION_SLOTS: {
@@ -91,7 +86,7 @@ export const GHOST_INCANTATION_SLOTS: {
 ]
 
 export function getHexingStrength(ghostLevel: number) {
-  return ghostLevel >= 8 ? 2 : ghostLevel >= 6 ? 1 : 0
+  return ghostLevel >= 8 ? 1 : 0
 }
 
 export function getRitualStrength(ghostLevel: number) {
@@ -110,20 +105,20 @@ export function getIncantationStrength(
 export const HEXING_STAT_LOSS_VALUES: {
   [target in HexingTarget]: { values: number[]; isPercent: boolean }
 } = {
-  [HexingTarget.HIGHEST_DEFENSES]: { values: [3, 6, 9], isPercent: false },
-  [HexingTarget.HIGHEST_AP]: { values: [10, 20, 30], isPercent: false },
-  [HexingTarget.HIGHEST_ATK]: { values: [10, 20, 30], isPercent: true },
-  [HexingTarget.HIGHEST_SPEED]: { values: [10, 20, 40], isPercent: false }
+  [HexingTarget.HIGHEST_DEFENSES]: { values: [3, 5], isPercent: false },
+  [HexingTarget.HIGHEST_AP]: { values: [10, 20], isPercent: false },
+  [HexingTarget.HIGHEST_ATK]: { values: [10, 20], isPercent: true },
+  [HexingTarget.HIGHEST_SPEED]: { values: [10, 20], isPercent: false }
 }
 
 export const HEXING_EFFECT_VALUES: {
   [loss in Exclude<HexingEffect, HexingEffect.STAT>]: number[]
 } = {
-  [HexingEffect.SPIRIT_COIN_ON_KO]: [1, 1, 1],
-  [HexingEffect.CRIT_POWER_ON_KO]: [5, 10, 20],
-  [HexingEffect.LUCK]: [5, 10, 20],
-  [HexingEffect.MAX_PP]: [5, 10, 20],
-  [HexingEffect.MAX_HP]: [5, 10, 20]
+  [HexingEffect.SPIRIT_COIN_ON_KO]: [1, 1],
+  [HexingEffect.CRIT_CHANCE_ON_KO]: [5, 10],
+  [HexingEffect.LUCK]: [5, 10],
+  [HexingEffect.MAX_PP]: [5, 10],
+  [HexingEffect.MAX_HP]: [5, 10]
 }
 
 type ByRitualTrigger<T> = { [trigger in RitualTrigger]: T }
@@ -170,41 +165,9 @@ export const RITUAL_SILENCE_VALUES: ByRitualTrigger<{
   seconds: number[]
 }> = {
   [RitualTrigger.GHOST_CASTS]: { targets: [1, 2], seconds: [1, 2] },
-  [RitualTrigger.GHOST_ATTACKS]: { targets: [0, 0], seconds: [2, 3] },
-  [RitualTrigger.GHOST_KOD]: { targets: [2, 3], seconds: [2, 3] },
-  [RitualTrigger.ENEMY_KOD]: { targets: [2, 3], seconds: [2, 3] }
-}
-
-// a counter, not a chance: LUCK the ritual itself grants would snowball a roll
-export const RITUAL_SPIRIT_COIN_EVERY: ByRitualTrigger<number[]> = {
-  [RitualTrigger.GHOST_CASTS]: [12, 6],
-  [RitualTrigger.GHOST_ATTACKS]: [12, 6],
-  [RitualTrigger.GHOST_KOD]: [6, 3],
-  [RitualTrigger.ENEMY_KOD]: [8, 4]
-}
-export const RITUAL_SPIRIT_COIN_PAYOUT = 1
-
-export const RITUAL_BONUS_VALUES: {
-  [bonus in Exclude<RitualBonus, RitualBonus.SPIRIT_COIN_EVERY>]: RitualValues
-} = {
-  [RitualBonus.PERMANENT_HP]: {
-    [RitualTrigger.GHOST_CASTS]: [1, 2],
-    [RitualTrigger.GHOST_ATTACKS]: [2, 3],
-    [RitualTrigger.GHOST_KOD]: [2, 4],
-    [RitualTrigger.ENEMY_KOD]: [2, 3]
-  },
-  [RitualBonus.PERMANENT_PP]: {
-    [RitualTrigger.GHOST_CASTS]: [1, 2],
-    [RitualTrigger.GHOST_ATTACKS]: [1, 2],
-    [RitualTrigger.GHOST_KOD]: [2, 3],
-    [RitualTrigger.ENEMY_KOD]: [1, 2]
-  },
-  [RitualBonus.PERMANENT_SPEED]: {
-    [RitualTrigger.GHOST_CASTS]: [1, 2],
-    [RitualTrigger.GHOST_ATTACKS]: [1, 2],
-    [RitualTrigger.GHOST_KOD]: [2, 3],
-    [RitualTrigger.ENEMY_KOD]: [1, 2]
-  }
+  [RitualTrigger.GHOST_ATTACKS]: { targets: [0, 0], seconds: [1, 2] },
+  [RitualTrigger.GHOST_KOD]: { targets: [2, 3], seconds: [1, 2] },
+  [RitualTrigger.ENEMY_KOD]: { targets: [2, 3], seconds: [1, 2] }
 }
 
 export const FATED_RESURRECT_ACTIVATIONS: ByRitualTrigger<number> = {
@@ -213,6 +176,19 @@ export const FATED_RESURRECT_ACTIVATIONS: ByRitualTrigger<number> = {
   [RitualTrigger.GHOST_KOD]: 5,
   [RitualTrigger.ENEMY_KOD]: 6
 }
+
+export const FATED_SPIRIT_CALLING_ACTIVATIONS: ByRitualTrigger<number> = {
+  [RitualTrigger.GHOST_CASTS]: 15,
+  [RitualTrigger.GHOST_ATTACKS]: 10,
+  [RitualTrigger.GHOST_KOD]: 5,
+  [RitualTrigger.ENEMY_KOD]: 6
+}
+
+// a spirit that summons or clones would call more spirits
+export const FATED_SPIRIT_CALLING_EXCLUDED_ABILITIES: readonly Ability[] = [
+  Ability.SHADOW_CLONE,
+  Ability.DRAGON_DARTS
+]
 
 export const FATED_SPAWN_GHOST_CHANCE: ByRitualTrigger<number> = {
   [RitualTrigger.GHOST_CASTS]: 8,
@@ -252,8 +228,7 @@ export const INCANTATION_COLUMNS: {
   ],
   [IncantationKind.RITUAL]: [
     Object.values(RitualTrigger),
-    Object.values(RitualEffect),
-    Object.values(RitualBonus)
+    Object.values(RitualEffect)
   ],
   [IncantationKind.FATED]: [
     Object.values(FatedHexing),

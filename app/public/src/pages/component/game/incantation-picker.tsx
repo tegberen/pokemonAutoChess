@@ -203,13 +203,8 @@ export function IncantationPicker({
               describeIncantationSentence(
                 t,
                 IncantationKind.RITUAL,
-                [
-                  writtenRitual.cause,
-                  writtenRitual.effect,
-                  writtenRitual.bonus
-                ],
-                "",
-                selection[1] === FatedRitual.DOUBLE_REWARDS ? 2 : 1
+                [writtenRitual.cause, writtenRitual.effect],
+                ""
               ),
               ritualTierParams
             ),

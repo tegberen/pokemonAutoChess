@@ -12730,8 +12730,8 @@ export const AbilitiesAnimations: {
     burst: { ability: Ability.SPECTRAL_THIEF, scale: 2 },
     channel: { ability: Ability.SPECTRAL_THIEF, scale: 2 }
   }),
-  // the same orange curse, carrying the CRIT_POWER to every ally
-  ["REAP_CRIT_POWER"]: homingAnimation({
+  // the same orange curse, carrying the CRIT_CHANCE to every ally
+  ["REAP_CRIT_CHANCE"]: homingAnimation({
     ability: "CURSE_OF_WEAKNESS",
     duration: 800,
     scale: 1.5

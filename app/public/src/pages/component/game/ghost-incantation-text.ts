@@ -1,8 +1,10 @@
 import {
   FATED_DOOM_DELAY,
   FATED_ECHO_CHANCE,
+  FATED_PLAGUE_STATUS_DURATION,
   FATED_RESURRECT_ACTIVATIONS,
   FATED_SPAWN_GHOST_CHANCE,
+  FATED_SPIRIT_CALLING_ACTIVATIONS,
   FatedHexing,
   FatedRitual,
   type GhostIncantation,
@@ -12,12 +14,8 @@ import {
   type HexingTarget,
   IncantationKind,
   RITUAL_ATTACKS_PER_TRIGGER,
-  RITUAL_BONUS_VALUES,
   RITUAL_EFFECT_VALUES,
   RITUAL_SILENCE_VALUES,
-  RITUAL_SPIRIT_COIN_EVERY,
-  RITUAL_SPIRIT_COIN_PAYOUT,
-  RitualBonus,
   RitualEffect,
   RitualTrigger
 } from "../../../../../config/game/ghost-incantations"
@@ -87,40 +85,12 @@ function describeRitualEffect(effect: RitualEffect, trigger: string | null) {
   return { key: effect, params: { value: tiers(values) } }
 }
 
-function multipliedTiers(
-  values: readonly number[] | undefined,
-  rewardMultiplier: number
-) {
-  if (!values || rewardMultiplier === 1) return tiers(values)
-  const multiplied = values.map((value) => value * rewardMultiplier)
-  return `[${values.join(",")},OLD] → ${tiers(multiplied)}`
-}
-
-function describeRitualBonus(
-  bonus: RitualBonus,
-  trigger: string | null,
-  rewardMultiplier: number
-) {
-  if (bonus === RitualBonus.SPIRIT_COIN_EVERY) {
-    const every = trigger
-      ? RITUAL_SPIRIT_COIN_EVERY[trigger as RitualTrigger]
-      : null
-    return {
-      every: every ? every.join(",") : UNKNOWN_VALUE,
-      coins: multipliedTiers([RITUAL_SPIRIT_COIN_PAYOUT], rewardMultiplier)
-    }
-  }
-  const values = trigger
-    ? RITUAL_BONUS_VALUES[bonus][trigger as RitualTrigger]
-    : undefined
-  return { value: multipliedTiers(values, rewardMultiplier) }
-}
-
-function describeResurrectActivations(
+function describeActivations(
   t: Translate,
+  activationsByTrigger: { [trigger in RitualTrigger]: number },
   trigger: RitualTrigger
 ) {
-  const activations = FATED_RESURRECT_ACTIVATIONS[trigger]
+  const activations = activationsByTrigger[trigger]
   if (activations === undefined) return UNKNOWN_VALUE
   if (trigger === RitualTrigger.GHOST_ATTACKS) {
     return t("ghost_incantations.activations_attacks", {
@@ -138,7 +108,14 @@ function describeFatedRitual(
 ) {
   const trigger = context as RitualTrigger
   if (ritual === FatedRitual.RESURRECT) {
-    return { value: describeResurrectActivations(t, trigger) }
+    return {
+      value: describeActivations(t, FATED_RESURRECT_ACTIVATIONS, trigger)
+    }
+  }
+  if (ritual === FatedRitual.SPIRIT_CALLING) {
+    return {
+      value: describeActivations(t, FATED_SPIRIT_CALLING_ACTIVATIONS, trigger)
+    }
   }
   if (ritual === FatedRitual.SPAWN_GHOST) {
     return { value: FATED_SPAWN_GHOST_CHANCE[trigger] ?? UNKNOWN_VALUE }
@@ -146,13 +123,12 @@ function describeFatedRitual(
   return { value: FATED_ECHO_CHANCE }
 }
 
-// DOUBLE_REWARDS already shows in the ritual's own numbers
 export function describeFatedRitualSummary(
   t: Translate,
   ritual: string | null,
   trigger: string
 ) {
-  if (!ritual || ritual === FatedRitual.DOUBLE_REWARDS) return ""
+  if (!ritual) return ""
   const params = describeFatedRitual(t, ritual as FatedRitual, trigger)
   return t(`ghost_incantations.summary.fated_ritual.${ritual}`, params)
 }
@@ -163,8 +139,7 @@ export function describeIncantationOption(
   column: number,
   option: string,
   cause: string | null,
-  context: string,
-  rewardMultiplier = 1
+  context: string
 ) {
   const base = `ghost_incantations.${kind}.${column}.${option}`
   if (kind === IncantationKind.HEXING) {
@@ -179,21 +154,15 @@ export function describeIncantationOption(
   }
   if (kind === IncantationKind.RITUAL) {
     if (column === 0) return t(base, { count: RITUAL_ATTACKS_PER_TRIGGER })
-    if (column === 1) {
-      const { key, params } = describeRitualEffect(
-        option as RitualEffect,
-        cause
-      )
-      return t(`ghost_incantations.${kind}.1.${key}`, params)
-    }
-    return t(
-      base,
-      describeRitualBonus(option as RitualBonus, cause, rewardMultiplier)
-    )
+    const { key, params } = describeRitualEffect(option as RitualEffect, cause)
+    return t(`ghost_incantations.${kind}.1.${key}`, params)
   }
   if (column === 0) {
     return t(base, {
-      seconds: FATED_DOOM_DELAY / 1000
+      seconds:
+        option === FatedHexing.PLAGUE
+          ? FATED_PLAGUE_STATUS_DURATION / 1000
+          : FATED_DOOM_DELAY / 1000
     })
   }
   return t(base, describeFatedRitual(t, option as FatedRitual, context))
@@ -223,7 +192,7 @@ export function describeHexingSummaryParts(
     lossText = t(`ghost_incantations.summary.${loss}`, {
       value: HEXING_EFFECT_VALUES[loss][strength]
     })
-  } else if (loss === HexingEffect.CRIT_POWER_ON_KO) {
+  } else if (loss === HexingEffect.CRIT_CHANCE_ON_KO) {
     const params = { value: HEXING_EFFECT_VALUES[loss][strength] }
     lossText = t(`ghost_incantations.summary.${loss}`, params)
     reapGain = t(`ghost_incantations.summary.reap.${loss}`, params)
@@ -244,7 +213,8 @@ export function describeHexingSummaryParts(
     fatedPart = t("ghost_incantations.summary.fated.TWO_TARGETS", { target })
   } else if (fated === FatedHexing.PLAGUE) {
     fatedPart = t("ghost_incantations.summary.fated.PLAGUE", {
-      status: hexing.bonus
+      status: hexing.bonus,
+      seconds: FATED_PLAGUE_STATUS_DURATION / 1000
     })
   } else if (fated === FatedHexing.DOOM) {
     fatedPart = t("ghost_incantations.summary.fated.DOOM", {
@@ -269,8 +239,7 @@ export function describeIncantationLines(
   t: Translate,
   kind: IncantationKind,
   selections: (string | null)[],
-  context: string,
-  rewardMultiplier = 1
+  context: string
 ) {
   const [cause, effect, bonus] = selections
   const part = (column: number, option: string | null | undefined) =>
@@ -281,8 +250,7 @@ export function describeIncantationLines(
           column,
           option,
           cause ?? null,
-          context,
-          rewardMultiplier
+          context
         )
       : UNKNOWN_VALUE
   const continuation = (column: number, option: string | null | undefined) =>
@@ -309,14 +277,7 @@ export function describeIncantationSentence(
   t: Translate,
   kind: IncantationKind,
   selections: (string | null)[],
-  context: string,
-  rewardMultiplier = 1
+  context: string
 ) {
-  return describeIncantationLines(
-    t,
-    kind,
-    selections,
-    context,
-    rewardMultiplier
-  ).join(" ")
+  return describeIncantationLines(t, kind, selections, context).join(" ")
 }

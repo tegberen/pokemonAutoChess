@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { type ReactNode, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   FatedHexing,
@@ -12,13 +12,14 @@ import {
   HexingTarget,
   INCANTATION_COLUMNS,
   IncantationKind,
-  RITUAL_ATTACKS_PER_TRIGGER,
-  RITUAL_SPIRIT_COIN_EVERY,
-  RITUAL_SPIRIT_COIN_PAYOUT,
-  RitualBonus,
   RitualEffect,
   RitualTrigger
 } from "../../../../../config/game/ghost-incantations"
+import {
+  RarityColor,
+  RarityProbabilityPerLevel
+} from "../../../../../config/game/shop"
+import { Rarity } from "../../../../../types/enum/Game"
 import { addIconsToDescription } from "../../utils/descriptions"
 import { cc } from "../../utils/jsx"
 import {
@@ -54,14 +55,20 @@ const HEXING_EXAMPLE: Selection = [
 
 const RITUAL_EXAMPLE: Selection = [
   RitualTrigger.ENEMY_KOD,
-  RitualEffect.GHOST_SPEED,
-  RitualBonus.SPIRIT_COIN_EVERY
+  RitualEffect.GHOST_SPEED
 ]
 
 const FATED_EXAMPLE: Selection = [FatedHexing.REAP, FatedRitual.ECHO]
 
-const ATTACK_SPIRIT_COIN_EVERY =
-  RITUAL_SPIRIT_COIN_EVERY[RitualTrigger.GHOST_ATTACKS]
+const SHOP_RARITIES = [
+  Rarity.COMMON,
+  Rarity.UNCOMMON,
+  Rarity.RARE,
+  Rarity.EPIC,
+  Rarity.ULTRA
+]
+
+const SHOP_LEVELS = Object.keys(RarityProbabilityPerLevel).map(Number)
 
 function replaceSelection(
   selection: Selection,
@@ -76,7 +83,7 @@ function toWrittenIncantations(
   selection: Selection
 ): GhostIncantation[] {
   if (selection.some((option) => option === null)) return []
-  const [cause, effect, bonus] = selection as string[]
+  const [cause, effect, bonus = ""] = selection as string[]
   return [{ kind, cause, effect, bonus }]
 }
 
@@ -101,7 +108,15 @@ function KindHeading({
   )
 }
 
-function WikiNotes({ t, notes }: { t: Translate; notes: string[] }) {
+function WikiNotes({
+  t,
+  notes,
+  children
+}: {
+  t: Translate
+  notes: string[]
+  children?: ReactNode
+}) {
   return (
     <details className="wiki-ghost-notes">
       <summary>
@@ -113,7 +128,41 @@ function WikiNotes({ t, notes }: { t: Translate; notes: string[] }) {
           {addIconsToDescription(note)}
         </p>
       ))}
+      {children}
     </details>
+  )
+}
+
+function SpiritCallingOddsTable({ t }: { t: Translate }) {
+  return (
+    <div className="wiki-ghost-table-wrap">
+      <table className="wiki-ghost-spirit-odds">
+        <thead>
+          <tr>
+            <th>{t("level")}</th>
+            {SHOP_RARITIES.map((rarity) => (
+              <th key={rarity} style={{ color: RarityColor[rarity] }}>
+                {t(`rarity.${rarity}`)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {SHOP_LEVELS.map((level) => (
+            <tr key={level}>
+              <th scope="row">{level}</th>
+              {RarityProbabilityPerLevel[level].map((odds, index) => (
+                <td key={SHOP_RARITIES[index]}>
+                  {odds > 0
+                    ? `${Math.round(odds * 100)}%`
+                    : t("wiki.ghost.none")}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 
@@ -271,6 +320,7 @@ export function WikiGhostIncantations() {
           selection={hexingSelection}
           onSelectionChange={setHexingSelection}
         />
+        <WikiNotes t={t} notes={[t("wiki.ghost.hexing.crit_chance_note")]} />
       </div>
 
       <div className="my-box wiki-ghost-card ritual">
@@ -287,21 +337,6 @@ export function WikiGhostIncantations() {
           tierCount={RITUAL_RANK_COUNT}
           selection={ritualSelection}
           onSelectionChange={setRitualSelection}
-        />
-        <WikiNotes
-          t={t}
-          notes={[
-            t("wiki.ghost.ritual.permanent_cap_note"),
-            t("wiki.ghost.ritual.spirit_coin_example", {
-              attacks: RITUAL_ATTACKS_PER_TRIGGER,
-              coins: RITUAL_SPIRIT_COIN_PAYOUT,
-              every: ATTACK_SPIRIT_COIN_EVERY[0],
-              strongerEvery: ATTACK_SPIRIT_COIN_EVERY[1],
-              total: RITUAL_ATTACKS_PER_TRIGGER * ATTACK_SPIRIT_COIN_EVERY[0],
-              strongerTotal:
-                RITUAL_ATTACKS_PER_TRIGGER * ATTACK_SPIRIT_COIN_EVERY[1]
-            })
-          ]}
         />
       </div>
 
@@ -322,6 +357,12 @@ export function WikiGhostIncantations() {
           writtenIncantations={fatedWrittenIncantations}
           context={ritualSelection[0] ?? ""}
         />
+        <WikiNotes
+          t={t}
+          notes={[t("wiki.ghost.fated.spirit_calling_note")]}
+        >
+          <SpiritCallingOddsTable t={t} />
+        </WikiNotes>
       </div>
     </section>
   )

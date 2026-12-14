@@ -112,7 +112,6 @@
 }
 
 .wiki-ghost-example {
-  max-width: 100ch;
   margin: 0;
   padding: 0.1em 0;
   color: var(--color-fg-secondary);
@@ -139,6 +138,15 @@
 }
 
 .wiki-ghost-unlocks tbody th {
+  text-align: center;
+}
+
+.wiki-ghost-spirit-odds {
+  width: 100%;
+  margin: 0.5em 0;
+}
+
+.wiki-ghost-card .wiki-ghost-spirit-odds tbody th {
   text-align: center;
 }
 

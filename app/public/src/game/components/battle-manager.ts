@@ -680,6 +680,7 @@ export default class BattleManager {
         if (pokemon.status.hexSecond) pkm.addHexMark(1)
       } else if (field === "hexPlagued") {
         if (pokemon.status.hexPlagued) pkm.addPlagueMark()
+        else pkm.removePlagueMark()
       } else if (field === "curseFate") {
         if (pokemon.status.curseFate) {
           pkm.addCurseFate()

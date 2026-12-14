@@ -2742,6 +2742,13 @@ export default class PokemonSprite extends DraggableObject {
     this.layoutFootMarks()
   }
 
+  removePlagueMark() {
+    if (!this.plagueMark) return
+    this.remove(this.plagueMark, true)
+    this.plagueMark = undefined
+    this.layoutFootMarks()
+  }
+
   addFootMark(animation: string) {
     const mark = this.scene.add
       .sprite(0, 15, "abilities", `${animation}/000.png`)

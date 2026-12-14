@@ -61,7 +61,7 @@ const IncantationTermTokens = {
   DEBUFF_EFFECT: { term: "EFFECT", className: "status-label" },
   BUFF_CAUSE: { term: "CAUSE", className: "status-label positive" },
   BUFF_EFFECT: { term: "EFFECT", className: "status-label positive" },
-  BUFF_BEWITCHING: { term: "BEWITCHING", className: "status-label positive" },
+  EMPOWER: { term: "EMPOWER", className: "fated-label" },
   FATED_EMPOWER: {
     term: "EMPOWER",
     className: "fated-label",
