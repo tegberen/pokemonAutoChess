@@ -119,6 +119,11 @@ const userMetadataSchema = new Schema({
   scholarFinishes: [{ type: String, enum: Synergy }],
   tideWavePropertiesSent: [{ type: String, enum: Synergy }],
   ultraHeroesWon: [{ type: String, enum: Blessing }],
+  // no enum: a Wish removed from the game would fail every later save.
+  // No default: undefined means never filled from the match history
+  wishesPlayed: {
+    type: Schema.Types.Mixed
+  },
   dailyDuelWins: {
     type: Number,
     default: 0

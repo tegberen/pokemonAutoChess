@@ -495,6 +495,10 @@ Every balance change on this server, newest first.
 
 **Interface**
 - Inventory | added an EXP bar toward the next booster
+- Storage | added a Wishes tab with every Wish you have played
+
+**Titles**
+- Blessed {{new}} | [Profile > Title](#profile/titles)
 
 ### 14 December 2026
 

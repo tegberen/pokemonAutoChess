@@ -53,6 +53,7 @@ import { reactInKangaskhanStorage } from "./kangaskhan-storage-header"
 import { SeasonTabPortrait } from "./season"
 import SeasonCard from "./season-card"
 import SeasonSparkles from "./season-sparkles"
+import { WishCollection } from "./wish-collection"
 import "./season.css"
 
 const COLLECTION_COLUMNS = 6
@@ -71,7 +72,7 @@ const COLLECTION_SYNERGIES = (Object.keys(Synergy) as Synergy[]).filter(
   (synergy) => !WishOnlySynergies.includes(synergy)
 )
 
-type CollectionTab = "collection" | "shiny" | "holo"
+type CollectionTab = "collection" | "shiny" | "holo" | "wishes"
 type ChosenEmotions = Record<string, string>
 type CollectionSort = "index" | "progress" | "favorite" | "played" | "season"
 
@@ -570,6 +571,13 @@ export default function SeasonCollection(props: { onOpenGuild?: () => void }) {
           >
             Holo Pokémon
           </button>
+          <button
+            className={cc("season-tab", { active: tab === "wishes" })}
+            data-no-hover-sound
+            onClick={() => setTab("wishes")}
+          >
+            Wishes
+          </button>
           {props.onOpenGuild && (
             // a shortcut back, the mirror of the Guild's Storage tab
             <button
@@ -583,7 +591,11 @@ export default function SeasonCollection(props: { onOpenGuild?: () => void }) {
               <span className="season-arrow-icon right season-tab-leave" />
             </button>
           )}
-          <div className="season-collection-controls">
+          <div
+            className={cc("season-collection-controls", {
+              unused: tab === "wishes"
+            })}
+          >
             <button
               className={cc(
                 "bubbly season-collection-views",
@@ -701,6 +713,8 @@ export default function SeasonCollection(props: { onOpenGuild?: () => void }) {
             columns={gridColumns}
             renderCard={renderHoloCard}
           />
+        ) : tab === "wishes" ? (
+          <WishCollection />
         ) : (
           <ShowcaseGrid
             pokemons={shinyPokemons}

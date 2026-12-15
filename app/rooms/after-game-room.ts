@@ -4,6 +4,7 @@ import admin from "firebase-admin"
 import AfterGamePlayer from "../models/colyseus-models/after-game-player"
 import UserMetadata from "../models/mongo-models/user-metadata"
 import type { IAfterGamePlayer } from "../types"
+import type { Blessing } from "../types/enum/Blessing"
 import type { GameMode } from "../types/enum/Game"
 import type { Synergy } from "../types/enum/Synergy"
 import { logger } from "../utils/logger"
@@ -24,6 +25,7 @@ export default class AfterGameRoom extends Room<{ state: AfterGameState }> {
     guideSynergy?: Synergy | null
     victoryRoadPoints?: number
     victoryRoadPointsChange?: number
+    newWishes?: Blessing[]
   }) {
     logger.info("Create AfterGame ", this.roomId)
 

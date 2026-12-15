@@ -42,7 +42,6 @@ import {
   DEEP_WOUNDS_ARMOR_BREAK_DURATION,
   DEEP_WOUNDS_DEFENSE_LOSS,
   DEEP_WOUNDS_DEFENSE_LOSS_CHANCE,
-  SHELL_ARMOR_SPE_DEF_BY_STARS,
   DEEP_SEA_TOOTH_DAMAGE_MULTIPLIER,
   DEEP_SEA_TOOTH_EXECUTE_HP_RATIO,
   SHINY_CHARM_MARK_DURATION,
@@ -259,16 +258,6 @@ export default abstract class PokemonState {
         ) {
           target.addDefense(loss, target, 0, false, true)
           target.addSpecialDefense(loss, target, 0, false, true)
-        }
-      }
-
-      if (crit && target.passive === Passive.SHELL_ARMOR) {
-        const defenseBuff = [1, 3, 6][target.stars - 1] ?? 0
-        target.addDefense(defenseBuff, target, 0, false)
-        if (target.heroBlessings?.has(Blessing.SHELL_ARMOR_BLESSING)) {
-          const specialDefenseBuff =
-            SHELL_ARMOR_SPE_DEF_BY_STARS[target.stars - 1] ?? 0
-          target.addSpecialDefense(specialDefenseBuff, target, 0, false)
         }
       }
 

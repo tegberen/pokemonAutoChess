@@ -175,7 +175,6 @@ export enum Blessing {
   MACHINE_RESIDUE = "MACHINE_RESIDUE",
   CALCULATED_OFFENCE = "CALCULATED_OFFENCE",
   ROBIN_GEMS = "ROBIN_GEMS",
-  SHELL_ARMOR_BLESSING = "SHELL_ARMOR_BLESSING",
   LEAF_TORNADO = "LEAF_TORNADO",
   MARIACHI_MAYHEM = "MARIACHI_MAYHEM",
   HIGH_BREACHING = "HIGH_BREACHING",
@@ -1124,8 +1123,6 @@ export const PRISMATIC_ULTRA_HEROES = [
   Blessing.HATCHERY
 ]
 
-export const SHELL_ARMOR_SPE_DEF_BY_STARS = [1, 3, 6]
-
 export const WOBBUFFETS_GOLD_PRIZE_RECYCLE_TICKETS = 2
 export const HARD_COMMIT_STAGES = [10, 20]
 export const SYNARCH_GEMS_PER_UNIQUE = 3
@@ -1752,7 +1749,6 @@ export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
   [Blessing.OLIVE_GARDEN]: Pkm.SMOLIV,
   [Blessing.ORBITAL_STRIKE]: Pkm.DOTTLER,
   [Blessing.ROOSTING_FLOCK]: Pkm.TRANQUILL,
-  [Blessing.SHELL_ARMOR_BLESSING]: Pkm.GROTLE,
   [Blessing.ICE_SPEAR]: Pkm.VANILLITE,
   [Blessing.FROST_GEAR]: Pkm.SHELLDER,
   [Blessing.SHUTTLE_BUS]: Pkm.SKIDDO,
@@ -1877,7 +1873,6 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.OLIVE_GARDEN]: Pkm.SMOLIV,
   [Blessing.ORBITAL_STRIKE]: Pkm.BLIPBUG,
   [Blessing.ROOSTING_FLOCK]: Pkm.PIDOVE,
-  [Blessing.SHELL_ARMOR_BLESSING]: Pkm.TURTWIG,
   [Blessing.MOLE_MAZE]: Pkm.DRILBUR,
   [Blessing.ICE_SPEAR]: Pkm.VANILLITE,
   [Blessing.FROST_GEAR]: Pkm.SHELLDER,
@@ -2000,7 +1995,6 @@ export const HERO_BLESSING_FAMILY_FOUND_EVERYWHERE: {
   [blessing in Blessing]?: Pkm
 } = {
   [Blessing.ROOSTING_FLOCK]: Pkm.PIDOVE,
-  [Blessing.SHELL_ARMOR_BLESSING]: Pkm.TURTWIG,
   [Blessing.PLUNDER]: Pkm.GALAR_MEOWTH,
   [Blessing.FROST_BURST]: Pkm.SNOVER,
   [Blessing.MOTHER_YARN]: Pkm.SEWADDLE,

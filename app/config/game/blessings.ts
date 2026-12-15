@@ -1996,12 +1996,6 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "roosting_flock",
     grantsPokemonImmediately: true
   },
-  [Blessing.SHELL_ARMOR_BLESSING]: {
-    tier: BlessingTier.GOLD,
-    availableAtStages: [],
-    icon: "turtle_shell",
-    grantsPokemonImmediately: true
-  },
   [Blessing.SOUL_DRAIN]: {
     tier: BlessingTier.PRISMATIC,
     availableAtStages: [4],

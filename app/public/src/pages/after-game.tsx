@@ -8,6 +8,7 @@ import { useAppDispatch, useAppSelector } from "../hooks"
 import { authenticateUser, client, joinAfter, rooms } from "../network"
 import { preference } from "../preferences"
 import {
+  addNewWish,
   addPlayer,
   leaveAfter,
   setElligibilityToXP,
@@ -102,6 +103,9 @@ export default function AfterGame() {
       })
       $state.listen("victoryRoadPointsChange", (value) => {
         dispatch(setVictoryRoadPointsChange(value))
+      })
+      $state.newWishes.onAdd((wish) => {
+        dispatch(addNewWish(wish))
       })
     }
 

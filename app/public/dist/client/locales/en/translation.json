@@ -3945,7 +3945,6 @@
 		"DANCER": "At the start of the fight, start dancing with allies ADJACENT_IN_THE_SAME_ROW. Each second gain [1,2,3] SPEED and ATK until half the PP bar is filled or enemies are in RANGE.",
 		"EXCADRILL": "Gain one stack for each KO. Mega evolves after 10 stacks.",
 		"DRAGALGE": "Gain one stack for each KO, two if under SMOG. Mega evolves after 15 stacks.",
-		"SHELL_ARMOR": "Gain [1,3,6] DEF when receiving critical attacks. The Pokémon is immune to ARMOR_BREAK.",
 		"FLOETTE_ETERNAL": "Gain one stack for each KO. Mega evolves after 20 stacks.",
 		"FERALIGATR": "Gain one stack for each KO. Mega evolves after 20 stacks.",
 		"MEGA_FERALIGATR": "Each tooth ripped out by Bite hits a different nearby enemy and inflicts ARMOR_BREAK for 3 seconds.",
@@ -4208,6 +4207,7 @@
 		"OUTSIDER": "Outsider",
 		"WILD": "Wild",
 		"BEACH_BUM": "Beach Bum",
+		"BLESSED": "Blessed",
 		"TEACHER": "Teacher",
 		"GLUTTON": "Glutton",
 		"PICNICKER": "Picnicker",
@@ -4257,6 +4257,7 @@
 		"META": "Win with a Pokémon holding MUSCLE_BAND, SOUL_DEW and SHELL_BELL",
 		"WILD": "Win a Wild Card game",
 		"BEACH_BUM": "Send each of the 32 named Tidal Waves, across games",
+		"BLESSED": "Play 333 different Wishes",
 		"BOTANIST": "Complete the GRASS lesson in Slowking's School of Synergies",
 		"SCHOLAR": "With each synergy maxed out, finish Top 4 in solo or Top 2 in Double Up three times, or win once. Only counts in lobbies of 8 players without bots",
 		"NOVICE": "Play your first game",
@@ -4931,363 +4932,363 @@
 		},
 		"NORMAL_BADGE_BLESSING": {
 			"name": "NORMAL Badge",
-			"description": "Gain a NORMAL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common NORMAL Pokémon. (If you have no NORMAL Pokémon, gain 5 GOLD.)"
+			"description": "Gain a NORMAL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common NORMAL Pokémon. (If you have no NORMAL Pokémon, gain 5 GOLD)"
 		},
 		"NORMAL_CREST_BLESSING": {
 			"name": "NORMAL Crest",
-			"description": "Gain a FRIEND_BOW, a random 1 STAR Uncommon and a random 1 STAR Rare NORMAL Pokémon. (If you have no NORMAL Pokémon, gain 5 GOLD.)"
+			"description": "Gain a FRIEND_BOW, a random 1 STAR Uncommon and a random 1 STAR Rare NORMAL Pokémon. (If you have no NORMAL Pokémon, gain 5 GOLD)"
 		},
 		"FLYING_BADGE_BLESSING": {
 			"name": "FLYING Badge",
-			"description": "Gain a FLYING_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FLYING Pokémon. (If you have no FLYING Pokémon, gain 5 GOLD.)"
+			"description": "Gain a FLYING_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FLYING Pokémon. (If you have no FLYING Pokémon, gain 5 GOLD)"
 		},
 		"FLYING_CREST_BLESSING": {
 			"name": "FLYING Crest",
-			"description": "Gain an AIR_BALLOON, a random 1 STAR Uncommon and a random 1 STAR Rare FLYING Pokémon. (If you have no FLYING Pokémon, gain 5 GOLD.)"
+			"description": "Gain an AIR_BALLOON, a random 1 STAR Uncommon and a random 1 STAR Rare FLYING Pokémon. (If you have no FLYING Pokémon, gain 5 GOLD)"
 		},
 		"FIELD_BADGE_BLESSING": {
 			"name": "FIELD Badge",
-			"description": "Gain a FIELD_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FIELD Pokémon. (If you have no FIELD Pokémon, gain 5 GOLD.)"
+			"description": "Gain a FIELD_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FIELD Pokémon. (If you have no FIELD Pokémon, gain 5 GOLD)"
 		},
 		"FIELD_CREST_BLESSING": {
 			"name": "FIELD Crest",
-			"description": "Gain a RUNNING_SHOES, a random 1 STAR Uncommon and a random 1 STAR Rare FIELD Pokémon. (If you have no FIELD Pokémon, gain 5 GOLD.)"
+			"description": "Gain a RUNNING_SHOES, a random 1 STAR Uncommon and a random 1 STAR Rare FIELD Pokémon. (If you have no FIELD Pokémon, gain 5 GOLD)"
 		},
 		"DARK_BADGE_BLESSING": {
 			"name": "DARK Badge",
-			"description": "Gain a DARK_GEM, a random 1 STAR Uncommon and a random 1 STAR Common DARK Pokémon. (If you have no DARK Pokémon, gain 5 GOLD.)"
+			"description": "Gain a DARK_GEM, a random 1 STAR Uncommon and a random 1 STAR Common DARK Pokémon. (If you have no DARK Pokémon, gain 5 GOLD)"
 		},
 		"DARK_CREST_BLESSING": {
 			"name": "DARK Crest",
-			"description": "Gain a DUSK_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare DARK Pokémon. (If you have no DARK Pokémon, gain 5 GOLD.)"
+			"description": "Gain a DUSK_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare DARK Pokémon. (If you have no DARK Pokémon, gain 5 GOLD)"
 		},
 		"GROUND_BADGE_BLESSING": {
 			"name": "GROUND Badge",
-			"description": "Gain a GROUND_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GROUND Pokémon. (If you have no GROUND Pokémon, gain 5 GOLD.)"
+			"description": "Gain a GROUND_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GROUND Pokémon. (If you have no GROUND Pokémon, gain 5 GOLD)"
 		},
 		"GROUND_CREST_BLESSING": {
 			"name": "GROUND Crest",
-			"description": "Gain an EXPLORER_KIT, a random 1 STAR Uncommon and a random 1 STAR Rare GROUND Pokémon. (If you have no GROUND Pokémon, gain 5 GOLD.)"
+			"description": "Gain an EXPLORER_KIT, a random 1 STAR Uncommon and a random 1 STAR Rare GROUND Pokémon. (If you have no GROUND Pokémon, gain 5 GOLD)"
 		},
 		"PSYCHIC_BADGE_BLESSING": {
 			"name": "PSYCHIC Badge",
-			"description": "Gain a PSYCHIC_GEM, a random 1 STAR Uncommon and a random 1 STAR Common PSYCHIC Pokémon. (If you have no PSYCHIC Pokémon, gain 5 GOLD.)"
+			"description": "Gain a PSYCHIC_GEM, a random 1 STAR Uncommon and a random 1 STAR Common PSYCHIC Pokémon. (If you have no PSYCHIC Pokémon, gain 5 GOLD)"
 		},
 		"PSYCHIC_CREST_BLESSING": {
 			"name": "PSYCHIC Crest",
-			"description": "Gain a DAWN_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare PSYCHIC Pokémon. (If you have no PSYCHIC Pokémon, gain 5 GOLD.)"
+			"description": "Gain a DAWN_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare PSYCHIC Pokémon. (If you have no PSYCHIC Pokémon, gain 5 GOLD)"
 		},
 		"GRASS_BADGE_BLESSING": {
 			"name": "GRASS Badge",
-			"description": "Gain a GRASS_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GRASS Pokémon. (If you have no GRASS Pokémon, gain 5 GOLD.)"
+			"description": "Gain a GRASS_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GRASS Pokémon. (If you have no GRASS Pokémon, gain 5 GOLD)"
 		},
 		"GRASS_CREST_BLESSING": {
 			"name": "GRASS Crest",
-			"description": "Gain a LEAF_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare GRASS Pokémon. (If you have no GRASS Pokémon, gain 5 GOLD.)"
+			"description": "Gain a LEAF_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare GRASS Pokémon. (If you have no GRASS Pokémon, gain 5 GOLD)"
 		},
 		"BUG_BADGE_BLESSING": {
 			"name": "BUG Badge",
-			"description": "Gain a BUG_GEM, a random 1 STAR Uncommon and a random 1 STAR Common BUG Pokémon. (If you have no BUG Pokémon, gain 5 GOLD.)"
+			"description": "Gain a BUG_GEM, a random 1 STAR Uncommon and a random 1 STAR Common BUG Pokémon. (If you have no BUG Pokémon, gain 5 GOLD)"
 		},
 		"BUG_CREST_BLESSING": {
 			"name": "BUG Crest",
-			"description": "Gain a SHED_SHELL, a random 1 STAR Uncommon and a random 1 STAR Rare BUG Pokémon. (If you have no BUG Pokémon, gain 5 GOLD.)"
+			"description": "Gain a SHED_SHELL, a random 1 STAR Uncommon and a random 1 STAR Rare BUG Pokémon. (If you have no BUG Pokémon, gain 5 GOLD)"
 		},
 		"WATER_BADGE_BLESSING": {
 			"name": "WATER Badge",
-			"description": "Gain a WATER_GEM, a random 1 STAR Uncommon and a random 1 STAR Common WATER Pokémon. (If you have no WATER Pokémon, gain 5 GOLD.)"
+			"description": "Gain a WATER_GEM, a random 1 STAR Uncommon and a random 1 STAR Common WATER Pokémon. (If you have no WATER Pokémon, gain 5 GOLD)"
 		},
 		"WATER_CREST_BLESSING": {
 			"name": "WATER Crest",
-			"description": "Gain a WATER_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare WATER Pokémon. (If you have no WATER Pokémon, gain 5 GOLD.)"
+			"description": "Gain a WATER_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare WATER Pokémon. (If you have no WATER Pokémon, gain 5 GOLD)"
 		},
 		"AQUATIC_BADGE_BLESSING": {
 			"name": "AQUATIC Badge",
-			"description": "Gain an AQUATIC_GEM, a random 1 STAR Uncommon and a random 1 STAR Common AQUATIC Pokémon. (If you have no AQUATIC Pokémon, gain 5 GOLD.)"
+			"description": "Gain an AQUATIC_GEM, a random 1 STAR Uncommon and a random 1 STAR Common AQUATIC Pokémon. (If you have no AQUATIC Pokémon, gain 5 GOLD)"
 		},
 		"AQUATIC_CREST_BLESSING": {
 			"name": "AQUATIC Crest",
-			"description": "Gain a SURFBOARD, a random 1 STAR Uncommon and a random 1 STAR Rare AQUATIC Pokémon. (If you have no AQUATIC Pokémon, gain 5 GOLD.)"
+			"description": "Gain a SURFBOARD, a random 1 STAR Uncommon and a random 1 STAR Rare AQUATIC Pokémon. (If you have no AQUATIC Pokémon, gain 5 GOLD)"
 		},
 		"POISON_BADGE_BLESSING": {
 			"name": "POISON Badge",
-			"description": "Gain a POISON_GEM, a random 1 STAR Uncommon and a random 1 STAR Common POISON Pokémon. (If you have no POISON Pokémon, gain 5 GOLD.)"
+			"description": "Gain a POISON_GEM, a random 1 STAR Uncommon and a random 1 STAR Common POISON Pokémon. (If you have no POISON Pokémon, gain 5 GOLD)"
 		},
 		"POISON_CREST_BLESSING": {
 			"name": "POISON Crest",
-			"description": "Gain a POKERUS_VIAL, a random 1 STAR Uncommon and a random 1 STAR Rare POISON Pokémon. (If you have no POISON Pokémon, gain 5 GOLD.)"
+			"description": "Gain a POKERUS_VIAL, a random 1 STAR Uncommon and a random 1 STAR Rare POISON Pokémon. (If you have no POISON Pokémon, gain 5 GOLD)"
 		},
 		"FAIRY_BADGE_BLESSING": {
 			"name": "FAIRY Badge",
-			"description": "Gain a FAIRY_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FAIRY Pokémon. (If you have no FAIRY Pokémon, gain 5 GOLD.)"
+			"description": "Gain a FAIRY_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FAIRY Pokémon. (If you have no FAIRY Pokémon, gain 5 GOLD)"
 		},
 		"FAIRY_CREST_BLESSING": {
 			"name": "FAIRY Crest",
-			"description": "Gain a MOON_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare FAIRY Pokémon. (If you have no FAIRY Pokémon, gain 5 GOLD.)"
+			"description": "Gain a MOON_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare FAIRY Pokémon. (If you have no FAIRY Pokémon, gain 5 GOLD)"
 		},
 		"FIGHTING_BADGE_BLESSING": {
 			"name": "FIGHTING Badge",
-			"description": "Gain a FIGHTING_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FIGHTING Pokémon. (If you have no FIGHTING Pokémon, gain 5 GOLD.)"
+			"description": "Gain a FIGHTING_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FIGHTING Pokémon. (If you have no FIGHTING Pokémon, gain 5 GOLD)"
 		},
 		"FIGHTING_CREST_BLESSING": {
 			"name": "FIGHTING Crest",
-			"description": "Gain a MACHO_BRACE, a random 1 STAR Uncommon and a random 1 STAR Rare FIGHTING Pokémon. (If you have no FIGHTING Pokémon, gain 5 GOLD.)"
+			"description": "Gain a MACHO_BRACE, a random 1 STAR Uncommon and a random 1 STAR Rare FIGHTING Pokémon. (If you have no FIGHTING Pokémon, gain 5 GOLD)"
 		},
 		"FIRE_BADGE_BLESSING": {
 			"name": "FIRE Badge",
-			"description": "Gain a FIRE_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FIRE Pokémon. (If you have no FIRE Pokémon, gain 5 GOLD.)"
+			"description": "Gain a FIRE_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FIRE Pokémon. (If you have no FIRE Pokémon, gain 5 GOLD)"
 		},
 		"FIRE_CREST_BLESSING": {
 			"name": "FIRE Crest",
-			"description": "Gain a FIRE_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare FIRE Pokémon. (If you have no FIRE Pokémon, gain 5 GOLD.)"
+			"description": "Gain a FIRE_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare FIRE Pokémon. (If you have no FIRE Pokémon, gain 5 GOLD)"
 		},
 		"GHOST_BADGE_BLESSING": {
 			"name": "GHOST Badge",
-			"description": "Gain a GHOST_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GHOST Pokémon. (If you have no GHOST Pokémon, gain 5 GOLD.)"
+			"description": "Gain a GHOST_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GHOST Pokémon. (If you have no GHOST Pokémon, gain 5 GOLD)"
 		},
 		"GHOST_CREST_BLESSING": {
 			"name": "GHOST Crest",
-			"description": "Gain a SPELL_TAG, a random 1 STAR Uncommon and a random 1 STAR Rare GHOST Pokémon. (If you have no GHOST Pokémon, gain 5 GOLD.)"
+			"description": "Gain a SPELL_TAG, a random 1 STAR Uncommon and a random 1 STAR Rare GHOST Pokémon. (If you have no GHOST Pokémon, gain 5 GOLD)"
 		},
 		"ROCK_BADGE_BLESSING": {
 			"name": "ROCK Badge",
-			"description": "Gain a ROCK_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ROCK Pokémon. (If you have no ROCK Pokémon, gain 5 GOLD.)"
+			"description": "Gain a ROCK_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ROCK Pokémon. (If you have no ROCK Pokémon, gain 5 GOLD)"
 		},
 		"ROCK_CREST_BLESSING": {
 			"name": "ROCK Crest",
-			"description": "Gain an EVER_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare ROCK Pokémon. (If you have no ROCK Pokémon, gain 5 GOLD.)"
+			"description": "Gain an EVER_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare ROCK Pokémon. (If you have no ROCK Pokémon, gain 5 GOLD)"
 		},
 		"MONSTER_BADGE_BLESSING": {
 			"name": "MONSTER Badge",
-			"description": "Gain a MONSTER_GEM, a random 1 STAR Uncommon and a random 1 STAR Common MONSTER Pokémon. (If you have no MONSTER Pokémon, gain 5 GOLD.)"
+			"description": "Gain a MONSTER_GEM, a random 1 STAR Uncommon and a random 1 STAR Common MONSTER Pokémon. (If you have no MONSTER Pokémon, gain 5 GOLD)"
 		},
 		"MONSTER_CREST_BLESSING": {
 			"name": "MONSTER Crest",
-			"description": "Gain a BERSERK_GENE, a random 1 STAR Uncommon and a random 1 STAR Rare MONSTER Pokémon. (If you have no MONSTER Pokémon, gain 5 GOLD.)"
+			"description": "Gain a BERSERK_GENE, a random 1 STAR Uncommon and a random 1 STAR Rare MONSTER Pokémon. (If you have no MONSTER Pokémon, gain 5 GOLD)"
 		},
 		"AMORPHOUS_BADGE_BLESSING": {
 			"name": "AMORPHOUS Badge",
-			"description": "Gain an AMORPHOUS_GEM, a random 1 STAR Uncommon and a random 1 STAR Common AMORPHOUS Pokémon. (If you have no AMORPHOUS Pokémon, gain 5 GOLD.)"
+			"description": "Gain an AMORPHOUS_GEM, a random 1 STAR Uncommon and a random 1 STAR Common AMORPHOUS Pokémon. (If you have no AMORPHOUS Pokémon, gain 5 GOLD)"
 		},
 		"AMORPHOUS_CREST_BLESSING": {
 			"name": "AMORPHOUS Crest",
-			"description": "Gain a REVEAL_GLASS, a random 1 STAR Uncommon and a random 1 STAR Rare AMORPHOUS Pokémon. (If you have no AMORPHOUS Pokémon, gain 5 GOLD.)"
+			"description": "Gain a REVEAL_GLASS, a random 1 STAR Uncommon and a random 1 STAR Rare AMORPHOUS Pokémon. (If you have no AMORPHOUS Pokémon, gain 5 GOLD)"
 		},
 		"WILD_BADGE_BLESSING": {
 			"name": "WILD Badge",
-			"description": "Gain a WILD_GEM, a random 1 STAR Uncommon and a random 1 STAR Common WILD Pokémon. (If you have no WILD Pokémon, gain 5 GOLD.)"
+			"description": "Gain a WILD_GEM, a random 1 STAR Uncommon and a random 1 STAR Common WILD Pokémon. (If you have no WILD Pokémon, gain 5 GOLD)"
 		},
 		"WILD_CREST_BLESSING": {
 			"name": "WILD Crest",
-			"description": "Gain a WHITE_FLUTE, a random 1 STAR Uncommon and a random 1 STAR Rare WILD Pokémon. (If you have no WILD Pokémon, gain 5 GOLD.)"
+			"description": "Gain a WHITE_FLUTE, a random 1 STAR Uncommon and a random 1 STAR Rare WILD Pokémon. (If you have no WILD Pokémon, gain 5 GOLD)"
 		},
 		"SOUND_BADGE_BLESSING": {
 			"name": "SOUND Badge",
-			"description": "Gain a SOUND_GEM, a random 1 STAR Uncommon and a random 1 STAR Common SOUND Pokémon. (If you have no SOUND Pokémon, gain 5 GOLD.)"
+			"description": "Gain a SOUND_GEM, a random 1 STAR Uncommon and a random 1 STAR Common SOUND Pokémon. (If you have no SOUND Pokémon, gain 5 GOLD)"
 		},
 		"SOUND_CREST_BLESSING": {
 			"name": "SOUND Crest",
-			"description": "Gain a METRONOME, a random 1 STAR Uncommon and a random 1 STAR Rare SOUND Pokémon. (If you have no SOUND Pokémon, gain 5 GOLD.)"
+			"description": "Gain a METRONOME, a random 1 STAR Uncommon and a random 1 STAR Rare SOUND Pokémon. (If you have no SOUND Pokémon, gain 5 GOLD)"
 		},
 		"FLORA_BADGE_BLESSING": {
 			"name": "FLORA Badge",
-			"description": "Gain a FLORA_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FLORA Pokémon. (If you have no FLORA Pokémon, gain 5 GOLD.)"
+			"description": "Gain a FLORA_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FLORA Pokémon. (If you have no FLORA Pokémon, gain 5 GOLD)"
 		},
 		"FLORA_CREST_BLESSING": {
 			"name": "FLORA Crest",
-			"description": "Gain an INCENSE, a random 1 STAR Uncommon and a random 1 STAR Rare FLORA Pokémon. (If you have no FLORA Pokémon, gain 5 GOLD.)"
+			"description": "Gain an INCENSE, a random 1 STAR Uncommon and a random 1 STAR Rare FLORA Pokémon. (If you have no FLORA Pokémon, gain 5 GOLD)"
 		},
 		"STEEL_BADGE_BLESSING": {
 			"name": "STEEL Badge",
-			"description": "Gain a STEEL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common STEEL Pokémon. (If you have no STEEL Pokémon, gain 5 GOLD.)"
+			"description": "Gain a STEEL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common STEEL Pokémon. (If you have no STEEL Pokémon, gain 5 GOLD)"
 		},
 		"STEEL_CREST_BLESSING": {
 			"name": "STEEL Crest",
-			"description": "Gain a METAL_COAT, a random 1 STAR Uncommon and a random 1 STAR Rare STEEL Pokémon. (If you have no STEEL Pokémon, gain 5 GOLD.)"
+			"description": "Gain a METAL_COAT, a random 1 STAR Uncommon and a random 1 STAR Rare STEEL Pokémon. (If you have no STEEL Pokémon, gain 5 GOLD)"
 		},
 		"ELECTRIC_BADGE_BLESSING": {
 			"name": "ELECTRIC Badge",
-			"description": "Gain an ELECTRIC_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ELECTRIC Pokémon. (If you have no ELECTRIC Pokémon, gain 5 GOLD.)"
+			"description": "Gain an ELECTRIC_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ELECTRIC Pokémon. (If you have no ELECTRIC Pokémon, gain 5 GOLD)"
 		},
 		"ELECTRIC_CREST_BLESSING": {
 			"name": "ELECTRIC Crest",
-			"description": "Gain a THUNDER_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare ELECTRIC Pokémon. (If you have no ELECTRIC Pokémon, gain 5 GOLD.)"
+			"description": "Gain a THUNDER_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare ELECTRIC Pokémon. (If you have no ELECTRIC Pokémon, gain 5 GOLD)"
 		},
 		"ICE_BADGE_BLESSING": {
 			"name": "ICE Badge",
-			"description": "Gain an ICE_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ICE Pokémon. (If you have no ICE Pokémon, gain 5 GOLD.)"
+			"description": "Gain an ICE_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ICE Pokémon. (If you have no ICE Pokémon, gain 5 GOLD)"
 		},
 		"ICE_CREST_BLESSING": {
 			"name": "ICE Crest",
-			"description": "Gain an ICE_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare ICE Pokémon. (If you have no ICE Pokémon, gain 5 GOLD.)"
+			"description": "Gain an ICE_STONE, a random 1 STAR Uncommon and a random 1 STAR Rare ICE Pokémon. (If you have no ICE Pokémon, gain 5 GOLD)"
 		},
 		"HUMAN_BADGE_BLESSING": {
 			"name": "HUMAN Badge",
-			"description": "Gain a HUMAN_GEM, a random 1 STAR Uncommon and a random 1 STAR Common HUMAN Pokémon. (If you have no HUMAN Pokémon, gain 5 GOLD.)"
+			"description": "Gain a HUMAN_GEM, a random 1 STAR Uncommon and a random 1 STAR Common HUMAN Pokémon. (If you have no HUMAN Pokémon, gain 5 GOLD)"
 		},
 		"HUMAN_CREST_BLESSING": {
 			"name": "HUMAN Crest",
-			"description": "Gain WISE_GLASSES, a random 1 STAR Uncommon and a random 1 STAR Rare HUMAN Pokémon. (If you have no HUMAN Pokémon, gain 5 GOLD.)"
+			"description": "Gain WISE_GLASSES, a random 1 STAR Uncommon and a random 1 STAR Rare HUMAN Pokémon. (If you have no HUMAN Pokémon, gain 5 GOLD)"
 		},
 		"DRAGON_BADGE_BLESSING": {
 			"name": "DRAGON Badge",
-			"description": "Gain a DRAGON_GEM, a random 1 STAR Uncommon and a random 1 STAR Common DRAGON Pokémon. (If you have no DRAGON Pokémon, gain 5 GOLD.)"
+			"description": "Gain a DRAGON_GEM, a random 1 STAR Uncommon and a random 1 STAR Common DRAGON Pokémon. (If you have no DRAGON Pokémon, gain 5 GOLD)"
 		},
 		"DRAGON_CREST_BLESSING": {
 			"name": "DRAGON Crest",
-			"description": "Gain a DRAGON_SCALE, a random 1 STAR Uncommon and a random 1 STAR Rare DRAGON Pokémon. (If you have no DRAGON Pokémon, gain 5 GOLD.)"
+			"description": "Gain a DRAGON_SCALE, a random 1 STAR Uncommon and a random 1 STAR Rare DRAGON Pokémon. (If you have no DRAGON Pokémon, gain 5 GOLD)"
 		},
 		"LIGHT_BADGE_BLESSING": {
 			"name": "LIGHT Badge",
-			"description": "Gain a LIGHT_GEM, a random 1 STAR Uncommon and a random 1 STAR Common LIGHT Pokémon. (If you have no LIGHT Pokémon, gain 5 GOLD.)"
+			"description": "Gain a LIGHT_GEM, a random 1 STAR Uncommon and a random 1 STAR Common LIGHT Pokémon. (If you have no LIGHT Pokémon, gain 5 GOLD)"
 		},
 		"LIGHT_CREST_BLESSING": {
 			"name": "LIGHT Crest",
-			"description": "Gain a LIGHT_BALL, a random 1 STAR Uncommon and a random 1 STAR Rare LIGHT Pokémon. (If you have no LIGHT Pokémon, gain 5 GOLD.)"
+			"description": "Gain a LIGHT_BALL, a random 1 STAR Uncommon and a random 1 STAR Rare LIGHT Pokémon. (If you have no LIGHT Pokémon, gain 5 GOLD)"
 		},
 		"GOURMET_BADGE_BLESSING": {
 			"name": "GOURMET Badge",
-			"description": "Gain a GOURMET_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GOURMET Pokémon. (If you have no GOURMET Pokémon, gain 5 GOLD.)"
+			"description": "Gain a GOURMET_GEM, a random 1 STAR Uncommon and a random 1 STAR Common GOURMET Pokémon. (If you have no GOURMET Pokémon, gain 5 GOLD)"
 		},
 		"GOURMET_CREST_BLESSING": {
 			"name": "GOURMET Crest",
-			"description": "Gain a COOKING_POT, a random 1 STAR Uncommon and a random 1 STAR Rare GOURMET Pokémon. (If you have no GOURMET Pokémon, gain 5 GOLD.)"
+			"description": "Gain a COOKING_POT, a random 1 STAR Uncommon and a random 1 STAR Rare GOURMET Pokémon. (If you have no GOURMET Pokémon, gain 5 GOLD)"
 		},
 		"FOSSIL_BADGE_BLESSING": {
 			"name": "FOSSIL Badge",
-			"description": "Gain a FOSSIL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FOSSIL Pokémon. (If you have no FOSSIL Pokémon, gain 5 GOLD.)"
+			"description": "Gain a FOSSIL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common FOSSIL Pokémon. (If you have no FOSSIL Pokémon, gain 5 GOLD)"
 		},
 		"FOSSIL_CREST_BLESSING": {
 			"name": "FOSSIL Crest",
-			"description": "Gain an OLD_AMBER, a random 1 STAR Uncommon and a random 1 STAR Rare FOSSIL Pokémon. (If you have no FOSSIL Pokémon, gain 5 GOLD.)"
+			"description": "Gain an OLD_AMBER, a random 1 STAR Uncommon and a random 1 STAR Rare FOSSIL Pokémon. (If you have no FOSSIL Pokémon, gain 5 GOLD)"
 		},
 		"ARTIFICIAL_BADGE_BLESSING": {
 			"name": "ARTIFICIAL Badge",
-			"description": "Gain an ARTIFICIAL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ARTIFICIAL Pokémon. (If you have no ARTIFICIAL Pokémon, gain 5 GOLD.)"
+			"description": "Gain an ARTIFICIAL_GEM, a random 1 STAR Uncommon and a random 1 STAR Common ARTIFICIAL Pokémon. (If you have no ARTIFICIAL Pokémon, gain 5 GOLD)"
 		},
 		"ARTIFICIAL_CREST_BLESSING": {
 			"name": "ARTIFICIAL Crest",
-			"description": "Gain a TINKAGEAR, a random 1 STAR Uncommon and a random 1 STAR Rare ARTIFICIAL Pokémon. (If you have no ARTIFICIAL Pokémon, gain 5 GOLD.)"
+			"description": "Gain a TINKAGEAR, a random 1 STAR Uncommon and a random 1 STAR Rare ARTIFICIAL Pokémon. (If you have no ARTIFICIAL Pokémon, gain 5 GOLD)"
 		},
 		"NORMAL_CROWN_BLESSING": {
 			"name": "NORMAL Crown",
-			"description": "Gain a FRIEND_BOW, a COVER_BAND, a LAPRAS_PASSPORT and a Jigglypuff. (If you have no NORMAL Pokémon, gain 5 GOLD.)"
+			"description": "Gain a FRIEND_BOW, a COVER_BAND, a LAPRAS_PASSPORT and a Jigglypuff. (If you have no NORMAL Pokémon, gain 5 GOLD)"
 		},
 		"FLYING_CROWN_BLESSING": {
 			"name": "FLYING Crown",
-			"description": "Gain an AIR_BALLOON, a RAZOR_CLAW, a LAPRAS_PASSPORT and a Quaxwell. (If you have no FLYING Pokémon, gain 5 GOLD.)"
+			"description": "Gain an AIR_BALLOON, a RAZOR_CLAW, a LAPRAS_PASSPORT and a Quaxwell. (If you have no FLYING Pokémon, gain 5 GOLD)"
 		},
 		"FIELD_CROWN_BLESSING": {
 			"name": "FIELD Crown",
-			"description": "Gain a RUNNING_SHOES, a DESTINY_KNOT, a LAPRAS_PASSPORT and a Torracat. (If you have no FIELD Pokémon, gain 5 GOLD.)"
+			"description": "Gain a RUNNING_SHOES, a DESTINY_KNOT, a LAPRAS_PASSPORT and a Torracat. (If you have no FIELD Pokémon, gain 5 GOLD)"
 		},
 		"DARK_CROWN_BLESSING": {
 			"name": "DARK Crown",
-			"description": "Gain a DUSK_STONE, a BLACK_BELT, a LAPRAS_PASSPORT and a Frogadier. (If you have no DARK Pokémon, gain 5 GOLD.)"
+			"description": "Gain a DUSK_STONE, a BLACK_BELT, a LAPRAS_PASSPORT and a Frogadier. (If you have no DARK Pokémon, gain 5 GOLD)"
 		},
 		"GROUND_CROWN_BLESSING": {
 			"name": "GROUND Crown",
-			"description": "Gain an EXPLORER_KIT, a SAFETY_GOGGLES, a LAPRAS_PASSPORT and a Nidorino. (If you have no GROUND Pokémon, gain 5 GOLD.)"
+			"description": "Gain an EXPLORER_KIT, a SAFETY_GOGGLES, a LAPRAS_PASSPORT and a Nidorino. (If you have no GROUND Pokémon, gain 5 GOLD)"
 		},
 		"PSYCHIC_CROWN_BLESSING": {
 			"name": "PSYCHIC Crown",
-			"description": "Gain a DAWN_STONE, an AQUA_EGG, a LAPRAS_PASSPORT and a Hattrem. (If you have no PSYCHIC Pokémon, gain 5 GOLD.)"
+			"description": "Gain a DAWN_STONE, an AQUA_EGG, a LAPRAS_PASSPORT and a Hattrem. (If you have no PSYCHIC Pokémon, gain 5 GOLD)"
 		},
 		"GRASS_CROWN_BLESSING": {
 			"name": "GRASS Crown",
-			"description": "Gain a LEAF_STONE, a GREEN_ORB, a LAPRAS_PASSPORT and an Eldegoss. (If you have no GRASS Pokémon, gain 5 GOLD.)"
+			"description": "Gain a LEAF_STONE, a GREEN_ORB, a LAPRAS_PASSPORT and an Eldegoss. (If you have no GRASS Pokémon, gain 5 GOLD)"
 		},
 		"BUG_CROWN_BLESSING": {
 			"name": "BUG Crown",
-			"description": "Gain a SHED_SHELL, a RELIC_CROWN, a LAPRAS_PASSPORT and a Charjabug. (If you have no BUG Pokémon, gain 5 GOLD.)"
+			"description": "Gain a SHED_SHELL, a RELIC_CROWN, a LAPRAS_PASSPORT and a Charjabug. (If you have no BUG Pokémon, gain 5 GOLD)"
 		},
 		"WATER_CROWN_BLESSING": {
 			"name": "WATER Crown",
-			"description": "Gain a WATER_STONE, a CHOICE_SPECS, a LAPRAS_PASSPORT and a Wartortle. (If you have no WATER Pokémon, gain 5 GOLD.)"
+			"description": "Gain a WATER_STONE, a CHOICE_SPECS, a LAPRAS_PASSPORT and a Wartortle. (If you have no WATER Pokémon, gain 5 GOLD)"
 		},
 		"AQUATIC_CROWN_BLESSING": {
 			"name": "AQUATIC Crown",
-			"description": "Gain a SURFBOARD, a SHELL_BELL, a LAPRAS_PASSPORT and a Pikachu. (If you have no AQUATIC Pokémon, gain 5 GOLD.)"
+			"description": "Gain a SURFBOARD, a SHELL_BELL, a LAPRAS_PASSPORT and a Pikachu. (If you have no AQUATIC Pokémon, gain 5 GOLD)"
 		},
 		"POISON_CROWN_BLESSING": {
 			"name": "POISON Crown",
-			"description": "Gain a POKERUS_VIAL, an UPGRADE, a LAPRAS_PASSPORT and a Nidorina. (If you have no POISON Pokémon, gain 5 GOLD.)"
+			"description": "Gain a POKERUS_VIAL, an UPGRADE, a LAPRAS_PASSPORT and a Nidorina. (If you have no POISON Pokémon, gain 5 GOLD)"
 		},
 		"FAIRY_CROWN_BLESSING": {
 			"name": "FAIRY Crown",
-			"description": "Gain a MOON_STONE, a LOADED_DICE, a LAPRAS_PASSPORT and a Delcatty. (If you have no FAIRY Pokémon, gain 5 GOLD.)"
+			"description": "Gain a MOON_STONE, a LOADED_DICE, a LAPRAS_PASSPORT and a Delcatty. (If you have no FAIRY Pokémon, gain 5 GOLD)"
 		},
 		"FIGHTING_CROWN_BLESSING": {
 			"name": "FIGHTING Crown",
-			"description": "Gain a MACHO_BRACE, a ROCKY_HELMET, a LAPRAS_PASSPORT and a Machoke. (If you have no FIGHTING Pokémon, gain 5 GOLD.)"
+			"description": "Gain a MACHO_BRACE, a ROCKY_HELMET, a LAPRAS_PASSPORT and a Machoke. (If you have no FIGHTING Pokémon, gain 5 GOLD)"
 		},
 		"FIRE_CROWN_BLESSING": {
 			"name": "FIRE Crown",
-			"description": "Gain a FIRE_STONE, an XRAY_VISION, a LAPRAS_PASSPORT and a Torracat. (If you have no FIRE Pokémon, gain 5 GOLD.)"
+			"description": "Gain a FIRE_STONE, an XRAY_VISION, a LAPRAS_PASSPORT and a Torracat. (If you have no FIRE Pokémon, gain 5 GOLD)"
 		},
 		"GHOST_CROWN_BLESSING": {
 			"name": "GHOST Crown",
-			"description": "Gain a SPELL_TAG, a MAX_REVIVE, a LAPRAS_PASSPORT and a Glalie. (If you have no GHOST Pokémon, gain 5 GOLD.)"
+			"description": "Gain a SPELL_TAG, a MAX_REVIVE, a LAPRAS_PASSPORT and a Glalie. (If you have no GHOST Pokémon, gain 5 GOLD)"
 		},
 		"ROCK_CROWN_BLESSING": {
 			"name": "ROCK Crown",
-			"description": "Gain an EVER_STONE, a FAIRY_FEATHER, a LAPRAS_PASSPORT and a Naclstack. (If you have no ROCK Pokémon, gain 5 GOLD.)"
+			"description": "Gain an EVER_STONE, a FAIRY_FEATHER, a LAPRAS_PASSPORT and a Naclstack. (If you have no ROCK Pokémon, gain 5 GOLD)"
 		},
 		"MONSTER_CROWN_BLESSING": {
 			"name": "MONSTER Crown",
-			"description": "Gain a BERSERK_GENE, a WIDE_LENS, a LAPRAS_PASSPORT and a Grovyle. (If you have no MONSTER Pokémon, gain 5 GOLD.)"
+			"description": "Gain a BERSERK_GENE, a WIDE_LENS, a LAPRAS_PASSPORT and a Grovyle. (If you have no MONSTER Pokémon, gain 5 GOLD)"
 		},
 		"AMORPHOUS_CROWN_BLESSING": {
 			"name": "AMORPHOUS Crown",
-			"description": "Gain a REVEAL_GLASS, a PUNCHING_GLOVE, a LAPRAS_PASSPORT and a Palossand. (If you have no AMORPHOUS Pokémon, gain 5 GOLD.)"
+			"description": "Gain a REVEAL_GLASS, a PUNCHING_GLOVE, a LAPRAS_PASSPORT and a Palossand. (If you have no AMORPHOUS Pokémon, gain 5 GOLD)"
 		},
 		"WILD_CROWN_BLESSING": {
 			"name": "WILD Crown",
-			"description": "Gain a WHITE_FLUTE, a RED_ORB, a LAPRAS_PASSPORT and an Ambipom. (If you have no WILD Pokémon, gain 5 GOLD.)"
+			"description": "Gain a WHITE_FLUTE, a RED_ORB, a LAPRAS_PASSPORT and an Ambipom. (If you have no WILD Pokémon, gain 5 GOLD)"
 		},
 		"SOUND_CROWN_BLESSING": {
 			"name": "SOUND Crown",
-			"description": "Gain a METRONOME, an EFFICIENT_BANDANNA, a LAPRAS_PASSPORT and a Jigglypuff. (If you have no SOUND Pokémon, gain 5 GOLD.)"
+			"description": "Gain a METRONOME, an EFFICIENT_BANDANNA, a LAPRAS_PASSPORT and a Jigglypuff. (If you have no SOUND Pokémon, gain 5 GOLD)"
 		},
 		"FLORA_CROWN_BLESSING": {
 			"name": "FLORA Crown",
-			"description": "Gain an INCENSE, a SOUL_DEW, a LAPRAS_PASSPORT and a Floette. (If you have no FLORA Pokémon, gain 5 GOLD.)"
+			"description": "Gain an INCENSE, a SOUL_DEW, a LAPRAS_PASSPORT and a Floette. (If you have no FLORA Pokémon, gain 5 GOLD)"
 		},
 		"STEEL_CROWN_BLESSING": {
 			"name": "STEEL Crown",
-			"description": "Gain a METAL_COAT, a FLAME_ORB, a LAPRAS_PASSPORT and a Magneton. (If you have no STEEL Pokémon, gain 5 GOLD.)"
+			"description": "Gain a METAL_COAT, a FLAME_ORB, a LAPRAS_PASSPORT and a Magneton. (If you have no STEEL Pokémon, gain 5 GOLD)"
 		},
 		"ELECTRIC_CROWN_BLESSING": {
 			"name": "ELECTRIC Crown",
-			"description": "Gain a THUNDER_STONE, a BLUE_ORB, a LAPRAS_PASSPORT and a Charjabug. (If you have no ELECTRIC Pokémon, gain 5 GOLD.)"
+			"description": "Gain a THUNDER_STONE, a BLUE_ORB, a LAPRAS_PASSPORT and a Charjabug. (If you have no ELECTRIC Pokémon, gain 5 GOLD)"
 		},
 		"ICE_CROWN_BLESSING": {
 			"name": "ICE Crown",
-			"description": "Gain an ICE_STONE, a POWER_LENS, a LAPRAS_PASSPORT and a Glalie. (If you have no ICE Pokémon, gain 5 GOLD.)"
+			"description": "Gain an ICE_STONE, a POWER_LENS, a LAPRAS_PASSPORT and a Glalie. (If you have no ICE Pokémon, gain 5 GOLD)"
 		},
 		"HUMAN_CROWN_BLESSING": {
 			"name": "HUMAN Crown",
-			"description": "Gain WISE_GLASSES, a MUSCLE_BAND, a LAPRAS_PASSPORT and a Machoke. (If you have no HUMAN Pokémon, gain 5 GOLD.)"
+			"description": "Gain WISE_GLASSES, a MUSCLE_BAND, a LAPRAS_PASSPORT and a Machoke. (If you have no HUMAN Pokémon, gain 5 GOLD)"
 		},
 		"DRAGON_CROWN_BLESSING": {
 			"name": "DRAGON Crown",
-			"description": "Gain a DRAGON_SCALE, a DEEP_SEA_TOOTH, a LAPRAS_PASSPORT and a Charmeleon. (If you have no DRAGON Pokémon, gain 5 GOLD.)"
+			"description": "Gain a DRAGON_SCALE, a DEEP_SEA_TOOTH, a LAPRAS_PASSPORT and a Charmeleon. (If you have no DRAGON Pokémon, gain 5 GOLD)"
 		},
 		"LIGHT_CROWN_BLESSING": {
 			"name": "LIGHT Crown",
-			"description": "Gain a LIGHT_BALL, a STAR_DUST, a LAPRAS_PASSPORT and a Clefairy. (If you have no LIGHT Pokémon, gain 5 GOLD.)"
+			"description": "Gain a LIGHT_BALL, a STAR_DUST, a LAPRAS_PASSPORT and a Clefairy. (If you have no LIGHT Pokémon, gain 5 GOLD)"
 		},
 		"GOURMET_CROWN_BLESSING": {
 			"name": "GOURMET Crown",
-			"description": "Gain a COOKING_POT, a BIG_EATER_BELT, a LAPRAS_PASSPORT and a Naclstack. (If you have no GOURMET Pokémon, gain 5 GOLD.)"
+			"description": "Gain a COOKING_POT, a BIG_EATER_BELT, a LAPRAS_PASSPORT and a Naclstack. (If you have no GOURMET Pokémon, gain 5 GOLD)"
 		},
 		"FOSSIL_CROWN_BLESSING": {
 			"name": "FOSSIL Crown",
-			"description": "Gain an OLD_AMBER, a KINGS_ROCK, a LAPRAS_PASSPORT and a Piloswine. (If you have no FOSSIL Pokémon, gain 5 GOLD.)"
+			"description": "Gain an OLD_AMBER, a KINGS_ROCK, a LAPRAS_PASSPORT and a Piloswine. (If you have no FOSSIL Pokémon, gain 5 GOLD)"
 		},
 		"ARTIFICIAL_CROWN_BLESSING": {
 			"name": "ARTIFICIAL Crown",
-			"description": "Gain a TINKAGEAR, a WONDER_BOX, a LAPRAS_PASSPORT and a Magneton. (If you have no ARTIFICIAL Pokémon, gain 5 GOLD.)"
+			"description": "Gain a TINKAGEAR, a WONDER_BOX, a LAPRAS_PASSPORT and a Magneton. (If you have no ARTIFICIAL Pokémon, gain 5 GOLD)"
 		},
 		"LONE_WOLF": {
 			"name": "Lone Wolf",
@@ -6964,10 +6965,6 @@
 		"LUCKY_DICE_BLESSING": {
 			"name": "Lucky Ward",
 			"description": "Gain a LOADED_DICE. After its first bounce, a LOADED_DICE keeps bouncing to ADJACENT enemies with [25,LK]% chance, halving every time, for 75% of the previous hit. It cannot bounce to the same enemy twice."
-		},
-		"SHELL_ARMOR_BLESSING": {
-			"name": "Shell Armor",
-			"description": "You can find Turtwig in every region. Your STRONGEST Turtwig's passive also grants it 1/3/6 SPE_DEF upon receiving critical attacks. Gain a Grotle."
 		},
 		"SHOW_OFF": {
 			"name": "Show Off",

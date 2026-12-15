@@ -2567,6 +2567,11 @@
   padding-bottom: 6px;
 }
 
+/* the Wishes tab has nothing to sort or pick, but the row keeps its size */
+.season-collection-controls.unused {
+  visibility: hidden;
+}
+
 /* plain bubbly buttons, only sized here: the bevel, hover and press come
    from .bubbly, and the views toggle turns blue while on */
 .bubbly:is(

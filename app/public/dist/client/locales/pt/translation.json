@@ -3255,7 +3255,6 @@
 		"DANCER": "No início da batalha, começa a dançar com os aliados ADJACENT_IN_THE_SAME_ROW. A cada segundo, ganha [1,2,3] de SPEED e ATK até que metade da barra de PP seja preenchida ou os inimigos estejam em RANGE.",
 		"EXCADRILL": "Ganha um acúmulo para cada KO. Mega evolui após 10 acúmulos.",
 		"DRAGALGE": "Ganha um acúmulo para cada KO, dois se estiver sob SMOG. Mega evolui após 15 acúmulos.",
-		"SHELL_ARMOR": "Ganha [1,3,6] de DEF ao receber ataques críticos. O Pokémon é imune a ARMOR_BREAK.",
 		"FLOETTE_ETERNAL": "Ganha um acúmulo para cada KO. Mega evolui após 20 acúmulos.",
 		"FERALIGATR": "Ganha um acúmulo para cada KO. Mega evolui após 20 acúmulos.",
 		"MEGA_FERALIGATR": "Se o alvo for KO, ganha permanentemente 1 de SPEED e 1 de AP para cada STAR no tabuleiro.",

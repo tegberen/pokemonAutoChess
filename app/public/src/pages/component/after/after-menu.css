@@ -16,6 +16,11 @@
   margin-bottom: 0.5em;
 }
 
+/* the badge is a .gamemode too: without this its margin counts twice */
+.after-menu .gamemode-badge {
+  margin: 0 0.4em 0 0;
+}
+
 /* The lesson's own subject, standing in for a mode badge that would only
    repeat the heading above it. Sized as a subtitle so the eye goes heading ->
    synergy -> notes rather than stopping on a small grey label. */

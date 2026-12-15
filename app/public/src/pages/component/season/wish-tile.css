@@ -1,0 +1,50 @@
+.wish-tile {
+  aspect-ratio: 1;
+  min-width: 0;
+}
+
+.wish-tile * {
+  pointer-events: none;
+}
+
+.wish-shadow,
+.wish-tile .tier-list-blessing-icon {
+  width: 100%;
+  height: 100%;
+}
+
+.wish-shadow {
+  box-sizing: border-box;
+  padding: 3px;
+  border: var(--border-thin);
+  border-radius: 8px;
+  background-color: var(--color-bg-tertiary);
+}
+
+.wish-shadow > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: brightness(0);
+  opacity: 0.38;
+}
+
+/* the synergy badge sits bottom right, so the label takes the other corner */
+.wish-tile .tier-list-blessing-icon > span:not(.blessing-synergy-pair) {
+  right: auto;
+  left: 1px;
+}
+
+/* the card brings its own box */
+.react-tooltip.wish-card-tooltip {
+  z-index: 1060;
+  width: 22em;
+  padding: 0;
+  background: none;
+  text-align: left;
+}
+
+.wish-card-tooltip .wiki-blessings-list {
+  grid-template-columns: 1fr;
+}

@@ -143,6 +143,10 @@ export function NotificationModal({
         if (notification.message === Title.BEACH_BUM) {
           return "/assets/titles/beach-bum-surfer.png"
         }
+        // BLESSED borrows the Jirachi of STARRY
+        if (notification.message === Title.BLESSED) {
+          return "/assets/titles/STARRY.svg"
+        }
         const guideSynergy = getSynergyForGuideTitle(notification.message)
         if (guideSynergy) return `/assets/types/${guideSynergy}.svg`
         const extension =

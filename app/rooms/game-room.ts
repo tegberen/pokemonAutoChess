@@ -49,6 +49,11 @@ import {
 import { GADGETS } from "../config/game/gadgets"
 import { isRainbowHours } from "../config/game/rainbow-hours"
 import { WILD_CARD_REVEAL_DURATION } from "../config/game/wild-card"
+import {
+  addWishesPlayed,
+  DIFFERENT_WISHES_FOR_BLESSED_TITLE,
+  type WishesPlayed
+} from "../config/game/wish-collection"
 import { SEASON_MIN_STAGE_FOR_CHALLENGES } from "../config/game/season"
 import {
   getScribbleShapeCellsAt,
@@ -450,11 +455,9 @@ export default class GameRoom extends Room<{ state: GameState }> {
                 ?.send(Transfer.PLAYER_INCOME, amount)
 
             if (gameMode === GameMode.GUIDE) {
-              /* Player defaults to 999 gold and 1000 life under MODE=dev, which
-                 makes every economy lesson meaningless. A guide always starts
-                 from the real numbers. */
+              // Player defaults to 999 gold under MODE=dev, which makes every
+              // economy lesson meaningless: a guide starts from the real number
               player.money = 5
-              player.life = 100
             }
 
             this.state.players.set(user.uid, player)
@@ -1383,6 +1386,19 @@ export default class GameRoom extends Room<{ state: GameState }> {
     return { current, highest }
   }
 
+  // TEMP: remove 4 weeks after deploy, like the first place streaks above
+  async countWishesPlayedFromHistory(playerId: string): Promise<WishesPlayed> {
+    const recentGames = await DetailledStatistic.find(
+      { playerId, gameMode: { $ne: GameMode.GUIDE } },
+      "blessings"
+    ).lean()
+    return recentGames.reduce<WishesPlayed>(
+      (wishesPlayed, game) =>
+        addWishesPlayed(wishesPlayed, game.blessings ?? []),
+      {}
+    )
+  }
+
   // when a player leaves the game
   async updatePlayerAfterGame(player: Player, hasLeftBeforeEnd: boolean) {
     // if player left before stage 10, they do not earn experience to prevent xp farming abuse
@@ -1608,6 +1624,19 @@ export default class GameRoom extends Room<{ state: GameState }> {
           if (usr.lastActiveWeek !== activeWeek) {
             usr.lastActiveWeek = activeWeek
             usr.activeWeeks = (usr.activeWeeks ?? 0) + 1
+          }
+
+          // TEMP: history does not include the game that just ended
+          usr.wishesPlayed = addWishesPlayed(
+            usr.wishesPlayed ??
+              (await this.countWishesPlayedFromHistory(player.id)),
+            player.blessings ?? []
+          )
+          if (
+            Object.keys(usr.wishesPlayed).length >=
+            DIFFERENT_WISHES_FOR_BLESSED_TITLE
+          ) {
+            player.titles.add(Title.BLESSED)
           }
         }
 

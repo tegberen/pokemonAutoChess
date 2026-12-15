@@ -1,5 +1,7 @@
-import { MapSchema, Schema, type } from "@colyseus/schema"
+import { ArraySchema, MapSchema, Schema, type } from "@colyseus/schema"
+import { getCollectionTiles } from "../../config/game/wish-collection"
 import AfterGamePlayer from "../../models/colyseus-models/after-game-player"
+import type { Blessing } from "../../types/enum/Blessing"
 import { GameMode } from "../../types/enum/Game"
 import type { Synergy } from "../../types/enum/Synergy"
 
@@ -12,19 +14,23 @@ export default class AfterGameState extends Schema {
   // -1 when the game did not count for Victory Road
   @type("int32") victoryRoadPoints = -1
   @type("int8") victoryRoadPointsChange = 0
+  // the Wishes this player had never played before
+  @type(["string"]) newWishes = new ArraySchema<Blessing>()
 
   constructor({
     eligibleToXP,
     gameMode,
     guideSynergy,
     victoryRoadPoints,
-    victoryRoadPointsChange
+    victoryRoadPointsChange,
+    newWishes
   }: {
     eligibleToXP: boolean
     gameMode: GameMode
     guideSynergy?: Synergy | null
     victoryRoadPoints?: number
     victoryRoadPointsChange?: number
+    newWishes?: Blessing[]
   }) {
     super()
     this.eligibleToXP = eligibleToXP
@@ -32,5 +38,6 @@ export default class AfterGameState extends Schema {
     this.guideSynergy = guideSynergy ?? ""
     this.victoryRoadPoints = victoryRoadPoints ?? -1
     this.victoryRoadPointsChange = victoryRoadPointsChange ?? 0
+    this.newWishes.push(...getCollectionTiles(newWishes ?? []))
   }
 }

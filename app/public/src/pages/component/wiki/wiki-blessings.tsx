@@ -27,7 +27,7 @@ const TIER_ORDER = [
 
 // memoised: typing in the search box re-renders the page, and every card
 // would otherwise re-parse its description on each keystroke
-const BlessingCard = memo(function BlessingCard(props: {
+export const WikiBlessingCard = memo(function WikiBlessingCard(props: {
   blessing: Blessing
 }) {
   const { t } = useTranslation()
@@ -142,7 +142,7 @@ function BlessingFamilyCard(props: {
         {open && (
           <ul className="wiki-blessings-list wiki-blessings-family-list">
             {props.members.map((blessing) => (
-              <BlessingCard key={blessing} blessing={blessing} />
+              <WikiBlessingCard key={blessing} blessing={blessing} />
             ))}
           </ul>
         )}
@@ -683,7 +683,7 @@ export default function WikiBlessings() {
                       />
                     ))}
                     {members.map((blessing) => (
-                      <BlessingCard key={blessing} blessing={blessing} />
+                      <WikiBlessingCard key={blessing} blessing={blessing} />
                     ))}
                   </ul>
                   {combos.length > 0 && (
@@ -692,7 +692,10 @@ export default function WikiBlessings() {
                       <p>{t("wiki.blessings.combos_hint")}</p>
                       <ul className="wiki-blessings-list">
                         {combos.map((blessing) => (
-                          <BlessingCard key={blessing} blessing={blessing} />
+                          <WikiBlessingCard
+                            key={blessing}
+                            blessing={blessing}
+                          />
                         ))}
                       </ul>
                     </section>

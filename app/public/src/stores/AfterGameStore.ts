@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit"
 import type { IAfterGamePlayer } from "../../../types"
+import type { Blessing } from "../../../types/enum/Blessing"
 import { GameMode } from "../../../types/enum/Game"
 import type { Synergy } from "../../../types/enum/Synergy"
 
@@ -10,6 +11,7 @@ export interface IUserAfterState {
   guideSynergy: Synergy | null
   victoryRoadPoints: number
   victoryRoadPointsChange: number
+  newWishes: Blessing[]
 }
 
 const initialState: IUserAfterState = {
@@ -18,7 +20,8 @@ const initialState: IUserAfterState = {
   gameMode: GameMode.CUSTOM_LOBBY,
   guideSynergy: null,
   victoryRoadPoints: -1,
-  victoryRoadPointsChange: 0
+  victoryRoadPointsChange: 0,
+  newWishes: []
 }
 
 const afterSlice = createSlice({
@@ -43,11 +46,15 @@ const afterSlice = createSlice({
     },
     setVictoryRoadPointsChange: (state, action: PayloadAction<number>) => {
       state.victoryRoadPointsChange = action.payload
+    },
+    addNewWish: (state, action: PayloadAction<Blessing>) => {
+      state.newWishes.push(action.payload)
     }
   }
 })
 
 export const {
+  addNewWish,
   addPlayer,
   leaveAfter,
   setElligibilityToXP,

@@ -3877,9 +3877,6 @@ export const blessingEffectService: {
   [Blessing.ROOSTING_FLOCK]: (player, state, room) =>
     heroBlessingEffect(Blessing.ROOSTING_FLOCK, player, state, room),
 
-  [Blessing.SHELL_ARMOR_BLESSING]: (player, state, room) =>
-    heroBlessingEffect(Blessing.SHELL_ARMOR_BLESSING, player, state, room),
-
   [Blessing.SPORE_CLOUDS]: (player) =>
     giftThenBoltWishItemOnPot(player, Blessing.SPORE_CLOUDS, Pkm.FLABEBE),
 

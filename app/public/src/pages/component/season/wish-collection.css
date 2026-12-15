@@ -1,0 +1,49 @@
+.wish-collection {
+  box-sizing: border-box;
+  padding: 0.8em 0.4em 0.4em 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.wish-collection-most-played {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.wish-collection-most-played > span {
+  margin-right: 6px;
+}
+
+.wish-collection-most-played > .wish-tile {
+  width: 32px;
+}
+
+/* the badge and label are sized for a full tile */
+.wish-collection-most-played
+  .tier-list-blessing-icon
+  > :is(.blessing-synergy-badge, .blessing-synergy-pair) {
+  transform: scale(0.7);
+  transform-origin: bottom right;
+}
+
+.wish-collection-most-played
+  .tier-list-blessing-icon
+  > span:not(.blessing-synergy-pair) {
+  transform: scale(0.7);
+  transform-origin: bottom left;
+}
+
+.season-page .wish-collection h3 {
+  margin: 0.8em 0 0.3em;
+  font-size: 1.5em;
+  line-height: 1.1;
+  text-transform: capitalize;
+}
+
+.wish-collection-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.6em, 1fr));
+  gap: 6px;
+}

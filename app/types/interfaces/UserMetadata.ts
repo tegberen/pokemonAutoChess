@@ -7,6 +7,7 @@ import type { Pkm } from "../enum/Pokemon"
 import type { SeasonChallengeId } from "../../config/game/season"
 import type { SpindaGuestSlot } from "../../config/game/spinda-guest"
 import type { Theme } from "../../config/game/theme"
+import type { WishesPlayed } from "../../config/game/wish-collection"
 
 interface IUserMetadata {
   uid: string
@@ -39,6 +40,7 @@ interface IUserMetadata {
   tideWavePropertiesSent?: Synergy[]
   // Prismatic Ultra Hero Wishes won a game with, for the ULTRA title
   ultraHeroesWon?: Blessing[]
+  wishesPlayed?: WishesPlayed
   dailyDuelWins?: number
   unlockedAvatarCosmetics?: AvatarCosmeticId[]
   title: "" | Title

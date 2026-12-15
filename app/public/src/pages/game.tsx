@@ -11,6 +11,10 @@ import {
   RegionDetails,
   SynergyTiersThresholds
 } from "../../../config"
+import {
+  getCollectionTiles,
+  type WishesPlayed
+} from "../../../config/game/wish-collection"
 import type { IPokemonRecord } from "../../../models/colyseus-models/game-record"
 import type Player from "../../../models/colyseus-models/player"
 import { sortSynergiesForDisplay } from "../../../models/colyseus-models/synergies"
@@ -245,6 +249,22 @@ function getVictoryRoadResult(state: GameState) {
   }
 }
 
+function getNewWishes(state: GameState): Blessing[] {
+  const { uid, profile } = store.getState().network
+  // without counts the older Wishes are not filled in yet: all would look new
+  const wishesPlayed: WishesPlayed | undefined =
+    profile?.wishesPlayed ?? (profile?.games === 0 ? {} : undefined)
+  if (
+    !wishesPlayed ||
+    state.gameMode === GameMode.GUIDE ||
+    state.stageLevel < MinStageForGameToCount
+  ) {
+    return []
+  }
+  const wishes = state.blessingsByPlayerId.get(uid)?.blessings ?? []
+  return getCollectionTiles(wishes).filter((wish) => !wishesPlayed[wish])
+}
+
 const VICTORY_SCENE_DURATION_MS = 10000
 
 export default function Game() {
@@ -440,6 +460,7 @@ export default function Game() {
       eligibleToXP,
       gameMode,
       guideSynergy: room?.state.guideSynergy,
+      newWishes: room ? getNewWishes(room.state) : [],
       ...(room && getVictoryRoadResult(room.state))
     })
     localStore.set(

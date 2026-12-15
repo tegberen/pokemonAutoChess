@@ -61,7 +61,8 @@ const JAC_TITLES = new Set<Title>([
   Title.META,
   Title.SHADY,
   Title.WILD,
-  Title.BEACH_BUM
+  Title.BEACH_BUM,
+  Title.BLESSED
 ])
 
 export function TitleTab({ canPickTitle }: { canPickTitle: boolean }) {

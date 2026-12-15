@@ -916,7 +916,9 @@ export enum Title {
   META = "META",
   WILD = "WILD",
   // sent a Tidal Wave with every one of the 32 properties, across games
-  BEACH_BUM = "BEACH_BUM"
+  BEACH_BUM = "BEACH_BUM",
+  // played enough different Wishes, across games
+  BLESSED = "BLESSED"
 }
 
 export interface IBoardEvent {

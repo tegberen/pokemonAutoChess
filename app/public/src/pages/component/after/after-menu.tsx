@@ -16,6 +16,8 @@ import { GameModeIcon } from "../icons/game-mode-icon"
 import SynergyIcon from "../icons/synergy-icon"
 import { Avatar } from "../profile/avatar"
 import { VICTORY_ROAD_ICON } from "../room-menu/daily-events"
+import { WishCardTooltip } from "../season/wish-tile"
+import { NewWishes } from "./new-wishes"
 import Team from "./team"
 import "./after-menu.css"
 
@@ -35,6 +37,7 @@ export default function AfterMenu() {
   const victoryRoadPointsChange = useAppSelector(
     (state) => state.after.victoryRoadPointsChange
   )
+  const newWishes = useAppSelector((state) => state.after.newWishes)
   const currentPlayerId: string = useAppSelector((state) => state.network.uid)
   const currentPlayer = players.find((p) => p.id === currentPlayerId)
   const playerRank = currentPlayer ? currentPlayer.rank : null
@@ -81,6 +84,7 @@ export default function AfterMenu() {
                 </p>
               )}
             </div>
+            {newWishes.length > 0 && <NewWishes wishes={newWishes} />}
           </>
         )}
 
@@ -163,6 +167,7 @@ export default function AfterMenu() {
       </div>
       <GamePokemonDetailTooltip origin="after" />
       <ItemDetailTooltip />
+      <WishCardTooltip />
     </div>
   )
 }
