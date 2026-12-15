@@ -175,6 +175,9 @@ function SeasonGuild(props: {
   const lastStepIndex = season.steps.length
   const nextShinyPickInfo =
     `Next Shiny Wonder Pick at level ${season.nextShinyPickLevel}`
+  const nextBoosterInfo =
+    `${season.exp} / ${season.expToNextLevel} EXP. Every level up gives a ` +
+    `booster, a 1st place gives ${season.bestGameExp} EXP`
   const currentStepIndex = Math.min(season.stepsReached, lastStepIndex)
   // tomorrow's step anchors the hero: what the next login brings
   const nextStepIndex = season.stepsReached + 1
@@ -816,46 +819,49 @@ function SeasonGuild(props: {
             </li>
           </ul>
           <div className="season-level-rewards">
-            <div className="season-level-rewards-top">
-              <span>Level {season.level}</span>
-              <span
-                className="season-wonder-info"
-                tabIndex={0}
-                title={nextShinyPickInfo}
-                aria-label={nextShinyPickInfo}
-              >
-                <img src="assets/ui/help.svg" width={16} height={16} alt="" />
-              </span>
-            </div>
-            <div className="season-level-rewards-bar">
-              <span
-                style={{
-                  width: `${Math.round(
-                    season.shinyPickMilestoneProgress * 100
-                  )}%`
-                }}
-              />
+            <span className="season-level-badge">
+              <small>Lv</small>
+              {season.level}
+            </span>
+            <div className="season-level-bars">
+              <div className="season-exp-track" title={nextBoosterInfo}>
+                <div className="season-level-rewards-bar season-exp-bar">
+                  <span
+                    style={{
+                      transform: `scaleX(${season.exp / season.expToNextLevel})`
+                    }}
+                  />
+                </div>
+                <span className="season-chip">
+                  +1
+                  <img
+                    src={REWARD_ICONS.booster}
+                    width={24}
+                    height={24}
+                    alt="booster"
+                  />
+                </span>
+              </div>
+              <div className="season-exp-track" title={nextShinyPickInfo}>
+                <div className="season-level-rewards-bar">
+                  <span
+                    style={{
+                      transform: `scaleX(${season.shinyPickMilestoneProgress})`
+                    }}
+                  />
+                </div>
+                <span className="season-chip">
+                  +1
+                  <img
+                    src="assets/ui/pokecard-prismatic.png"
+                    width={24}
+                    height={24}
+                    alt="Shiny Wonder Pick"
+                  />
+                </span>
+              </div>
             </div>
           </div>
-          <button
-            className="season-shop-row"
-            onClick={() => setTrackTab("shop")}
-          >
-            <img
-              src={getPortraitSrc(PkmIndex[Pkm.KECLEON])}
-              className="season-tab-portrait"
-              width={32}
-              height={32}
-              alt=""
-            />
-            <span>Kecleon Shop</span>
-            <img
-              src="assets/ui/arrow-right.svg"
-              width={16}
-              height={16}
-              alt=""
-            />
-          </button>
         </section>
       </div>
     </div>

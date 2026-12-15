@@ -27,6 +27,8 @@ import {
   type SeasonShopOffer
 } from "../../../../../config/game/season"
 import {
+  ExpPlace,
+  ExpThreshold,
   getShinyWonderPickMilestones,
   SHINY_WONDER_PICK_LEVEL_STEP
 } from "../../../../../config/game/experience"
@@ -79,6 +81,9 @@ export interface SeasonState {
   croagunkTrade?: ICroagunkTrade
   croagunkOffer: SeasonCroagunkTradeOffer | null
   level: number
+  exp: number
+  expToNextLevel: number
+  bestGameExp: number
   nextShinyPickLevel: number
   shinyPickMilestoneProgress: number
   steps: SeasonStep[]
@@ -214,6 +219,9 @@ export function getSeasonView(
     croagunkTrade: profile.croagunkTrade,
     croagunkOffer: getCroagunkTradeOffer(profile.croagunkTrade?.offerId),
     level,
+    exp: Math.min(profile.exp ?? 0, ExpThreshold),
+    expToNextLevel: ExpThreshold,
+    bestGameExp: ExpPlace[0],
     nextShinyPickLevel:
       (shinyPickMilestones + 1) * SHINY_WONDER_PICK_LEVEL_STEP,
     shinyPickMilestoneProgress:

@@ -378,6 +378,7 @@ export function giveUserExp(
 ) {
   if (user.exp + exp >= ExpThreshold) {
     user.level += 1
+    user.booster += 1
     user.exp = user.exp + exp - ExpThreshold
 
     if (user.level <= 2) {

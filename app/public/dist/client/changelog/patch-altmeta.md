@@ -488,6 +488,14 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 15 December 2026
+
+**Economy**
+- Level up | now gives 1 booster again
+
+**Interface**
+- Inventory | added an EXP bar toward the next booster
+
 ### 14 December 2026
 
 **Pokémon**

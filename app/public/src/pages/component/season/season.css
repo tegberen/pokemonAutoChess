@@ -762,34 +762,22 @@
   gap: 0.5em;
 }
 
-/* the items sit in the middle of the space above the shop link */
+/* the items sit in the middle of the space above the level rewards */
 .season-poke .season-inventory {
   flex: 1;
   align-items: center;
+  justify-content: center;
+  gap: 2em;
 }
 
-.season-shop-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  width: 100%;
-  margin-top: auto;
-  padding: 0.5em 0 0;
-  border: none;
-  border-top: 2px solid var(--season-line);
-  background: none;
-  color: var(--color-fg-secondary);
-  font: inherit;
-  text-align: left;
-  cursor: var(--cursor-hover);
+.season-panels .season-poke .season-inventory > li {
+  width: 72px;
+  height: 72px;
 }
 
-.season-shop-row:hover {
-  color: var(--color-fg-primary);
-}
-
-.season-shop-row > span {
-  flex: 1;
+.season-poke .season-inventory img {
+  width: 56px;
+  height: 56px;
 }
 
 /* the same tabs as the lobby's react-tabs (style/react-tabs.css) */
@@ -1331,20 +1319,44 @@
   opacity: 0.6;
 }
 
+/* the level emblem beside the two bars it fills, as game HUDs do */
 .season-level-rewards {
   display: flex;
-  flex-direction: column;
-  gap: 0.35em;
-  padding-top: 0.5em;
+  align-items: center;
+  gap: 0.9em;
+  padding-top: 0.75em;
   border-top: 2px solid var(--season-line);
 }
 
-.season-level-rewards-top {
+.season-level-badge {
+  display: grid;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  min-width: 3.4em;
+  height: 3.4em;
+  box-sizing: border-box;
+  padding: 0 0.4em;
+  border: var(--border-thin);
+  border-radius: 1.7em;
+  background-color: var(--season-progress);
+  color: var(--season-progress-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.season-level-badge > small {
+  font-size: 0.65em;
+  text-transform: uppercase;
+}
+
+.season-level-bars {
   display: flex;
-  justify-content: space-between;
+  flex: 1;
+  flex-direction: column;
   gap: 0.5em;
-  font-size: 0.9em;
-  font-weight: 600;
+  min-width: 0;
 }
 
 .season-level-rewards-bar {
@@ -1359,6 +1371,47 @@
   display: block;
   height: 100%;
   background-color: var(--season-progress);
+  transform-origin: left;
+  animation: season-bar-fill 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes season-bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-level-rewards-bar > span {
+    animation: none;
+  }
+}
+
+/* each bar runs into the reward it pays out */
+.season-exp-track {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+}
+
+.season-exp-track .season-level-rewards-bar {
+  flex: 1;
+  height: 8px;
+}
+
+.season-exp-track .season-level-rewards-bar.season-exp-bar {
+  height: 14px;
+}
+
+.season-exp-track .season-chip {
+  justify-content: flex-end;
+  width: 3em;
+}
+
+.season-exp-track .season-chip > img {
+  width: 1.5em;
+  height: 1.5em;
+  object-fit: contain;
 }
 
 /* Croagunk Swap and Pelipper Post: the title in the same spot as the Pass
