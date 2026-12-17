@@ -495,7 +495,7 @@ Every balance change on this server, newest first.
 - Language Barrier | now only triggers on the first Unown cast each fight, SHIELD 30 → 50
 
 **Interface**
-- Cozy Christmas {{new}} | theme, available December 17 to 27
+- Cozy Christmas {{new}} | default theme, December 17 to 27
 
 ### 15 December 2026
 

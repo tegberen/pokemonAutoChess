@@ -28,9 +28,11 @@ export type Keybindings = {
 const SUNNY_SHORES_STARTS_AT = getSeasonById("2026-12")?.startsAt ?? 0
 const FORCED_THEME = isHalloweenGhostSeason()
   ? "halloween"
-  : Date.now() >= SUNNY_SHORES_STARTS_AT
-    ? "sunnyshores"
-    : "newjourney"
+  : isChristmasThemeSeason()
+    ? "christmas"
+    : Date.now() >= SUNNY_SHORES_STARTS_AT
+      ? "sunnyshores"
+      : "newjourney"
 
 export interface IPreferencesState {
   musicVolume: number
