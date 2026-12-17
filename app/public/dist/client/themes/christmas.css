@@ -1,37 +1,44 @@
 :root {
-  --color-bg-primary: #94485a;
-  --color-bg-secondary: #7e3d4e;
-  --color-bg-tertiary: #683342;
+  --color-bg-primary: #446644;
+  --color-bg-secondary: #375336;
+  --color-bg-tertiary: #2a3d25;
   --color-bg-accent: #e4b967;
-  --color-shadow: #33121b;
-  --border-thin: 3px solid #230e14;
+  --color-shadow: #1b2817;
+  --christmas-border-color: #161f13;
+  --border-thin: 3px solid var(--christmas-border-color);
 
   --theme-button: linear-gradient(
     180deg,
-    #fdf3dc 0 22%,
-    #e4b967 22% 58%,
-    #cd9967 58% 100%
+    #fff6ea 0 22%,
+    #e2665a 22% 58%,
+    #d4594e 58% 100%
   );
   --theme-button-hover: linear-gradient(
     180deg,
     #ffffff 0 22%,
-    #eac67f 22% 58%,
-    #d6a677 58% 100%
+    #ea7a6f 22% 58%,
+    #dd6a5f 58% 100%
   );
   --theme-ready: linear-gradient(
     180deg,
-    #f1f3e3 0 22%,
-    #a3ae75 22% 58%,
-    #8a9767 58% 100%
+    #f3fae6 0 22%,
+    #a8cc80 22% 58%,
+    #8cb467 58% 100%
   );
   --theme-ready-hover: linear-gradient(
     180deg,
     #ffffff 0 22%,
-    #b0ba86 22% 58%,
-    #97a374 58% 100%
+    #b6d692 22% 58%,
+    #9ac077 58% 100%
   );
-  --theme-button-text: #230e14;
-  --theme-button-text-shadow: 1px 1px 0 #fdf3dc80;
+  --theme-button-text: #2a0b08;
+  --theme-button-text-shadow: 1px 1px 0 #fff6ea60;
+}
+
+/* white titles wash out on the cream wallpaper */
+.lobby h2,
+.room-menu > p {
+  text-shadow: 0px 3px 6px black;
 }
 
 /* the card art is an inline style, only !important can swap it */
@@ -73,10 +80,10 @@ body,
 
 /* lobby panels are .custom-bg windows onto the fixed wallpaper */
 .custom-bg {
-  --border-extra-thin: 2px solid #230e14;
+  --border-extra-thin: 2px solid var(--christmas-border-color);
   --room-folder-bg: color-mix(
     in srgb,
-    var(--color-bg-tertiary) 40%,
+    var(--color-bg-tertiary) 85%,
     transparent
   );
 }
@@ -87,23 +94,19 @@ body,
 .custom-bg .newspaper-card.my-box {
   background-color: color-mix(
     in srgb,
-    var(--color-bg-tertiary) 40%,
+    var(--color-bg-tertiary) 85%,
     transparent
   );
   text-shadow: 2px 2px 2px #00000040;
 }
 
 .custom-bg .player.my-box:not(.preparation-menu-user):hover {
-  background-color: color-mix(
-    in srgb,
-    var(--color-bg-tertiary) 60%,
-    transparent
-  );
+  background-color: var(--color-bg-secondary);
 }
 
 .custom-bg .react-tabs__tab {
   background-color: var(--color-bg-tertiary);
-  border-color: #230e14;
+  border-color: var(--christmas-border-color);
   border-width: 3px;
 }
 
@@ -112,7 +115,7 @@ body,
 }
 
 .custom-bg .react-tabs__tab-list {
-  border-bottom: 3px solid #230e14;
+  border-bottom: 3px solid var(--christmas-border-color);
 }
 
 .custom-bg .newspaper-card.my-box {
@@ -125,14 +128,18 @@ body,
 }
 
 .custom-bg .calendar-event-card {
-  border: 3px solid #230e14;
+  border: 3px solid var(--christmas-border-color);
 }
 
 body .preparation-menu-user {
   background-color: var(--color-bg-tertiary);
   background-image: none;
-  border-width: 4px;
   text-shadow: 2px 2px 2px #00000040;
+}
+
+/* a thin ready border gets lost between the green card and the art */
+.preparation-page .preparation-menu-user:is(.ready, .not-ready) {
+  border-width: 4px;
 }
 
 /* the light gold accent needs dark text: white and the red or green token
