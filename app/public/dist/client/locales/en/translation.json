@@ -5760,7 +5760,7 @@
 		},
 		"LANGUAGE_BARRIER": {
 			"name": "Language Barrier",
-			"description": "When your Unown casts, allies gain 30 SHIELD, scaling with AP. Gain 2 random Unown."
+			"description": "The first Unown that casts each fight gives allies [50,SP] SHIELD. Gain 2 random Unown."
 		},
 		"MOVE_TUTOR": {
 			"name": "Move Tutor",

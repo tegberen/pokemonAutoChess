@@ -135,8 +135,10 @@ export function castAbility(
 
   if (
     isIn(Unowns, pokemon.name) &&
-    casterBlessings?.includes(Blessing.LANGUAGE_BARRIER)
+    casterBlessings?.includes(Blessing.LANGUAGE_BARRIER) &&
+    !pokemon.simulation.teamsShieldedByLanguageBarrier.has(pokemon.team)
   ) {
+    pokemon.simulation.teamsShieldedByLanguageBarrier.add(pokemon.team)
     const shieldBefore = pokemon.shieldDone
     board.forEach((x, y, ally) => {
       if (ally && ally.team === pokemon.team) {

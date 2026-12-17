@@ -488,6 +488,11 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 17 December 2026
+
+**Wishes**
+- Language Barrier | now only triggers on the first Unown cast each fight, SHIELD 30 → 50
+
 ### 15 December 2026
 
 **Economy**

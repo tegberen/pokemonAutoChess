@@ -620,6 +620,7 @@ export default class Simulation extends Schema implements ISimulation {
   reinforcementPortalOpened = false
   robinGemsRewardProcessed = false
   snifferDogPulledPokemonIds = new Set<string>()
+  teamsShieldedByLanguageBarrier = new Set<Team>()
   toxicResonanceByTeam = new Map<
     Team,
     { champion: PokemonEntity; beat: number }
