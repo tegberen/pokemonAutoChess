@@ -1,0 +1,162 @@
+:root {
+  --color-bg-primary: #94485a;
+  --color-bg-secondary: #7e3d4e;
+  --color-bg-tertiary: #683342;
+  --color-bg-accent: #e4b967;
+  --color-shadow: #33121b;
+  --border-thin: 3px solid #230e14;
+
+  --theme-button: linear-gradient(
+    180deg,
+    #fdf3dc 0 22%,
+    #e4b967 22% 58%,
+    #cd9967 58% 100%
+  );
+  --theme-button-hover: linear-gradient(
+    180deg,
+    #ffffff 0 22%,
+    #eac67f 22% 58%,
+    #d6a677 58% 100%
+  );
+  --theme-ready: linear-gradient(
+    180deg,
+    #f1f3e3 0 22%,
+    #a3ae75 22% 58%,
+    #8a9767 58% 100%
+  );
+  --theme-ready-hover: linear-gradient(
+    180deg,
+    #ffffff 0 22%,
+    #b0ba86 22% 58%,
+    #97a374 58% 100%
+  );
+  --theme-button-text: #230e14;
+  --theme-button-text-shadow: 1px 1px 0 #fdf3dc80;
+}
+
+/* the card art is an inline style, only !important can swap it */
+.room-selection-menu .room-choice-art.solo-art {
+  background-image: url("/assets/theme/christmas/solo_card.webp") !important;
+  background-size: cover;
+  background-position: center;
+}
+
+.room-selection-menu .room-choice-art.duo-art {
+  background-image: url("/assets/theme/christmas/duo_card.webp") !important;
+  background-size: cover;
+  background-position: center;
+}
+
+body,
+.custom-bg {
+  background-image: url("/assets/theme/christmas/custombg.webp");
+  background-size: cover;
+  background-position: center bottom;
+  background-attachment: fixed;
+}
+
+/* sized to the panel, not the screen: the art is too small to stay sharp
+   full screen */
+.preparation-page .preparation-menu.custom-bg {
+  background-image: url("/assets/theme/christmas/room_bg.webp");
+  background-size: cover;
+  background-position: center;
+  background-attachment: scroll;
+}
+
+.preparation-page .preparation-side.custom-bg {
+  background-image: url("/assets/theme/christmas/room_side_bg.webp");
+  background-size: cover;
+  background-position: center;
+  background-attachment: scroll;
+}
+
+/* lobby panels are .custom-bg windows onto the fixed wallpaper */
+.custom-bg {
+  --border-extra-thin: 2px solid #230e14;
+  --room-folder-bg: color-mix(
+    in srgb,
+    var(--color-bg-tertiary) 40%,
+    transparent
+  );
+}
+
+.custom-bg .room-item.my-box:not(.daily-duel, .daily-duel-countdown),
+.custom-bg .player.my-box:not(.preparation-menu-user),
+.custom-bg .twitch-stream-card.my-box,
+.custom-bg .newspaper-card.my-box {
+  background-color: color-mix(
+    in srgb,
+    var(--color-bg-tertiary) 40%,
+    transparent
+  );
+  text-shadow: 2px 2px 2px #00000040;
+}
+
+.custom-bg .player.my-box:not(.preparation-menu-user):hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-bg-tertiary) 60%,
+    transparent
+  );
+}
+
+.custom-bg .react-tabs__tab {
+  background-color: var(--color-bg-tertiary);
+  border-color: #230e14;
+  border-width: 3px;
+}
+
+.custom-bg .react-tabs__tab--selected {
+  background-color: var(--color-bg-primary);
+}
+
+.custom-bg .react-tabs__tab-list {
+  border-bottom: 3px solid #230e14;
+}
+
+.custom-bg .newspaper-card.my-box {
+  --newspaper-card-border-width: 3px;
+}
+
+/* the Daily Duel row keeps the default theme's slate beside its striped bar */
+.events-schedule-button:not(:hover) {
+  background-color: #54596b;
+}
+
+.custom-bg .calendar-event-card {
+  border: 3px solid #230e14;
+}
+
+body .preparation-menu-user {
+  background-color: var(--color-bg-tertiary);
+  background-image: none;
+  border-width: 4px;
+  text-shadow: 2px 2px 2px #00000040;
+}
+
+/* the light gold accent needs dark text: white and the red or green token
+   labels wash out on it */
+.game-incantation-option:hover,
+.game-incantation-option.selected {
+  color: var(--theme-button-text);
+}
+
+.game-incantation-option:hover
+  :is(.status-label, .stat-label, .item-label, .technical-term-label),
+.game-incantation-option.selected
+  :is(.status-label, .stat-label, .item-label, .technical-term-label) {
+  color: inherit;
+}
+
+.game-incantation-option:hover .ability-value,
+.game-incantation-option:hover .ability-value .active,
+.game-incantation-option.selected .ability-value,
+.game-incantation-option.selected .ability-value .active {
+  color: inherit;
+}
+
+.game-incantation-option:hover .ability-value > :not(.active),
+.game-incantation-option.selected .ability-value > :not(.active) {
+  opacity: 0.6;
+}

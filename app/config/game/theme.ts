@@ -35,7 +35,8 @@ export const THEMES = [
   "onsen",
   "newjourney",
   "wild",
-  "sunnyshores"
+  "sunnyshores",
+  "christmas"
 ] as const
 
 export type Theme = (typeof THEMES)[number]
@@ -77,11 +78,23 @@ const PURCHASABLE_THEMES: Theme[] = SEASONS.flatMap((season) =>
   season.exclusiveOffers.flatMap((offer) => offer.theme ?? [])
 )
 
+const CHRISTMAS_SEASON_FIRST_DAY = 17
+const CHRISTMAS_SEASON_LAST_DAY = 27
+
+export function isChristmasThemeSeason(now = new Date()): boolean {
+  return (
+    now.getMonth() === 11 &&
+    now.getDate() >= CHRISTMAS_SEASON_FIRST_DAY &&
+    now.getDate() <= CHRISTMAS_SEASON_LAST_DAY
+  )
+}
+
 export function isThemeUnlocked(
   theme: Theme,
   profile: IUserMetadataUnpacked
 ): boolean {
   if (theme === "halloween" && !isHalloweenGhostSeason()) return false
+  if (theme === "christmas" && !isChristmasThemeSeason()) return false
   if (profile.unlockedThemes?.includes(theme)) return true
   if (PURCHASABLE_THEMES.includes(theme)) return false
   if (profile.level < GADGETS.palette.levelRequired) return false

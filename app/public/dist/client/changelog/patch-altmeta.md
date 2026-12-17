@@ -478,6 +478,7 @@ Smeargle Scribbles do not change your Elo.
 
 - Calendar news card art by tintinteal.
 - Sunny Shores theme and season art by cuzilla00 (Kura).
+- Cozy Christmas theme and New Game card art by Mions-Art on DeviantArt, Eevee stockings room art by temariamo44.
 - Crystallization crown based on "normal type terastal sprite parts" by userweak666.
 - Sunglasses Eeveelution portraits by Cuadrupl, Washed Spinda portraits by BobTheBobCatt and Gust, from NotSpriteCollab.
 - Entei, Raikou, Suicune and Melmetal card backgrounds are cropped from official Pokémon TCG illustrations. Entei by Shigenori Negishi, Suicune by Atsushi Furusawa.
@@ -492,6 +493,9 @@ Every balance change on this server, newest first.
 
 **Wishes**
 - Language Barrier | now only triggers on the first Unown cast each fight, SHIELD 30 → 50
+
+**Interface**
+- Cozy Christmas {{new}} | theme, available December 17 to 27
 
 ### 15 December 2026
 

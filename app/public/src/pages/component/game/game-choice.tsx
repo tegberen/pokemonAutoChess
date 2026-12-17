@@ -6,6 +6,7 @@ import {
   EVOLUTION_LAB_REWARD_REROLLS
 } from "../../../../../config"
 import type { ScribbleShapeType } from "../../../../../config/game/scribble-shapes"
+import { isChristmasThemeSeason } from "../../../../../config/game/theme"
 import type { PlayerChoice } from "../../../../../models/colyseus-models/player-choice"
 import { getPokemonData } from "../../../../../models/precomputed/precomputed-pokemon-data"
 import {
@@ -94,7 +95,7 @@ function getWishCardSeason(now = new Date()): WishCardSeason | null {
   if (now.getMonth() === 9 && now.getDate() >= HALLOWEEN_CARDS_FIRST_DAY) {
     return "halloween"
   }
-  if (now.getMonth() === 11) return "christmas"
+  if (isChristmasThemeSeason(now)) return "christmas"
   return null
 }
 
@@ -442,7 +443,8 @@ export default function GameChoice() {
             : null
     }
   }
-  const sunnyShoresFrameKind = sunnyShoresFrame.current.kind
+  const sunnyShoresFrameKind =
+    wishCardSeason === "christmas" ? null : sunnyShoresFrame.current.kind
   const wishCardScene = sunnyShoresFrameKind ? null : wishCardSeason
 
   if (
