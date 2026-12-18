@@ -495,7 +495,7 @@ Every balance change on this server, newest first.
 - Secret Bazaar {{new}} | added the Secret Bazaar offering various shops. *The goal is to soften the jump from main PAC to JAC, since version 7 plays very differently: slamming items knowing you can take them off, or not being able to miss your Legendary picks*
 - Shedinja | offers a LAPRAS_PASSPORT. You can reroll your Legendary choices!
 - Lickilicky | offers 2 RECYCLE_TICKET and 1 EXCHANGE_TICKET!
-- Mime Jr. | heals you for 10 HP!
+- Mime Jr. | heals you for 10 HP (5 in Double Up)!
 - Swalot | offers a wonderful grab bag! What's inside?
 
 **Synergies**

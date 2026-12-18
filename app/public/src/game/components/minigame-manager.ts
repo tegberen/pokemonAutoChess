@@ -4,9 +4,9 @@ const t = tBase as any
 import Phaser from "phaser"
 import {
   DAILY_DUEL_ROOM_NAME,
+  getSecretBazaarHeal,
   getSecretBazaarStallAt,
   ItemCarouselStages,
-  SECRET_BAZAAR_HEAL,
   SECRET_BAZAAR_HOST_POSITION,
   SECRET_BAZAAR_MAP_SCALE,
   SECRET_BAZAAR_VISITOR_POSITION,
@@ -532,7 +532,9 @@ export default class MinigameManager {
   }
 
   getSecretBazaarOffer(stall: SecretBazaarStall) {
-    return t(`secret_bazaar.stall.${stall}`, { heal: SECRET_BAZAAR_HEAL })
+    return t(`secret_bazaar.stall.${stall}`, {
+      heal: getSecretBazaarHeal(this.scene.room?.state.gameMode)
+    })
   }
 
   addVillagers(

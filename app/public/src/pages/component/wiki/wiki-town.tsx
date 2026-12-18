@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next"
 import {
+  getSecretBazaarHeal,
   SECRET_BAZAAR_GOLD,
   SECRET_BAZAAR_GOLD_IF_BENCH_FULL,
   SECRET_BAZAAR_HEAL,
@@ -11,6 +12,7 @@ import {
   TownEncounterSellPrice,
   TownEncountersByStage
 } from "../../../../../config"
+import { GameMode } from "../../../../../types/enum/Game"
 import { Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
 import {
   type TownEncounter,
@@ -70,6 +72,7 @@ function WikiSecretBazaar() {
   const t = tBase as any
   const amounts = {
     heal: SECRET_BAZAAR_HEAL,
+    doubleUpHeal: getSecretBazaarHeal(GameMode.DOUBLE_UP),
     gold: SECRET_BAZAAR_GOLD,
     sweets: SECRET_BAZAAR_SWEETS,
     gemChance: SECRET_BAZAAR_TAILORED_GEM_CHANCE * 100,

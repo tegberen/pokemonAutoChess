@@ -1,3 +1,4 @@
+import { GameMode } from "../../types/enum/Game"
 import { Item } from "../../types/enum/Item"
 import { Pkm } from "../../types/enum/Pokemon"
 import { BOARD_X_START, BOARD_Y_START, CELL_HEIGHT } from "./board"
@@ -11,6 +12,12 @@ export const SECRET_BAZAAR_BOT_MAX_SECOND_WAIT = 6000
 export const SECRET_BAZAAR_BOT_SECOND_THOUGHT_CHANCE = 0.4
 
 export const SECRET_BAZAAR_HEAL = 10
+// a Double Up heal reaches both partners, and both can pick Mime Jr.
+export function getSecretBazaarHeal(gameMode: GameMode | undefined): number {
+  return gameMode === GameMode.DOUBLE_UP
+    ? Math.ceil(SECRET_BAZAAR_HEAL / 2)
+    : SECRET_BAZAAR_HEAL
+}
 export const SECRET_BAZAAR_SWEETS = 5
 export const SECRET_BAZAAR_TAILORED_GEM_CHANCE = 0.4
 export const SECRET_BAZAAR_GOLD = 7

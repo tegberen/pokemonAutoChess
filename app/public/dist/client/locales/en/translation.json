@@ -7970,7 +7970,7 @@
 		"wiki_stall": {
 			"SHEDINJA": "LAPRAS_PASSPORT\nReroll your Legendary choices",
 			"LICKILICKY": "2 RECYCLE_TICKET\n1 EXCHANGE_TICKET",
-			"MIME_JR": "Heals you for {{heal}} HP"
+			"MIME_JR": "Heals you for {{heal}} HP ({{doubleUpHeal}} in Double Up)"
 		},
 		"wiki_bag": {
 			"SPINDA": "{{sweets}} different random sweets",

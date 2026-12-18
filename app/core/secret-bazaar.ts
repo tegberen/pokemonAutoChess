@@ -1,7 +1,7 @@
 import {
+  getSecretBazaarHeal,
   SECRET_BAZAAR_GOLD,
   SECRET_BAZAAR_GOLD_IF_BENCH_FULL,
-  SECRET_BAZAAR_HEAL,
   SECRET_BAZAAR_SWEETS,
   SECRET_BAZAAR_TAILORED_GEM_CHANCE,
   SECRET_BAZAAR_TICKETS,
@@ -30,7 +30,7 @@ export function grantSecretBazaarReward(
   room: GameRoom
 ) {
   if (stall === Pkm.MIME_JR) {
-    healPlayerLife(player, SECRET_BAZAAR_HEAL, state)
+    healPlayerLife(player, getSecretBazaarHeal(state.gameMode), state)
     return
   }
   if (player.isBot) return
