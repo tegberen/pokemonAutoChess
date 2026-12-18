@@ -424,7 +424,7 @@ export default function PreparationSettings() {
         <BotAdder
           seatedBotIds={seatedBotIds}
           seatsLeft={MAX_PLAYERS_PER_GAME - users.length}
-          showChampion={gameMode === GameMode.DOUBLE_UP || blessingsEnabled}
+          showChampion={blessingsEnabled}
           onPickCustom={(difficulty) => {
             setCustomBotDifficulty(difficulty)
             setShowBotSelectModal(true)
@@ -464,7 +464,7 @@ export default function PreparationSettings() {
           botsSelected={seatedBotIds}
           initialDifficulty={customBotDifficulty}
           seatsLeft={MAX_PLAYERS_PER_GAME - users.length}
-          showChampion={gameMode === GameMode.DOUBLE_UP || blessingsEnabled}
+          showChampion={blessingsEnabled}
           close={() => setShowBotSelectModal(false)}
         />
       )}

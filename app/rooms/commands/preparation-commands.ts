@@ -1194,9 +1194,7 @@ export class OnAddBotCommand extends Command<PreparationRoom, OnAddBotPayload> {
     source: ChampionRunSource | null,
     requestedId?: string
   ): Promise<SeatedBot | undefined> {
-    const isChampionLobby =
-      this.state.gameMode === GameMode.DOUBLE_UP || this.state.blessingsEnabled
-    if (!isChampionLobby) return undefined
+    if (!this.state.blessingsEnabled) return undefined
     const choices = (await fetchChampionBotChoices()).filter(
       (choice) =>
         !this.state.users.has(choice.id) &&
