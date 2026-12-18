@@ -8,9 +8,11 @@ import {
 } from "../../config/game/bots"
 import type { Emotion } from "../../types"
 import type { Ability } from "../../types/enum/Ability"
+import type { Awakening } from "../../types/enum/Awakening"
 import type { Blessing } from "../../types/enum/Blessing"
 import type { Item } from "../../types/enum/Item"
 import type { Pkm } from "../../types/enum/Pokemon"
+import type { Synergy } from "../../types/enum/Synergy"
 
 export interface IChampionRunUnit {
   name: Pkm
@@ -32,6 +34,22 @@ export interface IChampionRunUnit {
   critPower: number
   luck: number
   shield: number
+  types: Synergy[]
+  skill: Ability
+  dishes: Item[]
+  stacks: number
+  supercharged: boolean
+  aura: boolean
+  awakening: Awakening
+  awakeningRock: string
+  awakeningCharge: number
+  supportiveSoul: boolean
+  chosenOne: boolean
+  ignited: boolean
+  ignitionCooldown: number
+  wildCardLeader: boolean
+  manifestationLocked: boolean
+  oddRemedySize: "HUGE" | "TINY" | null
 }
 
 export interface IChampionRunStage {
@@ -39,7 +57,9 @@ export interface IChampionRunStage {
   level: number
   lightX: number
   lightY: number
+  money: number
   blessings: Blessing[]
+  blessingQuestProgress: Record<string, number>
   board: IChampionRunUnit[]
 }
 

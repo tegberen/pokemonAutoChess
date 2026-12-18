@@ -75,7 +75,11 @@ function snapshotChampionStage(
     level: player.experienceManager.level,
     lightX: player.lightX,
     lightY: player.lightY,
+    money: player.money,
     blessings: [...player.blessings],
+    blessingQuestProgress: Object.fromEntries(
+      player.blessingsRef?.questProgress.entries() ?? []
+    ),
     board: schemaValues(player.board).map((pokemon) => ({
       name: pokemon.name,
       x: pokemon.positionX,
@@ -95,7 +99,23 @@ function snapshotChampionStage(
       critChance: pokemon.critChance,
       critPower: pokemon.critPower,
       luck: pokemon.luck,
-      shield: pokemon.shield
+      shield: pokemon.shield,
+      types: schemaValues(pokemon.types),
+      skill: pokemon.skill,
+      dishes: schemaValues(pokemon.dishes),
+      stacks: pokemon.stacks,
+      supercharged: pokemon.supercharged,
+      aura: pokemon.aura,
+      awakening: pokemon.awakening,
+      awakeningRock: pokemon.awakeningRock,
+      awakeningCharge: pokemon.awakeningCharge,
+      supportiveSoul: pokemon.supportiveSoul,
+      chosenOne: pokemon.chosenOne,
+      ignited: pokemon.ignited,
+      ignitionCooldown: pokemon.ignitionCooldown,
+      wildCardLeader: pokemon.wildCardLeader,
+      manifestationLocked: pokemon.manifestationLocked,
+      oddRemedySize: pokemon.oddRemedySize
     }))
   }
 }

@@ -182,7 +182,12 @@ export default class Bot {
     this.player.experienceManager.level = stage.level
     this.player.lightX = stage.lightX
     this.player.lightY = stage.lightY
-    this.applyChampionBlessings(stage.blessings)
+    // gold-scaling effects read it, and a bot never spends
+    if (stage.money !== undefined) this.player.money = stage.money
+    this.applyChampionBlessings(
+      stage.blessings,
+      stage.blessingQuestProgress ?? {}
+    )
 
     this.player.board.forEach((pokemon, key) => {
       this.player.board.delete(key)
@@ -200,6 +205,7 @@ export default class Bot {
         pkm.skill = unit.tm
       }
       unit.items.forEach((item) => pkm.items.add(item))
+      this.applyChampionUnitState(pkm, unit)
       this.applyPlacementPassives(pkm)
       this.player.board.set(pkm.id, pkm)
       placed.push([pkm, unit])
@@ -225,7 +231,34 @@ export default class Bot {
     }
   }
 
-  applyChampionBlessings(blessings: Blessing[]) {
+  // runs recorded before a field existed keep the species' default
+  applyChampionUnitState(pkm: Pokemon, unit: IChampionRunUnit) {
+    if (unit.types) {
+      pkm.types.clear()
+      unit.types.forEach((type) => pkm.types.add(type))
+    }
+    if (unit.skill) pkm.skill = unit.skill
+    unit.dishes?.forEach((dish) => pkm.dishes.add(dish))
+    pkm.stacks = unit.stacks ?? pkm.stacks
+    pkm.supercharged = unit.supercharged ?? pkm.supercharged
+    pkm.aura = unit.aura ?? pkm.aura
+    pkm.awakening = unit.awakening ?? pkm.awakening
+    pkm.awakeningRock = unit.awakeningRock ?? pkm.awakeningRock
+    pkm.awakeningCharge = unit.awakeningCharge ?? pkm.awakeningCharge
+    pkm.supportiveSoul = unit.supportiveSoul ?? pkm.supportiveSoul
+    pkm.chosenOne = unit.chosenOne ?? pkm.chosenOne
+    pkm.ignited = unit.ignited ?? pkm.ignited
+    pkm.ignitionCooldown = unit.ignitionCooldown ?? pkm.ignitionCooldown
+    pkm.wildCardLeader = unit.wildCardLeader ?? pkm.wildCardLeader
+    pkm.manifestationLocked =
+      unit.manifestationLocked ?? pkm.manifestationLocked
+    pkm.oddRemedySize = unit.oddRemedySize ?? pkm.oddRemedySize
+  }
+
+  applyChampionBlessings(
+    blessings: Blessing[],
+    questProgress: Record<string, number>
+  ) {
     this.player.blessings.splice(0, this.player.blessings.length, ...blessings)
     const owned =
       this.state.blessingsByPlayerId.get(this.player.id) ??
@@ -234,6 +267,10 @@ export default class Bot {
     this.player.blessingsRef = owned
     owned.blessings.clear()
     owned.blessings.push(...blessings)
+    owned.questProgress.clear()
+    for (const [blessing, progress] of Object.entries(questProgress)) {
+      owned.questProgress.set(blessing, progress)
+    }
   }
 
   updateFlowerPots() {

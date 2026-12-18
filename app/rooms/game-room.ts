@@ -434,7 +434,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
             true,
             this.state.players.size + 1,
             new Map<string, IPokemonCollectionItemMongo>(),
-            "",
+            user.title ?? "",
             Role.BOT,
             this.state
           )
