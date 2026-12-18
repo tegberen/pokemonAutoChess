@@ -86,7 +86,10 @@ import { ScribbleShape } from "../models/colyseus-models/scribble-shape"
 import { updatePlayerExpeditionsAfterGame } from "../models/expeditions"
 import { saveChampionRun } from "../models/mongo-models/champion-run"
 import Tournament from "../models/mongo-models/tournament"
-import { setDailyDuelPodiumUids } from "../models/mongo-models/daily-duel-podium"
+import {
+  setDailyDuelLastFinishedAt,
+  setDailyDuelPodiumUids
+} from "../models/mongo-models/daily-duel-podium"
 import DetailledStatistic from "../models/mongo-models/detailled-statistic-v2"
 import UserMetadata, {
   giveUserExp,
@@ -1331,6 +1334,12 @@ export default class GameRoom extends Room<{ state: GameState }> {
         )
       }
       return // game not finished before being disposed, we skip game history
+    }
+
+    if (this.dailyDuel) {
+      setDailyDuelLastFinishedAt(new Date()).catch((error) =>
+        logger.error("Daily Duel finish save", error)
+      )
     }
 
     try {

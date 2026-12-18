@@ -10,7 +10,9 @@ import { CronJob } from "cron"
 import admin from "firebase-admin"
 import {
   DAILY_DUEL_LOBBY_CRON,
+  DAILY_DUEL_REOPEN_WINDOW_HOURS,
   DAILY_DUEL_ROOM_NAME,
+  DAILY_DUEL_START_HOUR_UTC,
   INACTIVITY_TIMEOUT,
   MAX_CONCURRENT_PLAYERS_ON_LOBBY,
   MAX_CONCURRENT_PLAYERS_ON_SERVER,
@@ -22,6 +24,9 @@ import { SELECTABLE_TOURNAMENT_FORMATS } from "../core/tournament-swiss"
 import Message from "../models/colyseus-models/message"
 import { TournamentSchema } from "../models/colyseus-models/tournament"
 import ChatV2 from "../models/mongo-models/chat-v2"
+import {
+  getDailyDuelLastFinishedAt
+} from "../models/mongo-models/daily-duel-podium"
 import Tournament from "../models/mongo-models/tournament"
 import UserMetadata, {
   toLeanUserMetadata
@@ -646,6 +651,9 @@ export default class CustomLobbyRoom extends Room {
     )
 
     this.initCronJobs()
+    this.reopenUnfinishedDailyDuel().catch((error) =>
+      logger.error("Daily Duel reopen", error)
+    )
     //this.fetchChat()
     this.fetchTournaments()
     this.state.fetchEventNpc()
@@ -893,6 +901,27 @@ export default class CustomLobbyRoom extends Room {
       blessingsEnabled: true,
       dailyDuel: true
     })
+  }
+
+  // nothing keeps a Duel across a server restart, so a lost one reopens fresh
+  async reopenUnfinishedDailyDuel() {
+    const now = new Date()
+    const lastStart = new Date(now)
+    lastStart.setUTCHours(DAILY_DUEL_START_HOUR_UTC, 0, 0, 0)
+    if (lastStart > now) lastStart.setUTCDate(lastStart.getUTCDate() - 1)
+    const reopenWindowEnd =
+      lastStart.getTime() + DAILY_DUEL_REOPEN_WINDOW_HOURS * 3600 * 1000
+    if (now.getTime() >= reopenWindowEnd) return
+
+    const lastFinishedAt = await getDailyDuelLastFinishedAt()
+    if (lastFinishedAt && lastFinishedAt >= lastStart) return
+
+    // this.rooms can still be empty when index.ts recreates the lobby
+    const allRooms = await matchMaker.query({})
+    if (allRooms.some((room) => room.metadata?.dailyDuel === true)) return
+
+    logger.info("Reopening the unfinished Daily Duel lobby")
+    await this.openDailyDuelLobby()
   }
 
   async openRainbowFinaleLobby() {
