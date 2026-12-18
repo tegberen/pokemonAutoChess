@@ -768,6 +768,7 @@ export interface IPreparationMetadata {
   specialGameRule: SpecialGameRule | null
   dailyDuel: boolean
   rainbowFinale: boolean
+  tournamentFinal?: boolean
   // when the lobby starts by itself, so staff can show a countdown
   autoStartAt: string | null
 }

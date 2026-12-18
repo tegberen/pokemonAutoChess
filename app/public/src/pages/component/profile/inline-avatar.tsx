@@ -34,7 +34,9 @@ export function InlineAvatar(props: {
         <span className="player-title">{t(`title.${props.title}`)}</span>
       )}
       <span className="player-name">
-        {props.role === Role.BOT ? t(`pkm.${props.name as Pkm}`) : props.name}
+        {props.role === Role.BOT && !props.title
+          ? t(`pkm.${props.name as Pkm}`)
+          : props.name}
       </span>
       {props.role && <RoleBadge role={props.role} />}
       {twitchUrl && (

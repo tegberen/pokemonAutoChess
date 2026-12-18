@@ -21,14 +21,18 @@ import {
   type IGameUser
 } from "../../models/colyseus-models/game-user"
 import { BotV2 } from "../../models/mongo-models/bot-v2"
+import { fetchChampionBotChoices } from "../../models/mongo-models/champion-run"
 import {
+  type ChampionRunSource,
   distanceToEloRange,
+  getReplaySource,
+  isChampionBotId,
   getBotEloRange,
   isEloInRange,
   TESTING_BOTS_ENABLED
 } from "../../config/game/bots"
 import UserMetadata from "../../models/mongo-models/user-metadata"
-import { Role } from "../../types"
+import { Role, Title } from "../../types"
 import { CloseCodes } from "../../types/enum/CloseCodes"
 import {
   BotDifficulty,
@@ -442,7 +446,8 @@ export class OnGameStartRequestCommand extends Command<
           bracketId: this.room.metadata?.bracketId,
           guideSynergy: this.state.guideSynergy,
           dailyDuel: this.room.metadata?.dailyDuel ?? false,
-          rainbowFinale: this.room.metadata?.rainbowFinale ?? false
+          rainbowFinale: this.room.metadata?.rainbowFinale ?? false,
+          tournamentFinal: this.room.metadata?.tournamentFinal ?? false
         })
 
         this.state.users.forEach((user) => {
@@ -1059,8 +1064,39 @@ export class CheckAutoStartRoom extends Command<PreparationRoom, void> {
 }
 
 type OnAddBotPayload = {
-  type: IBot | BotDifficulty | { difficulty: BotDifficulty; count: number }
+  type:
+    | IBot
+    | BotDifficulty
+    | { difficulty: BotDifficulty; count: number }
   user: IGameUser
+}
+
+const ROMAN_NUMERAL_STEPS: [number, string][] = [
+  [10, "X"],
+  [9, "IX"],
+  [5, "V"],
+  [4, "IV"],
+  [1, "I"]
+]
+
+function toRomanNumeral(value: number) {
+  let rest = value
+  let numeral = ""
+  for (const [step, letters] of ROMAN_NUMERAL_STEPS) {
+    while (rest >= step) {
+      numeral += letters
+      rest -= step
+    }
+  }
+  return numeral
+}
+
+// players never see their Elo, so a Duelist carries a neutral one
+const DUELIST_BOT_ELO = 1000
+
+type SeatedBot = Pick<IBot, "id" | "avatar" | "elo"> & {
+  name: string
+  title?: Title
 }
 
 // an emptied range falls back to the bots closest to it, so a Beginner pick
@@ -1084,8 +1120,14 @@ export class OnAddBotCommand extends Command<PreparationRoom, OnAddBotPayload> {
         return
       }
       if (this.isRoomFull()) return
+      // a Duelist picked by hand is seated from the server's run, never from
+      // what the client sent
       const bot =
-        typeof type === "object" ? type : await this.pickBotByDifficulty(type)
+        typeof type !== "object"
+          ? await this.pickBotByDifficulty(type)
+          : isChampionBotId(type.id)
+            ? await this.pickChampionBot(null, type.id)
+            : type
       if (bot) this.seatBot(bot)
     } catch (error) {
       logger.error(error)
@@ -1100,7 +1142,9 @@ export class OnAddBotCommand extends Command<PreparationRoom, OnAddBotPayload> {
 
   async pickBotByDifficulty(
     difficulty: BotDifficulty
-  ): Promise<IBot | undefined> {
+  ): Promise<SeatedBot | undefined> {
+    const replaySource = getReplaySource(difficulty)
+    if (replaySource) return this.pickChampionBot(replaySource)
     const seatedBots = new Array<string>()
     this.state.users.forEach((value: GameUser, key: string) => {
       if (value.isBot) seatedBots.push(key)
@@ -1146,7 +1190,49 @@ export class OnAddBotCommand extends Command<PreparationRoom, OnAddBotPayload> {
     return pickRandomIn(candidates) as unknown as IBot
   }
 
-  seatBot(bot: IBot) {
+  async pickChampionBot(
+    source: ChampionRunSource | null,
+    requestedId?: string
+  ): Promise<SeatedBot | undefined> {
+    const isChampionLobby =
+      this.state.gameMode === GameMode.DOUBLE_UP || this.state.blessingsEnabled
+    if (!isChampionLobby) return undefined
+    const choices = (await fetchChampionBotChoices()).filter(
+      (choice) =>
+        !this.state.users.has(choice.id) &&
+        (source === null || choice.source === source) &&
+        (requestedId === undefined || choice.id === requestedId)
+    )
+    if (choices.length <= 0) {
+      this.room.state.addMessage({
+        authorId: "server",
+        payload: "Error: No champion runs found"
+      })
+      return undefined
+    }
+    const choice = pickRandomIn(choices)
+    return {
+      id: choice.id,
+      name: this.uniqueDuelistName(choice.name),
+      avatar: choice.avatar,
+      elo: DUELIST_BOT_ELO,
+      title: choice.source === "tournament" ? Title.CHAMPION : Title.DUELIST
+    }
+  }
+
+  uniqueDuelistName(winnerName: string) {
+    const takenNames = new Set<string>()
+    this.state.users.forEach((user) => takenNames.add(user.name))
+    let copy = 1
+    let name = winnerName
+    while (takenNames.has(name)) {
+      copy++
+      name = `${winnerName} ${toRomanNumeral(copy)}`
+    }
+    return name
+  }
+
+  seatBot(bot: SeatedBot) {
     // checked again because of the async request ahead
     if (this.isRoomFull()) return false
     const botUser = new GameUser(
@@ -1156,7 +1242,7 @@ export class OnAddBotCommand extends Command<PreparationRoom, OnAddBotPayload> {
       bot.avatar,
       true,
       true,
-      "",
+      bot.title ?? "",
       Role.BOT,
       false
     )

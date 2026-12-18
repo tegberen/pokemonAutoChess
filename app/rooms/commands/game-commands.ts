@@ -4106,6 +4106,15 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         }
       }
     })
+    if (this.room.dailyDuel || this.room.tournamentFinal) {
+      this.room.championRunRecorder.recordStage(
+        this.state.players.values(),
+        this.state.stageLevel
+      )
+    }
+    // pick-phase effects ran on the champions' boards too, and their
+    // recorded stats already include that growth
+    this.state.botManager.reloadChampionBoards()
 
     // an unanswered question counts as a wrong answer
     this.state.players.forEach((player: Player) => {

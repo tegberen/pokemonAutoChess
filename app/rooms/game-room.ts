@@ -60,6 +60,8 @@ import {
   type ScribbleShapeType
 } from "../config/game/scribble-shapes"
 import { EvolutionManager } from "../core/evolution-logic/evolution-manager"
+import type { ChampionRunSource } from "../config/game/bots"
+import ChampionRunRecorder from "../core/champion-run-recorder"
 import { MiniGame } from "../core/mini-game"
 import {
   applyJuggernautStats,
@@ -82,6 +84,8 @@ import { PlayerChoice } from "../models/colyseus-models/player-choice"
 import type { Pokemon } from "../models/colyseus-models/pokemon"
 import { ScribbleShape } from "../models/colyseus-models/scribble-shape"
 import { updatePlayerExpeditionsAfterGame } from "../models/expeditions"
+import { saveChampionRun } from "../models/mongo-models/champion-run"
+import Tournament from "../models/mongo-models/tournament"
 import { setDailyDuelPodiumUids } from "../models/mongo-models/daily-duel-podium"
 import DetailledStatistic from "../models/mongo-models/detailled-statistic-v2"
 import UserMetadata, {
@@ -252,12 +256,15 @@ export default class GameRoom extends Room<{ state: GameState }> {
   private partnerChatHistory = new Map<string, IChatV2[]>()
   private lastPartnerMessageAt = new Map<string, number>()
   dailyDuel = false
+  // a Wishes tournament final records its champions' runs
+  tournamentFinal = false
   rainbowFinale = false
   // games started in the window pay their Rainbow Hours Tickets even if they
   // end after midnight
   startedInRainbowHours = false
   private dailyDuelPodiumUids: string[] = []
   private dailyDuelPodiumSave: Promise<void> = Promise.resolve()
+  championRunRecorder = new ChampionRunRecorder()
   private matchAvatarCosmetics = new Map<string, AvatarCosmeticId>()
   private gameEndDisposal: Delayed | null = null
   finaleRequesterIds = new Set<string>()
@@ -289,7 +296,8 @@ export default class GameRoom extends Room<{ state: GameState }> {
     bracketId,
     guideSynergy,
     dailyDuel,
-    rainbowFinale
+    rainbowFinale,
+    tournamentFinal
   }: {
     users: Record<string, IGameUser>
     preparationId: string
@@ -306,9 +314,11 @@ export default class GameRoom extends Room<{ state: GameState }> {
     guideSynergy?: Synergy | null
     dailyDuel?: boolean
     rainbowFinale?: boolean
+    tournamentFinal?: boolean
   }) {
     logger.info("Create Game ", this.roomId)
     this.dailyDuel = dailyDuel ?? false
+    this.tournamentFinal = tournamentFinal ?? false
     this.rainbowFinale = rainbowFinale ?? false
     this.startedInRainbowHours = isRainbowHours()
 
@@ -429,7 +439,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
             this.state
           )
           this.state.players.set(user.uid, player)
-          this.state.botManager.addBot(player)
+          this.state.botManager.addBot(player, this.state)
           player.doubleUpPartnerId = users[id].doubleUpPartnerId ?? ""
           player.doubleUpTeamId = users[id].doubleUpTeamId ?? ""
         } else {
@@ -1399,6 +1409,26 @@ export default class GameRoom extends Room<{ state: GameState }> {
     )
   }
 
+  async storeChampionRun(player: Player, source: ChampionRunSource) {
+    try {
+      const tournamentName =
+        source === "tournament" && this.metadata?.tournamentId
+          ? (
+              await Tournament.findById(this.metadata.tournamentId, "name")
+                .lean()
+            )?.name
+          : undefined
+      const championRun = this.championRunRecorder.takeRun(
+        player,
+        source,
+        tournamentName
+      )
+      if (championRun) await saveChampionRun(championRun)
+    } catch (error) {
+      logger.error("Champion run save", error)
+    }
+  }
+
   // when a player leaves the game
   async updatePlayerAfterGame(player: Player, hasLeftBeforeEnd: boolean) {
     // if player left before stage 10, they do not earn experience to prevent xp farming abuse
@@ -1452,7 +1482,11 @@ export default class GameRoom extends Room<{ state: GameState }> {
         if (rank === 1) {
           usr.dailyDuelWins = (usr.dailyDuelWins ?? 0) + 1
           player.titles.add(Title.DUELIST)
+          this.storeChampionRun(player, "daily-duel")
         }
+      }
+      if (this.tournamentFinal && !player.isBot && rank === 1) {
+        this.storeChampionRun(player, "tournament")
       }
       if (rank === 1 && countsAsAGame) {
         usr.wins += 1

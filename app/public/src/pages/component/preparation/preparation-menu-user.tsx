@@ -1,10 +1,14 @@
+import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { isChampionBotId } from "../../../../../config/game/bots"
 import type { IGameUser } from "../../../../../models/colyseus-models/game-user"
+import { Title } from "../../../../../types"
 import { hasModeratorRights } from "../../../../../utils/roles"
 import { useAppSelector } from "../../../hooks"
 import { kick, removeBot } from "../../../network"
 import { RemoveButton } from "../buttons/remove-button"
 import { EloBadge } from "../profile/elo-badge"
+import { type ChampionBot, fetchChampionBots } from "./bot-adder"
 import { InlineAvatar } from "../profile/inline-avatar"
 import "./preparation-menu-user.css"
 import { usePreference } from "../../../preferences"
@@ -17,8 +21,32 @@ export default function PreparationMenuUser(props: {
   isOwner: boolean
   ownerId: string
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const user = useAppSelector((state) => state.preparation.user)
+  const isReplayBot = isChampionBotId(props.user.uid)
+  const [replayRun, setReplayRun] = useState<ChampionBot | null>(null)
+  useEffect(() => {
+    if (!isReplayBot) return
+    fetchChampionBots().then((runs) =>
+      setReplayRun(runs.find((run) => run.id === props.user.uid) ?? null)
+    )
+  }, [isReplayBot, props.user.uid])
+  const isTournamentReplay = props.user.title === Title.CHAMPION
+  const replayTooltip = !isReplayBot
+    ? undefined
+    : replayRun
+      ? t(
+          isTournamentReplay ? "champion_bot_tooltip" : "duelist_bot_tooltip",
+          {
+            name: replayRun.name,
+            tournament: replayRun.tournamentName ?? "",
+            date: new Date(replayRun.wonAt).toLocaleDateString(
+              i18n.language,
+              { month: "short", day: "numeric" }
+            )
+          }
+        )
+      : t(isTournamentReplay ? "champion_bot_hint" : "duelist_bot_hint")
   const canKick =
     props.isOwner || (user && hasModeratorRights(user.role))
 
@@ -55,8 +83,9 @@ return (
       className={`my-container player my-box preparation-menu-user ${
         props.user.ready ? "ready" : "not-ready"
       }`}
+      title={replayTooltip}
     >
-      {props.user.isBot && <EloBadge elo={props.user.elo} />}
+      {props.user.isBot && !isReplayBot && <EloBadge elo={props.user.elo} />}
       <InlineAvatar
         avatar={props.user?.avatar}
         name={props.user?.name}

@@ -503,6 +503,9 @@ Every balance change on this server, newest first.
 - Burning Shards | player damage per FIRE_SHARD in Double Up 12 → 6
 - Charging Up | player damage per CELL_BATTERY in Double Up 15 → 8
 
+**Interface**
+- Duelist and Champion bots {{new}} | added for Double Up and Wishes lobbies, replay the boards and Wishes of recent Daily Duel winners and Wishes tournament champions
+
 ### 17 December 2026
 
 **Wishes**

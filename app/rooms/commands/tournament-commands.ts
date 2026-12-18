@@ -707,7 +707,8 @@ async function createTournamentLobby(
     whitelist: [...bracket.playersId],
     tournamentTeams: lobbyTeams(tournament, bracket.teamsId),
     tournamentId: tournament.id,
-    bracketId
+    bracketId,
+    tournamentFinal: tournament.stage === "final" && rules.blessingsEnabled
   })
   logger.info(
     `Tournament ${tournament.id} lobby "${bracket.name}" (bracket ${bracketId}) opened as room ${lobby.roomId} on process ${lobby.processId}`

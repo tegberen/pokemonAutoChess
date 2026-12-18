@@ -27,6 +27,7 @@ import {
 import { initTilemap } from "./core/design"
 import { GameRecord } from "./models/colyseus-models/game-record"
 import { GameMode } from "./types/enum/Game"
+import { fetchChampionBotChoices } from "./models/mongo-models/champion-run"
 import chatV2 from "./models/mongo-models/chat-v2"
 import DetailledStatistic, {
   type IDetailledStatistic
@@ -900,6 +901,10 @@ export const server = defineServer({
 
     app.get("/bots/:id", async (req, res) => {
       res.send(await fetchBot(req.params.id))
+    })
+
+    app.get("/champion-bots", async (req, res) => {
+      res.send(await fetchChampionBotChoices())
     })
 
     const authUser = async (req, res): Promise<UserRecord | null> => {

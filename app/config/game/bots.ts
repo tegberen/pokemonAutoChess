@@ -19,6 +19,8 @@ export type BotDifficultyChoice =
   | BotDifficulty.HARD
   | BotDifficulty.EXTREME
   | BotDifficulty.TESTING
+  | BotDifficulty.DUELIST
+  | BotDifficulty.TOURNAMENT_CHAMPION
 
 export const BOT_DIFFICULTY_CHOICES: BotDifficultyChoice[] = [
   BotDifficulty.EASY,
@@ -48,4 +50,27 @@ export function distanceToEloRange(elo: number, range: BotEloRange) {
   if (range.min !== undefined && elo < range.min) return range.min - elo
   if (range.max !== undefined && elo >= range.max) return elo - range.max + 1
   return 0
+}
+
+export const CHAMPION_RUN_POOL_SIZE = 28
+export const TOURNAMENT_RUN_POOL_SIZE = 12
+
+export type ChampionRunSource = "daily-duel" | "tournament"
+
+export const REPLAY_BOT_CHOICES: BotDifficultyChoice[] = [
+  BotDifficulty.DUELIST,
+  BotDifficulty.TOURNAMENT_CHAMPION
+]
+
+export function getReplaySource(
+  difficulty: BotDifficulty | null
+): ChampionRunSource | null {
+  if (difficulty === BotDifficulty.DUELIST) return "daily-duel"
+  if (difficulty === BotDifficulty.TOURNAMENT_CHAMPION) return "tournament"
+  return null
+}
+export const CHAMPION_BOT_ID_PREFIX = "champion-"
+
+export function isChampionBotId(id: string) {
+  return id.startsWith(CHAMPION_BOT_ID_PREFIX)
 }

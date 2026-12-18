@@ -3,7 +3,14 @@ import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { AutoSizer } from "react-virtualized-auto-sizer"
 import { Grid } from "react-window"
-import type { BotDifficulty } from "../../../../../types/enum/Game"
+import {
+  BOT_DIFFICULTY_CHOICES,
+  type BotDifficultyChoice,
+  getReplaySource,
+  REPLAY_BOT_CHOICES
+} from "../../../../../config/game/bots"
+import { Title } from "../../../../../types"
+import { BotDifficulty } from "../../../../../types/enum/Game"
 import type { IBot } from "../../../models/bot-v2"
 import { addBot } from "../../../network"
 import { cc } from "../../utils/jsx"
@@ -12,6 +19,8 @@ import { InlineAvatar } from "../profile/inline-avatar"
 import {
   BotDifficultyToggles,
   botsForDifficulty,
+  type ChampionBot,
+  fetchChampionBots,
   fetchTestingBots
 } from "./bot-adder"
 import "./bot-select-modal.css"
@@ -23,12 +32,31 @@ export function BotSelectModal(props: {
   botsSelected: string[]
   initialDifficulty: BotDifficulty
   seatsLeft: number
+  showChampion: boolean
   close: () => void
 }) {
+  const startsOnReplays = getReplaySource(props.initialDifficulty) !== null
   const [difficultyFilter, setDifficultyFilter] =
     useState<BotDifficulty | null>(props.initialDifficulty)
-  const [sortBotsOrder, setSortBotsOrder] = useState<boolean>(false)
-  const [sortBotsCriteria, setSortBotsCriteria] = useState<string>("name")
+  // replayed winners have no visible Elo: they sort by win date, newest first
+  const [sortBotsOrder, setSortBotsOrder] = useState<boolean>(startsOnReplays)
+  const [sortBotsCriteria, setSortBotsCriteria] = useState<string>(
+    startsOnReplays ? "wonAt" : "name"
+  )
+  const replaySource = getReplaySource(difficultyFilter)
+  const isReplayFilter = replaySource !== null
+
+  function changeDifficultyFilter(difficulty: BotDifficulty | null) {
+    const toReplays = getReplaySource(difficulty) !== null
+    if (toReplays && !isReplayFilter) {
+      setSortBotsCriteria("wonAt")
+      setSortBotsOrder(true)
+    } else if (!toReplays && sortBotsCriteria === "wonAt") {
+      setSortBotsCriteria("name")
+      setSortBotsOrder(false)
+    }
+    setDifficultyFilter(difficulty)
+  }
   const [queryBot, setQueryBot] = useState<string>("")
   const [botsSelection, setBotsSelection] = useState<Set<IBot>>(new Set())
   const { t } = useTranslation()
@@ -45,6 +73,7 @@ export function BotSelectModal(props: {
   const [loading, setLoading] = useState<boolean>(true)
   const [botsList, setBotsList] = useState<IBot[] | null>(null)
   const [testingBots, setTestingBots] = useState<IBot[]>([])
+  const [championBots, setChampionBots] = useState<ChampionBot[]>([])
   useEffect(() => {
     if (botsList === null) {
       fetch(`/bots?approved=true&t=${Date.now()}`)
@@ -55,12 +84,29 @@ export function BotSelectModal(props: {
         })
     }
     fetchTestingBots().then((bots) => setTestingBots(bots as IBot[]))
+    if (props.showChampion) fetchChampionBots().then(setChampionBots)
   }, [])
 
+  const choices: BotDifficultyChoice[] = props.showChampion
+    ? [...BOT_DIFFICULTY_CHOICES, ...REPLAY_BOT_CHOICES]
+    : BOT_DIFFICULTY_CHOICES
+
+  // a replay row carries the winner's name, not a Pokemon key, and the title
+  // its win earned
+  const replayTitleById = new Map<string, Title>(
+    championBots.map((bot) => [
+      bot.id,
+      bot.source === "tournament" ? Title.CHAMPION : Title.DUELIST
+    ])
+  )
   const botsInFilter =
     difficultyFilter === null
       ? (botsList ?? [])
-      : botsForDifficulty(difficultyFilter, botsList ?? [], testingBots)
+      : replaySource
+        ? (championBots.filter(
+            (bot) => bot.source === replaySource
+          ) as unknown as IBot[])
+        : botsForDifficulty(difficultyFilter, botsList ?? [], testingBots)
   const botsListSorted = botsInFilter
     .filter(
       (bot) =>
@@ -91,11 +137,11 @@ export function BotSelectModal(props: {
           />
           <button
             onClick={() => {
-              sortBy("elo")
+              sortBy(isReplayFilter ? "wonAt" : "elo")
             }}
             className="bubbly pink"
           >
-            {t("sort_by_elo")}
+            {t(isReplayFilter ? "sort_by_date" : "sort_by_elo")}
           </button>
           <button
             onClick={() => {
@@ -113,13 +159,14 @@ export function BotSelectModal(props: {
             <button
               type="button"
               className={cc("bubbly", { blue: difficultyFilter === null })}
-              onClick={() => setDifficultyFilter(null)}
+              onClick={() => changeDifficultyFilter(null)}
             >
               {t("all")}
             </button>
             <BotDifficultyToggles
               value={difficultyFilter}
-              onChange={setDifficultyFilter}
+              onChange={changeDifficultyFilter}
+              choices={choices}
             />
             <span className="bot-select-seats">
               {t("seats_left", {
@@ -157,7 +204,8 @@ export function BotSelectModal(props: {
                         columnCount,
                         botsSelection,
                         setBotsSelection,
-                        seatsLeft: props.seatsLeft
+                        seatsLeft: props.seatsLeft,
+                        replayTitleById
                       }}
                     />
                   )
@@ -199,6 +247,7 @@ type BotCellData = {
   botsSelection: Set<IBot>
   setBotsSelection: React.Dispatch<React.SetStateAction<Set<IBot>>>
   seatsLeft: number
+  replayTitleById: Map<string, Title>
 }
 
 function BotCell({
@@ -209,7 +258,8 @@ function BotCell({
   columnCount,
   botsSelection,
   setBotsSelection,
-  seatsLeft
+  seatsLeft,
+  replayTitleById
 }: {
   ariaAttributes: object
   columnIndex: number
@@ -234,7 +284,11 @@ function BotCell({
           setBotsSelection(new Set([...botsSelection]))
         }}
       >
-        <InlineAvatar avatar={bot.avatar} name={bot.name} />
+        <InlineAvatar
+          avatar={bot.avatar}
+          name={bot.name}
+          title={replayTitleById.get(bot.id)}
+        />
       </li>
     </div>
   )

@@ -139,7 +139,7 @@ body .preparation-menu-user {
 
 /* a thin ready border gets lost between the green card and the art */
 .preparation-page .preparation-menu-user:is(.ready, .not-ready) {
-  border-width: 4px;
+  border-width: 3px;
 }
 
 /* the light gold accent needs dark text: white and the red or green token

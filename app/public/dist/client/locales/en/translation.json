@@ -7552,6 +7552,7 @@
 	"select_bots_for_this_game": "Select bots for this game",
 	"sort_by_elo": "Sort by Elo",
 	"sort_by_name": "Sort by name",
+	"sort_by_date": "Sort by date",
 	"add": "Add",
 	"bot": "bot",
 	"valid": "Valid",
@@ -8804,13 +8805,19 @@
 	"not_pokemons": "Not Pokémon",
 	"bark": "WOOF !",
 	"custom_bot": "Custom",
+	"duelist_bot_hint": "Replays a recent Daily Duel winner",
+	"duelist_bot_tooltip": "Replays {{name}}'s Daily Duel win, {{date}}",
+	"champion_bot_hint": "Replays a recent Wishes tournament champion",
+	"champion_bot_tooltip": "Replays {{name}}'s win of {{tournament}}, {{date}}",
 	"fill_with_bots": "Fill {{count}}",
 	"seats_left": "{{count}} seats left",
 	"bot_difficulty_short": {
 		"EASY": "Easy",
 		"HARD": "Hard",
 		"EXTREME": "Extreme",
-		"TESTING": "Test"
+		"TESTING": "Test",
+		"DUELIST": "Duelist",
+		"TOURNAMENT_CHAMPION": "Champion"
 	},
 	"blessings_enabled_label": "Wish Festival",
 	"blessings_enabled_hint": "Jirachi grants each player 2 wishes during the game, at stage 4 and stage 12.",
