@@ -13,6 +13,7 @@ import {
   type TreasureBoxReward
 } from "../../config"
 import { SpiritCoinReward } from "../../config/game/ghost-incantations"
+import type { SecretBazaarVisitor } from "../../config/game/secret-bazaar"
 import BotManager from "../../core/bot-manager"
 import Simulation from "../../core/simulation"
 import { FloatingItem } from "../../models/colyseus-models/floating-item"
@@ -107,6 +108,8 @@ export default class GameState extends Schema {
   // set at creation: a player who quits during loading is removed from the
   // players, which must not cost everyone else their Victory Road points
   @type("boolean") startedAsVictoryRoadGame = false
+  // who visits Swalot, only set while the Secret Bazaar is open, kept last
+  @type("string") secretBazaarVisitor: SecretBazaarVisitor | "" = ""
   // server-only cursor recording which step already handed out its grants
   guideStepEntered = -1
   // server-only: true while a guide stage is being replayed with a different

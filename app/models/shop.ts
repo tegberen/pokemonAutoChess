@@ -149,6 +149,12 @@ const STARS_PAID_IN_COPIES: { [pkm in Pkm]?: number } = {
   [Pkm.MOTHIM]: 1
 }
 
+function getFirstOfProposition(proposition: PkmProposition): Pkm {
+  return proposition in PkmDuos
+    ? PkmDuos[proposition][0]
+    : (proposition as Pkm)
+}
+
 export function getSellPrice(
   pokemon: IPokemon | IPokemonEntity,
   specialGameRule?: SpecialGameRule | null,
@@ -840,8 +846,20 @@ export default class Shop {
   assignUniquePropositions(
     player: Player,
     state: GameState,
-    portalSynergies: Synergy[]
+    portalSynergies: Synergy[],
+    rerolledChoiceIndex = -1
   ) {
+    const rerolledPokemons = (
+      player.choices[rerolledChoiceIndex]?.pokemons ?? []
+    ).map(getFirstOfProposition)
+    const wasAlreadyOffered = (proposition: PkmProposition) => {
+      const pkm = getFirstOfProposition(proposition)
+      return rerolledPokemons.some(
+        (offered) =>
+          PkmFamily[offered] === PkmFamily[pkm] ||
+          isRegionalVariant(offered, pkm)
+      )
+    }
     const stageLevel = state.stageLevel
 
     // SMEARGLE_PACK: at the starter stage, offer a booster of Pokemon to pick one
@@ -921,10 +939,13 @@ export default class Shop {
       )
     }
 
+    allCandidates = allCandidates.filter((p) => !wasAlreadyOffered(p))
+
     // ensure we have at least one synergy per proposition
     if (portalSynergies.length > NB_UNIQUE_PROPOSITIONS) {
       portalSynergies = pickNRandomIn(portalSynergies, NB_UNIQUE_PROPOSITIONS)
     }
+    if (type === "legendary") player.legendaryPortalSynergies = portalSynergies
 
     const nbPropositions =
       stageLevel === PortalCarouselStages[0]
@@ -945,58 +966,83 @@ export default class Shop {
     const itemsProposed2: Item[] = []
     const isSixPack = state.specialGameRule === SpecialGameRule.SIX_PACK
 
+    const canPropose = (
+      proposition: PkmProposition,
+      synergyWanted: Synergy | undefined
+    ): boolean => {
+      const pkm: Pkm =
+        proposition in PkmDuos ? PkmDuos[proposition][0] : proposition
+      const { types, regional } = getPokemonData(pkm)
+
+      const hasSynergyWanted =
+        synergyWanted === undefined || types.includes(synergyWanted)
+
+      if (!hasSynergyWanted) return false
+
+      if (regional && !player.canFindRegionalPokemon(pkm)) {
+        // skip regional pokemons not in their region
+        return false
+      }
+
+      if (
+        pokemonsProposed.some((prop) => {
+          const p: Pkm = prop in PkmDuos ? PkmDuos[prop][0] : prop
+          return PkmFamily[p] === PkmFamily[pkm] || isRegionalVariant(p, pkm)
+        })
+      ) {
+        // avoid proposing two pokemons of the same family or regional variants
+        return false
+      }
+
+      if (
+        pkm in PkmRegionalVariants &&
+        PkmRegionalVariants[pkm]?.some((p) => {
+          const variant = new PokemonClasses[p](p)
+          const lostTypes = types.filter((type) => !variant.types.has(type))
+          return (
+            variant.isInRegion(player.map) &&
+            synergyWanted &&
+            lostTypes.includes(synergyWanted)
+          )
+        })
+      ) {
+        // avoid proposing pokemon whose regional variants would lose the wanted synergy
+        return false
+      }
+
+      return true
+    }
+
+    // Secret Bazaar: a reroll opens with the player's best synergy on offer
+    const guaranteedSynergy =
+      rerolledChoiceIndex === -1
+        ? undefined
+        : player.synergies
+            .getTopSynergies(player.synergies.size)
+            .find(
+              (synergy) =>
+                (player.synergies.get(synergy) ?? 0) > 0 &&
+                allCandidates.some((p) => canPropose(p, synergy))
+            )
+    if (guaranteedSynergy) {
+      const others = [...portalSynergies]
+      removeInArray(others, guaranteedSynergy)
+      portalSynergies = [guaranteedSynergy, ...others].slice(
+        0,
+        NB_UNIQUE_PROPOSITIONS
+      )
+    }
+
     for (let i = 0; i < nbPropositions; i++) {
       let synergyWanted: Synergy | undefined = portalSynergies[i]
 
-      function filterCandidates(proposition: PkmProposition): boolean {
-        const pkm: Pkm =
-          proposition in PkmDuos ? PkmDuos[proposition][0] : proposition
-        const { types, regional } = getPokemonData(pkm)
-
-        const hasSynergyWanted =
-          synergyWanted === undefined || types.includes(synergyWanted)
-
-        if (!hasSynergyWanted) return false
-
-        if (regional && !player.canFindRegionalPokemon(pkm)) {
-          // skip regional pokemons not in their region
-          return false
-        }
-
-        if (
-          pokemonsProposed.some((prop) => {
-            const p: Pkm = prop in PkmDuos ? PkmDuos[prop][0] : prop
-            return PkmFamily[p] === PkmFamily[pkm] || isRegionalVariant(p, pkm)
-          })
-        ) {
-          // avoid proposing two pokemons of the same family or regional variants
-          return false
-        }
-
-        if (
-          pkm in PkmRegionalVariants &&
-          PkmRegionalVariants[pkm]?.some((p) => {
-            const variant = new PokemonClasses[p](p)
-            const lostTypes = types.filter((type) => !variant.types.has(type))
-            return (
-              variant.isInRegion(player.map) &&
-              synergyWanted &&
-              lostTypes.includes(synergyWanted)
-            )
-          })
-        ) {
-          // avoid proposing pokemon whose regional variants would lose the wanted synergy
-          return false
-        }
-
-        return true
-      }
-
-      let candidates = allCandidates.filter(filterCandidates)
+      let candidates = allCandidates.filter((p) =>
+        canPropose(p, synergyWanted)
+      )
       const initialCandidatesEmpty = candidates.length === 0
       if (initialCandidatesEmpty) {
         synergyWanted = undefined
-        candidates = allCandidates.filter(filterCandidates)
+        candidates = allCandidates.filter((p) => canPropose(p, synergyWanted))
       }
       let selected = pickRandomIn(candidates)
 
@@ -1048,9 +1094,12 @@ export default class Shop {
       } else if (
         !guideForcesThisScreen &&
         stageLevel === PortalCarouselStages[2] &&
+        !(guaranteedSynergy && i === 0) &&
         pokemonsProposed.includes(Pkm.ARCEUS) === false &&
         (guaranteedPick === Pkm.ARCEUS ||
-          (!offersTwoStarEpics && chance(ARCEUS_RATE)))
+          (!offersTwoStarEpics &&
+            !wasAlreadyOffered(Pkm.ARCEUS) &&
+            chance(ARCEUS_RATE)))
       ) {
         selected = Pkm.ARCEUS
       }
@@ -1139,7 +1188,10 @@ export default class Shop {
         player.canFindPokemonOnMap(pkm)
       )
       if (offerable.length > 0) {
-        pokemonsProposed[pokemonsProposed.length - 1] = pickRandomIn(offerable)
+        const unseen = offerable.filter((pkm) => !wasAlreadyOffered(pkm))
+        pokemonsProposed[pokemonsProposed.length - 1] = pickRandomIn(
+          unseen.length > 0 ? unseen : offerable
+        )
       }
     }
 
@@ -1184,14 +1236,15 @@ export default class Shop {
       )
     }
 
-    player.choices.push(
-      new PlayerChoice({
-        type,
-        pokemons: pokemonsProposed,
-        items: itemsProposed,
-        items2: itemsProposed2
-      })
-    )
+    const choice = new PlayerChoice({
+      type,
+      pokemons: pokemonsProposed,
+      items: itemsProposed,
+      items2: itemsProposed2,
+      canReroll: type === "legendary" && player.hasLegendaryReroll
+    })
+    if (rerolledChoiceIndex === -1) player.choices.push(choice)
+    else player.choices[rerolledChoiceIndex] = choice
   }
 
   getRandomPokemonFromPool(

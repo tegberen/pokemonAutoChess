@@ -34,6 +34,8 @@ import {
   PkmsWithAltForms,
   PORTAL_CAROUSEL_BASE_DURATION,
   PortalCarouselStages,
+  SECRET_BAZAAR_DURATION,
+  SECRET_BAZAAR_STAGE,
   SHINY_UNOWN_ENCOUNTER_CHANCE,
   StageDuration,
   TIDE_GUARDIAN_SLOT_X,
@@ -2544,6 +2546,11 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
   execute() {
     this.state.updatePhaseNeeded = false
     if (this.state.phase == GamePhaseState.TOWN) {
+      if (this.state.secretBazaarVisitor !== "") {
+        this.room.miniGame.stopSecretBazaar(this.state, this.room)
+        this.initializeTownPhase()
+        return
+      }
       this.stopTownPhase()
       /* Normally Stage level is bumped after a fighting phase, but since magikarp is round 1, we need to increase stage level from 0 -> 1 to avoid a PVP round 1. There is probably a better solution*/
       if (this.state.stageLevel === 0) {
@@ -2568,6 +2575,12 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       }
       this.stopFightingPhase()
       if (
+        this.state.stageLevel === SECRET_BAZAAR_STAGE &&
+        this.state.gameMode !== GameMode.GUIDE &&
+        !this.state.gameFinished
+      ) {
+        this.initializeSecretBazaarPhase()
+      } else if (
         (ItemCarouselStages.includes(this.state.stageLevel) ||
           PortalCarouselStages.includes(this.state.stageLevel)) &&
         !this.state.gameFinished
@@ -4037,6 +4050,13 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
     }
   }
 
+  initializeSecretBazaarPhase() {
+    this.state.phase = GamePhaseState.TOWN
+    this.room.miniGame.initializeSecretBazaar(this.state)
+    this.state.time = SECRET_BAZAAR_DURATION
+    this.state.roundTime = Math.round(this.state.time / 1000)
+  }
+
   initializeTownPhase() {
     this.state.phase = GamePhaseState.TOWN
     this.room.miniGame.initialize(this.state, this.room)
@@ -4452,46 +4472,24 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
   spawnBabyEggs(player: Player, isPVE: boolean) {
     const hasBabyActive =
       player.effects.has(EffectEnum.HATCHER) ||
-      player.effects.has(EffectEnum.BREEDER) ||
-      player.effects.has(EffectEnum.GOLDEN_EGGS)
+      player.effects.has(EffectEnum.BREEDER)
     const hasLostLastBattle =
       player.history.at(-1)?.result === BattleResult.DEFEAT
-    const eggsOnBench = schemaValues(player.board).filter(
-      (p) => p.name === Pkm.EGG
-    )
-    const nbOfGoldenEggsOnBench = eggsOnBench.filter((p) => p.shiny).length
     let nbEggsFound = 0
     let givesLegendEgg = false
-    let goldenEggFound = false
 
     if (hasLostLastBattle && hasBabyActive) {
       const EGG_CHANCE = 0.1
-      const GOLDEN_EGG_CHANCE = 0.05
       const playerEggChanceStacked = player.eggChance
-      const playerGoldenEggChanceStacked = player.goldenEggChance
       const babies = schemaValues(player.board).filter(
         (p) => !isOnBench(p) && p.types.has(Synergy.BABY)
       )
 
       for (const baby of babies) {
-        if (
-          player.effects.has(EffectEnum.GOLDEN_EGGS) &&
-          nbOfGoldenEggsOnBench === 0 &&
-          chance(GOLDEN_EGG_CHANCE, baby)
-        ) {
-          nbEggsFound++
-          goldenEggFound = true
-        } else if (chance(EGG_CHANCE, baby)) {
+        if (chance(EGG_CHANCE, baby)) {
           nbEggsFound++
         }
-        if (player.effects.has(EffectEnum.GOLDEN_EGGS) && !goldenEggFound) {
-          player.goldenEggChance += max(0.1)(
-            Math.pow(GOLDEN_EGG_CHANCE, 1 - baby.luck / 200)
-          )
-        } else if (
-          player.effects.has(EffectEnum.HATCHER) &&
-          nbEggsFound === 0
-        ) {
+        if (player.effects.has(EffectEnum.HATCHER) && nbEggsFound === 0) {
           player.eggChance += max(0.2)(
             Math.pow(EGG_CHANCE, 1 - baby.luck / 100)
           )
@@ -4502,23 +4500,13 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       if (
         nbEggsFound === 0 &&
         (player.effects.has(EffectEnum.BREEDER) ||
-          player.effects.has(EffectEnum.GOLDEN_EGGS) ||
           chance(playerEggChanceStacked))
       ) {
         nbEggsFound = 1 // baby >= 5 guarantees at least 1 egg after a defeat
       }
-      if (
-        goldenEggFound === false &&
-        player.effects.has(EffectEnum.GOLDEN_EGGS) &&
-        nbOfGoldenEggsOnBench === 0 &&
-        chance(playerGoldenEggChanceStacked)
-      ) {
-        goldenEggFound = true
-      }
     } else if (!isPVE) {
       // winning a PvP fight resets the stacked egg chance
       player.eggChance = 0
-      player.goldenEggChance = 0
     }
 
     if (
@@ -4537,15 +4525,10 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
 
     for (let i = 0; i < nbEggsFound; i++) {
       if (getFreeSpaceOnBench(player.board, getBenchSize(player.blessings)) === 0) continue
-      const isGoldenEgg =
-        goldenEggFound && i === 0 && nbOfGoldenEggsOnBench === 0
-      const egg = giveRandomEgg(player, isGoldenEgg, this.state)
+      const egg = giveRandomEgg(player, false, this.state)
       if (egg && givesLegendEgg) egg.legendEgg = true
       if (player.effects.has(EffectEnum.HATCHER)) {
         player.eggChance = 0 // getting an egg resets the stacked egg chance
-      }
-      if (player.effects.has(EffectEnum.GOLDEN_EGGS) && isGoldenEgg) {
-        player.goldenEggChance = 0 // getting a golden egg resets the stacked egg chance
       }
     }
   }

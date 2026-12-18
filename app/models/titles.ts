@@ -105,7 +105,7 @@ export function updatePlayerTitlesAfterFight(
         case EffectEnum.PRESTO:
           player.titles.add(Title.MUSICIAN)
           break
-        case EffectEnum.GOLDEN_EGGS:
+        case EffectEnum.BREEDER:
           player.titles.add(Title.BABYSITTER)
           break
         case EffectEnum.MAX_ILLUMINATION:

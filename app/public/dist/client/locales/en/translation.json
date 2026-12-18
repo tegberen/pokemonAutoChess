@@ -2601,7 +2601,6 @@
 		"GOOGLE_SPECS": "Goggle Specs",
 		"HATCHER": "Hatcher",
 		"BREEDER": "Breeder",
-		"GOLDEN_EGGS": "Golden Eggs",
 		"GRASSY_TERRAIN": "Grassy Terrain",
 		"PSYCHIC_TERRAIN": "Psychic Terrain",
 		"ELECTRIC_TERRAIN": "Electric Terrain",
@@ -2748,7 +2747,6 @@
 		"GOOGLE_SPECS": "Gain +10% base ATK, AP and max HP as SHIELD per held item. Get another tool.",
 		"HATCHER": "Each BABY has a [10,LK]% chance to find an EGG_FOR_SELL.",
 		"BREEDER": "Get at least one EGG_FOR_SELL after each defeat against a player. Eggs hatch 1 stage earlier.",
-		"GOLDEN_EGGS": "Each BABY has a [5,LK]% chance to find a Golden Egg (max 1 on bench). Golden eggs can be sold for 10 GOLD or give a shiny item when hatched.",
 		"GRASSY_TERRAIN": "Increase damage dealt by 20% (Grass only)",
 		"PSYCHIC_TERRAIN": "Increase damage dealt by 20% (Psychic only)",
 		"ELECTRIC_TERRAIN": "Increase damage dealt by 20% (Electric only)",
@@ -4871,7 +4869,7 @@
 		"choose_starter_choice": "Choose a starter. You will receive a copy every round.",
 		"choose_galar_fossil": "Choose a Galar fossil",
 		"reroll_blessing": "Reroll",
-		"reroll_add_pick_all": "Reroll all",
+		"reroll_add_pick_all": "Reroll",
 		"reroll_add_pick_pokemon": "Reroll pokemon",
 		"reroll_add_pick_item": "Reroll item",
 		"evolution_lab_components": "+{{count}} random components",
@@ -5386,10 +5384,6 @@
 		"ROCKY_BEGINNINGS": {
 			"name": "Rocky Beginnings",
 			"description": "Gain 2 different 1 STAR ROCK Pokémon of Common, Uncommon or Rare rarity and an immediate random weather rock (if ROCK 2 is active)."
-		},
-		"BABYLESS": {
-			"name": "Babyless",
-			"description": "On stage 14, get a Golden Egg."
 		},
 		"HEATRANS_SONG": {
 			"name": "Heatran's Song",
@@ -7962,6 +7956,31 @@
 		"SPARK": "Starts the fight with 30% PP",
 		"DOT": "+100 AP"
 	},
+	"secret_bazaar": {
+		"title": "Secret Bazaar",
+		"welcome": "Welcome to the Secret Bazaar!",
+		"wiki_hint": "Before the portals of stage 20, everyone visits the Secret Bazaar. There are four different shops, each helping you make the transition to a successful late game. You pick your choice by standing near the shop by the end of the timer.",
+		"wiki_swalot": "Shares a wonderful grab bag with a random visitor, the same one for everyone.",
+		"stall": {
+			"SHEDINJA": "Shedinja offers a LAPRAS_PASSPORT. You can reroll your Legendary choices!",
+			"LICKILICKY": "Lickilicky offers 2 RECYCLE_TICKET and 1 EXCHANGE_TICKET!",
+			"MIME_JR": "Mime Jr. heals you for {{heal}} HP!",
+			"SWALOT": "Swalot offers a wonderful grab bag!"
+		},
+		"wiki_stall": {
+			"SHEDINJA": "LAPRAS_PASSPORT\nReroll your Legendary choices",
+			"LICKILICKY": "2 RECYCLE_TICKET\n1 EXCHANGE_TICKET",
+			"MIME_JR": "Heals you for {{heal}} HP"
+		},
+		"wiki_bag": {
+			"SPINDA": "{{sweets}} different random sweets",
+			"SABLEYE": "Random synergy gem, {{gemChance}}% chance to match an active synergy",
+			"CHIMECHO": "Ditto, or {{goldIfBenchFull}} GOLD if your bench is full",
+			"MEOWTH": "{{gold}} GOLD",
+			"MUNCHLAX": "PICNIC_SET",
+			"MAKUHITA": "BRONZE_DOJO_TICKET"
+		}
+	},
 	"town_encounter_description": {
 		"KECLEON": "Kecleon sells Synergy items for {{cost}} GOLD",
 		"CHANSEY": "Chansey sells EGG_FOR_SELL for {{cost}} GOLD",
@@ -8504,6 +8523,7 @@
 		"pve": "PvE Encounter",
 		"carousel": "Item Carousel",
 		"portal": "Portal Carousel",
+		"bazaar": "Secret Bazaar",
 		"additional": "Additional Pick",
 		"battle": "Player Battle",
 		"gift": "Double Up Bundles",

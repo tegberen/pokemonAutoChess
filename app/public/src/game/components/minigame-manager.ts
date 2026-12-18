@@ -4,7 +4,16 @@ const t = tBase as any
 import Phaser from "phaser"
 import {
   DAILY_DUEL_ROOM_NAME,
+  getSecretBazaarStallAt,
   ItemCarouselStages,
+  SECRET_BAZAAR_HEAL,
+  SECRET_BAZAAR_HOST_POSITION,
+  SECRET_BAZAAR_MAP_SCALE,
+  SECRET_BAZAAR_VISITOR_POSITION,
+  type SecretBazaarStall,
+  SecretBazaarStalls,
+  SecretBazaarVendorPositions,
+  type SecretBazaarVisitor,
   TownEncounterSellPrice
 } from "../../../../config"
 import type GameState from "../../../../rooms/states/game-state"
@@ -18,7 +27,7 @@ import {
 } from "../../../../types"
 import { Blessing } from "../../../../types/enum/Blessing"
 import { Orientation, PokemonActionState } from "../../../../types/enum/Game"
-import { Pkm } from "../../../../types/enum/Pokemon"
+import { Pkm, PkmIndex } from "../../../../types/enum/Pokemon"
 import { SpecialGameRule } from "../../../../types/enum/SpecialGameRule"
 import {
   type TownEncounter,
@@ -31,6 +40,7 @@ import { getPokemonCustomFromAvatar } from "../../../../utils/avatar"
 import { SPECIAL_NPC_X, SPECIAL_NPC_Y } from "./board-manager"
 import { logger } from "../../../../utils/logger"
 import { clamp } from "../../../../utils/number"
+import { schemaKeys } from "../../../../utils/schemas"
 import {
   transformMiniGameXCoordinate,
   transformMiniGameYCoordinate
@@ -41,9 +51,12 @@ import { DEPTH } from "../depths"
 import type GameScene from "../scenes/game-scene"
 import { FloatingItemContainer } from "./floating-item-container"
 import { GameDialog } from "./game-dialog"
+import { syncWalkAnimationRate } from "./player-avatars-manager"
 import PokemonAvatar from "./pokemon-avatar"
 import PokemonSpecial from "./pokemon-special"
 import { Portal, SynergySymbol } from "./portal"
+
+const SECRET_BAZAAR_HOP_IN_INTERVAL = 100
 
 export default class MinigameManager {
   pokemons: Map<string, PokemonAvatar>
@@ -58,6 +71,8 @@ export default class MinigameManager {
   eventNpcVillager: PokemonSpecial | null = null
   townDecorations: Phaser.GameObjects.Sprite[] = []
   encounterDescription: GameDialog | null = null
+  secretBazaarStallShown: SecretBazaarStall | null = null
+  secretBazaarThankingStall: SecretBazaarStall | null = null
 
   constructor(
     scene: GameScene,
@@ -98,6 +113,7 @@ export default class MinigameManager {
     this.townDecorations.forEach((decoration) => decoration?.destroy())
     this.townDecorations = []
     this.encounterDescription?.destroy()
+    this.encounterDescription = null
   }
 
   update() {
@@ -121,13 +137,15 @@ export default class MinigameManager {
     this.items.forEach(interpolatePosition(0.05, 0.25, 100))
     this.portals.forEach(interpolatePosition(0.05, 0.25, 100))
     this.symbols.forEach(interpolatePosition(0.02, 0.25, 50))
+    this.updateSecretBazaarDescription()
+    this.thankSecretBazaarCustomer()
   }
 
   buildPokemons(avatars: MapSchema<IPokemonAvatar, string>) {
     avatars.forEach((pkm) => {
       if (pkm.portalId === "") {
         // we dont show pokemon if it has already taken a portal
-        this.addPokemon(pkm)
+        this.addPokemon(pkm, false)
       }
     })
   }
@@ -315,7 +333,7 @@ export default class MinigameManager {
 
   /* Pokemon avatars */
 
-  addPokemon(pokemon: IPokemonAvatar) {
+  addPokemon(pokemon: IPokemonAvatar, isArriving = true) {
     const pokemonUI = new PokemonAvatar(
       this.scene,
       transformMiniGameXCoordinate(pokemon.x),
@@ -342,8 +360,54 @@ export default class MinigameManager {
       })
     }
 
+    if (
+      this.scene.room?.state.secretBazaarVisitor &&
+      !pokemonUI.isCurrentPlayerAvatar
+    ) {
+      pokemonUI.setWandering(true)
+    }
+
     this.animationManager.animatePokemon(pokemonUI, pokemon.action, false)
     this.pokemons.set(pokemonUI.playerId, pokemonUI)
+    pokemonUI.once("loaded", () => {
+      pokemonUI.sprite.on(Phaser.Animations.Events.ANIMATION_COMPLETE, () =>
+        this.resumeAvatarAnimation(pokemonUI)
+      )
+    })
+    if (isArriving && this.scene.room?.state.secretBazaarVisitor) {
+      this.hopIntoSecretBazaar(pokemonUI)
+    }
+  }
+
+  // the player lands first and the others follow one by one
+  hopIntoSecretBazaar(avatar: PokemonAvatar) {
+    const otherIds = schemaKeys(this.scene.room!.state.avatars).filter(
+      (id) => id !== this.uid
+    )
+    const position = avatar.isCurrentPlayerAvatar
+      ? 0
+      : otherIds.indexOf(avatar.playerId) + 1
+    avatar.hopIntoSecretBazaar(position * SECRET_BAZAAR_HOP_IN_INTERVAL, () => {
+      this.syncSecretBazaarWalkRate(avatar)
+      if (!avatar.isCurrentPlayerAvatar) return
+      this.playVillagerEmote(Pkm.KIRLIA)
+    })
+  }
+
+  // the countdown shows 1 from 1.5 s before the end, so the emote can finish
+  thankSecretBazaarCustomer() {
+    const state = this.scene.room?.state
+    const isClosing =
+      Boolean(state?.secretBazaarVisitor) && (state?.roundTime ?? 0) <= 1
+    const stall = isClosing ? this.secretBazaarStallShown : null
+    if (stall && stall !== this.secretBazaarThankingStall) {
+      this.playVillagerEmote(stall)
+    }
+    this.secretBazaarThankingStall = stall
+  }
+
+  playVillagerEmote(villager: Pkm) {
+    this.villagers.find(({ name }) => name === villager)?.emoteAnimation()
   }
 
   removePokemon(pokemonToRemove: IPokemonAvatar) {
@@ -352,6 +416,19 @@ export default class MinigameManager {
       pokemonUI.destroy()
     }
     this.pokemons.delete(pokemonToRemove.id)
+  }
+
+  // an emote can end while the avatar is already walking
+  resumeAvatarAnimation(avatar: PokemonAvatar) {
+    this.animationManager.animatePokemon(avatar, avatar.action, false)
+    this.syncSecretBazaarWalkRate(avatar)
+  }
+
+  // a hop keeps its own pace, the walk catches up on landing
+  syncSecretBazaarWalkRate(avatar: PokemonAvatar) {
+    if (!this.scene.room?.state.secretBazaarVisitor) return
+    if (avatar.animationLocked) return
+    syncWalkAnimationRate(avatar, avatar.action)
   }
 
   changePokemon(pokemon: IPokemonAvatar, field: string, value) {
@@ -365,11 +442,13 @@ export default class MinigameManager {
             pokemonUI.action,
             false
           )
+          this.syncSecretBazaarWalkRate(pokemonUI)
           break
 
         case "action":
           pokemonUI.action = value
           this.animationManager.animatePokemon(pokemonUI, value, false)
+          this.syncSecretBazaarWalkRate(pokemonUI)
           break
 
         case "x":
@@ -389,6 +468,71 @@ export default class MinigameManager {
     } else {
       logger.warn("cant find pokemon for id", pokemon.id)
     }
+  }
+
+  addSecretBazaar(visitor: SecretBazaarVisitor) {
+    this.townDecorations.push(
+      this.scene.add
+        .sprite(0, 0, "secret_bazaar")
+        .setOrigin(0, 0)
+        .setScale(SECRET_BAZAAR_MAP_SCALE)
+        .setDepth(DEPTH.GROUND)
+    )
+    const addResident = (
+      name: Pkm,
+      [x, y]: readonly [number, number],
+      dialog: string
+    ) => {
+      const resident = new PokemonSpecial({
+        scene: this.scene,
+        x: x * SECRET_BAZAAR_MAP_SCALE - 24,
+        y: y * SECRET_BAZAAR_MAP_SCALE - 24,
+        name,
+        dialog
+      })
+      this.villagers.push(resident)
+    }
+    SecretBazaarStalls.forEach((stall) =>
+      addResident(
+        stall,
+        SecretBazaarVendorPositions[stall],
+        this.getSecretBazaarOffer(stall)
+      )
+    )
+    addResident(
+      visitor,
+      SECRET_BAZAAR_VISITOR_POSITION,
+      this.getSecretBazaarOffer(Pkm.SWALOT)
+    )
+    addResident(
+      Pkm.KIRLIA,
+      SECRET_BAZAAR_HOST_POSITION,
+      t("secret_bazaar.welcome")
+    )
+    this.showEncounterDescription(t("secret_bazaar.welcome"))
+    this.encounterDescription?.dom.classList.add("secret-bazaar-description")
+    this.showSecretBazaarStall(null)
+  }
+
+  updateSecretBazaarDescription() {
+    const state = this.scene.room?.state
+    if (!state?.secretBazaarVisitor || !this.encounterDescription) return
+    const avatar = state.avatars.get(this.uid)
+    const stall = avatar ? getSecretBazaarStallAt(avatar.x, avatar.y) : null
+    if (stall === this.secretBazaarStallShown) return
+    this.showSecretBazaarStall(stall)
+  }
+
+  showSecretBazaarStall(stall: SecretBazaarStall | null) {
+    this.secretBazaarStallShown = stall
+    this.encounterDescription?.setDialog(
+      stall ? this.getSecretBazaarOffer(stall) : t("secret_bazaar.welcome"),
+      { index: PkmIndex[stall ?? Pkm.KIRLIA] }
+    )
+  }
+
+  getSecretBazaarOffer(stall: SecretBazaarStall) {
+    return t(`secret_bazaar.stall.${stall}`, { heal: SECRET_BAZAAR_HEAL })
   }
 
   addVillagers(
@@ -862,7 +1006,6 @@ export default class MinigameManager {
   showEmote(id: string, emote?: string) {
     const pokemonAvatar = this.pokemons.get(id)
     if (pokemonAvatar) {
-      pokemonAvatar.action = PokemonActionState.EMOTE
       this.animationManager.animatePokemon(
         pokemonAvatar,
         PokemonActionState.EMOTE,

@@ -2145,6 +2145,18 @@ export default class GameRoom extends Room<{ state: GameState }> {
       return
     }
 
+    if (choice.type === "legendary") {
+      if (!choice.canReroll || !player.hasLegendaryReroll) return
+      player.hasLegendaryReroll = false
+      this.state.shop.assignUniquePropositions(
+        player,
+        this.state,
+        player.legendaryPortalSynergies,
+        index
+      )
+      return
+    }
+
     if (choice.type === "wild_card") {
       if (!choice.canReroll || choice.wonderPickResultIndex !== -1) return
       player.choices[index] = new PlayerChoice({

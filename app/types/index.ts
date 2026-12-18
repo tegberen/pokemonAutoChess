@@ -363,7 +363,6 @@ export interface IPlayer {
   ultraRegionalPool: Pkm[]
   ghost: boolean
   eggChance: number
-  goldenEggChance: number
   cellBattery: number
   lightX: number
   lightY: number

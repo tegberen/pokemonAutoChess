@@ -61,6 +61,26 @@ const TELEPORT_COOLDOWN_MS = TELEPORT_VANISH_MS + TELEPORT_APPEAR_MS
 
 type Predicted = { x: number; y: number; targetX: number; targetY: number }
 
+// has to run after the animation starts, which resets its speed
+export function syncWalkAnimationRate(
+  sprite: PokemonAvatar,
+  action: PokemonActionState
+) {
+  if (action !== PokemonActionState.WALK) {
+    sprite.sprite.anims.timeScale = 1
+    return
+  }
+  const naturalCycleMs = sprite.sprite.anims.currentAnim?.duration
+  if (!naturalCycleMs) return
+  const speedPxPerSecond = getPlayerAvatarWalkSpeed(sprite.name) * CELL_WIDTH
+  const travelCycleMs = (WALK_STRIDE_PX / speedPxPerSecond) * 1000
+  sprite.sprite.anims.timeScale = Phaser.Math.Clamp(
+    naturalCycleMs / travelCycleMs,
+    MIN_WALK_ANIM_RATE,
+    MAX_WALK_ANIM_RATE
+  )
+}
+
 /**
  * The avatars players walk around with, through the pick phase and fights.
  *
@@ -235,7 +255,7 @@ export default class PlayerAvatarsManager {
       sprite.action,
       this.flip
     )
-    this.syncAnimationRate(sprite, sprite.action)
+    syncWalkAnimationRate(sprite, sprite.action)
   }
 
   onCosmetic(id: string, cosmetic: string) {
@@ -373,7 +393,8 @@ export default class PlayerAvatarsManager {
     sprite.animationLocked = false
     this.scene.animationManager?.play(
       sprite,
-      PokemonAnimations[sprite.name].emote
+      PokemonAnimations[sprite.name].emote,
+      { repeat: 0 }
     )
     if (emote) sprite.drawSpeechBubble(emote, playerId !== this.ownId)
     return true
@@ -573,7 +594,7 @@ export default class PlayerAvatarsManager {
     sprite.action = action
     sprite.orientation = orientation
     this.scene.animationManager?.animatePokemon(sprite, action, this.flip)
-    this.syncAnimationRate(sprite, action)
+    syncWalkAnimationRate(sprite, action)
   }
 
   private settleAllAvatars() {
@@ -587,7 +608,7 @@ export default class PlayerAvatarsManager {
         sprite.action,
         this.flip
       )
-      this.syncAnimationRate(sprite, sprite.action)
+      syncWalkAnimationRate(sprite, sprite.action)
     })
   }
 
@@ -630,23 +651,6 @@ export default class PlayerAvatarsManager {
       : screenOrientation
   }
 
-  /* has to run after the animation starts, which resets its speed */
-  private syncAnimationRate(sprite: PokemonAvatar, action: PokemonActionState) {
-    if (action !== PokemonActionState.WALK) {
-      sprite.sprite.anims.timeScale = 1
-      return
-    }
-    const naturalCycleMs = sprite.sprite.anims.currentAnim?.duration
-    if (!naturalCycleMs) return
-    const speedPxPerSecond = getPlayerAvatarWalkSpeed(sprite.name) * CELL_WIDTH
-    const travelCycleMs = (WALK_STRIDE_PX / speedPxPerSecond) * 1000
-    sprite.sprite.anims.timeScale = Phaser.Math.Clamp(
-      naturalCycleMs / travelCycleMs,
-      MIN_WALK_ANIM_RATE,
-      MAX_WALK_ANIM_RATE
-    )
-  }
-
   private scheduleReactionEnd(playerId: string) {
     clearTimeout(this.reactionTimers.get(playerId))
     this.reactionTimers.set(
@@ -664,7 +668,7 @@ export default class PlayerAvatarsManager {
           sprite.action,
           this.flip
         )
-        this.syncAnimationRate(sprite, sprite.action)
+        syncWalkAnimationRate(sprite, sprite.action)
       }, REACTION_DURATION_MS)
     )
   }

@@ -4,7 +4,6 @@ import {
   GROUND_HOLES_LENGTH,
   FAIRY_WANDS_BY_SYNERGY_LEVEL,
   GHOST_NIGHT_SHADE_THRESHOLD,
-  getHighestReachableSynergyTier,
   isProdigyPokemon,
   RegionDetails,
   SynergyTiersThresholds,
@@ -195,7 +194,7 @@ export default class Player extends Schema implements IPlayer {
   @type(ExperienceManager) experienceManager = new ExperienceManager()
   @type({ map: "uint8" }) synergies = new Synergies()
   @type("uint16") money = process.env.MODE == "dev" ? 999 : 5
-  @type("int16") life = 100
+  @type("int16") life = process.env.MODE == "dev" ? 1000 : 100
   @view() @type("boolean") shopLocked: boolean = false
   @view() @type("uint8") shopFreeRolls: number = 0
   @type("uint8") streak: number = 0
@@ -245,7 +244,6 @@ export default class Player extends Schema implements IPlayer {
   @type({ set: "string" }) effects: Effects = new Effects()
   @type(["string"]) regionalPokemons = new ArraySchema<Pkm>()
   @type("float32") eggChance: number = 0
-  @type("float32") goldenEggChance: number = 0
   @type("uint8") cellBattery: number = 0
   @type({ map: Wanderer }) wanderers: Map<string, Wanderer> = new Map<
     string,
@@ -364,6 +362,9 @@ export default class Player extends Schema implements IPlayer {
   sturdyTriggered = false
   // server-only handle on the same entry, for writing synced quest progress
   blessingsRef: PlayerBlessings | null = null
+  // server-only: Shedinja's Secret Bazaar stall, spent on the Legendary choice
+  hasLegendaryReroll = false
+  legendaryPortalSynergies: Synergy[] = []
   // server-only, set by the room: the client only toasts gains of 30+ itself
   showIncomePopup: ((amount: number) => void) | null = null
   // server-only handle on this player's entry in state.fossilUnlocksByPlayerId
@@ -454,7 +455,7 @@ export default class Player extends Schema implements IPlayer {
   robinGemsOpponentsRewarded: string[] = []
   regions: DungeonPMDO[] = []
   unownReminiscences: number = 0
-  maxLife: number = 100
+  maxLife: number = process.env.MODE == "dev" ? 1000 : 100
 
   constructor(
     id: string,
@@ -1081,17 +1082,6 @@ export default class Player extends Schema implements IPlayer {
         undefined,
         this.blessings
       )
-      }
-    }
-
-    if (this.gameMode === GameMode.DOUBLE_UP) {
-      const babyCap = getHighestReachableSynergyTier(
-        Synergy.BABY,
-        this.gameMode
-      )
-      const babyCount = updatedSynergies.get(Synergy.BABY) ?? 0
-      if (babyCount > babyCap) {
-        updatedSynergies.set(Synergy.BABY, babyCap)
       }
     }
 

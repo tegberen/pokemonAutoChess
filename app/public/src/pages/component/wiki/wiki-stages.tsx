@@ -250,6 +250,12 @@ function StageDetail({ stageInfo }: { stageInfo: StageInfo }) {
         </div>
       )}
 
+      {stageInfo.type === "bazaar" && (
+        <div className="bazaar-stage-details">
+          <p>{t("secret_bazaar.wiki_hint")}</p>
+        </div>
+      )}
+
       {stageInfo.type === "additional" && (
         <div className="additional-stage-details">
           <p>{t("wiki.stages.additional_description")}</p>

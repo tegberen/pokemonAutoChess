@@ -121,6 +121,7 @@ import {
   setSpindaCasinoPulls,
   setEpicCommitmentFlip,
   setStageLevel,
+  setIsSecretBazaarOpen,
   setPveVariantIndexByStage,
   setWeatherThreshold,
   setStreak,
@@ -1224,6 +1225,11 @@ export default function Game() {
         dispatch(setPhase(newPhase))
       })
 
+      $state.listen("secretBazaarVisitor", (visitor, previousVisitor) => {
+        dispatch(setIsSecretBazaarOpen(Boolean(visitor)))
+        if (previousVisitor && !visitor) getGameScene()?.leaveSecretBazaar()
+      })
+
       $state.listen("stageLevel", (value) => {
         dispatch(setStageLevel(value))
       })
@@ -1645,7 +1651,6 @@ export default function Game() {
           "firstPartner",
           "title",
           "eggChance",
-          "goldenEggChance",
           "cellBattery",
           "gameStats",
           "scarvesItems",

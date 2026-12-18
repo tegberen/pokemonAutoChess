@@ -7,6 +7,7 @@
   --stage-battle-color: #666;
   --stage-gift-color: #2c3f8f;
   --stage-wish-color: #a24fd6;
+  --stage-bazaar-color: #3fb6c9;
 }
 
 .stage-path {
@@ -82,6 +83,10 @@
 
 .stage-path-item.wish {
   border-color: var(--stage-wish-color);
+}
+
+.stage-path-item.bazaar {
+  border-color: var(--stage-bazaar-color);
 }
 
 .stage-path-item.zone-green,
@@ -179,6 +184,10 @@
 
 .stage-legend .legend-item.wish {
   border-color: var(--stage-wish-color);
+}
+
+.stage-legend .legend-item.bazaar {
+  border-color: var(--stage-bazaar-color);
 }
 
 .stage-legend .legend-item img {

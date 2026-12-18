@@ -155,6 +155,7 @@ function listPatchLogWishes(): PatchLogWish[] {
       tier: Blessings[blessing].tier
     })),
     // removed or renamed Wishes keep their icon in older Patch Log rows
+    { name: "Babyless", icon: "wing_cloak", tier: BlessingTier.PRISMATIC },
     { name: "Park Bench", icon: "park_bench" },
     { name: "Golden Ticket", icon: "ticket" },
     { name: "Mortar Shells", icon: "mortar_shells" },

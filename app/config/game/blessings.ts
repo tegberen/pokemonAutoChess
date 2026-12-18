@@ -2868,12 +2868,6 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     benchSlotsRequired: ROCKY_BEGINNINGS_POKEMONS,
     synergy: Synergy.ROCK
   },
-  [Blessing.BABYLESS]: {
-    tier: BlessingTier.PRISMATIC,
-    availableAtStages: [12],
-    icon: "wing_cloak",
-    grantsPokemonImmediately: false
-  },
   [Blessing.HEATRANS_SONG]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [12],

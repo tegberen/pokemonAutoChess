@@ -113,7 +113,7 @@ export enum DungeonMusic {
   SKY_TOWER_SUMMIT = "Sky Tower Summit",
   SOUTHERN_JUNGLE = "Southern Jungle",
   SPACIAL_CLIFFS = "Spacial Cliffs",
-  SPINDA_CAFE = "Spinda's Cafe", // UNUSED
+  SPINDA_CAFE = "Spinda's Cafe",
   SPRING_CAVE = "Spring Cave",
   SPRING_CAVE_DEPTHS = "Spring Cave Depths",
   STAFF_ROLL = "Staff Roll",

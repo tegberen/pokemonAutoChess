@@ -152,11 +152,7 @@ export const SynergyTiers = {
     EffectEnum.LINK_CABLE,
     EffectEnum.GOOGLE_SPECS
   ],
-  [Synergy.BABY]: [
-    EffectEnum.HATCHER,
-    EffectEnum.BREEDER,
-    EffectEnum.GOLDEN_EGGS
-  ],
+  [Synergy.BABY]: [EffectEnum.HATCHER, EffectEnum.BREEDER],
   [Synergy.LIGHT]: [
     EffectEnum.SHINING_RAY,
     EffectEnum.LIGHT_PULSE,
@@ -226,7 +222,7 @@ export const SynergyTiersThresholds: { [key in Synergy]: number[] } = {
   [Synergy.FOSSIL]: [2, 4, 6, 8],
   [Synergy.SOUND]: [2, 4, 6],
   [Synergy.ARTIFICIAL]: [2, 4, 6],
-  [Synergy.BABY]: [3, 5, 7],
+  [Synergy.BABY]: [3, 5],
   [Synergy.LIGHT]: [2, 3, 4, 5],
   [Synergy.WILD]: [2, 4, 6, 8],
   [Synergy.AMORPHOUS]: [3, 5, 7],
@@ -234,14 +230,8 @@ export const SynergyTiersThresholds: { [key in Synergy]: number[] } = {
   [Synergy.PRODIGY]: [2, 3, 5]
 }
 
-export function getHighestReachableSynergyTier(
-  synergy: Synergy,
-  gameMode: GameMode
-): number {
-  const thresholds = SynergyTiersThresholds[synergy]
-  return synergy === Synergy.BABY && gameMode === GameMode.DOUBLE_UP
-    ? thresholds[1]
-    : thresholds[thresholds.length - 1]
+export function getHighestSynergyTier(synergy: Synergy): number {
+  return SynergyTiersThresholds[synergy].at(-1)!
 }
 
 export const SCHOLAR_EXCLUDED_SYNERGIES: readonly Synergy[] = [

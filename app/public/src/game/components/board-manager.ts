@@ -2092,7 +2092,9 @@ export default class BoardManager {
     this.mode = BoardMode.TOWN
     this.stopScribblePainting()
     this.scene.setMap("town")
-    if (this.state.townEncounter === TownEncounters.LUDICOLO) {
+    if (this.state.secretBazaarVisitor) {
+      playMusic(this.scene, DungeonMusic.SPINDA_CAFE)
+    } else if (this.state.townEncounter === TownEncounters.LUDICOLO) {
       playMusic(this.scene, DungeonMusic.CARNIVAL_LUDICOLO)
       this.scene.music?.once("looped", () => {
         playMusic(
@@ -2127,9 +2129,16 @@ export default class BoardManager {
     if (this.playerAvatar) {
       this.scene.tweens.killTweensOf(this.playerAvatar)
       this.playerAvatar.destroy()
+      this.playerAvatar = null
     }
     this.updateOpponentAvatar(null, null)
     this.updateScoutingAvatars(true)
+    if (this.state.secretBazaarVisitor) {
+      this.scene.minigameManager?.addSecretBazaar(
+        this.state.secretBazaarVisitor
+      )
+      return
+    }
     this.scene.minigameManager?.addVillagers(
       this.scene.room?.state.townEncounter ?? null,
       store.getState().game.podium,
@@ -2595,7 +2604,9 @@ export default class BoardManager {
     ]
     const player = avatars.find((a) => a?.playerId === playerOrPokemonId)
     if (player) {
-      this.animationManager.play(player, PokemonAnimations[player.name].emote)
+      this.animationManager.play(player, PokemonAnimations[player.name].emote, {
+        repeat: 0
+      })
 
       if (emote) {
         player.drawSpeechBubble(emote, player === this.opponentAvatar)
@@ -2605,7 +2616,8 @@ export default class BoardManager {
       if (pokemonSprite) {
         this.animationManager.play(
           pokemonSprite,
-          PokemonAnimations[pokemonSprite.name].emote
+          PokemonAnimations[pokemonSprite.name].emote,
+          { repeat: 0 }
         )
 
         if (emote) {

@@ -348,6 +348,30 @@
   gap: 0.5em;
 }
 
+#wiki-town .wiki-secret-bazaar,
+#wiki-town .wiki-secret-bazaar .my-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+#wiki-town .wiki-secret-bazaar {
+  margin-bottom: 0.5em;
+}
+
+#wiki-town .wiki-secret-bazaar ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(20em, 30%), 1fr));
+  gap: 0.5em;
+  margin: 0;
+}
+
+#wiki-town .wiki-secret-bazaar-visitor {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
 #wiki-weather > ul > .my-box,
 #wiki-town > ul > .my-box {
   display: flex;

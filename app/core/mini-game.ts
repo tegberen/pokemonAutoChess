@@ -9,11 +9,25 @@ import {
   Vector
 } from "matter-js"
 import {
+  CELL_WIDTH,
+  clampToSecretBazaarFloor,
   getCarouselPokemonRarities,
+  getSecretBazaarSpawn,
+  getSecretBazaarStallAt,
+  getSecretBazaarStep,
   ItemCarouselStages,
   JIRACHI_LIFE_BONUS,
   PortalCarouselStages,
   RegionDetails,
+  SECRET_BAZAAR_BOT_MAX_SECOND_WAIT,
+  SECRET_BAZAAR_BOT_MAX_WAIT,
+  SECRET_BAZAAR_BOT_MIN_WAIT,
+  SECRET_BAZAAR_BOT_SECOND_THOUGHT_CHANCE,
+  SecretBazaarBotSpots,
+  type SecretBazaarStall,
+  SecretBazaarStalls,
+  SecretBazaarVisitors,
+  secretBazaarMapToMiniGame,
   TownEncounterSellPrice,
   TownEncountersByStage
 } from "../config"
@@ -46,7 +60,12 @@ import {
   grantRegionalTreasuresOnRegionChange
 } from "../services/blessings"
 import { DungeonPMDO } from "../types/enum/Dungeon"
-import { GameMode, PokemonActionState, Rarity } from "../types/enum/Game"
+import {
+  GameMode,
+  Orientation,
+  PokemonActionState,
+  Rarity
+} from "../types/enum/Game"
 import {
   CraftableItemsNoScarves,
   CraftableNoStonesOrScarves,
@@ -89,6 +108,7 @@ import {
   randomWeighted,
   shuffleArray
 } from "../utils/random"
+import { getPokemonCustomFromAvatar } from "../utils/avatar"
 import { schemaKeys, schemaValues } from "../utils/schemas"
 import { giveRandomEgg } from "./eggs"
 import { EvolutionManager } from "./evolution-logic/evolution-manager"
@@ -97,8 +117,13 @@ import {
   getGuideCarouselTarget,
   getGuideRegionSynergy
 } from "./guide/guide-stage"
+import { getPlayerAvatarWalkSpeed } from "./player-avatar-speed"
+import { grantSecretBazaarReward } from "./secret-bazaar"
+import { findSecretBazaarPath } from "./secret-bazaar-path"
 
 const PLAYER_VELOCITY = 2
+// smaller than any prop of the bazaar, so nobody walks through one in a tick
+const SECRET_BAZAAR_MAX_STEP = 8
 const ITEM_ROTATION_SPEED = 0.0004
 const PORTAL_ROTATION_SPEED = 0.0003
 const SYMBOL_ROTATION_SPEED = 0.0006
@@ -120,6 +145,11 @@ export class MiniGame {
   centerY: number = 235
   timeElapsed: number = 0
   rotationDirection: number = 1
+  isSecretBazaarOpen = false
+  secretBazaarBotPlans = new Map<
+    string,
+    { waitMs: number; destination: { x: number; y: number } }[]
+  >()
 
   constructor(room: GameRoom) {
     this.engine = Engine.create({ gravity: { x: 0, y: 0 } })
@@ -541,6 +571,137 @@ export class MiniGame {
     }
   }
 
+  initializeSecretBazaar(state: GameState) {
+    this.isSecretBazaarOpen = true
+    state.townEncounter = null
+    state.secretBazaarVisitor = pickRandomIn(SecretBazaarVisitors)
+    this.secretBazaarBotPlans.clear()
+    const botSpots = new Map(
+      SecretBazaarStalls.map((stall) => [
+        stall,
+        shuffleArray([...SecretBazaarBotSpots[stall]])
+      ])
+    )
+    // the next bot at this stall takes another spot
+    const takeBotSpot = (stall: SecretBazaarStall) => {
+      const spots = botSpots.get(stall)!
+      const spot = spots.shift()!
+      spots.push(spot)
+      return secretBazaarMapToMiniGame(spot)
+    }
+
+    this.alivePlayers = schemaValues(state.players).filter((p) => p.alive)
+    this.alivePlayers.forEach((player, i) => {
+      const { x, y } = getSecretBazaarSpawn(i, this.alivePlayers.length)
+      const avatar = new PokemonAvatarModel(player.id, player.avatar, x, y, 0)
+      avatar.orientation = Orientation.UP
+      const { name } = getPokemonCustomFromAvatar(player.avatar)
+      avatar.walkSpeedPxPerMs =
+        (getPlayerAvatarWalkSpeed(name) * CELL_WIDTH) / 1000
+      if (player.isBot) {
+        const nbStalls = chance(SECRET_BAZAAR_BOT_SECOND_THOUGHT_CHANCE) ? 2 : 1
+        this.secretBazaarBotPlans.set(
+          player.id,
+          pickNRandomIn(SecretBazaarStalls, nbStalls).map((stall, visit) => ({
+            waitMs: randomBetween(
+              SECRET_BAZAAR_BOT_MIN_WAIT,
+              visit === 0
+                ? SECRET_BAZAAR_BOT_MAX_WAIT
+                : SECRET_BAZAAR_BOT_MAX_SECOND_WAIT
+            ),
+            destination: takeBotSpot(stall)
+          }))
+        )
+      }
+      this.avatars!.set(avatar.id, avatar)
+    })
+  }
+
+  // no physics bodies here: everyone walks through each other
+  updateSecretBazaar(dt: number) {
+    this.avatars?.forEach((avatar) => {
+      if (avatar.action !== PokemonActionState.WALK) {
+        this.followSecretBazaarBotPlan(avatar, dt)
+      }
+      // at most one route per tick, however fast a player clicks
+      if (avatar.walkDestination) {
+        avatar.walkPath = findSecretBazaarPath(avatar, avatar.walkDestination)
+        avatar.walkDestination = null
+        avatar.targetX = avatar.x
+        avatar.targetY = avatar.y
+      }
+      let walkLeft = avatar.walkSpeedPxPerMs * dt
+      while (walkLeft > 0) {
+        const step = Math.min(walkLeft, SECRET_BAZAAR_MAX_STEP)
+        walkLeft -= step
+        if (!this.walkInSecretBazaar(avatar, step)) {
+          avatar.action = PokemonActionState.IDLE
+          return
+        }
+      }
+      avatar.action = PokemonActionState.WALK
+    })
+  }
+
+  followSecretBazaarBotPlan(avatar: PokemonAvatarModel, dt: number) {
+    const plan = this.secretBazaarBotPlans.get(avatar.id)
+    const nextVisit = plan?.[0]
+    if (!nextVisit) return
+    nextVisit.waitMs -= dt
+    if (nextVisit.waitMs > 0) return
+    plan.shift()
+    avatar.walkDestination = nextVisit.destination
+  }
+
+  // false once the avatar has arrived or has nowhere left to go
+  walkInSecretBazaar(avatar: PokemonAvatarModel, step: number): boolean {
+    while (
+      avatar.walkPath.length > 0 &&
+      Math.hypot(avatar.targetX - avatar.x, avatar.targetY - avatar.y) < 1
+    ) {
+      const corner = avatar.walkPath.shift()!
+      avatar.targetX = corner.x
+      avatar.targetY = corner.y
+    }
+    const distanceX = avatar.targetX - avatar.x
+    const distanceY = avatar.targetY - avatar.y
+    const distance = Math.hypot(distanceX, distanceY)
+    if (distance < 1) return false
+    const walked = Math.min(distance, step)
+    const next = getSecretBazaarStep(
+      avatar.x + (distanceX / distance) * walked,
+      avatar.y + (distanceY / distance) * walked
+    )
+    const distanceLeft = next
+      ? Math.hypot(avatar.targetX - next.x, avatar.targetY - next.y)
+      : distance
+    if (!next || distance - distanceLeft < walked * 0.05) {
+      avatar.walkPath = []
+      avatar.targetX = avatar.x
+      avatar.targetY = avatar.y
+      return false
+    }
+    avatar.orientation = getOrientation(0, 0, distanceX, -distanceY)
+    avatar.x = next.x
+    avatar.y = next.y
+    return true
+  }
+
+  stopSecretBazaar(state: GameState, room: GameRoom) {
+    this.avatars!.forEach((avatar) => {
+      const player = state.players.get(avatar.id)
+      const stall =
+        getSecretBazaarStallAt(avatar.x, avatar.y) ??
+        pickRandomIn([...SecretBazaarStalls])
+      if (player?.alive) {
+        grantSecretBazaarReward(stall, player, state, room)
+      }
+      this.avatars!.delete(avatar.id)
+    })
+    state.secretBazaarVisitor = ""
+    this.isSecretBazaarOpen = false
+  }
+
   initializeItemsCarousel(state: GameState) {
     const items = this.pickRandomItems(state)
     const pokemons = state.pokemonCarousel
@@ -637,6 +798,10 @@ export class MiniGame {
   }
 
   update(dt: number) {
+    if (this.isSecretBazaarOpen) {
+      this.updateSecretBazaar(dt)
+      return
+    }
     this.timeElapsed += dt * this.rotationDirection
     Engine.update(this.engine, dt)
     this.avatars?.forEach((a) => {
@@ -999,6 +1164,14 @@ export class MiniGame {
 
   applyVector(id: string, x: number, y: number, encounter?: TownEncounter | null) {
     const avatar = this.avatars?.get(id)
+    if (this.isSecretBazaarOpen) {
+      if (!avatar || !Number.isFinite(x) || !Number.isFinite(y)) return
+      avatar.walkDestination = clampToSecretBazaarFloor(
+        avatar.x + x,
+        avatar.y - y
+      )
+      return
+    }
     if (avatar && avatar.timer <= 0) {
       const isSpinda = encounter === TownEncounters.SPINDA
       avatar.targetX = avatar.x + (isSpinda ? -x : x)

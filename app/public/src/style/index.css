@@ -536,6 +536,30 @@ p:last-child {
   text-align: center;
 }
 
+/* as tall as a line with an icon, so the box keeps its height without one */
+.game-dialog.town-encounter-description .game-dialog-text {
+  min-height: 1.5em;
+}
+
+.game-dialog.secret-bazaar-description {
+  font-size: 1.125rem;
+}
+
+/* two lines for every stall, so the box never grows while walking around */
+.game-dialog.secret-bazaar-description .game-dialog-text {
+  min-height: 3em;
+  align-content: center;
+  margin: 0 100px;
+}
+
+.game-dialog.secret-bazaar-description .game-dialog-portrait {
+  position: absolute;
+  inset: 0 auto 0 12px;
+  width: 88px;
+  display: grid;
+  place-items: center;
+}
+
 summary,
 .clickable {
   cursor: var(--cursor-hover) !important;

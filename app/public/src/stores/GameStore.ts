@@ -57,6 +57,7 @@ export interface GameStateStore {
   simulations: ISimulation[]
   stageLevel: number
   pveVariantIndexByStage: { [stage: string]: number }
+  isSecretBazaarOpen: boolean
   finalistIds: string[]
   specialGameRule: SpecialGameRule | null
   playerIdSpectated: string
@@ -131,6 +132,7 @@ const initialState: GameStateStore = {
   simulations: new Array<ISimulation>(),
   stageLevel: 0,
   pveVariantIndexByStage: {},
+  isSecretBazaarOpen: false,
   weather: Weather.NEUTRAL,
   weatherThreshold: 8,
   finalistIds: [],
@@ -208,6 +210,9 @@ export const gameSlice: Slice<GameStateStore> = createSlice({
     },
     setStageLevel: (state, action: PayloadAction<number>) => {
       state.stageLevel = action.payload
+    },
+    setIsSecretBazaarOpen: (state, action: PayloadAction<boolean>) => {
+      state.isSecretBazaarOpen = action.payload
     },
     setPveVariantIndexByStage: (
       state,
@@ -587,6 +592,7 @@ export const {
   setPhase,
   setStageLevel,
   setPveVariantIndexByStage,
+  setIsSecretBazaarOpen,
   setWeather,
   setWeatherThreshold,
   setFinalistIds,

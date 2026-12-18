@@ -141,6 +141,12 @@ function matchPokemons(subject: string) {
   )
 }
 
+function isPokemonName(subject: string) {
+  const onlyLetters = (text: string) => text.toUpperCase().replace(/[^A-Z]/g, "")
+  const [pokemon] = matchPokemons(subject)
+  return pokemon !== undefined && onlyLetters(pokemon) === onlyLetters(subject)
+}
+
 function pokemonPortraits(subject: string) {
   const portraits = document.createElement("span")
   portraits.className = "guide-pokemon-portraits"
@@ -641,6 +647,10 @@ export function formatPatchLog(html: string, wishes: PatchLogWish[]) {
           isAfterNewGameMode = true
         } else if (isAfterNewGameMode) {
           subject.classList.add("guide-patchlog-subrow")
+        }
+        // only a row that is a Pokemon's name: Smeargle Pack is a Scribble
+        if (isPokemonName(subject.textContent ?? "")) {
+          subject.prepend(pokemonPortraits(subject.textContent ?? ""))
         }
       }
       const change = row.insertCell()

@@ -7,6 +7,9 @@ import { addIconsToDescription } from "../../pages/utils/descriptions"
 
 export class GameDialog extends GameObjects.DOMElement {
   dom: HTMLDivElement
+  private root: ReactDOM.Root
+  private dialogTitle?: string
+  private portrait?: PortraitOptions
 
   constructor({
     scene,
@@ -26,17 +29,23 @@ export class GameDialog extends GameObjects.DOMElement {
     this.dom = document.createElement("div")
     this.dom.className = `my-container game-dialog ${extraClass ?? ""}`
     this.setElement(this.dom)
-    const root = ReactDOM.createRoot(this.dom)
-    root.render(
+    this.root = ReactDOM.createRoot(this.dom)
+    this.dialogTitle = dialogTitle
+    this.portrait = portrait
+    this.setDialog(dialog)
+  }
+
+  setDialog(dialog: string, portrait = this.portrait) {
+    this.root.render(
       <>
         {portrait && (
           <div className="game-dialog-portrait">
             <PokemonPortrait portrait={portrait} />
           </div>
         )}
-        {dialogTitle && (
+        {this.dialogTitle && (
           <div className="game-dialog-title">
-            <p>{dialogTitle}</p>
+            <p>{this.dialogTitle}</p>
           </div>
         )}
         <div className="game-dialog-text">{addIconsToDescription(dialog)}</div>

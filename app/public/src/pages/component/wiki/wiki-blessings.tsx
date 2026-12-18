@@ -161,7 +161,6 @@ type BlessingCategory =
 
 const HATCH_BLESSINGS = new Set<Blessing>([
   Blessing.POCKET_DAYCARE,
-  Blessing.BABYLESS,
   Blessing.BABY_OPENER,
   Blessing.NEST_EGGS,
   Blessing.ADOPTION,
@@ -339,7 +338,6 @@ const ADDITIONAL_HERO_BLESSINGS = new Set<Blessing>([
   Blessing.HYPER_HYPER_ROLL,
   Blessing.BIRTHDAY_PRESENT,
   Blessing.LEGENDARY_GAMBIT,
-  Blessing.BABYLESS,
   Blessing.SEA_CRYSTAL
 ])
 

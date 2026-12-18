@@ -2,7 +2,7 @@ import type Phaser from "phaser"
 import { GameObjects } from "phaser"
 import PokemonFactory from "../../../../models/pokemon-factory"
 import type { Emotion, IPokemonAvatar } from "../../../../types"
-import { GamePhaseState } from "../../../../types/enum/Game"
+import { GamePhaseState, PokemonActionState } from "../../../../types/enum/Game"
 import type { Item } from "../../../../types/enum/Item"
 import { getAvatarString } from "../../../../utils/avatar"
 import { throttle } from "../../../../utils/function"
@@ -19,6 +19,14 @@ import LifeBar from "./life-bar"
 import PokemonSprite from "./pokemon"
 
 export const WANDERING_AVATAR_ALPHA = 0.65
+
+// as long as the Hop animation, whose frames hold the arc
+const BAZAAR_HOP_IN_MS = 667
+const BAZAAR_HOP_DISTANCE = 84
+const BAZAAR_MAX_LOADING_MS = 1500
+const REDUCED_MOTION =
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
 
 const LIFEBAR_Y = 28
 const LIFEBAR_HEIGHT = 8
@@ -69,7 +77,9 @@ export default class PokemonAvatar extends PokemonSprite {
     this.emoteBubble = null
     this.emoteMenu = null
     this.isCurrentPlayerAvatar = this.playerId === scene.uid
-    if (scene.room?.state.phase === GamePhaseState.TOWN) {
+    if (scene.room?.state.secretBazaarVisitor) {
+      // nobody collides or waits in the Secret Bazaar: no ring to show
+    } else if (scene.room?.state.phase === GamePhaseState.TOWN) {
       this.drawCircles()
     } else if (!scouting) {
       this.drawLifebar()
@@ -92,6 +102,63 @@ export default class PokemonAvatar extends PokemonSprite {
     /* the shadow fades with the sprite, or a solid shadow sits under a
        translucent pokemon and the pair stop reading as one thing */
     this.shadow?.setAlpha(alpha)
+  }
+
+  // hops over the lower edge of the room. Only the drawing moves: the avatar
+  // itself already stands where it lands, so it can be sent walking mid-hop
+  hopIntoSecretBazaar(delay: number, onLand: () => void) {
+    if (REDUCED_MOTION) {
+      onLand()
+      return
+    }
+    const { scene } = this
+    this.setVisible(false)
+    let hasStarted = false
+    const start = () => {
+      if (hasStarted || !this.scene) return
+      hasStarted = true
+      this.playHopIntoSecretBazaar(onLand)
+    }
+    scene.time.delayedCall(delay, () => {
+      if (this.sprite?.texture?.key !== "loading_pokeball") {
+        start()
+        return
+      }
+      this.once("loaded", start)
+      scene.time.delayedCall(BAZAAR_MAX_LOADING_MS, start)
+    })
+  }
+
+  private playHopIntoSecretBazaar(onLand: () => void) {
+    const spriteY = this.sprite.y
+    const shadowY = this.shadow?.y ?? 0
+    const setDistanceToLanding = (distance: number) => {
+      this.sprite.setY(spriteY + distance)
+      this.shadow?.setY(shadowY + distance)
+    }
+    setDistanceToLanding(BAZAAR_HOP_DISTANCE)
+    this.setVisible(true)
+    this.scene.animationManager?.animatePokemon(
+      this,
+      PokemonActionState.HOP,
+      false,
+      false
+    )
+    this.scene.tweens.addCounter({
+      from: BAZAAR_HOP_DISTANCE,
+      to: 0,
+      duration: BAZAAR_HOP_IN_MS,
+      onUpdate: (tween) => {
+        if (this.scene) setDistanceToLanding(tween.getValue() ?? 0)
+      },
+      onComplete: () => {
+        if (!this.scene) return
+        setDistanceToLanding(0)
+        this.animationLocked = false
+        this.scene.animationManager?.animatePokemon(this, this.action, false)
+        onLand()
+      }
+    })
   }
 
   drawCircles() {

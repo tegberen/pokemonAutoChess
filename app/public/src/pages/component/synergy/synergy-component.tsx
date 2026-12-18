@@ -3,7 +3,6 @@ import {
   GHOST_NIGHT_SHADE_THRESHOLD,
   SynergyTiersThresholds
 } from "../../../../../config"
-import { GameMode } from "../../../../../types/enum/Game"
 import { Synergy } from "../../../../../types/enum/Synergy"
 import { selectSpectatedPlayer, useAppSelector } from "../../../hooks"
 import { getGameScene } from "../../game"
@@ -32,7 +31,6 @@ export default function SynergyComponent(props: {
     : thresholdReached
 
   const spectatedPlayer = useAppSelector(selectSpectatedPlayer)
-  const gameMode = useAppSelector((state) => state.game.gameMode)
   const highlightSynergy = (type: Synergy) => {
     const scene = getGameScene()
     if (!scene) return
@@ -78,28 +76,17 @@ export default function SynergyComponent(props: {
       <span className="synergy-row-count">{props.value}</span>
       <div className="synergy-row-info">
         <div className="synergy-row-tiers">
-          {displayedThresholds
-            .filter(
-              // In Double Up, the Baby synergy caps at its second tier (Baby 5),
-              // so hide the unreachable third threshold (Baby 7 / Golden Eggs)
-              (threshold) =>
-                !(
-                  gameMode === GameMode.DOUBLE_UP &&
-                  props.type === Synergy.BABY &&
-                  threshold > SynergyTiersThresholds[Synergy.BABY][1]
-                )
-            )
-            .map((tier) => (
-              <span
-                key={tier}
-                className={cc({
-                  current: displayedThresholdReached === tier,
-                  reached: props.value >= tier
-                })}
-              >
-                {tier}
-              </span>
-            ))}
+          {displayedThresholds.map((tier) => (
+            <span
+              key={tier}
+              className={cc({
+                current: displayedThresholdReached === tier,
+                reached: props.value >= tier
+              })}
+            >
+              {tier}
+            </span>
+          ))}
         </div>
         <p className="synergy-row-name">{t(`synergy.${props.type}`)}</p>
       </div>

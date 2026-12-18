@@ -29,7 +29,40 @@
 .game-choice .show-hide-action {
   display: flex;
   justify-content: center;
+  gap: 0.75em;
   margin: 1em;
+}
+
+.game-choice .reroll-all-cards-button,
+.game-choice .reroll-all-cards-button + .bubbly {
+  min-width: 9.5em;
+}
+
+.game-choice .reroll-all-cards-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+}
+
+.game-choice .reroll-all-cards-button.bubbly > img {
+  width: 1.4em;
+  height: 1.4em;
+  margin: 0;
+}
+
+/* already used: its own colours, only greyed out */
+.game-choice .reroll-all-cards-button[disabled] {
+  background: #109fff;
+  box-shadow:
+    inset -6px -6px 0px 0px #006bb3,
+    var(--shadow-clickable);
+  color: white;
+  filter: grayscale(1);
+}
+
+.game-choice-rerolled-card {
+  animation: blessing-flip 320ms ease-out backwards;
 }
 
 .game-choice-pokemons-list > .my-box,
@@ -431,8 +464,9 @@
   }
 
   /* a reroll still has to announce itself, so it fades instead of impacting */
-  .blessing-body-flip {
-    animation: blessing-flip-fade 200ms ease-out;
+  .blessing-body-flip,
+  .game-choice-rerolled-card {
+    animation: blessing-flip-fade 200ms ease-out backwards;
   }
 
   @keyframes blessing-flip-fade {

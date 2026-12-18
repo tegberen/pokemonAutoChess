@@ -1,9 +1,8 @@
 import { Fragment, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
-  getHighestReachableSynergyTier
+  getHighestSynergyTier
 } from "../../../../../config/game/synergies"
-import { GameMode } from "../../../../../types/enum/Game"
 import type { Synergy } from "../../../../../types/enum/Synergy"
 import {
   fetchSynergyReport,
@@ -141,9 +140,6 @@ export function SynergyPlacementReport() {
         {report && (
           <SynergyPlacementContent
             mode={report[reportMode]}
-            gameMode={
-              reportMode === "duo" ? GameMode.DOUBLE_UP : GameMode.CLASSIC
-            }
             places={reportMode === "duo" ? 4 : 8}
             sortKey={sortKey}
             tierView={tierView}
@@ -186,7 +182,6 @@ export function SynergyPlacementReport() {
 
 function SynergyPlacementContent({
   mode,
-  gameMode,
   places,
   sortKey,
   tierView,
@@ -195,7 +190,6 @@ function SynergyPlacementContent({
   onChartClick
 }: {
   mode: ISynergyReportMode
-  gameMode: GameMode
   places: number
   sortKey: SortKey
   tierView: TierView
@@ -209,17 +203,14 @@ function SynergyPlacementContent({
       mode.rows.map((row) => {
         if (tierView === "all") return row
         if (tierView === "lowest") return { ...row, ...row.tiers[0] }
-        const highestThreshold = getHighestReachableSynergyTier(
-          row.synergy,
-          gameMode
-        )
+        const highestThreshold = getHighestSynergyTier(row.synergy)
         const highestTier =
           row.tiers.find(
             (candidate) => candidate.threshold === highestThreshold
           ) ?? row.tiers[row.tiers.length - 1]
         return { ...row, ...highestTier }
       }),
-    [mode, tierView, gameMode]
+    [mode, tierView]
   )
   const sortedRows = useMemo(
     () =>

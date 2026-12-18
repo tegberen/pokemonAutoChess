@@ -334,6 +334,11 @@ export default function GameChoice() {
   }, [])
 
   const [visible, setVisible] = useState(true)
+  // a reroll of every card sends them under a new choice id
+  const rerollOfAllCards = useRef<{
+    choiceId: string
+    rerolledChoiceId: string | null
+  } | null>(null)
   const [showBlessingGlow] = usePreference("showBlessingGlow")
   const previousBlessings = useRef<Blessing[]>([])
   const sunnyShoresFrame = useRef<{
@@ -466,6 +471,19 @@ export default function GameChoice() {
   if (choice.type === "wild_card") {
     return <GameWildCardPick key="wild-card" choice={choice} />
   }
+
+  const canRerollAllCards =
+    (choice.type === "addPick" || choice.type === "legendary") &&
+    choice.canReroll &&
+    choice.rerollableSlots.length === 0
+  if (
+    rerollOfAllCards.current?.rerolledChoiceId === null &&
+    rerollOfAllCards.current.choiceId !== choice.id
+  ) {
+    rerollOfAllCards.current.rerolledChoiceId = choice.id
+  }
+  const wereAllCardsRerolled =
+    rerollOfAllCards.current?.rerolledChoiceId === choice.id
 
   const offersTwoStarEpics =
     choice.type === "legendary" &&
@@ -824,7 +842,13 @@ export default function GameChoice() {
                 (guidePick !== null && proposition !== guidePick) ||
                 (guidePickItem !== null && item !== guidePickItem)
               return (
-                <div key={`${choice.id}-${index}`} className="game-choice-add-pick-slot">
+                <div
+                  key={`${choice.id}-${index}`}
+                  className={cc("game-choice-add-pick-slot", {
+                    "game-choice-rerolled-card": wereAllCardsRerolled
+                  })}
+                  style={{ animationDelay: `${index * 70}ms` }}
+                >
                 <div
                   className={cc("my-box", {
                     active: !lockedByGuide,
@@ -1083,22 +1107,6 @@ export default function GameChoice() {
           </div>
         }
 
-        {choice.type === "addPick" &&
-          choice.canReroll &&
-          choice.rerollableSlots.length === 0 && (
-            <button
-              className="bubbly blue active"
-              onClick={(event) => {
-                event.stopPropagation()
-                playSound(SOUNDS.BUTTON_CLICK)
-                rerollChoice(choice.id)
-              }}
-            >
-              <img src="/assets/ui/refresh.svg" alt="" />
-              {t("player_choices.reroll_add_pick_all")}
-            </button>
-          )}
-
         {offersTwoStarEpics && (
           <Tooltip
             id="epic-item-tooltip"
@@ -1119,6 +1127,25 @@ export default function GameChoice() {
       </div>
 
       <div className="show-hide-action">
+        {(canRerollAllCards || wereAllCardsRerolled) && (
+          // stays in place once spent, so that Hide does not move
+          <button
+            className="bubbly blue active reroll-all-cards-button"
+            disabled={!canRerollAllCards}
+            style={{ visibility: visible ? "visible" : "hidden" }}
+            onClick={() => {
+              playSound(SOUNDS.REFRESH, 0.5)
+              rerollOfAllCards.current = {
+                choiceId: choice.id,
+                rerolledChoiceId: null
+              }
+              rerollChoice(choice.id)
+            }}
+          >
+            <img src="/assets/ui/refresh.svg" alt="" width={24} height={24} />
+            {t("player_choices.reroll_add_pick_all")}
+          </button>
+        )}
         <button
           className="bubbly orange active"
           onClick={() => {

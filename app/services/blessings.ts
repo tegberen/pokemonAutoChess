@@ -1,7 +1,7 @@
 import {
   BOARD_WIDTH,
   FAIRY_WANDS_BY_SYNERGY_LEVEL,
-  getHighestReachableSynergyTier,
+  getHighestSynergyTier,
   RegionDetails,
   SynergyTiersThresholds,
   TownEncounterSellPrice
@@ -285,7 +285,6 @@ const FREE_COUPON_GOLD_GAINED = 8
 const HYPER_HYPER_ROLL_FREE_ROLLS = 10
 const QUICK_CLAW_GOLD_GAINED = 5
 const TAXES_GOLD_TAKEN_FROM_OTHERS = 1
-const BABYLESS_STAGE = 14
 const CINCCINOS_GIFTS_III_CRAFTED_ITEMS = 2
 const ITEMS_CRAFTED_FROM_SILK_SCARF = (
   Object.keys(ItemRecipe) as Item[]
@@ -2310,9 +2309,8 @@ export function updatePrismaticQuests(player: Player) {
 export function checkIndecisionSynergies(player: Player) {
   if (!player.hasPrismaticQuests()) return
   Object.values(Synergy).forEach((synergy) => {
-    const maxTier = getHighestReachableSynergyTier(synergy, player.gameMode)
+    const maxTier = getHighestSynergyTier(synergy)
     if (
-      maxTier !== undefined &&
       (player.synergies.get(synergy) ?? 0) >= maxTier &&
       !player.indecisionSynergiesReached.has(synergy)
     ) {
@@ -2625,9 +2623,6 @@ export const blessingScheduledEffectService: {
 
   [Blessing.TRANSFORM]: (player) =>
     giftPokemonIfBenchHasRoom(player, Pkm.DITTO),
-
-  [Blessing.BABYLESS]: (player, state) =>
-    giveRandomEgg(player, true, state) != null,
 
   [Blessing.HEATRANS_SONG]: (player) =>
     grantSongReinforcement(player, Blessing.HEATRANS_SONG),
@@ -3984,11 +3979,6 @@ export const blessingEffectService: {
     )
     player.weatherRocks.push(pickRandomIn(WeatherRocks))
     player.updateWeatherRocks()
-    return true
-  },
-
-  [Blessing.BABYLESS]: (player, state) => {
-    scheduleBlessingGrant(player, state, Blessing.BABYLESS, [BABYLESS_STAGE])
     return true
   },
 

@@ -7,7 +7,8 @@ import {
   ArmoryAssistStages,
   ItemCarouselStages,
   PortalCarouselStages,
-  RegionDetails
+  RegionDetails,
+  SECRET_BAZAAR_STAGE
 } from "../../../../../config"
 import { isPveStage } from "../../../../../core/guide/guide-stage"
 import { PVEStages, resolvePveStage } from "../../../../../models/pve-stages"
@@ -282,6 +283,9 @@ export function StagePath() {
   const pveVariantIndexByStage = useAppSelector(
     (state) => state.game.pveVariantIndexByStage
   )
+  const isSecretBazaarOpen = useAppSelector(
+    (state) => state.game.isSecretBazaarOpen
+  )
   const startStage = min(1)(stageLevel - 3)
   let level = startStage
   let path: PathStep[] = []
@@ -306,13 +310,25 @@ export function StagePath() {
         currentLevelPathIndex = path.length - 1
       }
     }
+    if (level === SECRET_BAZAAR_STAGE && gameMode !== GameMode.GUIDE) {
+      path.push({
+        level,
+        icon: "/assets/ui/secret-bazaar.svg",
+        title: t("secret_bazaar.title")
+      })
+      if (isSecretBazaarOpen) currentLevelPathIndex = path.length - 1
+    }
     if (PortalCarouselStages.includes(level)) {
       path.push({
         level,
         icon: "/assets/ui/mythical.svg",
         title: t("unique_pick")
       })
-      if (level === stageLevel && phase === GamePhaseState.PICK) {
+      if (
+        level === stageLevel &&
+        (phase === GamePhaseState.PICK ||
+          (phase === GamePhaseState.TOWN && !isSecretBazaarOpen))
+      ) {
         currentLevelPathIndex = path.length - 1
       }
     } else if (AdditionalPicksStages.includes(level)) {

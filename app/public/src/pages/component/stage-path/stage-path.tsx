@@ -5,7 +5,8 @@ import {
   AdditionalPicksStages,
   ArmoryAssistStages,
   ItemCarouselStages,
-  PortalCarouselStages
+  PortalCarouselStages,
+  SECRET_BAZAAR_STAGE
 } from "../../../../../config"
 import { type PVEStage, PVEStages } from "../../../../../models/pve-stages"
 import { BLESSING_SELECTION_STAGES } from "../../../../../types/enum/Blessing"
@@ -22,12 +23,14 @@ export type StageType =
   | "carousel"
   | "additional"
   | "portal"
+  | "bazaar"
   | "battle"
   | "gift"
   | "wish"
 
 const GIFT_ICON = "/assets/icons/present.svg"
 const WISH_ICON = "/assets/ui/game_modes/wishes_icon.svg"
+const BAZAAR_ICON = "/assets/ui/secret-bazaar.svg"
 
 export type StageInfo = {
   level: number
@@ -37,7 +40,8 @@ export type StageInfo = {
   stageData?: PVEStage
 }
 
-// Wishes and Double Up gifts depend on the game, so only the wiki lists them
+// Wishes and Double Up gifts depend on the game and the Secret Bazaar has no
+// say in tempo, so only the wiki lists them
 export function generateStageInfo(
   t: TFunction,
   withOptionalStages = false
@@ -52,6 +56,10 @@ export function generateStageInfo(
         icon: "/assets/ui/carousel.svg",
         type: "carousel"
       })
+    }
+
+    if (withOptionalStages && level === SECRET_BAZAAR_STAGE) {
+      stages.push({ level, icon: BAZAAR_ICON, type: "bazaar" })
     }
 
     if (PortalCarouselStages.includes(level)) {
@@ -139,6 +147,7 @@ export function StageLegend({
     { type: "battle", icon: "/assets/ui/battle.svg", alt: "Battle" },
     ...(withOptionalStages
       ? [
+          { type: "bazaar" as const, icon: BAZAAR_ICON, alt: "Secret Bazaar" },
           { type: "wish" as const, icon: WISH_ICON, alt: "Wish" },
           { type: "gift" as const, icon: GIFT_ICON, alt: "Double Up gift" }
         ]

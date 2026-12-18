@@ -207,9 +207,11 @@ export default class GameScene extends Scene {
       )
 
       this.weatherManager = new WeatherManager(this)
-      this.weatherManager?.setTownDaytime(0)
-      if (this.room.state.phase === GamePhaseState.TOWN) {
-        this.addAutumnLeaves(this.room.state.stageLevel)
+      if (!this.room.state.secretBazaarVisitor) {
+        this.weatherManager?.setTownDaytime(0)
+        if (this.room.state.phase === GamePhaseState.TOWN) {
+          this.addAutumnLeaves(this.room.state.stageLevel)
+        }
       }
 
       this.wandererManager = new WanderersManager(this)
@@ -508,12 +510,30 @@ export default class GameScene extends Scene {
     if (newPhase === GamePhaseState.FIGHT) {
       this.board?.battleMode(true)
     } else if (newPhase === GamePhaseState.TOWN) {
-      this.board?.minigameMode()
-      this.weatherManager?.setTownDaytime(this.room?.state.stageLevel ?? 0)
-      this.addAutumnLeaves(this.room?.state.stageLevel ?? 0)
+      this.enterTown()
     } else {
       this.board?.pickMode(true)
     }
+  }
+
+  enterTown() {
+    this.board?.minigameMode()
+    if (this.room?.state.secretBazaarVisitor) return
+    this.weatherManager?.setTownDaytime(this.room?.state.stageLevel ?? 0)
+    this.addAutumnLeaves(this.room?.state.stageLevel ?? 0)
+  }
+
+  // the portal carousel follows the bazaar without any change of phase
+  leaveSecretBazaar() {
+    if (
+      this.isDestroyed() ||
+      this.room?.state.phase !== GamePhaseState.TOWN ||
+      this.board?.mode === BoardMode.VICTORY
+    ) {
+      return
+    }
+    this.minigameManager?.dispose()
+    this.enterTown()
   }
 
   preloadMaps(mapNames: DungeonPMDO[]) {
