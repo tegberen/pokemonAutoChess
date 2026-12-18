@@ -3584,7 +3584,7 @@
 		"WILD_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get WILD type.",
 		"AMORPHOUS_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get AMORPHOUS type.",
 		"MISSION_ORDER_PINK": "Complete this mission to earn 30 GOLD:\n get 4 STAR STAR STAR Pokémon on board",
-		"MISSION_ORDER_RED": "Complete this mission to earn 30 GOLD:\n inflict 100 damage to other players (80 in Double Up)",
+		"MISSION_ORDER_RED": "Complete this mission to earn 30 GOLD:\n inflict 100 damage to other players (50 in Double Up)",
 		"MISSION_ORDER_BLUE": "Complete this mission to earn 30 GOLD:\n reach level 9",
 		"MISSION_ORDER_GREEN": "Complete this mission to earn 30 GOLD:\n reach 8 different active synergies",
 		"MISSION_ORDER_GOLD": "Complete this mission to earn 30 GOLD:\n earn 200 GOLD in total during the game",
@@ -5365,7 +5365,7 @@
 		},
 		"BURNING_SHARDS": {
 			"name": "Burning Shards",
-			"description": "For every 12 player damage you deal, gain a FIRE_SHARD. Gain a Scorbunny and a FIRE_SHARD."
+			"description": "For every 12 player damage you deal (6 in Double Up), gain a FIRE_SHARD. Gain a Scorbunny and a FIRE_SHARD."
 		},
 		"POTION": {
 			"name": "Potion",
@@ -6157,7 +6157,7 @@
 		},
 		"LUNCH_MONEY": {
 			"name": "Prize Money",
-			"description": "For every 10 player damage you deal, gain 2 GOLD."
+			"description": "For every 10 player damage you deal (5 in Double Up), gain 2 GOLD."
 		},
 		"CALCULATED_LOSS": {
 			"name": "Calculated Loss",
@@ -6197,7 +6197,7 @@
 		},
 		"VAMPIRIC": {
 			"name": "Vampiric",
-			"description": "In combat, allied Pokémon heal for 20% of the damage they deal. Between rounds, you heal 1 player HP for every 10 player damage you deal, rounded up. Gain a Machop."
+			"description": "In combat, allied Pokémon heal for 20% of the damage they deal. Between rounds, you heal 1 player HP for every 5 player damage you deal (2.5 in Double Up), rounded up. Gain a Machop."
 		},
 		"PROTECT_THE_WEAK": {
 			"name": "Protect the Weak",
@@ -6701,7 +6701,7 @@
 		},
 		"CHARGING_UP": {
 			"name": "Charging Up",
-			"description": "For every 15 player damage you deal, gain a CELL_BATTERY. Unlock the MEGA Manectric Quest. Gain an Electrike."
+			"description": "For every 15 player damage you deal (8 in Double Up), gain a CELL_BATTERY. Unlock the MEGA Manectric Quest. Gain an Electrike."
 		},
 		"AURA_READER": {
 			"name": "Aura Bond",
@@ -7097,15 +7097,15 @@
 		},
 		"SWORD_SUPPLY": {
 			"name": "Sword Supply",
-			"description": "Choose a CHARCOAL, BLACK_GLASSES or MAGNET. After you deal 70 player damage (40 in Double Up), gain 2 more of it."
+			"description": "Choose a CHARCOAL, BLACK_GLASSES or MAGNET. After you deal 70 player damage (35 in Double Up), gain 2 more of it."
 		},
 		"SHIELD_SUPPLY": {
 			"name": "Shield Supply",
-			"description": "Choose a HEART_SCALE, NEVER_MELT_ICE or MIRACLE_SEED. After you lose 70 player HP, gain 2 more of it."
+			"description": "Choose a HEART_SCALE, NEVER_MELT_ICE or MIRACLE_SEED. After you lose 60 player HP, gain 2 more of it."
 		},
 		"SPELL_SUPPLY": {
 			"name": "Spell Supply",
-			"description": "Choose a MYSTIC_WATER, TWISTED_SPOON or BINDING_BAND. After you deal 70 player damage (40 in Double Up), gain 2 more of it."
+			"description": "Choose a MYSTIC_WATER, TWISTED_SPOON or BINDING_BAND. After you deal 70 player damage (35 in Double Up), gain 2 more of it."
 		},
 		"STAR_SHOWER": {
 			"name": "Star Shower",
@@ -8305,7 +8305,7 @@
 			"experience": "Experience"
 		},
 		"double_up": {
-			"shared_hp": "Your health pool is shared with your partner. You take half the usual damage per fight, but at the end of each round your team takes the worse of the two losses.",
+			"shared_hp": "Your health pool is shared with your partner. Each lost fight deals half the usual damage, and both partners' losses add up.",
 			"trade_desc": "Drag and drop items or components onto Croagunk to trade with your partner. Trading is only available during the preparation phase. (If you place an item on Croagunk but your partner doesn't offer a counter-trade before the battle phase begins, the item is returned to your bench). Left-click a placed item to cancel it. You will see your partners item proposal hovering below Croagunk, vice versa.",
 			"trade_rules": "Only basic components and their crafted items are tradable. Scarves, tools, and shiny items are excluded. Trades must be item-for-item or component-for-component — mismatched trades are cancelled.",
 			"prison_bottle_desc": "You start with a Prison Bottle. Drag it onto a benched Pokémon to send it to your partners bench during the preparation phase. Items held by the sent Pokémon will be removed before sending. Depending on the Pokémon's rarity, there is a cooldown before the Prison Bottle reappears, before you can send it again. UNIQUE and LEGENDARY Pokemon are too heavy for Hoopa ... and EGGs are too fragile! Cannot be sent!",

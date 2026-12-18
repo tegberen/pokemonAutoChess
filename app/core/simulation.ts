@@ -123,6 +123,7 @@ import {
   PROTECT_THE_WEAK_MAX_HP,
   PROTECT_THE_WEAK_SPEED,
   VAMPIRIC_HEAL_RATIO,
+  getPlayerDamageDealtRequired,
   HERO_BLESSING_FAMILY,
   HERO_BLESSINGS_WITHOUT_CHAMPION,
   applyHeroBlessingRange,
@@ -497,7 +498,6 @@ const FIELD_STATUS_BY_SYNERGY: [Synergy, (entity: PokemonEntity) => void][] = [
 
 const XERNEAS_SPOTLIGHT_RANGE = 2
 const MISSION_DESTROY_PLAYER_DAMAGE = 100
-const MISSION_DESTROY_DOUBLE_UP_PLAYER_DAMAGE = 80
 
 const GRAND_IGNITION_CORNER_CELLS = [
   { x: 0, y: 0 },
@@ -7394,12 +7394,18 @@ export default class Simulation extends Schema implements ISimulation {
         }
       } else {
         // LOSE
-        const playerDamage = this.room.computeRoundDamage(
+        const fullRoundDamage = this.room.computeRoundDamage(
           opponentTeam,
           this.stageLevel
         )
-        const isPVE = this.redPlayerId === "pve"
-        if (!isGhostPlayer && (isPVE || this.room.state.gameMode !== GameMode.DOUBLE_UP)) {
+        const isDoubleUpPvP =
+          this.redPlayerId !== "pve" &&
+          this.room.state.gameMode === GameMode.DOUBLE_UP
+        // applyDoubleUpDamage charges the team half of each lost PvP fight
+        const playerDamage = isDoubleUpPvP
+          ? Math.ceil(fullRoundDamage / 2)
+          : fullRoundDamage
+        if (!isGhostPlayer && !isDoubleUpPvP) {
           player.life -= playerDamage
           player.advanceSupply(Blessing.SHIELD_SUPPLY, playerDamage)
           if (playerDamage > 0) {
@@ -7416,19 +7422,20 @@ export default class Simulation extends Schema implements ISimulation {
           ) {
             healPlayerLife(
               opponentPlayer,
-              Math.ceil(playerDamage * VAMPIRIC_HEAL_RATIO),
+              Math.ceil(fullRoundDamage * VAMPIRIC_HEAL_RATIO),
               this.room.state
             )
           }
-          opponentPlayer.checkLunchMoneyReward(previousPlayerDamageDealt)
+          opponentPlayer.checkPrizeMoneyReward(previousPlayerDamageDealt)
           opponentPlayer.advanceSupply(Blessing.SWORD_SUPPLY, playerDamage)
           opponentPlayer.advanceSupply(Blessing.SPELL_SUPPLY, playerDamage)
           if (
             opponentPlayer.items.includes(Item.MISSION_ORDER_RED) &&
             opponentPlayer.gameStats.totalPlayerDamageDealt >=
-              (this.room.state.gameMode === GameMode.DOUBLE_UP
-                ? MISSION_DESTROY_DOUBLE_UP_PLAYER_DAMAGE
-                : MISSION_DESTROY_PLAYER_DAMAGE)
+              getPlayerDamageDealtRequired(
+                MISSION_DESTROY_PLAYER_DAMAGE,
+                this.room.state.gameMode
+              )
           ) {
             opponentPlayer.completeMissionOrder(Item.MISSION_ORDER_RED)
           }

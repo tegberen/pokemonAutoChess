@@ -2763,12 +2763,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
         survivors += 1
       }
     })
-    // the team shares its life in Double Up, so each survivor weighs half
-    const survivorDamage =
-      this.state.gameMode === GameMode.DOUBLE_UP
-        ? Math.floor(survivors / 2)
-        : survivors
-    return Math.ceil(stageLevel / 2) + survivorDamage
+    return Math.ceil(stageLevel / 2) + survivors
   }
 
   rankPlayers() {

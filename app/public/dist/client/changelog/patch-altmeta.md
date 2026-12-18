@@ -430,7 +430,7 @@ Team up with your partner and outlast every other duo!
 
 A draw hurts both sides, like in solo: each player takes damage from the other side's surviving Pokémon. It sends no reinforcements to your partner, but if your partner wins first, their survivors can still join your fight and break the draw.
 
-Your team shares the lower life of the two partners, so when both of you take damage, only the bigger hit counts.
+Your team shares one life total. Each lost fight deals half the usual damage, and both partners' losses add up.
 
 [Double Up guide](#wiki/double-up)
 
@@ -488,6 +488,20 @@ Smeargle Scribbles do not change your Elo.
 ## Patch Log
 
 Every balance change on this server, newest first.
+
+### 18 December 2026
+
+**Game Mode**
+- Double Up | team damage now matches solo (each lost fight now deals half damage, and both partners' losses add up)
+
+**Wishes**
+- Mission: Destroy | player damage needed in Double Up 80 → 50
+- Sword Supply, Spell Supply | player damage needed in Double Up 40 → 35
+- Shield Supply | player HP lost needed 70 → 60
+- Prize Money | player damage per 2 GOLD in Double Up 10 → 5
+- Vampiric | fixed description
+- Burning Shards | player damage per FIRE_SHARD in Double Up 12 → 6
+- Charging Up | player damage per CELL_BATTERY in Double Up 15 → 8
 
 ### 17 December 2026
 

@@ -54,10 +54,11 @@ import {
   EPIC_COMMITMENT_GOLD,
   EPIC_COMMITMENT_HEADS_GOLD,
   EPIC_COMMITMENT_LEVEL,
-  LUNCH_MONEY_DAMAGE_REQUIRED,
-  LUNCH_MONEY_GOLD,
+  PRIZE_MONEY_DAMAGE_REQUIRED,
+  PRIZE_MONEY_GOLD,
   MEGA_WISHES,
   SUPPLY_EXTRA_ITEMS,
+  getPlayerDamageDealtRequired,
   getSupplyPlayerHpRequired,
   SupplyItems,
   getSynergiesGivenByItem,
@@ -716,15 +717,17 @@ export default class Player extends Schema implements IPlayer {
     this.addBlessingGold(BIRTHDAY_PRESENT_GOLD)
   }
 
-  checkLunchMoneyReward(previousPlayerDamageDealt: number) {
+  checkPrizeMoneyReward(previousPlayerDamageDealt: number) {
     if (!this.blessings?.includes(Blessing.LUNCH_MONEY)) return
+    const damageRequired = getPlayerDamageDealtRequired(
+      PRIZE_MONEY_DAMAGE_REQUIRED,
+      this.gameMode
+    )
     const payouts =
-      Math.floor(
-        this.gameStats.totalPlayerDamageDealt / LUNCH_MONEY_DAMAGE_REQUIRED
-      ) -
-      Math.floor(previousPlayerDamageDealt / LUNCH_MONEY_DAMAGE_REQUIRED)
+      Math.floor(this.gameStats.totalPlayerDamageDealt / damageRequired) -
+      Math.floor(previousPlayerDamageDealt / damageRequired)
     if (payouts === 0) return
-    this.addBlessingGold(payouts * LUNCH_MONEY_GOLD)
+    this.addBlessingGold(payouts * PRIZE_MONEY_GOLD)
   }
 
   advanceSupply(blessing: Blessing, playerHp: number) {

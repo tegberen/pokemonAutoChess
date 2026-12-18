@@ -1047,8 +1047,7 @@ export const STATIC_CHARGE_DAMAGE_PER_STAGE = { I: 2, II: 3 }
 export const GOLDEN_CANOPY_GOLD_PER_SHIELD = 2
 export const GOLDEN_CANOPY_PVE_GOLD = 1
 export const SUPPLY_PLAYER_HP_REQUIRED = 70
-// duos deal less player damage, but they lose player HP like anyone else
-export const SUPPLY_DOUBLE_UP_PLAYER_DAMAGE_REQUIRED = 40
+export const SHIELD_SUPPLY_PLAYER_HP_REQUIRED = 60
 export const SUPPLY_EXTRA_ITEMS = 2
 export const SupplyItems: Partial<Record<Blessing, Item[]>> = {
   [Blessing.SWORD_SUPPLY]: [Item.CHARCOAL, Item.BLACK_GLASSES, Item.MAGNET],
@@ -1063,13 +1062,22 @@ export const SupplyItems: Partial<Record<Blessing, Item[]>> = {
     Item.BINDING_BAND
   ]
 }
+// a Double Up win counts half its player damage, as the team loses half
+export function getPlayerDamageDealtRequired(
+  soloRequired: number,
+  gameMode: GameMode
+): number {
+  return gameMode === GameMode.DOUBLE_UP
+    ? Math.ceil(soloRequired / 2)
+    : soloRequired
+}
 export function getSupplyPlayerHpRequired(
   blessing: Blessing,
   gameMode: GameMode
 ): number {
-  return gameMode === GameMode.DOUBLE_UP && blessing !== Blessing.SHIELD_SUPPLY
-    ? SUPPLY_DOUBLE_UP_PLAYER_DAMAGE_REQUIRED
-    : SUPPLY_PLAYER_HP_REQUIRED
+  return blessing === Blessing.SHIELD_SUPPLY
+    ? SHIELD_SUPPLY_PLAYER_HP_REQUIRED
+    : getPlayerDamageDealtRequired(SUPPLY_PLAYER_HP_REQUIRED, gameMode)
 }
 export enum WonderMailAction {
   REROLL = "REROLL",
@@ -1158,8 +1166,8 @@ export const MIX_AND_MATCH_II_FIELD_CAP = 3
 
 export const PRISMATIC_REROLL_CHANCE = 0.25
 export const PRISMATIC_REROLL_FREE_ROLLS = 2
-export const LUNCH_MONEY_DAMAGE_REQUIRED = 10
-export const LUNCH_MONEY_GOLD = 2
+export const PRIZE_MONEY_DAMAGE_REQUIRED = 10
+export const PRIZE_MONEY_GOLD = 2
 export const CALCULATED_LOSS_GOLD = 2
 export const BP_REWARDS_COMPONENTS = 1
 export const BP_REWARDS_RECURRING_COMPONENTS = 1

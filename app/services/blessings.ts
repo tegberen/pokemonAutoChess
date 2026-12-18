@@ -167,7 +167,8 @@ import {
   WINDOW_SHOPPING_ROUND_FREE_ROLLS,
   MOUNTAIN_EGG_FREE_ROLLS,
   WOBBUFFETS_GOLD_PRIZE_RECYCLE_TICKETS,
-  getGymTrainerRoster
+  getGymTrainerRoster,
+  getPlayerDamageDealtRequired
 } from "../types/enum/Blessing"
 import type { DungeonPMDO } from "../types/enum/Dungeon"
 import {
@@ -2364,7 +2365,11 @@ export function checkBlessingQuests(player: Player, state: GameState) {
     const shardReward = blessingShardRewards[blessing]
     if (shardReward) {
       const earned = Math.floor(
-        player.gameStats.totalPlayerDamageDealt / shardReward.damagePerGrant
+        player.gameStats.totalPlayerDamageDealt /
+          getPlayerDamageDealtRequired(
+            shardReward.damagePerGrant,
+            state.gameMode
+          )
       )
       const alreadyGranted =
         player.blessingQuestThresholdsReached.get(blessing) ?? 0

@@ -3936,38 +3936,47 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       this.state.botManager.updateBots()
     }
   }
+  // a team plays two fights per round on one life total, so each lost fight
+  // weighs half: on average the team loses as much as a solo player
   applyDoubleUpDamage() {
+    const lostFightDamageByTeamId = new Map<string, number>()
+    const addLostFightDamage = (
+      losingPlayer: Player | undefined,
+      opposingTeam: Simulation["blueTeam"]
+    ) => {
+      if (!losingPlayer || !losingPlayer.alive) return
+      const teamId = losingPlayer.doubleUpTeamId || losingPlayer.id
+      lostFightDamageByTeamId.set(
+        teamId,
+        (lostFightDamageByTeamId.get(teamId) ?? 0) +
+          this.room.computeRoundDamage(opposingTeam, this.state.stageLevel)
+      )
+    }
+
     this.state.simulations.forEach((sim) => {
-      if (sim.isGhostBattle) return
       if (sim.redPlayerId === "pve") return
 
       const isDraw = !sim.winnerId
       // a draw hurts both sides, as in solo
       if (isDraw || sim.winnerId === sim.redPlayerId) {
-        this.applyDoubleUpLossDamage(sim.bluePlayer, sim.redTeam)
+        addLostFightDamage(sim.bluePlayer, sim.redTeam)
       }
+      if (sim.isGhostBattle) return
       if (isDraw || sim.winnerId === sim.bluePlayerId) {
-        this.applyDoubleUpLossDamage(sim.redPlayer, sim.blueTeam)
+        addLostFightDamage(sim.redPlayer, sim.blueTeam)
       }
     })
-  }
 
-  applyDoubleUpLossDamage(
-    losingPlayer: Player | undefined,
-    opposingTeam: Simulation["blueTeam"]
-  ) {
-    if (!losingPlayer || !losingPlayer.alive) return
-    const damage = this.room.computeRoundDamage(
-      opposingTeam,
-      this.state.stageLevel
-    )
-    losingPlayer.life -= damage
-    if (damage > 0) {
-      const client = this.room.clients.find(
-        (c) => c.auth.uid === losingPlayer.id
-      )
-      client?.send(Transfer.PLAYER_DAMAGE, damage)
-    }
+    this.state.players.forEach((player) => {
+      if (!player.alive) return
+      const lostFightDamage =
+        lostFightDamageByTeamId.get(player.doubleUpTeamId || player.id) ?? 0
+      const teamDamage = Math.ceil(lostFightDamage / 2)
+      if (teamDamage <= 0) return
+      player.life -= teamDamage
+      const client = this.room.clients.find((c) => c.auth.uid === player.id)
+      client?.send(Transfer.PLAYER_DAMAGE, teamDamage)
+    })
   }
 
   syncTeamLife() {
