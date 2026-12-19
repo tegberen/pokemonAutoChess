@@ -41,7 +41,7 @@
   gap: 0.5em;
   margin: 0;
   padding: 0.6em 0 0;
-  border-top: 1px solid rgb(255 255 255 / 15%);
+  border-top: 2px solid rgb(255 255 255 / 15%);
   list-style: none;
 }
 
@@ -115,7 +115,7 @@
   justify-content: space-between;
   gap: 0.75em;
   padding-top: 0.6em;
-  border-top: 1px solid rgb(255 255 255 / 15%);
+  border-top: 2px solid rgb(255 255 255 / 15%);
 }
 
 .game-player-detail footer > span {
