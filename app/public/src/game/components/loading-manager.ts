@@ -26,6 +26,7 @@ export default class LoadingManager {
   scene: Phaser.Scene
   loadingBar: GameObjects.Container | null = null
   statusMessage: string
+  areAllFilesQueued = false
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene
@@ -191,6 +192,7 @@ export default class LoadingManager {
 
     // load missingno as default pokemon texture if not found
     loadCompressedAtlas(scene, "0000")
+    this.areAllFilesQueued = true
   }
 }
 

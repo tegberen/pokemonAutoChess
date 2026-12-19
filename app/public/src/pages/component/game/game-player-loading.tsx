@@ -1,4 +1,4 @@
-import { buildStyles, CircularProgressbar } from "react-circular-progressbar"
+import { CircularProgressbar } from "react-circular-progressbar"
 import "react-circular-progressbar/dist/styles.css"
 import type { IPlayer } from "../../../../../types"
 import { getAvatarSrc } from "../../../../../utils/avatar"
@@ -22,16 +22,10 @@ export default function GamePlayerLoadingBar(props: { player: IPlayer }) {
           backgroundImage: `url('${getAvatarSrc(props.player.avatar)}')`
         }}
       >
-        <CircularProgressbar
-          value={loadingPercent}
-          styles={buildStyles({
-            // How long animation takes to go from one percentage to another, in seconds
-            pathTransitionDuration: 0
-          })}
-        />
+        <CircularProgressbar value={loadingPercent} strokeWidth={9.5} />
       </div>
 
-      <p style={{ fontWeight: "500" }}>{props.player.name}</p>
+      <p>{props.player.name}</p>
     </div>
   )
 }

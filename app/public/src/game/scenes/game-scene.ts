@@ -106,6 +106,7 @@ export default class GameScene extends Scene {
   lastPokemonDetail: PokemonSprite | null = null
   minigameManager: MinigameManager | null = null
   loadingManager: LoadingManager | null = null
+  loadingProgress = 0
   playerAvatars: PlayerAvatarsManager | null = null
   started: boolean = false
   spectate: boolean = false
@@ -123,6 +124,7 @@ export default class GameScene extends Scene {
     this.spectate = data.spectate
     this.uid = firebase.auth().currentUser?.uid
     this.started = false
+    this.loadingProgress = 0
     globalThis.devcommand = (action: string, ...params: any[]) =>
       this.room?.send(Transfer.DEV, { action, ...params })
   }
@@ -132,11 +134,19 @@ export default class GameScene extends Scene {
     this.loadingManager = new LoadingManager(this)
 
     this.load.on("progress", (value: number) => {
-      this.room?.send(Transfer.LOADING_PROGRESS, value * 100)
+      // most files are queued only after the maps: before that the percentage
+      // covers a small first batch and would race ahead, then fall back
+      if (!this.loadingManager?.areAllFilesQueued) return
+      // the loader reports every single file, whole percents are enough
+      const percent = Math.floor(value * 100)
+      if (percent <= this.loadingProgress) return
+      this.loadingProgress = percent
+      this.room?.send(Transfer.LOADING_PROGRESS, percent)
     })
 
     this.load.once("complete", () => {
       logger.debug("Loading complete")
+      this.loadingProgress = 100
       if (!this.started) {
         this.room?.send(Transfer.LOADING_COMPLETE)
       }

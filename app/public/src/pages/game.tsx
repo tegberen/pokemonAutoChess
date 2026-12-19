@@ -358,10 +358,6 @@ export default function Game() {
       )?.reconnectionToken
       if (cachedReconnectionToken) {
         connecting.current = true
-        const statusMessage = document.querySelector("#status-message")
-        if (statusMessage) {
-          statusMessage.textContent = `Connecting to game...`
-        }
 
         client
           .reconnect<GameState>(cachedReconnectionToken)
