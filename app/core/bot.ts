@@ -1,17 +1,13 @@
 import { FAIRY_WANDS_BY_SYNERGY_LEVEL } from "../config"
 import { CHAMPION_BOT_ID_PREFIX, isChampionBotId } from "../config/game/bots"
 import type Player from "../models/colyseus-models/player"
-import { PlayerBlessings } from "../models/colyseus-models/player-blessings"
 import type { Pokemon } from "../models/colyseus-models/pokemon"
 import { BotV2 } from "../models/mongo-models/bot-v2"
 import {
   ChampionRun,
-  type IChampionRun,
-  type IChampionRunUnit
+  type IChampionRun
 } from "../models/mongo-models/champion-run"
 import type GameState from "../rooms/states/game-state"
-import { Ability } from "../types/enum/Ability"
-import type { Blessing } from "../types/enum/Blessing"
 import PokemonFactory from "../models/pokemon-factory"
 import { AbilityPerTM, Emotion, Item, TMs } from "../types"
 import { PokemonActionState } from "../types/enum/Game"
@@ -21,6 +17,7 @@ import type { IBot } from "../types/models/bot-v2"
 import { isIn } from "../utils/array"
 import { logger } from "../utils/logger"
 import { pickRandomIn } from "../utils/random"
+import { restoreChampionStage } from "./champion-snapshot"
 import {
   OnChangePositionEffect,
   OnSpotlightChangeEffect
@@ -177,100 +174,7 @@ export default class Bot {
   applyChampionStage() {
     if (!this.championRun) return
     const stage = this.findChampionStage(this.championRun)
-    if (!stage) return
-
-    this.player.experienceManager.level = stage.level
-    this.player.lightX = stage.lightX
-    this.player.lightY = stage.lightY
-    // gold-scaling effects read it, and a bot never spends
-    if (stage.money !== undefined) this.player.money = stage.money
-    this.applyChampionBlessings(
-      stage.blessings,
-      stage.blessingQuestProgress ?? {}
-    )
-
-    this.player.board.forEach((pokemon, key) => {
-      this.player.board.delete(key)
-    })
-    const placed: [Pokemon, IChampionRunUnit][] = []
-    for (const unit of stage.board) {
-      const pkm = PokemonFactory.createPokemonFromName(unit.name, {
-        emotion: unit.emotion ?? Emotion.NORMAL,
-        shiny: !!unit.shiny
-      })
-      pkm.positionX = unit.x
-      pkm.positionY = unit.y
-      if (unit.tm && unit.tm !== Ability.DEFAULT) {
-        pkm.tm = unit.tm
-        pkm.skill = unit.tm
-      }
-      unit.items.forEach((item) => pkm.items.add(item))
-      this.applyChampionUnitState(pkm, unit)
-      this.applyPlacementPassives(pkm)
-      this.player.board.set(pkm.id, pkm)
-      placed.push([pkm, unit])
-    }
-    this.player.updateSynergies()
-
-    // recorded stats already hold every permanent buff, passives and
-    // synergies included, so they are set last, as they are
-    for (const [pkm, unit] of placed) {
-      pkm.maxHP = unit.hp
-      pkm.hp = unit.hp
-      pkm.atk = unit.atk
-      pkm.ap = unit.ap
-      pkm.def = unit.def
-      pkm.speDef = unit.speDef
-      pkm.speed = unit.speed
-      pkm.range = unit.range
-      pkm.maxPP = unit.maxPP
-      pkm.critChance = unit.critChance
-      pkm.critPower = unit.critPower
-      pkm.luck = unit.luck
-      pkm.shield = unit.shield
-    }
-  }
-
-  // runs recorded before a field existed keep the species' default
-  applyChampionUnitState(pkm: Pokemon, unit: IChampionRunUnit) {
-    if (unit.types) {
-      pkm.types.clear()
-      unit.types.forEach((type) => pkm.types.add(type))
-    }
-    if (unit.skill) pkm.skill = unit.skill
-    unit.dishes?.forEach((dish) => pkm.dishes.add(dish))
-    pkm.stacks = unit.stacks ?? pkm.stacks
-    pkm.supercharged = unit.supercharged ?? pkm.supercharged
-    pkm.aura = unit.aura ?? pkm.aura
-    pkm.awakening = unit.awakening ?? pkm.awakening
-    pkm.awakeningRock = unit.awakeningRock ?? pkm.awakeningRock
-    pkm.awakeningCharge = unit.awakeningCharge ?? pkm.awakeningCharge
-    pkm.supportiveSoul = unit.supportiveSoul ?? pkm.supportiveSoul
-    pkm.chosenOne = unit.chosenOne ?? pkm.chosenOne
-    pkm.ignited = unit.ignited ?? pkm.ignited
-    pkm.ignitionCooldown = unit.ignitionCooldown ?? pkm.ignitionCooldown
-    pkm.wildCardLeader = unit.wildCardLeader ?? pkm.wildCardLeader
-    pkm.manifestationLocked =
-      unit.manifestationLocked ?? pkm.manifestationLocked
-    pkm.oddRemedySize = unit.oddRemedySize ?? pkm.oddRemedySize
-  }
-
-  applyChampionBlessings(
-    blessings: Blessing[],
-    questProgress: Record<string, number>
-  ) {
-    this.player.blessings.splice(0, this.player.blessings.length, ...blessings)
-    const owned =
-      this.state.blessingsByPlayerId.get(this.player.id) ??
-      new PlayerBlessings()
-    this.state.blessingsByPlayerId.set(this.player.id, owned)
-    this.player.blessingsRef = owned
-    owned.blessings.clear()
-    owned.blessings.push(...blessings)
-    owned.questProgress.clear()
-    for (const [blessing, progress] of Object.entries(questProgress)) {
-      owned.questProgress.set(blessing, progress)
-    }
+    if (stage) restoreChampionStage(this.player, this.state, stage)
   }
 
   updateFlowerPots() {

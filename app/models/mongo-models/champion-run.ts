@@ -6,11 +6,17 @@ import {
   type ChampionRunSource,
   TOURNAMENT_RUN_POOL_SIZE
 } from "../../config/game/bots"
+import type { GhostIncantation } from "../../config/game/ghost-incantations"
+import type { WaterPondType } from "../../config/game/water-ponds"
 import type { Emotion } from "../../types"
 import type { Ability } from "../../types/enum/Ability"
 import type { Awakening } from "../../types/enum/Awakening"
 import type { Blessing } from "../../types/enum/Blessing"
+import type { DungeonPMDO } from "../../types/enum/Dungeon"
+import type { FlowerPot } from "../../types/enum/FlowerPot"
+import type { PokemonActionState } from "../../types/enum/Game"
 import type { Item } from "../../types/enum/Item"
+import type { Passive } from "../../types/enum/Passive"
 import type { Pkm } from "../../types/enum/Pokemon"
 import type { Synergy } from "../../types/enum/Synergy"
 
@@ -50,6 +56,52 @@ export interface IChampionRunUnit {
   wildCardLeader: boolean
   manifestationLocked: boolean
   oddRemedySize: "HUGE" | "TINY" | null
+  index: string
+  stars: number
+  evolution: Pkm
+  passive: Passive
+  passive2: Passive
+  action: PokemonActionState
+  pp: number
+  stacksRequired: number
+  truffleCottagePet: boolean
+  honeyExplorationFriend: boolean
+  dishChefMaxHP: Record<string, number>
+  mountainEggDishes: Item[]
+  keptSynergies: Synergy[]
+}
+
+// everything a fight reads from the player rather than from a unit
+export interface IChampionRunPlayer {
+  map: DungeonPMDO | "town"
+  items: Item[]
+  synergies: Record<string, number>
+  bonusSynergies: Record<string, number>
+  rerollCount: number
+  maxInterest: number
+  fairyWands: Item[]
+  fairyWandChoicesRolls: Item[][]
+  blessingWands: Item[]
+  weatherRocks: Item[]
+  groundHoles: number[]
+  flowerPots: IChampionRunUnit[]
+  flowerPotsSpawnOrder: FlowerPot[]
+  ghostIncantations: GhostIncantation[]
+  waterPonds: { pondType: WaterPondType; cells: number[] }[]
+  forgottenPvePokemon: Pkm | null
+  forgottenPveItems: Item[]
+  starShowerFamily: Pkm | null
+  victoriousCastPending: boolean
+  rivalryAttackGained: number
+  rivalryMaxHpGained: number
+  holdsRocksWithMegaSteelix: boolean
+  rainbowDropletGranted: boolean
+  fogboundLakeLightGranted: boolean
+  abyssalLegendLugiaGranted: boolean
+  crystalClustersRocksGranted: boolean
+  convergentParadoxAmberGranted: boolean
+  convergentParadoxGenesectGranted: boolean
+  earthenBarrierScarvesGranted: number
 }
 
 export interface IChampionRunStage {
@@ -60,6 +112,8 @@ export interface IChampionRunStage {
   money: number
   blessings: Blessing[]
   blessingQuestProgress: Record<string, number>
+  // missing on the first runs ever recorded
+  player?: IChampionRunPlayer
   board: IChampionRunUnit[]
 }
 
