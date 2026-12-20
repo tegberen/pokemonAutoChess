@@ -171,6 +171,7 @@ export type VictoryScene = {
    Effects and Battle Stats panels, of the lesson card docked under the stage
    bar, and of the shop along the bottom. */
 const GUIDE_MESSAGE_MAX_WIDTH = 520
+const LONE_BOSS_STEP_DURATION = 350
 const SCRIBBLE_BLOCKED_TINT = 0xff4444
 const TIDE_GUARDIAN_SIGN_POPUP_GAP = 12
 const TIDE_GUARDIAN_SIGN_POPUP_LIFT_TILES = 3
@@ -207,6 +208,8 @@ export default class BoardManager {
   // a re-render later in the same stage, such as a spectate switch, shows the
   // PvE Megas already evolved instead of walking them in again
   pveMegaEvolutionStage = -1
+  // waits between the two middle columns until the fight phase
+  loneBoss: { id: string; cellWorldX: number } | null = null
   playerAvatar: PokemonAvatar | null
   opponentAvatar: PokemonAvatar | null
   scoutingAvatars: PokemonAvatar[] = []
@@ -656,11 +659,13 @@ export default class BoardManager {
           this.getPveTeamPlayerIds()
         )
       )
-      if (guardianStages.length === 0) {
-        this.addPvePokemons(resolvedStage, phaseJustChanged)
-      }
-      guardianStages.forEach((stage, index) =>
-        this.addPvePokemons(stage, phaseJustChanged, index)
+      const pveStages =
+        guardianStages.length > 0 ? guardianStages : [resolvedStage]
+      const isLoneBoss =
+        pveStages.length === 1 && pveStages[0].board.length === 1
+      this.loneBoss = null
+      pveStages.forEach((stage, index) =>
+        this.addPvePokemons(stage, phaseJustChanged, isLoneBoss, index)
       )
     }
   }
@@ -1954,6 +1959,7 @@ export default class BoardManager {
     // the bench slots stay marked through the fight, unlike the board shapes
     this.refreshReveilleSlots()
     if (!phaseJustChanged) this.removePokemonsOnBoard() // remove immediately board sprites if arriving in battle mode
+    this.stepLoneBossOntoItsCell()
     this.scene.closeTooltips()
     this.scene.input.setDragState(this.scene.input.activePointer, 0)
     setTimeout(() => {
@@ -2696,11 +2702,28 @@ export default class BoardManager {
     })
   }
 
-  addPvePokemons(pveStage: PVEStage, immediately: boolean, idOffset = 0) {
+  addPvePokemons(
+    pveStage: PVEStage,
+    immediately: boolean,
+    isLoneBoss: boolean,
+    idOffset = 0
+  ) {
     let evolvingThisRender = false
     pveStage.board.forEach(([pkm, boardX, boardY], i) => {
-      const [x, y] = transformEntityCoordinates(boardX, boardY - 1, true)
+      const [x, y] = transformEntityCoordinates(
+        isLoneBoss ? (BOARD_WIDTH - 1) / 2 : boardX,
+        boardY - 1,
+        true
+      )
       const id = `pve_${this.state.stageLevel}_${i + idOffset}`
+      if (isLoneBoss) {
+        const [cellWorldX] = transformEntityCoordinates(
+          boardX,
+          boardY - 1,
+          true
+        )
+        this.loneBoss = { id, cellWorldX }
+      }
 
       const createPveSprite = (name: Pkm) => {
         const pokemon = PokemonFactory.createPokemonFromName(name, {
@@ -2777,6 +2800,40 @@ export default class BoardManager {
     if (evolvingThisRender) {
       this.pveMegaEvolutionStage = this.state.stageLevel
     }
+  }
+
+  // the fight sprites take over on the real cells once the simulation starts
+  stepLoneBossOntoItsCell() {
+    if (!this.loneBoss) return
+    const { id, cellWorldX } = this.loneBoss
+    const boss = this.pokemons.get(id)
+    this.loneBoss = null
+    if (!boss?.active) return
+    if (REDUCED_MOTION) {
+      boss.x = cellWorldX
+      return
+    }
+    boss.orientation =
+      cellWorldX < boss.x ? Orientation.LEFT : Orientation.RIGHT
+    this.scene.animationManager?.animatePokemon(
+      boss,
+      PokemonActionState.WALK,
+      false
+    )
+    this.scene.tweens.add({
+      targets: boss,
+      x: cellWorldX,
+      duration: LONE_BOSS_STEP_DURATION,
+      onComplete: () => {
+        if (!boss.active) return
+        boss.orientation = Orientation.DOWNLEFT
+        this.scene.animationManager?.animatePokemon(
+          boss,
+          PokemonActionState.IDLE,
+          false
+        )
+      }
+    })
   }
 
   addPortal() {
