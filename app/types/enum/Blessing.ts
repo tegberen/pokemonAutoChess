@@ -1442,6 +1442,7 @@ export const TRAINING_MONTAGE_TICKET_STAGE_DELAY = 0
 
 export const MEGA_TEAM_SLOTS = 2
 export const MEGA_DELPHOX_AP_REDUCTION_ON_ATTACK = 5
+export const MEGA_MEDICHAM_PHANTOM_ARM_ATK_RATIO = 0.5
 export const MEGA_DELPHOX_IGNITION_SPEED = 50
 export const MEGA_CAMERUPT_AP_PER_SECOND = 3
 export const MEGA_CAMERUPT_PP_PER_SECOND = 3
@@ -1475,6 +1476,7 @@ export const GEM_FEAST_GEMS = 1
 export const GEM_FEAST_CAROUSEL_STAGE = 10
 export const GEM_FEAST_SYNERGIES_REQUIRED = 6
 export const LIGHT_OF_OLIVINE_POKEMON_LIT_UP_REQUIRED = 30
+export const THIRD_EYE_ATTACK_REQUIRED = 150
 
 export type MegaWish = {
   base: Pkm
@@ -1647,6 +1649,18 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
       {
         progressKey: Blessing.LIGHT_OF_OLIVINE,
         target: LIGHT_OF_OLIVINE_POKEMON_LIT_UP_REQUIRED
+      }
+    ]
+  },
+  [Blessing.THIRD_EYE]: {
+    base: Pkm.MEDICHAM,
+    mega: Pkm.MEGA_MEDICHAM,
+    stone: Item.MEDICHAMITE,
+    questGoals: [
+      {
+        progressKey: Blessing.THIRD_EYE,
+        target: THIRD_EYE_ATTACK_REQUIRED,
+        tracksBest: true
       }
     ]
   }

@@ -1252,6 +1252,7 @@ export default abstract class PokemonState {
 
           pokemon.simulation.broadcastToSpectators(Transfer.POKEMON_DAMAGE, {
             index: attacker.index,
+            hideHitSprite: attacker.isStrikingWithPhantomArm || undefined,
             type: attackType,
             amount: Math.round(takenDamage),
             x: pokemon.positionX,

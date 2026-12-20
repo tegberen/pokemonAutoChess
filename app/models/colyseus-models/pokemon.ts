@@ -1420,15 +1420,16 @@ export class MegaMedicham extends Pokemon {
   ])
   rarity = Rarity.EPIC
   stars = 3
-  hp = 310
+  hp = 290
   atk = 31
   speed = 51
   def = 12
   speDef = 12
   maxPP = 100
-  range = 3
+  range = 2
   skill = Ability.MEDITATE
   additional = true
+  passive = Passive.MEGA_MEDICHAM
 }
 
 export class Elekid extends Pokemon {

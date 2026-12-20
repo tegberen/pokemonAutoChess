@@ -1,4 +1,5 @@
 import { BOARD_WIDTH } from "../../config"
+import { PHANTOM_ARM_FLIGHT_MS } from "../../config/game/abilities"
 import { SynergyTiers } from "../../config/game/synergies"
 import {
   BasculinWhite,
@@ -15,6 +16,7 @@ import {
   MEGA_CAMERUPT_AP_PER_SECOND,
   MEGA_CAMERUPT_PP_PER_SECOND,
   MEGA_DELPHOX_AP_REDUCTION_ON_ATTACK,
+  MEGA_MEDICHAM_PHANTOM_ARM_ATK_RATIO,
   SWAMP_FATHER_PP_PER_ENEMY_CAST,
   UNSTABLE_VOLCANO_HP_THRESHOLD
 } from "../../types/enum/Blessing"
@@ -2050,6 +2052,10 @@ export const PassiveEffects: Partial<
         super(
           (pokemon) => {
             if (pokemon.isGhostOpponent) return
+            pokemon.player?.recordMegaQuestBest(
+              Blessing.THIRD_EYE,
+              Math.floor(pokemon.atk)
+            )
             const newStacks = Math.floor(pokemon.atk / 50)
             if (newStacks > this.stacksGiven) {
               for (let i = this.stacksGiven; i < newStacks; i++) {
@@ -2273,6 +2279,45 @@ export const PassiveEffects: Partial<
         }
       })
     })
+  ],
+  [Passive.MEGA_MEDICHAM]: [
+    () =>
+      new PeriodicEffect(
+        (pokemon) => {
+          if (pokemon.simulation.weather === Weather.ZEN_ZONE) return
+          pokemon.addCritChance(5, pokemon, 0, false)
+          if (pokemon.types.has(Synergy.FIGHTING)) {
+            pokemon.addCritChance(5, pokemon, 0, false)
+          }
+        },
+        Passive.MEGA_MEDICHAM,
+        5000
+      ),
+    new OnAttackEffect(({ pokemon, target, board, crit }) => {
+      if (!crit || !target || target.hp <= 0) return
+      const damage = Math.round(
+        pokemon.atk * MEGA_MEDICHAM_PHANTOM_ARM_ATK_RATIO
+      )
+      pokemon.broadcastAbility({
+        skill: "PHANTOM_ARM",
+        targetX: target.positionX,
+        targetY: target.positionY
+      })
+      pokemon.commands.push(
+        new DelayedCommand(() => {
+          if (target.hp <= 0) return
+          pokemon.isStrikingWithPhantomArm = true
+          target.handleSpecialDamage(
+            damage,
+            board,
+            AttackType.SPECIAL,
+            pokemon,
+            false
+          )
+          pokemon.isStrikingWithPhantomArm = false
+        }, PHANTOM_ARM_FLIGHT_MS)
+      )
+    }, Passive.MEGA_MEDICHAM)
   ],
   [Passive.MEGA_TYRANITAR]: [
     () => {

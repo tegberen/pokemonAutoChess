@@ -845,6 +845,7 @@ class GameContainer {
     index: string
     amount: number
     sourceId?: string
+    hideHitSprite?: boolean
   }) {
     if (document.hidden) return // do not display damage when the tab is not focused
     if (preference("showDamageNumbers")) {

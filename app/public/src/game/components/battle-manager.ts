@@ -1735,7 +1735,8 @@ export default class BattleManager {
     type,
     index,
     id,
-    sourceId
+    sourceId,
+    hideHitSprite
   }: {
     x: number
     y: number
@@ -1744,6 +1745,7 @@ export default class BattleManager {
     index: string
     id: string
     sourceId?: string
+    hideHitSprite?: boolean
   }) {
     if (this.simulation?.id === id) {
       const coordinates = transformEntityCoordinates(x, y, this.flip)
@@ -1762,6 +1764,7 @@ export default class BattleManager {
         ? Number.parseInt(color.slice(1), 16)
         : undefined
       this.displayTween(color, coordinates, portraitKey, amount, tintFill)
+      if (hideHitSprite) return
       displayHit(
         this.scene,
         PokemonAnimations[PkmByIndex[index]]?.hitSprite ??

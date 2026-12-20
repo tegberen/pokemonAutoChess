@@ -38,6 +38,7 @@ import {
   ANCIENT_POWER_ROCKS_BY_STAR,
   DRAGON_DARTS_DART_FLIGHT_MS,
   INCINERATE_FLIGHT_MS,
+  PHANTOM_ARM_FLIGHT_MS,
   INCINERATE_RELEASE_MS,
   LEAF_STORM_GROWTH_MS,
   LEAF_STORM_START_RADIUS,
@@ -10495,6 +10496,295 @@ function derivedFrameTexture(
   return derivedKey
 }
 
+const PHANTOM_ARM_FIST_FRAME = "FIGHTING/FIST/000.png"
+const PHANTOM_ARM_SCALE = 2
+const PHANTOM_ARM_PIXEL = 2
+const PHANTOM_ARM_LAUNCH_OFFSET = 24
+const PHANTOM_ARM_CONTACT_OFFSET = 36
+const PHANTOM_ARM_THIN_MS = 55
+const PHANTOM_ARM_TRAIL_GROW_MS = 120
+const PHANTOM_ARM_TRAIL_BACK = 16
+const PHANTOM_ARM_GLOW_PULSES_PER_SECOND = 2.5
+// [offset across the flight, length, half width at the fist, phase]
+const PHANTOM_ARM_FLAME_TONGUES = [
+  [-9, 52, 9, 0],
+  [0, 76, 12, 2.1],
+  [9, 46, 8, 4.2]
+]
+// [width ratio, length ratio, colour, alpha], drawn outermost first
+const PHANTOM_ARM_FLAME_LAYERS = [
+  [1.2, 1.05, 0x73cda5, 0.375],
+  [0.95, 0.95, 0x9ee6c3, 0.5],
+  [0.6, 0.78, 0xc8f5dc, 0.75],
+  [0.28, 0.5, 0xf0fff7, 1]
+]
+const PHANTOM_ARM_FLAME_STEPS = 12
+const PHANTOM_ARM_FLAME_NECK = 0.65
+const PHANTOM_ARM_FLAME_SHOULDER = 0.2
+const PHANTOM_ARM_FLAME_SWAY = 4
+const PHANTOM_ARM_FLAME_TIP_FLICKER = 0.12
+const PHANTOM_ARM_FLAME_FLICKERS_PER_SECOND = 3
+const PHANTOM_ARM_LINE: [number, number, number, number] = [200, 245, 220, 255]
+const PHANTOM_ARM_RIM: [number, number, number, number] = [115, 205, 165, 150]
+const PHANTOM_ARM_BODY: [number, number, number, number] = [70, 150, 115, 100]
+const PHANTOM_ARM_EDGE: [number, number, number, number] = [40, 85, 65, 200]
+const PHANTOM_ARM_IMPACT_FRAMES = 3
+const PHANTOM_ARM_IMPACT_FRAME_MS = 50
+
+// the FIGHTING fist icon's light lines become the glowing outline of a
+// see-through jade fist, ringed by a dark edge so it reads on any floor
+function phantomArmFrame(
+  scene: AbilityAnimationArgs["scene"],
+  variant: "body" | "lines"
+) {
+  return derivedFrameTexture(
+    scene,
+    "abilities",
+    PHANTOM_ARM_FIST_FRAME,
+    `phantom-arm-${variant}`,
+    (pixels) => {
+      const source = pixels.slice()
+      const width = Math.round(Math.sqrt(source.length / 4))
+      const isOpaque = (x: number, y: number) =>
+        x >= 0 &&
+        y >= 0 &&
+        x < width &&
+        y < width &&
+        source[(y * width + x) * 4 + 3] > 0
+      const isLine = (x: number, y: number) =>
+        isOpaque(x, y) && source[(y * width + x) * 4] > 150
+      const touches = (
+        x: number,
+        y: number,
+        test: (x: number, y: number) => boolean
+      ) =>
+        test(x + 1, y) || test(x - 1, y) || test(x, y + 1) || test(x, y - 1)
+      for (let y = 0; y < width; y++) {
+        for (let x = 0; x < width; x++) {
+          const tone = isLine(x, y)
+            ? PHANTOM_ARM_LINE
+            : variant === "lines"
+              ? null
+              : isOpaque(x, y)
+                ? touches(x, y, isLine)
+                  ? PHANTOM_ARM_RIM
+                  : PHANTOM_ARM_BODY
+                : touches(x, y, isOpaque)
+                  ? PHANTOM_ARM_EDGE
+                  : null
+          pixels.set(tone ?? [0, 0, 0, 0], (y * width + x) * 4)
+        }
+      }
+    }
+  )
+}
+
+// a chakra flame streaming behind the fist: a few wavy tongues whose ripple
+// runs back to their flickering tips, see-through like the fist itself
+function drawPhantomArmTrail(
+  graphics: Phaser.GameObjects.Graphics,
+  fist: Point,
+  direction: Point,
+  grow: number,
+  elapsedMs: number
+) {
+  graphics.clear()
+  if (grow <= 0) return
+  const across = { x: -direction.y, y: direction.x }
+  const backX = fist.x - direction.x * PHANTOM_ARM_TRAIL_BACK
+  const backY = fist.y - direction.y * PHANTOM_ARM_TRAIL_BACK
+  const flickerMs = REDUCED_MOTION
+    ? 0
+    : Math.floor(elapsedMs / VFX_FRAME_MS) * VFX_FRAME_MS
+  const flickerTurns =
+    (flickerMs / 1000) * PHANTOM_ARM_FLAME_FLICKERS_PER_SECOND
+  const steps = range(0, PHANTOM_ARM_FLAME_STEPS)
+  for (const layer of PHANTOM_ARM_FLAME_LAYERS) {
+    const [widthRatio, lengthRatio, color, alpha] = layer
+    for (const tongue of PHANTOM_ARM_FLAME_TONGUES) {
+      const [offset, length, halfWidth, phase] = tongue
+      const flicker =
+        1 +
+        PHANTOM_ARM_FLAME_TIP_FLICKER *
+          Math.sin(Math.PI * 2 * flickerTurns * 1.3 + phase)
+      const reach = length * lengthRatio * flicker * Math.min(1, grow)
+      const point = (step: number, side: 1 | -1) => {
+        const t = step / PHANTOM_ARM_FLAME_STEPS
+        const sway =
+          PHANTOM_ARM_FLAME_SWAY *
+          t *
+          Math.sin(Math.PI * 2 * (t * 1.3 - flickerTurns) + phase)
+        const neck =
+          PHANTOM_ARM_FLAME_NECK +
+          (1 - PHANTOM_ARM_FLAME_NECK) *
+            Math.min(1, t / PHANTOM_ARM_FLAME_SHOULDER)
+        const width = side * halfWidth * widthRatio * neck * (1 - t) ** 0.8
+        const along = t * reach
+        const sideways = offset + sway + width
+        return {
+          x: backX - direction.x * along + across.x * sideways,
+          y: backY - direction.y * along + across.y * sideways
+        }
+      }
+      fillPixelPolygon(
+        graphics,
+        [
+          ...steps.map((step) => point(step, 1)),
+          ...[...steps].reverse().map((step) => point(step, -1))
+        ],
+        PHANTOM_ARM_PIXEL,
+        color,
+        alpha
+      )
+    }
+  }
+}
+
+// the PSYCHIC burst repainted in the arm's jade, darkest pixels to the edge
+function phantomArmImpactFrame(
+  scene: AbilityAnimationArgs["scene"],
+  index: number
+) {
+  const tonesFromDark = [
+    PHANTOM_ARM_EDGE,
+    [70, 150, 115, 255],
+    [115, 205, 165, 255],
+    PHANTOM_ARM_LINE
+  ]
+  return derivedFrameTexture(
+    scene,
+    "attacks",
+    `${HitSprite.PSYCHIC_HIT}/${String(index).padStart(3, "0")}.png`,
+    "phantom-arm-jade",
+    (pixels) => {
+      for (let offset = 0; offset < pixels.length; offset += 4) {
+        const alpha = pixels[offset + 3]
+        if (alpha === 0) continue
+        const brightness =
+          (pixels[offset] + pixels[offset + 1] + pixels[offset + 2]) / 765
+        const tone =
+          tonesFromDark[
+            Math.min(
+              tonesFromDark.length - 1,
+              Math.floor(brightness * tonesFromDark.length)
+            )
+          ]
+        pixels.set([tone[0], tone[1], tone[2], alpha], offset)
+      }
+    }
+  )
+}
+
+function playPhantomArmImpact(
+  scene: AbilityAnimationArgs["scene"],
+  position: Point
+) {
+  const frameKeys = range(0, PHANTOM_ARM_IMPACT_FRAMES - 1).map((index) =>
+    phantomArmImpactFrame(scene, index)
+  )
+  if (frameKeys.some((key) => key === null)) return
+  const hit = scene.add
+    .image(position.x, position.y, frameKeys[0]!)
+    .setScale(...AttackSpriteScale[HitSprite.PSYCHIC_HIT])
+    .setDepth(DEPTH.HIT_FX_ABOVE_POKEMON)
+  scene.abilitiesVfxGroup?.add(hit)
+  let frameIndex = 0
+  // the burst stops before its dots scatter round the target
+  scene.time.addEvent({
+    delay: PHANTOM_ARM_IMPACT_FRAME_MS,
+    repeat: PHANTOM_ARM_IMPACT_FRAMES - 1,
+    callback: () => {
+      frameIndex++
+      if (frameIndex >= PHANTOM_ARM_IMPACT_FRAMES) hit.destroy()
+      else hit.setTexture(frameKeys[frameIndex]!)
+    }
+  })
+}
+
+const phantomArmAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  const bodyKey = phantomArmFrame(scene, "body")
+  const linesKey = phantomArmFrame(scene, "lines")
+  if (!bodyKey || !linesKey) return
+  const casterAt = unitPosition(args, args.positionX, args.positionY)
+  const targetAt = unitPosition(args, args.targetX, args.targetY)
+  const caster = casterAt()
+  const target = targetAt()
+  const flightAngle = Math.atan2(target.y - caster.y, target.x - caster.x)
+  const direction = { x: Math.cos(flightAngle), y: Math.sin(flightAngle) }
+  const start = {
+    x: caster.x + direction.x * PHANTOM_ARM_LAUNCH_OFFSET,
+    y: caster.y + direction.y * PHANTOM_ARM_LAUNCH_OFFSET
+  }
+  const contact = () => {
+    const { x, y } = targetAt()
+    return {
+      x: x - direction.x * PHANTOM_ARM_CONTACT_OFFSET,
+      y: y - direction.y * PHANTOM_ARM_CONTACT_OFFSET
+    }
+  }
+  const fistRotation = flightAngle + Math.PI / 2
+  const trail = scene.add.graphics().setDepth(DEPTH.ABILITY)
+  const fist = scene.add
+    .image(start.x, start.y, bodyKey)
+    .setScale(PHANTOM_ARM_SCALE)
+    .setRotation(fistRotation)
+    .setDepth(DEPTH.ABILITY)
+  const glow = scene.add
+    .image(start.x, start.y, linesKey)
+    .setScale(PHANTOM_ARM_SCALE)
+    .setRotation(fistRotation)
+    .setBlendMode(Phaser.BlendModes.ADD)
+    .setDepth(DEPTH.ABILITY)
+  scene.abilitiesVfxGroup?.addMultiple([trail, fist, glow])
+  const snap = (value: number) =>
+    Math.round(value / PHANTOM_ARM_PIXEL) * PHANTOM_ARM_PIXEL
+  let hasLanded = false
+  scene.tweens.addCounter({
+    from: 0,
+    to: PHANTOM_ARM_FLIGHT_MS + PHANTOM_ARM_THIN_MS,
+    duration: PHANTOM_ARM_FLIGHT_MS + PHANTOM_ARM_THIN_MS,
+    onUpdate: (tween) => {
+      const elapsed = (tween.getValue() ?? 0) as number
+      const end = contact()
+      const flight = Math.min(1, elapsed / PHANTOM_ARM_FLIGHT_MS)
+      const position = {
+        x: snap(start.x + (end.x - start.x) * flight),
+        y: snap(start.y + (end.y - start.y) * flight)
+      }
+      if (flight >= 1 && !hasLanded) {
+        hasLanded = true
+        playPhantomArmImpact(scene, targetAt())
+      }
+      const grow =
+        flight < 1 ? Math.min(1, elapsed / PHANTOM_ARM_TRAIL_GROW_MS) : 0
+      if (!REDUCED_MOTION) {
+        drawPhantomArmTrail(trail, position, direction, grow, elapsed)
+      }
+      fist.setPosition(position.x, position.y)
+      glow.setPosition(position.x, position.y)
+      const isThinning = flight >= 1
+      fist.setTexture(isThinning ? linesKey : bodyKey)
+      const pulse = REDUCED_MOTION
+        ? 0.5
+        : 0.5 +
+          0.5 *
+            Math.sin(
+              (elapsed / 1000) *
+                Math.PI *
+                2 *
+                PHANTOM_ARM_GLOW_PULSES_PER_SECOND
+            )
+      glow.setVisible(!isThinning).setAlpha(stepVfxAlpha(0.1 + 0.25 * pulse))
+    },
+    onComplete: () => {
+      trail.destroy()
+      fist.destroy()
+      glow.destroy()
+    }
+  })
+}
+
 // a cast's hits arrive as separate messages, so the streak on a cell is
 // counted here to make each flame land harder than the one before
 const mysticalFireHitStreaks = new Map<string, { count: number; at: number }>()
@@ -12778,6 +13068,7 @@ export const AbilitiesAnimations: {
   [Ability.WONDER_ROOM]: onTargetScale4,
   [Ability.DOUBLE_IRON_BASH]: onTarget({ ability: Ability.DRAIN_PUNCH }),
   [Ability.FOCUS_PUNCH]: onTargetScale2,
+  ["PHANTOM_ARM"]: phantomArmAnimation,
   ["FOCUS_PUNCH_CHARGE"]: onCaster({
     ability: "HYPER_BEAM_CHARGE",
     scale: 1,

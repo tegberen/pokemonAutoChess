@@ -302,6 +302,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   hasOwnSpotlight: boolean = false
   isProcessingAbility: boolean = false
   isNextCastOneStarHigher: boolean = false
+  isStrikingWithPhantomArm: boolean = false
   hexes: Hex[] = []
   ghostAttacksSinceRitual = 0
   isRitualSpirit = false

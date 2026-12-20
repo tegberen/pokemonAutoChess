@@ -3107,6 +3107,7 @@
 		"SABLENITE": "Sablenite",
 		"HOUNDOOMINITE": "Houndoominite",
 		"AMPHAROSITE": "Ampharosite",
+		"MEDICHAMITE": "Medichamite",
 		"MEMORY_DISCS": "Memory Discs",
 		"FIRE_MEMORY": "Fire Memory",
 		"FOSSIL_MEMORY": "Fossil Memory",
@@ -3566,6 +3567,7 @@
 		"SABLENITE": "Drop it on Sableye to Mega Evolve it.",
 		"HOUNDOOMINITE": "Drop it on Houndoom to Mega Evolve it.",
 		"AMPHAROSITE": "Drop it on Ampharos to Mega Evolve it.",
+		"MEDICHAMITE": "Drop it on Medicham to Mega Evolve it.",
 		"MEMORY_DISCS": "Can be equipped on $t(pkm.SILVALLY) to get a previously used type.",
 		"FIRE_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FIRE type.",
 		"FOSSIL_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FOSSIL type.",
@@ -3978,6 +3980,7 @@
 		"MEGA_DRAGALGE": "Enemies lose 5 SPEED for each stack of POISONNED your team inflicts.",
 		"MEGA_HOUNDOOM": "Allies gain 10% CRIT_CHANCE and 5% CRIT_POWER for each ally ADJACENT to their target, including themselves.",
 		"MEGA_AMPHAROS": "Summons a Darkened Storm with its first Thunder. Every ally's first cast is one STAR higher.",
+		"MEGA_MEDICHAM": "Always under ZEN_ZONE. Critical attacks summon a zen arm that deals [50,SP]% of ATK as SPECIAL to the target.",
 		"INTIMIDATE": "When attacking, has a [30,LK]% chance to FLINCH the target for 3 seconds.",
 		"STEELY_SPIRIT": "Allies ADJACENT_IN_THE_SAME_ROW deal 10% of their ATK as TRUE.",
 		"ZERAORA": "Gains a stack for each KO. Mega evolves after 20 stacks.",
@@ -4563,7 +4566,8 @@
 			"EELEKTROSS": "Reach 200 AP or 200 SPEED in one fight with Eelektross to gain EELEKTROSSITE.",
 			"SABLEYE": "Have a Sableye with 6 synergies to gain SABLENITE.",
 			"HOUNDOOM": "KO an enemy while 5 Houndour or Houndoom are ADJACENT to it to gain HOUNDOOMINITE.",
-			"AMPHAROS": "Light up 30 Pokémon to gain AMPHAROSITE."
+			"AMPHAROS": "Light up 30 Pokémon to gain AMPHAROSITE.",
+			"MEDICHAM": "Reach 150 ATK with Medicham to gain MEDICHAMITE."
 		},
 		"goal": {
 			"UNSTABLE_VOLCANO_ABOVE": "Above",
@@ -6628,7 +6632,7 @@
 		},
 		"THIRD_EYE": {
 			"name": "Third Eye",
-			"description": "The ability Meditate is doubled under ZEN_ZONE, and your Meditite count as 3 for ZEN_ZONE. Gain a Meditite."
+			"description": "The ability Meditate is doubled under ZEN_ZONE, and your Meditite count as 3 for ZEN_ZONE. Unlock the MEGA Medicham Quest. Gain a Meditite."
 		},
 		"AURORA_BOREALIS": {
 			"name": "Aurora Borealis",
