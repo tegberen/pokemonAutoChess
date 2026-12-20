@@ -47,6 +47,15 @@ export function isGuildBounty(item: Item | string): item is GuildBounty {
   return (GuildBountyItems as readonly string[]).includes(item)
 }
 
+// their whole reward comes with the claim, the others last in every fight
+export const OneTimeGuildBounties = [
+  Item.UXIE_BOUNTY,
+  Item.ARCEUS_BOUNTY,
+  Item.XERNEAS_BOUNTY,
+  Item.DIANCIE_BOUNTY,
+  Item.JIRACHI_BOUNTY
+] as const
+
 // bot boards are fixed, so they only take what works in a fight or heals
 export const GuildBotBounties: GuildBounty[] = [
   Item.REGIGIGAS_BOUNTY,
@@ -69,6 +78,7 @@ export const URSHIFU_CRIT_POWER = 100
 export const DIALGA_SPEED = 10
 export const DIALGA_SPEED_PER_SECOND = 2
 export const SILVALLY_SHIELD_PER_ACTIVE_SYNERGY = 10
+export const SILVALLY_DEFENSES_PER_ACTIVE_SYNERGY = 1
 export const HOOPA_SUMMONS = 3
 export const DIANCIE_GEMS = 3
 export const YVELTAL_HEAL_RATIO = 1

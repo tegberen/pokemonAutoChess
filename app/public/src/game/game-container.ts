@@ -202,6 +202,7 @@ class GameContainer {
       "focusPunchCharge",
       "trueDamageMarkTimer",
       "lodgedFangs",
+      "guildBountyAura",
       "isOnCriticalPath"
     ] satisfies (NonFunctionPropNames<PokemonEntity> & keyof IPokemonEntity)[]
 

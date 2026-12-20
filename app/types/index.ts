@@ -1,4 +1,5 @@
 import type { ArraySchema, MapSchema, SetSchema } from "@colyseus/schema"
+import type { GuildBounty } from "../config/game/guild"
 import type { ScribbleShapeType } from "../config/game/scribble-shapes"
 import type { ScribbleShape } from "../models/colyseus-models/scribble-shape"
 import type { Blessing } from "./enum/Blessing"
@@ -692,6 +693,7 @@ export interface IPokemonEntity {
   focusPunchCharge: number
   trueDamageMarkTimer: number
   lodgedFangs: number
+  guildBountyAura: GuildBounty | ""
   isSpawn: boolean
   hydratedCellsPPPerSecond: number
   commands: ISimulationCommand[]

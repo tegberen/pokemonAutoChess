@@ -108,8 +108,7 @@
   visibility: hidden;
 }
 
-.guild-poster[aria-pressed="true"] .guild-bounty-tag,
-.game-guild-note .guild-bounty-tag {
+.guild-poster[aria-pressed="true"] .guild-bounty-tag {
   visibility: visible;
 }
 
@@ -172,7 +171,7 @@
   align-items: center;
   width: 700px;
   height: 152px;
-  padding: 12px 24px 4px 190px;
+  padding: 8px 24px 8px 190px;
   background: url("assets/ui/guild/note.png") 0 0 / 100% 100% no-repeat;
 }
 

@@ -84,7 +84,6 @@ export default function GameGuild() {
   if (chosenBounty) {
     return (
       <div className="game-guild-note">
-        <span className="guild-bounty-tag">{t("guild.your_bounty")}</span>
         <GuildBountyStar bounty={chosenBounty} />
         <div className="guild-note-words">
           <GuildBountyWords bounty={chosenBounty} />

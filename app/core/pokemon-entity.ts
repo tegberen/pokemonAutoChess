@@ -14,6 +14,7 @@ import {
   RITUAL_ATTACKS_PER_TRIGGER,
   RitualTrigger
 } from "../config/game/ghost-incantations"
+import type { GuildBounty } from "../config/game/guild"
 import {
   POISON_PP_GAIN_PER_SYNERGY_TIER,
   SynergyTiers
@@ -212,6 +213,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   @type("boolean") isWildCardLeader = false
   @type("boolean") ridesSurfboard = false
   @type("uint8") lodgedFangs = 0
+  @type("string") guildBountyAura: GuildBounty | "" = ""
   cooldown = 500
   oneSecondCooldown = 1000
   state: PokemonState

@@ -13,22 +13,25 @@ import { schemaValues } from "../../utils/schemas"
 import { carryOverPermanentStats, EvolutionHandler } from "./evolution-handler"
 import { PokemonActionState } from "../../types/enum/Game"
 
+// JUGGERNAUT: the champion's 1-star copies are feed material and must never
+// auto-combine into a 2-star. Normal team units (other families) evolve as usual.
+export function isJuggernautChampionCopy(
+  pokemon: Pokemon,
+  player: Player
+): boolean {
+  return (
+    player.specialGameRule === SpecialGameRule.JUGGERNAUT &&
+    player.firstPartner !== undefined &&
+    PkmFamily[pokemon.name] === PkmFamily[player.firstPartner]
+  )
+}
+
 export class CountEvolutionHandler extends EvolutionHandler {
   numberRequired: number
 
   constructor(evolutionRule: CountEvolutionRule) {
     super(evolutionRule)
     this.numberRequired = evolutionRule.numberRequired
-  }
-
-  // JUGGERNAUT: the champion's 1-star copies are feed material and must never
-  // auto-combine into a 2-star. Normal team units (other families) evolve as usual.
-  isJuggernautChampionCopy(pokemon: Pokemon, player: Player): boolean {
-    return (
-      player.specialGameRule === SpecialGameRule.JUGGERNAUT &&
-      player.firstPartner !== undefined &&
-      PkmFamily[pokemon.name] === PkmFamily[player.firstPartner]
-    )
   }
 
   /* MANIFESTATION copies are locked until stage 20: they neither merge with
@@ -47,7 +50,7 @@ export class CountEvolutionHandler extends EvolutionHandler {
     if (!pokemon.hasEvolution) return false
     if (pokemon.truffleCottagePet) return false
     if (pokemon.manifestationLocked) return false
-    if (this.isJuggernautChampionCopy(pokemon, player)) return false
+    if (isJuggernautChampionCopy(pokemon, player)) return false
 
     // special case for Avalugg passive, didnt find a better way to do it
     if (
@@ -71,7 +74,7 @@ export class CountEvolutionHandler extends EvolutionHandler {
     if (!pokemon.hasEvolution) return false
     if (pokemon.truffleCottagePet) return false
     if (pokemon.manifestationLocked) return false
-    if (this.isJuggernautChampionCopy(pokemon, player)) return false
+    if (isJuggernautChampionCopy(pokemon, player)) return false
 
     // special case for Avalugg passive, didnt find a better way to do it
     if (

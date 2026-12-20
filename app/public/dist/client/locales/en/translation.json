@@ -3622,10 +3622,10 @@
 		"MEWTWO_BOUNTY": "Your STRONGEST Pokémon gains 150 AP and needs 25% less PP.",
 		"URSHIFU_BOUNTY": "Your STRONGEST Pokémon gains 100% CRIT_POWER and 50% CRIT_CHANCE.",
 		"DIALGA_BOUNTY": "Your team gains 10 SPEED, then 2 SPEED every second.",
-		"SILVALLY_BOUNTY": "Your team gains 10 SHIELD per active synergy.",
-		"HOOPA_BOUNTY": "3 random Pokémon join your team each fight.",
+		"SILVALLY_BOUNTY": "Your team gains 10 SHIELD, 1 DEF and 1 SPE_DEF per active synergy.",
+		"HOOPA_BOUNTY": "3 Pokémon of your active synergies join your team each fight.",
 		"DIANCIE_BOUNTY": "Gain 3 different gems of your active synergies.",
-		"JIRACHI_BOUNTY": "Choose a Prismatic Wish.",
+		"JIRACHI_BOUNTY": "Choose a useful Prismatic Wish.",
 		"YVELTAL_BOUNTY": "When you win, heal the player HP your opponent loses.",
 		"POKE_RADAR": "Drag onto one of your Pokémon to let your partner know you are looking for more copies of it.",
 		"TATSUGIRI_CURLY": "Can command a Dondozo.",
@@ -7875,7 +7875,7 @@
 		"croagunk_trade_title": "Croagunk",
 		"kecleon_preview": "The gift shop is coming up! Hold your gold and free your bench space, kec kec kec!",
 		"kecleon": "Kecleon",
-		"guild_reward": "You beat your bounty! Click me when you want your reward."
+		"guild_reward": "Bounty complete! Click me to claim your reward."
 	},
 	"scribble": {
 		"EVERYONE_IS_HERE": "Everyone is here !",
@@ -7988,12 +7988,20 @@
 		"bounty_fight": "Bounty",
 		"finish_choice_first": "Finish your open choice first!",
 		"reward_claimed": "Reward claimed!",
+		"claimed": "Claimed",
+		"claimed_bounty": {
+			"UXIE_BOUNTY": "You can reach level 10. Gained 50 XP.",
+			"ARCEUS_BOUNTY": "Gained a second Legendary choice.",
+			"XERNEAS_BOUNTY": "Your Common, Uncommon and Rare Pokémon on board evolved.",
+			"DIANCIE_BOUNTY": "Gained 3 different gems of your active synergies.",
+			"JIRACHI_BOUNTY": "Gained a Prismatic Wish choice."
+		},
 		"no_evolution": "No Pokémon on board can evolve!",
 		"wiki_hint": "In some games, Wigglytuff announces the Guild at stage 4. After the stage 14 fight, everyone visits it and chooses one bounty on its four boards. At stage 19, you fight that Legendary instead of the usual PvE round. If you win, Wigglytuff waits beside your board: click to claim your reward when you want. It lasts for the rest of the game. If you lose, you get nothing. In Double Up, each partner chooses a bounty and the team fights both Legendaries together.",
 		"wiki_details": "Details",
 		"wiki_bounty": {
-			"XERNEAS_BOUNTY": "Only Pokémon on board evolve, one per family: its other copies on board merge into it. A locked Mega does not evolve.",
-			"HOOPA_BOUNTY": "They share your active synergies and will grow stronger with the stages.",
+			"XERNEAS_BOUNTY": "Only Pokémon on board evolve, one per family: its other copies on board merge into it. Locked Megas and EVIOLITE holders do not evolve.",
+			"HOOPA_BOUNTY": "They get stronger with the stages.",
 			"DIANCIE_BOUNTY": "Synergies at their highest level are skipped. If fewer than 3 are left, the rest are random gems."
 		}
 	},

@@ -1,9 +1,13 @@
 import type Phaser from "phaser"
 import { GameObjects } from "phaser"
 import {
+  type GuildBounty,
+  GuildBountyDetails,
+  isGuildBounty
+} from "../../../../config/game/guild"
+import {
   Berries,
   Dishes,
-  GuildBountyItems,
   type Item,
   ShinyItems,
   SpecialItems,
@@ -12,6 +16,7 @@ import {
   Wands,
   WeatherRocks
 } from "../../../../types/enum/Item"
+import { PkmIndex } from "../../../../types/enum/Pokemon"
 import { isIn } from "../../../../utils/array"
 import { getGameScene } from "../../pages/game"
 import { preference } from "../../preferences"
@@ -19,6 +24,8 @@ import { DEPTH } from "../depths"
 import type GameScene from "../scenes/game-scene"
 import DraggableObject from "./draggable-object"
 import ItemDetail from "./item-detail"
+
+const CLAIMED_BOUNTY_PORTRAIT_SIZE = 44
 
 export default class ItemContainer extends DraggableObject {
   scene: GameScene
@@ -28,6 +35,7 @@ export default class ItemContainer extends DraggableObject {
   tempSprite: GameObjects.Image | undefined
   countText: GameObjects.Text | undefined
   circle?: GameObjects.Image
+  claimedBountyPortraitKey?: string
   name: Item
   pokemonId: string | null
   playerId: string
@@ -68,28 +76,48 @@ export default class ItemContainer extends DraggableObject {
     ).setScale(pokemonId === null ? 0.5 : 0.25)
 
     this.add(this.sprite)
-    if (this.isClaimedGuildBounty) {
-      this.add(
-        new GameObjects.Text(scene, 17, 17, "✔", {
-          fontSize: "18px",
-          fontFamily: "Segoe UI Symbol, sans-serif",
-          color: "#FFFFFF",
-          stroke: "#000000",
-          strokeThickness: 4
-        }).setOrigin(0.5)
-      )
+    if (pokemonId === null && isGuildBounty(item)) {
+      this.showLegendaryOfClaimedBounty(item)
     }
     this.setInteractive()
     this.updateDropZone(true)
   }
 
-  get isClaimedGuildBounty(): boolean {
-    return (
-      this.pokemonId === null &&
-      isIn(GuildBountyItems, this.name) &&
+  showLegendaryOfClaimedBounty(bounty: GuildBounty) {
+    const isClaimed =
       this.scene.room?.state.guildBountyClaimedByPlayerId.get(this.playerId) ===
-        true
-    )
+      true
+    if (!isClaimed) return
+    const index = PkmIndex[GuildBountyDetails[bounty].pkm]
+    const roundPortrait = this.getRoundPortraitTexture(index)
+    if (!roundPortrait) return
+    this.claimedBountyPortraitKey = `portrait-${index}`
+    this.sprite
+      .setTexture(roundPortrait)
+      .setDisplaySize(
+        CLAIMED_BOUNTY_PORTRAIT_SIZE,
+        CLAIMED_BOUNTY_PORTRAIT_SIZE
+      )
+  }
+
+  getRoundPortraitTexture(index: string): string | null {
+    const { textures } = this.scene
+    const roundKey = `round-portrait-${index}`
+    if (textures.exists(roundKey)) return roundKey
+    if (!textures.exists(`portrait-${index}`)) return null
+    const portrait = textures
+      .get(`portrait-${index}`)
+      .getSourceImage() as HTMLImageElement
+    const size = portrait.width
+    const texture = textures.createCanvas(roundKey, size, size)
+    if (!texture) return null
+    const context = texture.getContext()
+    context.beginPath()
+    context.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2)
+    context.clip()
+    context.drawImage(portrait, 0, 0)
+    texture.refresh()
+    return roundKey
   }
 
   get cellIndex() {
@@ -169,7 +197,14 @@ export default class ItemContainer extends DraggableObject {
       this.scene.closeTooltips() // close other open tooltips
 
       if (this.detail === undefined) {
-        this.detail = new ItemDetail(this.scene, 0, 0, this.name)
+        this.detail = new ItemDetail(
+          this.scene,
+          0,
+          0,
+          this.name,
+          this.claimedBountyPortraitKey &&
+            this.scene.textures.getBase64(this.claimedBountyPortraitKey)
+        )
         this.detail.setDepth(DEPTH.TOOLTIP)
         this.detail.setPosition(
           this.detail.width * 0.5 + 40,

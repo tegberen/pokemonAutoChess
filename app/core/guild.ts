@@ -11,6 +11,7 @@ import {
   MEWTWO_MAX_PP_REDUCTION,
   REGIGIGAS_BASE_ATK_RATIO,
   REGIGIGAS_HP,
+  SILVALLY_DEFENSES_PER_ACTIVE_SYNERGY,
   SILVALLY_SHIELD_PER_ACTIVE_SYNERGY,
   URSHIFU_CRIT_CHANCE,
   URSHIFU_CRIT_POWER,
@@ -40,7 +41,8 @@ import { isOnBenchOutsideTideGuardianSlot } from "../utils/board"
 import { healPlayerLife } from "../utils/player-life"
 import { pickRandomIn } from "../utils/random"
 import { schemaValues } from "../utils/schemas"
-import { PeriodicEffect } from "./effects/effect"
+import { OnRevivedEffect, PeriodicEffect } from "./effects/effect"
+import { isJuggernautChampionCopy } from "./evolution-logic/count-evolution-handler"
 import { carryOverPermanentStats } from "./evolution-logic/evolution-handler"
 import { EvolutionManager } from "./evolution-logic/evolution-manager"
 import type { PokemonEntity } from "./pokemon-entity"
@@ -228,7 +230,10 @@ function bloomOncePerFamily(player: Player, state: GameState): boolean {
       (pokemon) =>
         !isOnBenchOutsideTideGuardianSlot(pokemon) &&
         XERNEAS_RARITIES.includes(pokemon.rarity) &&
-        pokemon.hasEvolution
+        pokemon.hasEvolution &&
+        !pokemon.truffleCottagePet &&
+        !pokemon.items.has(Item.EVIOLITE) &&
+        !isJuggernautChampionCopy(pokemon, player)
     )
     .forEach((pokemon) => {
       const family = PkmFamily[pokemon.name]
@@ -277,6 +282,19 @@ function offerJirachiBountyWish(player: Player) {
   if (pool.length > 0) offerBlessingChoice(player, pool, poolStage)
 }
 
+// a revive rebuilds the unit's stats, so the bonus is granted again after it
+function grantStrongestUnitBounty(
+  strongest: PokemonEntity,
+  bounty: GuildBounty,
+  addStats: (entity: PokemonEntity) => void
+) {
+  strongest.guildBountyAura = bounty
+  addStats(strongest)
+  strongest.effectsSet.add(
+    new OnRevivedEffect(({ pokemon }) => addStats(pokemon), bounty)
+  )
+}
+
 export function applyGuildBountiesAtCombatStart(
   simulation: Simulation,
   sides: { teamIndex: Team; player: Player | undefined }[]
@@ -295,24 +313,31 @@ export function applyGuildBountiesAtCombatStart(
     const strongest = getStrongestUnit(ownUnits)
     switch (bounty) {
       case Item.REGIGIGAS_BOUNTY:
-        strongest.addMaxHP(REGIGIGAS_HP, strongest, 0, false)
-        strongest.addAttack(
-          strongest.baseAtk * REGIGIGAS_BASE_ATK_RATIO,
-          strongest,
-          0,
-          false
-        )
+        grantStrongestUnitBounty(strongest, bounty, (entity) => {
+          entity.addMaxHP(REGIGIGAS_HP, entity, 0, false)
+          entity.addAttack(
+            entity.baseAtk * REGIGIGAS_BASE_ATK_RATIO,
+            entity,
+            0,
+            false
+          )
+        })
         break
       case Item.MEWTWO_BOUNTY:
-        strongest.addAbilityPower(MEWTWO_AP, strongest, 0, false)
+        grantStrongestUnitBounty(strongest, bounty, (entity) =>
+          entity.addAbilityPower(MEWTWO_AP, entity, 0, false)
+        )
+        // a revive keeps max PP, so this is never applied again
         strongest.maxPP = Math.max(
           1,
           Math.round(strongest.maxPP * (1 - MEWTWO_MAX_PP_REDUCTION))
         )
         break
       case Item.URSHIFU_BOUNTY:
-        strongest.addCritChance(URSHIFU_CRIT_CHANCE, strongest, 0, false)
-        strongest.addCritPower(URSHIFU_CRIT_POWER, strongest, 0, false)
+        grantStrongestUnitBounty(strongest, bounty, (entity) => {
+          entity.addCritChance(URSHIFU_CRIT_CHANCE, entity, 0, false)
+          entity.addCritPower(URSHIFU_CRIT_POWER, entity, 0, false)
+        })
         break
       case Item.DIALGA_BOUNTY:
         allies.forEach((ally) => {
@@ -328,12 +353,15 @@ export function applyGuildBountiesAtCombatStart(
         })
         break
       case Item.SILVALLY_BOUNTY: {
-        const shield =
-          SILVALLY_SHIELD_PER_ACTIVE_SYNERGY *
-          player.synergies.countActiveSynergies()
-        if (shield > 0) {
-          allies.forEach((ally) => ally.addShield(shield, ally, 0, false))
-        }
+        const activeSynergies = player.synergies.countActiveSynergies()
+        if (activeSynergies === 0) break
+        const shield = SILVALLY_SHIELD_PER_ACTIVE_SYNERGY * activeSynergies
+        const defenses = SILVALLY_DEFENSES_PER_ACTIVE_SYNERGY * activeSynergies
+        allies.forEach((ally) => {
+          ally.addShield(shield, ally, 0, false)
+          ally.addDefense(defenses, ally, 0, false)
+          ally.addSpecialDefense(defenses, ally, 0, false)
+        })
         break
       }
       case Item.HOOPA_BOUNTY:

@@ -5,6 +5,7 @@ import ReactDOM from "react-dom/client"
 import { useTranslation } from "react-i18next"
 import { Tooltip } from "../../pages/component/tooltip/tooltip"
 import { ItemStats } from "../../../../config"
+import { OneTimeGuildBounties } from "../../../../config/game/guild"
 import { Stat } from "../../../../types/enum/Game"
 import {
   ConsumableItems,
@@ -23,10 +24,12 @@ import "./item-detail.css"
 
 export function ItemDetailTooltipContent({
   item,
+  claimedBountyPortrait,
   showItemCombinationsTooltip = true,
   showAwakening = true
 }: {
   item: Item
+  claimedBountyPortrait?: string
   showItemCombinationsTooltip?: boolean
   showAwakening?: boolean
 }) {
@@ -56,13 +59,14 @@ export function ItemDetailTooltipContent({
   }
 
   const itemCategoryLabel = useMemo(() => {
+    if (claimedBountyPortrait) return t("guild.claimed")
     if (ConsumableItems.includes(item)) return t("consumable_item")
     if (isIn(UnholdableItems, item)) return t("unholdable_item")
     if (isIn(RemovableItems, item)) return t("removable_item")
     if (isIn(ItemComponents, item)) return t("item_component")
     if (isIn(ShinyItems, item)) return t("shiny")
     return null
-  }, [item, t])
+  }, [item, claimedBountyPortrait, t])
 
   if (isIn(Object.values(Item), item) === false) return null
 
@@ -70,7 +74,7 @@ export function ItemDetailTooltipContent({
     <div className="game-item-detail">
       <img
         className="game-item-detail-icon"
-        src={`assets/item/${item}.png`}
+        src={claimedBountyPortrait ?? `assets/item/${item}.png`}
         alt={t(`item.${item}`)}
       />
       <div className="game-item-detail-name">
@@ -105,7 +109,11 @@ export function ItemDetailTooltipContent({
         ))}
       </div>
       <p className="game-item-detail-description">
-        {addIconsToDescription(t(`item_description.${item}`))}
+        {addIconsToDescription(
+          claimedBountyPortrait && isIn(OneTimeGuildBounties, item)
+            ? t(`guild.claimed_bounty.${item}`)
+            : t(`item_description.${item}`)
+        )}
       </p>
       {showAwakening && isIn(WeatherRocks, item) && (
         <div className="game-item-detail-awakening">
@@ -183,12 +191,23 @@ export function ItemDetailTooltip({
 
 export default class ItemDetail extends GameObjects.DOMElement {
   dom: HTMLDivElement
-  constructor(scene: Phaser.Scene, x: number, y: number, name: Item) {
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    name: Item,
+    claimedBountyPortrait?: string
+  ) {
     super(scene, x, y)
     this.dom = document.createElement("div")
     this.dom.className = "my-container item-detail-tooltip"
     this.setElement(this.dom)
     const root = ReactDOM.createRoot(this.dom)
-    root.render(<ItemDetailTooltipContent item={name} />)
+    root.render(
+      <ItemDetailTooltipContent
+        item={name}
+        claimedBountyPortrait={claimedBountyPortrait}
+      />
+    )
   }
 }

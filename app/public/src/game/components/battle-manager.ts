@@ -943,6 +943,10 @@ export default class BattleManager {
           pkmSprite.lifebar?.setLodgedFangs(pokemon.lodgedFangs)
           break
 
+        case "guildBountyAura":
+          pkmSprite.setGuildBountyAura(pokemon.guildBountyAura)
+          break
+
         case "centerStageSpotlight":
           if (pokemon.centerStageSpotlight) pkmSprite.addCenterStageSpotlight()
           else pkmSprite.removeCenterStageSpotlight()

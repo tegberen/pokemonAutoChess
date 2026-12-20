@@ -12,6 +12,7 @@ import {
   getRegionTint,
   ItemStats
 } from "../../../../config"
+import type { GuildBounty } from "../../../../config/game/guild"
 import {
   FLOWER_POTS_POSITIONS_BLUE,
   FLOWER_POTS_POSITIONS_RED,
@@ -159,12 +160,34 @@ const KI_AURA_CLOAK_PHASES = [
   { from: 0.7, reach: 3.6, tipHeight: 9, hasShadeBand: true }
 ]
 type KiAuraCloakPhase = (typeof KI_AURA_CLOAK_PHASES)[number]
-const KI_AURA_PALETTE = {
-  edge: 0x1f6b4f,
-  shade: 0x3e9e78,
-  main: 0x73cda5,
-  light: 0xd2f7e3
+const KI_AURA_PALETTES = {
+  FIGHTING: {
+    edge: 0x1f6b4f,
+    shade: 0x3e9e78,
+    main: 0x73cda5,
+    light: 0xd2f7e3
+  },
+  [Item.REGIGIGAS_BOUNTY]: {
+    edge: 0x5c1010,
+    shade: 0xa02418,
+    main: 0xe0482c,
+    light: 0xffc48a
+  },
+  [Item.MEWTWO_BOUNTY]: {
+    edge: 0x4a1a63,
+    shade: 0x84399f,
+    main: 0xb56ad6,
+    light: 0xf0d2ff
+  },
+  [Item.URSHIFU_BOUNTY]: {
+    edge: 0x12306b,
+    shade: 0x1f62b8,
+    main: 0x3d9cf0,
+    light: 0xc8ecff
+  }
 }
+type KiAuraPaletteName = keyof typeof KI_AURA_PALETTES
+const GUILD_BOUNTY_AURA_PHASE = 2
 const FEAR_TINT = 0xb070ff
 const ROYAL_AURA_COLOR = 0xffd35a
 const ROYAL_AURA_STRENGTH = 10
@@ -264,6 +287,7 @@ export default class PokemonSprite extends DraggableObject {
   kiAuraPhase = 0
   kiAuraDrawnPhase = 1
   kiAuraCharge = 0
+  kiAuraPaletteName: KiAuraPaletteName = "FIGHTING"
   hasBalmMushroomEffect = false
   psychicField: GameObjects.Sprite | undefined
   grassField: GameObjects.Sprite | undefined
@@ -1455,15 +1479,32 @@ export default class PokemonSprite extends DraggableObject {
     this.igniteFlames = []
   }
 
+  get hasGuildBountyAura(): boolean {
+    return this.kiAuraPaletteName !== "FIGHTING"
+  }
+
+  // the same cloak as the FIGHTING aura, which it recolors for the whole fight
+  setGuildBountyAura(bounty: GuildBounty | "") {
+    this.kiAuraPaletteName =
+      bounty in KI_AURA_PALETTES ? (bounty as KiAuraPaletteName) : "FIGHTING"
+    this.updateKiAura(this.kiAuraCharge)
+    this.syncKiAuraCloak()
+  }
+
   updateKiAura(throwCharge: number) {
     const hasThrown = throwCharge < this.kiAuraCharge
     this.kiAuraCharge = throwCharge
-    if (hasThrown) {
+    if (hasThrown && !this.hasGuildBountyAura) {
       this.releaseKiAura()
       return
     }
     const progress = throwCharge / FIGHTING_BLOCKS_PER_THROW
-    const phase = KI_AURA_CLOAK_PHASES.filter((p) => progress >= p.from).length
+    const chargePhase = KI_AURA_CLOAK_PHASES.filter(
+      (p) => progress >= p.from
+    ).length
+    const phase = this.hasGuildBountyAura
+      ? Math.max(GUILD_BOUNTY_AURA_PHASE, chargePhase)
+      : chargePhase
     if (phase === this.kiAuraPhase) return
     const wasShown = this.kiAuraPhase > 0
     this.kiAuraPhase = phase
@@ -1505,8 +1546,10 @@ export default class PokemonSprite extends DraggableObject {
       delay: KI_AURA_FLAMES_FRAME_DURATION,
       loop: true,
       callback: () => {
-        this.kiAuraCloakWobble =
-          (this.kiAuraCloakWobble + 1) % KI_AURA_FLAMES_FRAMES
+        if (!REDUCED_MOTION) {
+          this.kiAuraCloakWobble =
+            (this.kiAuraCloakWobble + 1) % KI_AURA_FLAMES_FRAMES
+        }
         this.syncKiAuraCloak()
       }
     })
@@ -1529,7 +1572,8 @@ export default class PokemonSprite extends DraggableObject {
       this.scene,
       frame,
       this.kiAuraCloakWobble,
-      this.kiAuraDrawnPhase
+      this.kiAuraDrawnPhase,
+      this.kiAuraPaletteName
     )
     if (!texture) {
       cloak.setVisible(false)
@@ -1706,8 +1750,11 @@ export default class PokemonSprite extends DraggableObject {
             t
           )
           glows.forEach((glow) => {
+            // the crystal's body glow would wash out the bounty's aura
+            const isHiddenByAura =
+              this.hasGuildBountyAura && glow === this.awakeningGlow
             glow.color = Phaser.Display.Color.GetColor(c.r, c.g, c.b)
-            glow.outerStrength = outerStrength + f * 2
+            glow.outerStrength = isHiddenByAura ? 0 : outerStrength + f * 2
             glow.scale = scale + f * 0.06
           })
         }
@@ -3483,8 +3530,10 @@ function getKiAuraCloakTexture(
   scene: Phaser.Scene,
   frame: Phaser.Textures.Frame,
   wobble: number,
-  phase: number
+  phase: number,
+  paletteName: KiAuraPaletteName
 ): string | undefined {
+  const palette = KI_AURA_PALETTES[paletteName]
   const {
     reach,
     tipHeight: maxTipHeight,
@@ -3495,7 +3544,8 @@ function getKiAuraCloakTexture(
     frame.texture.key,
     frame.name,
     phase,
-    wobble
+    wobble,
+    paletteName
   ].join("/")
   if (scene.textures.exists(key)) {
     rememberKiAuraCloakTexture(scene, key)
@@ -3621,12 +3671,12 @@ function getKiAuraCloakTexture(
           isEdgeAt(x, y - 1) ||
           isEdgeAt(x, y + 1))
       const tone = isEdge[pixel]
-        ? KI_AURA_PALETTE.edge
+        ? palette.edge
         : distanceToBody[pixel] <= KI_AURA_CLOAK_LIGHT_RIM
-          ? KI_AURA_PALETTE.light
+          ? palette.light
           : isShadeBand
-            ? KI_AURA_PALETTE.shade
-            : KI_AURA_PALETTE.main
+            ? palette.shade
+            : palette.main
       image.data[pixel * 4] = (tone >> 16) & 0xff
       image.data[pixel * 4 + 1] = (tone >> 8) & 0xff
       image.data[pixel * 4 + 2] = tone & 0xff
