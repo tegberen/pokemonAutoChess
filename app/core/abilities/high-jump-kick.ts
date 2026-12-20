@@ -1,5 +1,7 @@
-﻿import { AttackType } from "../../types/enum/Game"
+﻿import { Blessing } from "../../types/enum/Blessing"
+import { AttackType } from "../../types/enum/Game"
 import { Item } from "../../types/enum/Item"
+import { Pkm } from "../../types/enum/Pokemon"
 import { max } from "../../utils/number"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
@@ -19,6 +21,13 @@ export class HighJumpKickStrategy extends AbilityStrategy {
       pokemon.addPP(ppStolen, pokemon, 0, false)
       target.addPP(-ppStolen, pokemon, 0, false)
       target.count.manaBurnCount++
+      if (pokemon.name === Pkm.LOPUNNY && !pokemon.isGhostOpponent) {
+        pokemon.ppStolenWithHighJumpKick += ppStolen
+        pokemon.player?.recordMegaQuestBest(
+          Blessing.SCRAPPY,
+          pokemon.ppStolenWithHighJumpKick
+        )
+      }
     }
     target.handleSpecialDamage(damage, board, AttackType.SPECIAL, pokemon, crit)
   }

@@ -170,6 +170,7 @@ import {
   PeriodicEffect
 } from "./effect"
 import { onFossilUnlockHarvest } from "../../services/fossil-unlocks"
+import { isProtectedFromRetaliation } from "../retaliation"
 
 // item blessings upgrade every copy of their item the player owns, so each
 // upgraded behaviour is gated on the holder's owner having picked the blessing
@@ -347,7 +348,7 @@ export const loadedDiceOnAttackEffect = new OnAttackEffect(
           totalTakenDamage += takenDamage
           if (
             secondHitTarget.items.has(Item.POWER_LENS) &&
-            !pokemon.items.has(Item.PROTECTIVE_PADS)
+            !isProtectedFromRetaliation(pokemon)
           ) {
             const speDef = secondHitTarget.status.armorReduction
               ? Math.round(secondHitTarget.speDef / 2)
@@ -1769,7 +1770,7 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
     new OnAttackReceivedEffect(({ pokemon, attacker }) => {
       if (
         attacker &&
-        attacker.items.has(Item.PROTECTIVE_PADS) === false &&
+        !isProtectedFromRetaliation(attacker) &&
         distanceC(
           pokemon.positionX,
           pokemon.positionY,
@@ -1791,7 +1792,7 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
                   enemy != null &&
                   enemy !== attacker &&
                   enemy.team !== pokemon.team &&
-                  enemy.items.has(Item.PROTECTIVE_PADS) === false
+                  !isProtectedFromRetaliation(enemy)
               )
           : []
         ;[attacker, ...otherAdjacentEnemies].forEach((enemy) => {

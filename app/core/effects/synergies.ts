@@ -137,6 +137,10 @@ import {
   onFossilUnlockRockExplosion,
   onFossilUnlockRockUnitExploded
 } from "../../services/fossil-unlocks"
+import { isProtectedFromRetaliation } from "../retaliation"
+import { AbilityStrategies } from "../abilities/abilities"
+import { castAbility } from "../abilities/cast"
+import { getMoveSpeed } from "../move-speed"
 
 export class MonsterKillEffect extends OnKillEffect {
   hpBoosted: number = 0
@@ -611,16 +615,44 @@ export class FightingKnockbackEffect extends OnDamageReceivedEffect {
           0,
           false
         )
-        if (
+        const isFuryUnleashed =
           pokemon.types.has(Synergy.WILD) &&
           pokemon.player?.blessings?.includes(Blessing.FURY_UNLEASHED)
-        ) {
+        const isScrappy = pokemon.heroBlessings.has(Blessing.SCRAPPY)
+        if (isFuryUnleashed || isScrappy) {
           const landingCell = board
             .getAdjacentCells(destination.x, destination.y)
             .find((cell) => cell.value === undefined)
           if (landingCell) {
             pokemon.moveTo(landingCell.x, landingCell.y, board, true)
           }
+        }
+        if (isScrappy) {
+          const thrownTarget = targetAtContact
+          pokemon.commands.push(
+            new DelayedCommand(
+              () => {
+                if (
+                  pokemon.hp <= 0 ||
+                  thrownTarget.hp <= 0 ||
+                  !pokemon.canCast
+                ) {
+                  return
+                }
+                pokemon.setTarget(thrownTarget)
+                pokemon.pp += pokemon.maxPP
+                castAbility(
+                  AbilityStrategies[pokemon.skill],
+                  pokemon,
+                  board,
+                  thrownTarget
+                )
+              },
+              Math.round(500 / getMoveSpeed(pokemon))
+            )
+          )
+        }
+        if (isFuryUnleashed && pokemon.player) {
           const wildTier = getSynergyTier(
             pokemon.player.synergies,
             Synergy.WILD
@@ -1250,7 +1282,7 @@ export const pounceWandEffect = new OnAttackReceivedEffect(
             if (
               cell.value &&
               cell.value.team !== pokemon.team &&
-              cell.value.items.has(Item.PROTECTIVE_PADS) === false
+              !isProtectedFromRetaliation(cell.value)
             ) {
               cell.value.handleDamage({
                 damage: shockDamage,

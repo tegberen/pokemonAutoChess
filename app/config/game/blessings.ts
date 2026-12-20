@@ -2371,6 +2371,12 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     isAvailable: (player: Player) =>
       !player.blessings.includes(Blessing.JOLLY_ROGER)
   },
+  [Blessing.SCRAPPY]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: [4],
+    icon: "scrappy",
+    grantsPokemonImmediately: true
+  },
   [Blessing.KELP_FOREST]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [4],

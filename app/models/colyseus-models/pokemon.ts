@@ -1264,6 +1264,7 @@ export class MegaLopunny extends Pokemon {
   range = 1
   skill = Ability.HIGH_JUMP_KICK
   additional = true
+  passive = Passive.MEGA_LOPUNNY
 }
 
 export class Onix extends Pokemon {

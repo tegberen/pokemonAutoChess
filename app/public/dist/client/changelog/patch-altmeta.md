@@ -484,6 +484,7 @@ Smeargle Scribbles do not change your Elo.
 - Entei, Raikou, Suicune and Melmetal card backgrounds are cropped from official Pokémon TCG illustrations. Entei by Shigenori Negishi, Suicune by Atsushi Furusawa.
 - Tooth and Nail Wish icon based on the Mega Feraligatr icon by Hyperagua.
 - Peekaboo Wish icon based on the minimalist Mega Gengar wallpaper by ItsRamos.
+- Scrappy Wish icon based on the Lopunny icon by Ferra-Leah.
 
 ## Patch Log
 
@@ -498,6 +499,7 @@ Every balance change on this server, newest first.
 **Pokémon**
 - Mega Ampharos {{new}} | summons a Darkened Storm with its first Thunder. Every ally's first cast is one STAR higher
 - Mega Medicham | HP 310 → 290, RANGE 3 → 2, new passive: always under ZEN_ZONE. Critical attacks summon a zen arm that deals [50,SP]% of ATK as SPECIAL to the target
+- Mega Lopunny | new passive: attacks cannot miss, and user is protected from retaliation effects
 
 **Abilities**
 - Thunder | added a 5-star value: 400 SPECIAL
@@ -505,6 +507,7 @@ Every balance change on this server, newest first.
 **Wishes**
 - Light of Olivine | Gold → Prismatic, replaced Mareep's ability with Thunder, unlocks the MEGA Ampharos Quest {{mega_quest:AMPHAROS}}
 - Third Eye | unlocks the MEGA Medicham Quest {{mega_quest:MEDICHAM}}
+- Scrappy {{new}} | {{wish:SCRAPPY}} {{mega_quest:LOPUNNY}}
 
 ### 19 December 2026
 

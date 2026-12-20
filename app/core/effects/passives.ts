@@ -84,6 +84,7 @@ import {
 import { AccelerationEffect } from "./passives/acceleration"
 import { BergmiteOnBackEffect } from "./passives/bergmite-on-back"
 import { FalinksFormationEffect } from "./passives/falinks-formation"
+import { isProtectedFromRetaliation } from "../retaliation"
 
 export function drumBeat(pokemon: PokemonEntity, board: Board) {
   const speed = pokemon.status.paralysis ? pokemon.speed / 2 : pokemon.speed
@@ -335,7 +336,7 @@ const QwilfishPassiveEffect = new OnDamageReceivedEffect(
       attackType === AttackType.PHYSICAL &&
       !isRetaliation &&
       attacker &&
-      attacker.items.has(Item.PROTECTIVE_PADS) === false &&
+      !isProtectedFromRetaliation(attacker) &&
       distanceC(
         pokemon.positionX,
         pokemon.positionY,

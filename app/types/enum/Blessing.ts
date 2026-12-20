@@ -213,6 +213,7 @@ export enum Blessing {
   MOUNTAIN_EATER = "MOUNTAIN_EATER",
   VANISHING_ACT = "VANISHING_ACT",
   REGROWING_FANGS = "REGROWING_FANGS",
+  SCRAPPY = "SCRAPPY",
   KELP_FOREST = "KELP_FOREST",
   EELEVATION = "EELEVATION",
   GEM_FEAST = "GEM_FEAST",
@@ -1461,6 +1462,7 @@ export const MAX_LODGED_FANGS = 5
 export const REGROWING_FANGS_DAMAGE_PER_FANG = 0.2
 export const REGROWING_FANGS_RIPPED_FANGS_REQUIRED = 50
 export const SHRAPNEL_FANGS_ARMOR_BREAK_DURATION = 3000
+export const SCRAPPY_PP_STOLEN_REQUIRED = 180
 export const SILVER_SPOON_TELEPORTS_REQUIRED = 100
 export const MOLE_MAZE_KOS_REQUIRED = 20
 export const CRYSTAL_GUARDIAN_CRYSTALS_REQUIRED = 2
@@ -1663,6 +1665,18 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
         tracksBest: true
       }
     ]
+  },
+  [Blessing.SCRAPPY]: {
+    base: Pkm.LOPUNNY,
+    mega: Pkm.MEGA_LOPUNNY,
+    stone: Item.LOPUNNITE,
+    questGoals: [
+      {
+        progressKey: Blessing.SCRAPPY,
+        target: SCRAPPY_PP_STOLEN_REQUIRED,
+        tracksBest: true
+      }
+    ]
   }
 }
 
@@ -1847,6 +1861,7 @@ export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
   [Blessing.MOUNTAIN_EATER]: Pkm.LARVITAR,
   [Blessing.VANISHING_ACT]: Pkm.GASTLY,
   [Blessing.REGROWING_FANGS]: Pkm.TOTODILE,
+  [Blessing.SCRAPPY]: Pkm.BUNEARY,
   [Blessing.KELP_FOREST]: Pkm.SKRELP,
   [Blessing.EELEVATION]: Pkm.TYNAMO,
   [Blessing.BONEMERANG_RANGER]: Pkm.CUBONE,
@@ -1974,6 +1989,7 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.MOUNTAIN_EATER]: Pkm.LARVITAR,
   [Blessing.VANISHING_ACT]: Pkm.GASTLY,
   [Blessing.REGROWING_FANGS]: Pkm.TOTODILE,
+  [Blessing.SCRAPPY]: Pkm.BUNEARY,
   [Blessing.KELP_FOREST]: Pkm.SKRELP,
   [Blessing.EELEVATION]: Pkm.TYNAMO,
   [Blessing.BONEMERANG_RANGER]: Pkm.CUBONE,
@@ -2113,7 +2129,8 @@ export const HERO_BLESSING_ADDS_TO_POOL: Blessing[] = [
   Blessing.OCEAN_KING,
   Blessing.AURA_READER,
   Blessing.CHARGING_UP,
-  Blessing.KELP_FOREST
+  Blessing.KELP_FOREST,
+  Blessing.SCRAPPY
 ]
 
 // Item blessings all follow the same shape: picking one hands the player the

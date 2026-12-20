@@ -3846,6 +3846,8 @@ export const blessingEffectService: {
   },
   [Blessing.REGROWING_FANGS]: (player, state, room) =>
     heroBlessingEffect(Blessing.REGROWING_FANGS, player, state, room),
+  [Blessing.SCRAPPY]: (player, state, room) =>
+    heroBlessingEffect(Blessing.SCRAPPY, player, state, room),
   [Blessing.KELP_FOREST]: (player, state, room) =>
     heroBlessingEffect(Blessing.KELP_FOREST, player, state, room),
   [Blessing.EELEVATION]: (player, state, room) =>

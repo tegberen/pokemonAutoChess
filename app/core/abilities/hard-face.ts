@@ -1,10 +1,10 @@
 import { AttackType } from "../../types/enum/Game"
-import { Item } from "../../types/enum/Item"
 import { distanceC } from "../../utils/distance"
 import type { Board } from "../board"
 import { OnAttackReceivedEffect } from "../effects/effect"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { isProtectedFromRetaliation } from "../retaliation"
 
 export class HardFaceStrategy extends AbilityStrategy {
   requiresTarget = false
@@ -30,7 +30,7 @@ export class HardFaceStrategy extends AbilityStrategy {
       new OnAttackReceivedEffect(({ pokemon, attacker, board }) => {
         if (
           pokemon.shield <= 0 ||
-          attacker.items.has(Item.PROTECTIVE_PADS) ||
+          isProtectedFromRetaliation(attacker) ||
           distanceC(
             pokemon.positionX,
             pokemon.positionY,

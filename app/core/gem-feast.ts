@@ -9,6 +9,7 @@ import { min } from "../utils/number"
 import { schemaValues } from "../utils/schemas"
 import type { Board } from "./board"
 import type { PokemonEntity } from "./pokemon-entity"
+import { isProtectedFromRetaliation } from "./retaliation"
 
 const GEM_SHIELD_REFLECT_RATIO = 0.5
 
@@ -51,7 +52,7 @@ export function reflectWithGemShield(
   if (
     !attacker ||
     attacker.team === holder.team ||
-    attacker.items.has(Item.PROTECTIVE_PADS) ||
+    isProtectedFromRetaliation(attacker) ||
     attackType === AttackType.TRUE
   ) {
     return

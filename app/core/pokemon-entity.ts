@@ -146,6 +146,7 @@ import MovingState from "./moving-state"
 import type PokemonState from "./pokemon-state"
 import type Simulation from "./simulation"
 import { DelayedCommand, type SimulationCommand } from "./simulation-command"
+import { isProtectedFromRetaliation } from "./retaliation"
 
 /* the share of damage STEEL turns into TRUE damage, one step per STEEL tier */
 export function steelTrueDamageRatio(pokemon: PokemonEntity): number {
@@ -303,6 +304,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   isProcessingAbility: boolean = false
   isNextCastOneStarHigher: boolean = false
   isStrikingWithPhantomArm: boolean = false
+  ppStolenWithHighJumpKick: number = 0
   hexes: Hex[] = []
   ghostAttacksSinceRitual = 0
   isRitualSpirit = false
@@ -587,7 +589,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
         attackType === AttackType.SPECIAL &&
         damage > 0 &&
         attacker &&
-        !attacker.items.has(Item.PROTECTIVE_PADS)
+        !isProtectedFromRetaliation(attacker)
       ) {
         this.commands.push(
           new DelayedCommand(() => {
@@ -713,7 +715,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
         this.items.has(Item.POWER_LENS) &&
         specialDamage >= 1 &&
         attacker &&
-        !attacker.items.has(Item.PROTECTIVE_PADS) &&
+        !isProtectedFromRetaliation(attacker) &&
         attackType === AttackType.SPECIAL
       ) {
         const speDef = this.status.armorReduction
@@ -1519,7 +1521,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
         target.positionX,
         target.positionY
       ) === 1 &&
-      !this.items.has(Item.PROTECTIVE_PADS)
+      !isProtectedFromRetaliation(this)
     ) {
       const crit =
         target.effects.has(EffectEnum.ABILITY_CRIT) &&

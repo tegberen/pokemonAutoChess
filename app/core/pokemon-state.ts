@@ -97,6 +97,7 @@ import { reflectWithGemShield } from "./gem-feast"
 import { updatePackHuntCrit } from "./pack-hunt"
 import { steelTrueDamageRatio, type PokemonEntity } from "./pokemon-entity"
 import { healWindySandsFromSandstorm } from "./windy-sands"
+import { isProtectedFromRetaliation } from "./retaliation"
 
 function tickTrueDamageMark(pokemon: PokemonEntity, dt: number) {
   if (pokemon.trueDamageMarkRemainingMs <= 0) return
@@ -289,6 +290,7 @@ export default abstract class PokemonState {
         chance(dodgeChance, { luck: target.luckAgainst(pokemon) }, 0.9) &&
         !pokemon.items.has(Item.XRAY_VISION) &&
         !pokemon.items.has(Item.WIDE_LENS) &&
+        pokemon.passive !== Passive.MEGA_LOPUNNY &&
         !pokemon.effects.has(EffectEnum.LOCK_ON) &&
         !target.effects.has(EffectEnum.VICTINI_PASSIVE) &&
         !pokemon.player?.items.includes(Item.EYEDROP_SEED) && //flying rework
@@ -873,7 +875,7 @@ export default abstract class PokemonState {
       if (pokemon.status.reflect && attackType === AttackType.PHYSICAL) {
         if (
           attacker &&
-          attacker.items.has(Item.PROTECTIVE_PADS) === false &&
+          !isProtectedFromRetaliation(attacker) &&
           !isRetaliation
         ) {
           const reflectCrit =
