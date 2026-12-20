@@ -47,6 +47,10 @@ import {
 import type Player from "../../../../models/colyseus-models/player"
 import { PokemonAvatarModel } from "../../../../models/colyseus-models/pokemon-avatar"
 import { getSynergyTier } from "../../../../models/colyseus-models/synergies"
+import {
+  getGuildGuardianBounties,
+  getGuildGuardianStages
+} from "../../../../models/guild-guardian-stages"
 import PokemonFactory from "../../../../models/pokemon-factory"
 import { getPokemonData } from "../../../../models/precomputed/precomputed-pokemon-data"
 import {
@@ -644,8 +648,30 @@ export default class BoardManager {
         pveStage,
         this.state.currentPveVariantIndex
       )
-      this.addPvePokemons(resolvedStage, phaseJustChanged)
+      const guardianStages = getGuildGuardianStages(
+        resolvedStage,
+        getGuildGuardianBounties(
+          this.state,
+          this.state.stageLevel,
+          this.getPveTeamPlayerIds()
+        )
+      )
+      if (guardianStages.length === 0) {
+        this.addPvePokemons(resolvedStage, phaseJustChanged)
+      }
+      guardianStages.forEach((stage, index) =>
+        this.addPvePokemons(stage, phaseJustChanged, index)
+      )
     }
+  }
+
+  // a Double Up team meets both partners' guardians in one fight
+  getPveTeamPlayerIds(): string[] {
+    const teamId = this.player.doubleUpTeamId
+    if (!teamId) return [this.player.id]
+    return schemaValues(this.state.players)
+      .filter((player) => player.alive && player.doubleUpTeamId === teamId)
+      .map((player) => player.id)
   }
 
   showLightCell() {
@@ -2043,6 +2069,7 @@ export default class BoardManager {
     this.scene.closeTooltips()
     this.scene.itemsContainer?.setVisible(false)
     this.scene.wandererManager?.removeCroagunkTrader()
+    this.scene.wandererManager?.removeGuildVisitor()
     this.scene.battle?.clear()
     if (this.portal) {
       this.scene.tweens.killTweensOf(this.portal)
@@ -2094,6 +2121,8 @@ export default class BoardManager {
     this.scene.setMap("town")
     if (this.state.secretBazaarVisitor) {
       playMusic(this.scene, DungeonMusic.SPINDA_CAFE)
+    } else if (this.state.isGuildOpen) {
+      playMusic(this.scene, DungeonMusic.WIGGLYTUFFS_GUILD)
     } else if (this.state.townEncounter === TownEncounters.LUDICOLO) {
       playMusic(this.scene, DungeonMusic.CARNIVAL_LUDICOLO)
       this.scene.music?.once("looped", () => {
@@ -2139,6 +2168,10 @@ export default class BoardManager {
       )
       return
     }
+    if (this.state.isGuildOpen) {
+      this.scene.minigameManager?.addGuild()
+      return
+    }
     this.scene.minigameManager?.addVillagers(
       this.scene.room?.state.townEncounter ?? null,
       store.getState().game.podium,
@@ -2162,6 +2195,7 @@ export default class BoardManager {
         simulation?.isGhostBattle
       )
       this.updateScoutingAvatars(true)
+      this.scene.wandererManager?.updateGuildVisitorVisibility()
     }
   }
 
@@ -2662,11 +2696,11 @@ export default class BoardManager {
     })
   }
 
-  addPvePokemons(pveStage: PVEStage, immediately: boolean) {
+  addPvePokemons(pveStage: PVEStage, immediately: boolean, idOffset = 0) {
     let evolvingThisRender = false
     pveStage.board.forEach(([pkm, boardX, boardY], i) => {
       const [x, y] = transformEntityCoordinates(boardX, boardY - 1, true)
-      const id = `pve_${this.state.stageLevel}_${i}`
+      const id = `pve_${this.state.stageLevel}_${i + idOffset}`
 
       const createPveSprite = (name: Pkm) => {
         const pokemon = PokemonFactory.createPokemonFromName(name, {

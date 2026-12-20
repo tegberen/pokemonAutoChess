@@ -442,6 +442,7 @@ import {
   OnResurrectEffect
 } from "./effects/effect"
 import { WaterSpringEffect } from "./effects/passives"
+import { applyGuildBountiesAtCombatStart, healGuildDrain } from "./guild"
 import {
   cloneBugs,
   electricTripleAttackEffect,
@@ -1900,6 +1901,67 @@ export default class Simulation extends Schema implements ISimulation {
     )
   }
 
+  // the Gold Mask's call, also the Hoopa bounty's: stronger at each stage
+  pickGoldMaskSpawns(sharedTypes: Synergy[]): IPokemonData[] {
+    const candidates = sharedTypes
+      .flatMap((type) => PRECOMPUTED_POKEMONS_PER_TYPE[type] ?? [])
+      .filter((p) => !isMegaEvolutionLocked(p))
+      .map((p) => getPokemonData(p))
+      .filter((p, i, arr) => arr.findIndex((x) => x.name === p.name) === i)
+    const spawns: IPokemonData[] = []
+    const pickWild = (rarity: Rarity, tier: number) => {
+      const randomWild =
+        pickRandomIn(
+          candidates.filter((p) => p.rarity === rarity && p.stars === tier)
+        ) ??
+        (candidates.length === 0 ? pickRandomIn([
+          getPokemonData(Pkm.MAREEP),
+          getPokemonData(Pkm.REGIROCK),
+          getPokemonData(Pkm.TOTODILE)
+        ]) : undefined)
+      if (randomWild) {
+        spawns.push(randomWild)
+      } else {
+        logger.info("no pokemon found for white flute call", rarity, tier)
+      }
+    }
+
+    if (this.stageLevel <= 5) {
+      pickWild(Rarity.COMMON, 1)
+      pickWild(Rarity.COMMON, 1)
+      pickWild(Rarity.COMMON, 1)
+    } else if (this.stageLevel <= 10) {
+      pickWild(Rarity.COMMON, 1)
+      pickWild(Rarity.COMMON, 1)
+      pickWild(Rarity.UNCOMMON, 1)
+    } else if (this.stageLevel <= 15) {
+      pickWild(Rarity.UNCOMMON, 1)
+      pickWild(Rarity.UNCOMMON, 1)
+      pickWild(Rarity.RARE, 1)
+    } else if (this.stageLevel <= 20) {
+      pickWild(Rarity.UNCOMMON, 1)
+      pickWild(Rarity.RARE, 1)
+      pickWild(Rarity.EPIC, 1)
+    } else if (this.stageLevel <= 25) {
+      pickWild(Rarity.UNCOMMON, 2)
+      pickWild(Rarity.RARE, 1)
+      pickWild(Rarity.EPIC, 1)
+    } else if (this.stageLevel <= 30) {
+      pickWild(Rarity.UNCOMMON, 3)
+      pickWild(Rarity.RARE, 1)
+      pickWild(Rarity.EPIC, 1)
+    } else if (this.stageLevel <= 35) {
+      pickWild(Rarity.RARE, 2)
+      pickWild(Rarity.EPIC, 2)
+      pickWild(Rarity.ULTRA, 1)
+    } else {
+      pickWild(Rarity.RARE, 3)
+      pickWild(Rarity.EPIC, 2)
+      pickWild(Rarity.ULTRA, 1)
+    }
+    return spawns
+  }
+
   applyPostEffects(
     blueBoard: MapSchema<Pokemon>,
     redBoard: MapSchema<Pokemon>
@@ -1954,62 +2016,7 @@ export default class Simulation extends Schema implements ISimulation {
 
       board.forEach((pokemon) => {
         if (pokemon.items.has(Item.GOLD_MASK) && !isOnBench(pokemon)) {
-          const sharedTypes = [...pokemon.types]
-          const candidates = sharedTypes
-            .flatMap((type) => PRECOMPUTED_POKEMONS_PER_TYPE[type] ?? [])
-            .filter((p) => !isMegaEvolutionLocked(p))
-            .map((p) => getPokemonData(p))
-            .filter((p, i, arr) => arr.findIndex((x) => x.name === p.name) === i)
-          const spawns: IPokemonData[] = []
-          const pickWild = (rarity: Rarity, tier: number) => {
-            const randomWild =
-              pickRandomIn(candidates.filter((p) => p.rarity === rarity && p.stars === tier)) ??
-              (candidates.length === 0 ? pickRandomIn([
-                getPokemonData(Pkm.MAREEP),
-                getPokemonData(Pkm.REGIROCK),
-                getPokemonData(Pkm.TOTODILE)
-              ]) : undefined)
-            if (randomWild) {
-              spawns.push(randomWild)
-            } else {
-              logger.info("no pokemon found for white flute call", rarity, tier)
-            }
-          }
-
-          if (this.stageLevel <= 5) {
-            pickWild(Rarity.COMMON, 1)
-            pickWild(Rarity.COMMON, 1)
-            pickWild(Rarity.COMMON, 1)
-          } else if (this.stageLevel <= 10) {
-            pickWild(Rarity.COMMON, 1)
-            pickWild(Rarity.COMMON, 1)
-            pickWild(Rarity.UNCOMMON, 1)
-          } else if (this.stageLevel <= 15) {
-            pickWild(Rarity.UNCOMMON, 1)
-            pickWild(Rarity.UNCOMMON, 1)
-            pickWild(Rarity.RARE, 1)
-          } else if (this.stageLevel <= 20) {
-            pickWild(Rarity.UNCOMMON, 1)
-            pickWild(Rarity.RARE, 1)
-            pickWild(Rarity.EPIC, 1)
-          } else if (this.stageLevel <= 25) {
-            pickWild(Rarity.UNCOMMON, 2)
-            pickWild(Rarity.RARE, 1)
-            pickWild(Rarity.EPIC, 1)
-          } else if (this.stageLevel <= 30) {
-            pickWild(Rarity.UNCOMMON, 3)
-            pickWild(Rarity.RARE, 1)
-            pickWild(Rarity.EPIC, 1)
-          } else if (this.stageLevel <= 35) {
-            pickWild(Rarity.RARE, 2)
-            pickWild(Rarity.EPIC, 2)
-            pickWild(Rarity.ULTRA, 1)
-          } else {
-            pickWild(Rarity.RARE, 3)
-            pickWild(Rarity.EPIC, 2)
-            pickWild(Rarity.ULTRA, 1)
-          }
-
+          const spawns = this.pickGoldMaskSpawns([...pokemon.types])
           spawns.forEach((spawn) => {
             const coord = this.getClosestFreeCellToPokemon(pokemon, teamIndex)
             if (!coord) return
@@ -2200,6 +2207,7 @@ export default class Simulation extends Schema implements ISimulation {
     this.applyXerneasSpotlightRange(sides)
     this.awardFlowerPotTitles(sides)
     this.applyCombatStartBlessings(sides)
+    applyGuildBountiesAtCombatStart(this, sides)
 
     this.incantationSides.clear()
     const incantationTeams = [
@@ -7426,6 +7434,7 @@ export default class Simulation extends Schema implements ISimulation {
               this.room.state
             )
           }
+          healGuildDrain(opponentPlayer, playerDamage, this.room.state)
           opponentPlayer.checkPrizeMoneyReward(previousPlayerDamageDealt)
           opponentPlayer.advanceSupply(Blessing.SWORD_SUPPLY, playerDamage)
           opponentPlayer.advanceSupply(Blessing.SPELL_SUPPLY, playerDamage)

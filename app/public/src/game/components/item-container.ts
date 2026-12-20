@@ -3,6 +3,7 @@ import { GameObjects } from "phaser"
 import {
   Berries,
   Dishes,
+  GuildBountyItems,
   type Item,
   ShinyItems,
   SpecialItems,
@@ -67,8 +68,28 @@ export default class ItemContainer extends DraggableObject {
     ).setScale(pokemonId === null ? 0.5 : 0.25)
 
     this.add(this.sprite)
+    if (this.isClaimedGuildBounty) {
+      this.add(
+        new GameObjects.Text(scene, 17, 17, "✔", {
+          fontSize: "18px",
+          fontFamily: "Segoe UI Symbol, sans-serif",
+          color: "#FFFFFF",
+          stroke: "#000000",
+          strokeThickness: 4
+        }).setOrigin(0.5)
+      )
+    }
     this.setInteractive()
     this.updateDropZone(true)
+  }
+
+  get isClaimedGuildBounty(): boolean {
+    return (
+      this.pokemonId === null &&
+      isIn(GuildBountyItems, this.name) &&
+      this.scene.room?.state.guildBountyClaimedByPlayerId.get(this.playerId) ===
+        true
+    )
   }
 
   get cellIndex() {

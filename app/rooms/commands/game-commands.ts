@@ -34,6 +34,9 @@ import {
   PkmsWithAltForms,
   PORTAL_CAROUSEL_BASE_DURATION,
   PortalCarouselStages,
+  GUILD_DURATION,
+  GUILD_STAGE,
+  GUILD_VISIT_STAGE,
   SECRET_BAZAAR_DURATION,
   SECRET_BAZAAR_STAGE,
   SHINY_UNOWN_ENCOUNTER_CHANCE,
@@ -48,9 +51,6 @@ import {
   applyLoanSharkTier,
   Blessings,
   consumeGreedyWishTier,
-  drawBlessingOptions,
-  getMaxItemBlessingOptions,
-  getMaxSynergyBlessingOptions,
   getBlessingsAvailable,
   isBlessingChoicePending,
   isHeroBlessing,
@@ -59,7 +59,7 @@ import {
 } from "../../config/game/blessings"
 import {
   advanceWonderMail,
-  getSynergiesWithoutPokemon,
+  offerBlessingChoice,
   applyBlessingTrigger,
   applyRecurringBlessingGrants,
   applyScheduledBlessingGrants,
@@ -80,6 +80,17 @@ import {
   grantSynergyAwareItem,
   grantRobinGemsReward
 } from "../../services/blessings"
+import {
+  claimGuildReward,
+  dismissGuildRewardVisitor,
+  inviteGuildRewardVisitor,
+  settleGuildBounty
+} from "../../core/guild"
+import {
+  getChosenGuildBounty,
+  getGuildGuardianBounties,
+  getGuildGuardianStages
+} from "../../models/guild-guardian-stages"
 import { unlockNextSeasonalHerdDeerling } from "../../core/seasonal-herd"
 import { ScribbleShapeType } from "../../config/game/scribble-shapes"
 import { PlayerBlessings } from "../../models/colyseus-models/player-blessings"
@@ -164,8 +175,6 @@ import {
 import { Awakening, AwakeningTypes } from "../../types/enum/Awakening"
 import {
   Blessing,
-  BLESSING_OPTIONS_PER_SELECTION,
-  BLESSING_REROLLS_PER_OPTION,
   BLESSING_SELECTION_STAGES,
   BLESSING_SELECTION_EXTRA_TIME,
   FAST_DELIVERY_RETURN_DELAY,
@@ -568,6 +577,11 @@ export class OnPokemonCatchCommand extends Command<
     const wanderer = player?.wanderers.get(id)
 
     if (!player || !player.alive || !wanderer) return
+    if (wanderer.type === WandererType.GUILD_REWARD) {
+      claimGuildReward(player, this.state)
+      player.boardSize = this.room.getTeamSize(player.board, player.blessings)
+      return
+    }
     player.wanderers.delete(id)
 
     if (wanderer.type === WandererType.UNOWN) {
@@ -2551,6 +2565,11 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         this.initializeTownPhase()
         return
       }
+      if (this.state.isGuildOpen) {
+        this.room.miniGame.stopGuild(this.state)
+        this.initializePickingPhase()
+        return
+      }
       this.stopTownPhase()
       /* Normally Stage level is bumped after a fighting phase, but since magikarp is round 1, we need to increase stage level from 0 -> 1 to avoid a PVP round 1. There is probably a better solution*/
       if (this.state.stageLevel === 0) {
@@ -2580,6 +2599,12 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         !this.state.gameFinished
       ) {
         this.initializeSecretBazaarPhase()
+      } else if (
+        this.state.stageLevel === GUILD_VISIT_STAGE &&
+        this.state.hasGuild &&
+        !this.state.gameFinished
+      ) {
+        this.initializeGuildPhase()
       } else if (
         (ItemCarouselStages.includes(this.state.stageLevel) ||
           PortalCarouselStages.includes(this.state.stageLevel)) &&
@@ -2859,6 +2884,9 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
   initializePickingPhase() {
     this.state.phase = GamePhaseState.PICK
     this.state.players.forEach(onFossilUnlockRoundStart)
+    this.state.players.forEach((player) =>
+      inviteGuildRewardVisitor(player, this.state)
+    )
     anchorPlayerAvatars(this.state)
     this.state.time =
       (StageDuration[this.state.stageLevel] ?? StageDuration.DEFAULT) * 1000
@@ -3133,35 +3161,9 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         )
         if (blessingPool.length === 0) return
         consumeGreedyWishTier(player, tierAfterLoan)
-        const drawn = drawBlessingOptions(
-          blessingPool,
-          BLESSING_OPTIONS_PER_SELECTION * (1 + BLESSING_REROLLS_PER_OPTION),
-          getMaxSynergyBlessingOptions(poolStage),
-          getMaxItemBlessingOptions(poolStage),
-          poolStage
-        )
-        drawn
+        offerBlessingChoice(player, blessingPool, poolStage)
           .filter(isHeroBlessing)
           .forEach((hero) => heroBlessingsDrawnThisSelection.add(hero))
-        const proposedBlessings = drawn.slice(0, BLESSING_OPTIONS_PER_SELECTION)
-        const rerollCandidates = drawn.slice(BLESSING_OPTIONS_PER_SELECTION)
-        player.offeredBlessings.push(...proposedBlessings)
-        const blessingChoice = new PlayerChoice({
-          type: "blessing",
-          blessings: proposedBlessings,
-          rerollCandidates,
-          /* the spare blessings are shared: any slot can take the next one.
-             So a slot can reroll while spares are left, not only when it has
-             one of its own. rerollBlessingSlot takes from the same pile */
-          rerollableSlots: proposedBlessings.map(
-            () => rerollCandidates.length > 0
-          )
-        })
-        player.synergiesWithoutPokemonByWishChoiceId.set(
-          blessingChoice.id,
-          getSynergiesWithoutPokemon(player)
-        )
-        player.choices.push(blessingChoice)
       })
     }
 
@@ -3759,6 +3761,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       player.choices
         .filter((choice) => choice.type === "armory_assist")
         .forEach((choice) => removeInArray(player.choices, choice))
+      dismissGuildRewardVisitor(player)
     })
   }
 
@@ -3868,6 +3871,14 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
               player.pveRewardsPropositions.clear()
               player.pveRewardsPropositions2.clear()
             }
+          }
+
+          if (isPVE && this.state.stageLevel - 1 === GUILD_STAGE) {
+            settleGuildBounty(
+              player,
+              player.history.at(-1)?.result === BattleResult.WIN,
+              this.state
+            )
           }
 
           applyBlessingTrigger(
@@ -4057,6 +4068,13 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
     this.state.roundTime = Math.round(this.state.time / 1000)
   }
 
+  initializeGuildPhase() {
+    this.state.phase = GamePhaseState.TOWN
+    this.room.miniGame.initializeGuild(this.state)
+    this.state.time = GUILD_DURATION
+    this.state.roundTime = Math.round(this.state.time / 1000)
+  }
+
   initializeTownPhase() {
     this.state.phase = GamePhaseState.TOWN
     this.room.miniGame.initialize(this.state, this.room)
@@ -4176,15 +4194,29 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       }
 
       groups.forEach((group) => {
+        // at GUILD_STAGE of a Guild game, everyone fights their own guardian
+        const guardianStages = getGuildGuardianStages(
+          pveStage,
+          getGuildGuardianBounties(
+            this.state,
+            this.state.stageLevel,
+            group.map((player) => player.id)
+          )
+        )
         group.forEach((player) => {
+          const bounty = getChosenGuildBounty(this.state, player.id)
+          const playerStage =
+            guardianStages.find(
+              (stage) => stage.name === `item.${bounty}`
+            ) ?? pveStage
           player.forgottenPvePokemon = null
           player.forgottenPveItems = []
           player.opponentId = "pve"
-          player.opponentName = pveStage.name
+          player.opponentName = playerStage.name
           player.opponentAvatar = getAvatarString(
-            PkmIndex[pveStage.avatar],
+            PkmIndex[playerStage.avatar],
             this.state.shinyEncounter,
-            pveStage.emotion
+            playerStage.emotion
           )
           /* Slowking is running the class, not ambushing anyone. The stages a
              guide reuses from the real game keep their WILD label. */
@@ -4201,7 +4233,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
           const isGuide = this.state.gameMode === GameMode.GUIDE
           const rewards = isGuide
             ? ([] as Item[])
-            : (pveStage.getRewards?.(player, this.state.shinyEncounter) ??
+            : (playerStage.getRewards?.(player, this.state.shinyEncounter) ??
               ([] as Item[]))
           resetArraySchema(player.pveRewards, rewards)
 
@@ -4217,7 +4249,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
             ? ([] as Item[])
             : wantsShinyPropositions
               ? pickNRandomIn(ShinyItems, 3)
-              : (pveStage.getRewardsPropositions?.(player, false) ??
+              : (playerStage.getRewardsPropositions?.(player, false) ??
                 ([] as Item[]))
 
           resetArraySchema(player.pveRewardsPropositions, rewardsPropositions)
@@ -4239,10 +4271,19 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         })
 
         const [player, partner] = group
+        const [firstStage, ...otherGuardianStages] =
+          guardianStages.length > 0 ? guardianStages : [pveStage]
         const pveBoard = PokemonFactory.makePveBoard(
-          pveStage,
+          firstStage,
           this.state.shinyEncounter,
           this.state.townEncounter
+        )
+        otherGuardianStages.forEach((stage) =>
+          PokemonFactory.makePveBoard(
+            stage,
+            this.state.shinyEncounter,
+            this.state.townEncounter
+          ).forEach((guardian) => pveBoard.set(guardian.id, guardian))
         )
         if (group.length > 1) {
           PokemonFactory.scalePveBoardForDoubleUp(

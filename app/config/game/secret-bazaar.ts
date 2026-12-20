@@ -1,7 +1,12 @@
 import { GameMode } from "../../types/enum/Game"
 import { Item } from "../../types/enum/Item"
 import { Pkm } from "../../types/enum/Pokemon"
-import { BOARD_X_START, BOARD_Y_START, CELL_HEIGHT } from "./board"
+import {
+  isFeetOnMapRect,
+  type MapPoint,
+  type MapRect,
+  type WalkRoomLayout
+} from "./walk-room"
 
 export const SECRET_BAZAAR_STAGE = 20
 export const SECRET_BAZAAR_DURATION = 40000
@@ -46,8 +51,6 @@ export const SecretBazaarVisitors = [
   Pkm.MAKUHITA
 ] as const
 export type SecretBazaarVisitor = (typeof SecretBazaarVisitors)[number]
-
-type MapPoint = readonly [x: number, y: number]
 
 // Every position below is in pixels of secret_bazaar.png, drawn at this scale
 export const SECRET_BAZAAR_MAP_SCALE = 2
@@ -113,15 +116,7 @@ export const SECRET_BAZAAR_FLOOR: MapPoint[] = [
   [364, 136]
 ]
 
-// what an avatar cannot step on is tested against its feet, not its centre
-const AVATAR_FEET_OFFSET = 8
-const AVATAR_FEET_RADIUS = 6
-const SecretBazaarSolids: [
-  left: number,
-  top: number,
-  right: number,
-  bottom: number
-][] = [
+const SecretBazaarSolids: MapRect[] = [
   // Shedinja's cave and rocks
   [387, 85, 477, 96],
   [387, 90, 413, 119],
@@ -172,120 +167,30 @@ const SecretBazaarSolids: [
   [500, 240, 508, 245]
 ]
 
-// one row along the lower edge of the room, where everyone hops in
-const SPAWN_ROW_CENTER: MapPoint = [504, 304]
-const SPAWN_SPACING = 22
-
-export function secretBazaarMapToMiniGame([x, y]: MapPoint) {
-  return {
-    x: x * SECRET_BAZAAR_MAP_SCALE - BOARD_X_START,
-    y: BOARD_Y_START - CELL_HEIGHT * 1.5 - y * SECRET_BAZAAR_MAP_SCALE
-  }
-}
-
-function miniGameToSecretBazaarMap(x: number, y: number): MapPoint {
-  return [
-    (x + BOARD_X_START) / SECRET_BAZAAR_MAP_SCALE,
-    (BOARD_Y_START - CELL_HEIGHT * 1.5 - y) / SECRET_BAZAAR_MAP_SCALE
-  ]
-}
-
-export function getSecretBazaarSpawn(index: number, nbPlayers: number) {
-  const [centerX, rowY] = SPAWN_ROW_CENTER
-  return secretBazaarMapToMiniGame([
-    centerX + (index - (nbPlayers - 1) / 2) * SPAWN_SPACING,
-    rowY
-  ])
+export const SECRET_BAZAAR_LAYOUT: WalkRoomLayout = {
+  mapScale: SECRET_BAZAAR_MAP_SCALE,
+  mapOrigin: { x: 0, y: 0 },
+  floor: SECRET_BAZAAR_FLOOR,
+  solids: SecretBazaarSolids,
+  spawnRowCenter: [504, 304],
+  spawnSpacing: 22
 }
 
 export function getSecretBazaarStallAt(
   x: number,
   y: number
 ): SecretBazaarStall | null {
-  const [mapX, mapY] = miniGameToSecretBazaarMap(x, y)
-  const feetY = mapY + AVATAR_FEET_OFFSET
   return (
     SecretBazaarStalls.find((stall) => {
       const { left, top, right, bottom } = SecretBazaarMats[stall]
-      return (
-        mapX >= left - STALL_MARGIN_X &&
-        mapX <= right + STALL_MARGIN_X &&
-        feetY >= top - STALL_MARGIN_Y &&
-        feetY <= bottom + STALL_MARGIN_Y
+      return isFeetOnMapRect(
+        SECRET_BAZAAR_LAYOUT,
+        x,
+        y,
+        [left, top, right, bottom],
+        STALL_MARGIN_X,
+        STALL_MARGIN_Y
       )
     }) ?? null
   )
-}
-
-export function clampToSecretBazaarFloor(x: number, y: number) {
-  const [mapX, mapY] = miniGameToSecretBazaarMap(x, y)
-  let isInside = false
-  let closest: MapPoint = [mapX, mapY]
-  let closestDistance = Number.POSITIVE_INFINITY
-  SECRET_BAZAAR_FLOOR.forEach(([startX, startY], i) => {
-    const [endX, endY] =
-      SECRET_BAZAAR_FLOOR[(i + 1) % SECRET_BAZAAR_FLOOR.length]
-    const edgeX = endX - startX
-    const edgeY = endY - startY
-    const toPointX = mapX - startX
-    const toPointY = mapY - startY
-    if (
-      startY > mapY !== endY > mapY &&
-      toPointX < (edgeX * toPointY) / edgeY
-    ) {
-      isInside = !isInside
-    }
-    const progress = Math.min(
-      1,
-      Math.max(
-        0,
-        (toPointX * edgeX + toPointY * edgeY) / (edgeX ** 2 + edgeY ** 2)
-      )
-    )
-    const onEdge: MapPoint = [
-      startX + edgeX * progress,
-      startY + edgeY * progress
-    ]
-    const distance = Math.hypot(mapX - onEdge[0], mapY - onEdge[1])
-    if (distance < closestDistance) {
-      closestDistance = distance
-      closest = onEdge
-    }
-  })
-  return isInside ? { x, y } : secretBazaarMapToMiniGame(closest)
-}
-
-function getGapToSolid(
-  mapX: number,
-  feetY: number,
-  [left, top, right, bottom]: (typeof SecretBazaarSolids)[number]
-) {
-  const nearestX = Math.min(right, Math.max(left, mapX))
-  const nearestY = Math.min(bottom, Math.max(top, feetY))
-  const gap = Math.hypot(mapX - nearestX, feetY - nearestY)
-  return { nearestX, nearestY, gap }
-}
-
-// where a step ends: pushed back from what it bumps into, so that an avatar
-// slides along it, or null when there is no room
-export function getSecretBazaarStep(x: number, y: number) {
-  let [mapX, mapY] = miniGameToSecretBazaarMap(x, y)
-  for (const solid of SecretBazaarSolids) {
-    const feetY = mapY + AVATAR_FEET_OFFSET
-    const { nearestX, nearestY, gap } = getGapToSolid(mapX, feetY, solid)
-    if (gap === 0) return null
-    if (gap >= AVATAR_FEET_RADIUS) continue
-    const push = AVATAR_FEET_RADIUS / gap
-    mapX = nearestX + (mapX - nearestX) * push
-    mapY = nearestY + (feetY - nearestY) * push - AVATAR_FEET_OFFSET
-  }
-  const pushed = secretBazaarMapToMiniGame([mapX, mapY])
-  const next = clampToSecretBazaarFloor(pushed.x, pushed.y)
-  const [nextX, nextY] = miniGameToSecretBazaarMap(next.x, next.y)
-  const isStuck = SecretBazaarSolids.some(
-    (solid) =>
-      getGapToSolid(nextX, nextY + AVATAR_FEET_OFFSET, solid).gap <
-      AVATAR_FEET_RADIUS - 0.1
-  )
-  return isStuck ? null : next
 }

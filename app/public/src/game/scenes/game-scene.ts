@@ -7,6 +7,7 @@ import {
   BOARD_WIDTH,
   getRegionTint,
   getRerollCostForBlessings,
+  isWalkRoomOpen,
   MAP_TILE_SIZE,
   RegionDetails,
   TIDE_GUARDIAN_ISLAND_RECT,
@@ -217,7 +218,7 @@ export default class GameScene extends Scene {
       )
 
       this.weatherManager = new WeatherManager(this)
-      if (!this.room.state.secretBazaarVisitor) {
+      if (!isWalkRoomOpen(this.room.state)) {
         this.weatherManager?.setTownDaytime(0)
         if (this.room.state.phase === GamePhaseState.TOWN) {
           this.addAutumnLeaves(this.room.state.stageLevel)
@@ -528,7 +529,7 @@ export default class GameScene extends Scene {
 
   enterTown() {
     this.board?.minigameMode()
-    if (this.room?.state.secretBazaarVisitor) return
+    if (this.room?.state && isWalkRoomOpen(this.room.state)) return
     this.weatherManager?.setTownDaytime(this.room?.state.stageLevel ?? 0)
     this.addAutumnLeaves(this.room?.state.stageLevel ?? 0)
   }

@@ -9,6 +9,7 @@ import {
   SynergyTiersThresholds,
   TIDE_GUARDIAN_SLOT_X
 } from "../../config"
+import type { GuildBounty } from "../../config/game/guild"
 import type { ScribbleShapeType } from "../../config/game/scribble-shapes"
 import { getAltFormForPlayer } from "../../config/game/pokemons"
 import { CollectionUtils } from "../../core/collection"
@@ -365,6 +366,11 @@ export default class Player extends Schema implements IPlayer {
   // server-only: Shedinja's Secret Bazaar stall, spent on the Legendary choice
   hasLegendaryReroll = false
   legendaryPortalSynergies: Synergy[] = []
+  // won in the guardian fight, its reward still waits with Wigglytuff
+  unclaimedGuildBounty: GuildBounty | null = null
+  // the Guild bounty whose reward is active; the choice itself is synced
+  // through GameState.guildBountyByPlayerId
+  claimedGuildBounty: GuildBounty | null = null
   // server-only, set by the room: the client only toasts gains of 30+ itself
   showIncomePopup: ((amount: number) => void) | null = null
   // server-only handle on this player's entry in state.fossilUnlocksByPlayerId

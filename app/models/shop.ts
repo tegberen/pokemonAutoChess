@@ -847,7 +847,9 @@ export default class Shop {
     player: Player,
     state: GameState,
     portalSynergies: Synergy[],
-    rerolledChoiceIndex = -1
+    rerolledChoiceIndex = -1,
+    // the Arceus bounty offers a Legendary away from the portal stage
+    forcedType?: "legendary"
   ) {
     const rerolledPokemons = (
       player.choices[rerolledChoiceIndex]?.pokemons ?? []
@@ -900,7 +902,10 @@ export default class Shop {
       [PortalCarouselStages[1]]: "unique",
       [PortalCarouselStages[2]]: "legendary"
     }
-    const type = typeByStage[stageLevel]
+    const type = forcedType ?? typeByStage[stageLevel]
+    // claimed only once the portal's own Legendary is picked
+    const isGuildLegendary =
+      type === "legendary" && player.claimedGuildBounty === Item.ARCEUS_BOUNTY
 
     const poolByType: {
       [type in "starter" | "unique" | "legendary"]: PkmProposition[]
@@ -940,6 +945,15 @@ export default class Shop {
     }
 
     allCandidates = allCandidates.filter((p) => !wasAlreadyOffered(p))
+
+    if (isGuildLegendary) {
+      const ownedFamilies = new Set(
+        schemaValues(player.board).map((pokemon) => PkmFamily[pokemon.name])
+      )
+      allCandidates = allCandidates.filter(
+        (p) => !ownedFamilies.has(PkmFamily[getFirstOfProposition(p)])
+      )
+    }
 
     // ensure we have at least one synergy per proposition
     if (portalSynergies.length > NB_UNIQUE_PROPOSITIONS) {
@@ -1013,9 +1027,10 @@ export default class Shop {
       return true
     }
 
-    // Secret Bazaar: a reroll opens with the player's best synergy on offer
+    // Secret Bazaar: a reroll opens with the player's best synergy on offer,
+    // and so does the Arceus bounty
     const guaranteedSynergy =
-      rerolledChoiceIndex === -1
+      rerolledChoiceIndex === -1 && !isGuildLegendary
         ? undefined
         : player.synergies
             .getTopSynergies(player.synergies.size)

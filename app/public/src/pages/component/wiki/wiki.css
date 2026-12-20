@@ -1181,3 +1181,52 @@
   border: none;
   border-top: var(--divider);
 }
+
+#wiki-town .wiki-guild-bounty-icon {
+  vertical-align: middle;
+}
+
+/* the same open/close chevron as the meta report's Item effects */
+#wiki-town .wiki-guild-note summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  cursor: var(--cursor-hover);
+  color: var(--color-fg-secondary);
+  font-size: 0.9em;
+  list-style: none;
+  outline: none;
+}
+
+#wiki-town .wiki-guild-note summary::-webkit-details-marker {
+  display: none;
+}
+
+#wiki-town .wiki-guild-note summary:hover,
+#wiki-town .wiki-guild-note summary:focus-visible {
+  color: var(--color-fg-primary);
+}
+
+#wiki-town .wiki-guild-note-chevron {
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 0.15s ease-out;
+}
+
+#wiki-town .wiki-guild-note[open] .wiki-guild-note-chevron {
+  transform: rotate(-135deg) translate(-2px, -2px);
+}
+
+#wiki-town .wiki-guild-note p {
+  margin: 0.25em 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #wiki-town .wiki-guild-note-chevron {
+    transition: none;
+  }
+}

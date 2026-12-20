@@ -11,7 +11,10 @@ import {
   SYNERGIES_WITH_BLESSINGS,
   SYNERGY_FAMILIES,
   WATER_FOUNTAIN_REGIONS,
-  getBlessingsAvailable
+  drawBlessingOptions,
+  getBlessingsAvailable,
+  getMaxItemBlessingOptions,
+  getMaxSynergyBlessingOptions
 } from "../config/game/blessings"
 import { ItemStats } from "../config/game/items"
 import { getAltFormForPlayer } from "../config/game/pokemons"
@@ -168,7 +171,9 @@ import {
   MOUNTAIN_EGG_FREE_ROLLS,
   WOBBUFFETS_GOLD_PRIZE_RECYCLE_TICKETS,
   getGymTrainerRoster,
-  getPlayerDamageDealtRequired
+  getPlayerDamageDealtRequired,
+  BLESSING_OPTIONS_PER_SELECTION,
+  BLESSING_REROLLS_PER_OPTION
 } from "../types/enum/Blessing"
 import type { DungeonPMDO } from "../types/enum/Dungeon"
 import {
@@ -725,6 +730,40 @@ export function getSynergiesWithoutPokemon(player: Player): Synergy[] {
   return Object.values(Synergy).filter(
     (synergy) => !ownedUnits.some((pokemon) => pokemon.types.has(synergy))
   )
+}
+
+// offers a Wish selection drawn from the pool and returns every Wish drawn,
+// the spare ones for rerolls included
+export function offerBlessingChoice(
+  player: Player,
+  blessingPool: Blessing[],
+  poolStage: number
+): Blessing[] {
+  const drawn = drawBlessingOptions(
+    blessingPool,
+    BLESSING_OPTIONS_PER_SELECTION * (1 + BLESSING_REROLLS_PER_OPTION),
+    getMaxSynergyBlessingOptions(poolStage),
+    getMaxItemBlessingOptions(poolStage),
+    poolStage
+  )
+  const proposedBlessings = drawn.slice(0, BLESSING_OPTIONS_PER_SELECTION)
+  const rerollCandidates = drawn.slice(BLESSING_OPTIONS_PER_SELECTION)
+  player.offeredBlessings.push(...proposedBlessings)
+  const blessingChoice = new PlayerChoice({
+    type: "blessing",
+    blessings: proposedBlessings,
+    rerollCandidates,
+    // the spare blessings are shared: any slot can take the next one.
+    // So a slot can reroll while spares are left, not only when it has
+    // one of its own. rerollBlessingSlot takes from the same pile
+    rerollableSlots: proposedBlessings.map(() => rerollCandidates.length > 0)
+  })
+  player.synergiesWithoutPokemonByWishChoiceId.set(
+    blessingChoice.id,
+    getSynergiesWithoutPokemon(player)
+  )
+  player.choices.push(blessingChoice)
+  return drawn
 }
 
 export function payOffSynergyFamilyWishGold(

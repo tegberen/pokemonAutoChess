@@ -49,6 +49,7 @@ import type { Item } from "../../../types/enum/Item"
 import { Passive } from "../../../types/enum/Passive"
 import { type Pkm, PkmIndex } from "../../../types/enum/Pokemon"
 import type { Synergy } from "../../../types/enum/Synergy"
+import { WandererType } from "../../../types/enum/Wanderer"
 import { GameEvent } from "../../../types/events"
 import type { NonFunctionPropNames } from "../../../types/HelperTypes"
 import type { DisplayText } from "../../../types/strings/DisplayText"
@@ -122,6 +123,9 @@ import {
   setEpicCommitmentFlip,
   setStageLevel,
   setIsSecretBazaarOpen,
+  setHasGuild,
+  setIsGuildOpen,
+  setGuildBounty,
   setPveVariantIndexByStage,
   setWeatherThreshold,
   setStreak,
@@ -134,6 +138,7 @@ import {
   setErrorAlertMessage
 } from "../stores/NetworkStore"
 import GameChoice from "./component/game/game-choice"
+import GameGuild from "./component/game/game-guild"
 import GameGoldenFlip from "./component/game/game-golden-flip"
 import GameSpindaCasino from "./component/game/game-spinda-casino"
 import GameEpicCommitmentFlip from "./component/game/game-epic-commitment-flip"
@@ -1226,6 +1231,35 @@ export default function Game() {
         if (previousVisitor && !visitor) getGameScene()?.leaveSecretBazaar()
       })
 
+      $state.listen("hasGuild", (hasGuild) => {
+        dispatch(setHasGuild(hasGuild))
+      })
+
+      $state.listen("isGuildOpen", (isGuildOpen) => {
+        dispatch(setIsGuildOpen(isGuildOpen))
+      })
+
+      // onAdd also replays the bounties already chosen when reconnecting
+      $state.guildBountyByPlayerId.onAdd((bounty, playerId) => {
+        dispatch(setGuildBounty({ playerId, bounty }))
+      })
+
+      $state.guildBountyByPlayerId.onChange((bounty, playerId) => {
+        dispatch(setGuildBounty({ playerId, bounty }))
+      })
+
+      $state.guildBountyByPlayerId.onRemove((_bounty, playerId) => {
+        dispatch(setGuildBounty({ playerId, bounty: null }))
+      })
+
+      $state.guildBountyClaimedByPlayerId.onAdd((_claimed, playerId) => {
+        const itemsContainer = getGameScene()?.itemsContainer
+        const player = room.state.players.get(playerId)
+        if (itemsContainer?.playerId === playerId && player) {
+          itemsContainer.render(player.items)
+        }
+      })
+
       $state.listen("stageLevel", (value) => {
         dispatch(setStageLevel(value))
       })
@@ -1714,6 +1748,14 @@ export default function Game() {
             }
           }
         })
+        $player.wanderers.onRemove((wanderer: Wanderer) => {
+          if (
+            wanderer.type === WandererType.GUILD_REWARD &&
+            player.id === store.getState().network.uid
+          ) {
+            getGameScene()?.wandererManager?.removeGuildVisitor(true)
+          }
+        })
       })
 
       $state.players.onRemove((player) => {
@@ -1816,6 +1858,7 @@ export default function Game() {
             </div>
           )}
           <GameChoice />
+          {!spectate && <GameGuild />}
           <GameGoldenFlip />
           <GameSpindaCasino />
           <GameEpicCommitmentFlip />

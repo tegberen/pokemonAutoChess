@@ -16,6 +16,7 @@ import type GameState from "../rooms/states/game-state"
 import {
   Item,
   Sweets,
+  type SynergyGem,
   SynergyGems,
   SynergyGivenByGem
 } from "../types/enum/Item"
@@ -80,17 +81,17 @@ function giveGold(player: Player, amount: number) {
   player.showIncomePopup?.(amount)
 }
 
-function giveGem(player: Player) {
-  const gemsOfUnfinishedSynergies = SynergyGems.filter((gem) => {
+// gems of the active synergies that are not at their highest level yet
+export function getGemsOfUnfinishedSynergies(player: Player): SynergyGem[] {
+  return SynergyGems.filter((gem) => {
     const synergy = SynergyGivenByGem[gem]
     const level = player.synergies.get(synergy) ?? 0
     const thresholds = SynergyTiersThresholds[synergy]
     return level >= thresholds[0] && level < thresholds.at(-1)!
   })
-  const isTailored =
-    gemsOfUnfinishedSynergies.length > 0 &&
-    chance(SECRET_BAZAAR_TAILORED_GEM_CHANCE)
-  const gem = pickRandomIn(isTailored ? gemsOfUnfinishedSynergies : SynergyGems)
+}
+
+export function grantSynergyGem(player: Player, gem: SynergyGem) {
   const synergy = SynergyGivenByGem[gem]
   player.bonusSynergies.set(
     synergy,
@@ -98,4 +99,15 @@ function giveGem(player: Player) {
   )
   player.items.push(gem)
   player.updateSynergies()
+}
+
+function giveGem(player: Player) {
+  const gemsOfUnfinishedSynergies = getGemsOfUnfinishedSynergies(player)
+  const isTailored =
+    gemsOfUnfinishedSynergies.length > 0 &&
+    chance(SECRET_BAZAAR_TAILORED_GEM_CHANCE)
+  grantSynergyGem(
+    player,
+    pickRandomIn(isTailored ? gemsOfUnfinishedSynergies : SynergyGems)
+  )
 }

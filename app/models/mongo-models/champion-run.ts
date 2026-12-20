@@ -7,6 +7,7 @@ import {
   TOURNAMENT_RUN_POOL_SIZE
 } from "../../config/game/bots"
 import type { GhostIncantation } from "../../config/game/ghost-incantations"
+import type { GuildBounty } from "../../config/game/guild"
 import type { WaterPondType } from "../../config/game/water-ponds"
 import type { Emotion } from "../../types"
 import type { Ability } from "../../types/enum/Ability"
@@ -102,6 +103,7 @@ export interface IChampionRunPlayer {
   convergentParadoxAmberGranted: boolean
   convergentParadoxGenesectGranted: boolean
   earthenBarrierScarvesGranted: number
+  claimedGuildBounty: GuildBounty | null
 }
 
 export interface IChampionRunStage {

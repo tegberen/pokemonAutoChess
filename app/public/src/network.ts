@@ -4,6 +4,7 @@ import firebase from "firebase/compat/app"
 import type { server } from "../../app.config.ts"
 import { FIREBASE_CONFIG } from "../../config"
 import type { ICommunityGoalStatus } from "../../config/game/community-goal"
+import type { GuildBounty } from "../../config/game/guild"
 import type { SpindaGuestSlot } from "../../config/game/spinda-guest"
 import type AfterGameState from "../../rooms/states/after-game-state"
 import type GameState from "../../rooms/states/game-state"
@@ -270,6 +271,10 @@ export function buyInShop(id: number) {
 
 export function pickChoice(choiceId: string, choiceIndex: number) {
   rooms.game?.send(Transfer.CHOICE, { choiceId, choiceIndex })
+}
+
+export function chooseGuildBounty(bounty: GuildBounty) {
+  rooms.game?.send(Transfer.GUILD_BOUNTY, bounty)
 }
 
 export function acknowledgeGuideStep() {

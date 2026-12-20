@@ -20,6 +20,7 @@ export const TownEncounters = {
   [Pkm.MAKUHITA]: Pkm.MAKUHITA,
   [Pkm.CROAGUNK]: Pkm.CROAGUNK,
   [Pkm.WIGGLYTUFF]: Pkm.WIGGLYTUFF,
+  [Pkm.CHATOT]: Pkm.CHATOT,
   [Pkm.CINCCINO]: Pkm.CINCCINO,
   [Pkm.MAGNEZONE]: Pkm.MAGNEZONE,
   [Pkm.KINGAMBIT]: Pkm.KINGAMBIT,

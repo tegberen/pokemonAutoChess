@@ -4,8 +4,14 @@ const t = tBase as any
 import Phaser from "phaser"
 import {
   DAILY_DUEL_ROOM_NAME,
+  GUILD_LAYOUT,
+  GUILD_MAP_ORIGIN_Y,
+  GUILD_MAP_SCALE,
+  GuildHostPositions,
+  getGuildBoardAt,
   getSecretBazaarHeal,
   getSecretBazaarStallAt,
+  isWalkRoomOpen,
   ItemCarouselStages,
   SECRET_BAZAAR_HOST_POSITION,
   SECRET_BAZAAR_MAP_SCALE,
@@ -14,7 +20,8 @@ import {
   SecretBazaarStalls,
   SecretBazaarVendorPositions,
   type SecretBazaarVisitor,
-  TownEncounterSellPrice
+  TownEncounterSellPrice,
+  walkRoomMapToWorld
 } from "../../../../config"
 import type GameState from "../../../../rooms/states/game-state"
 import {
@@ -46,6 +53,7 @@ import {
   transformMiniGameYCoordinate
 } from "../../pages/utils/utils"
 import store from "../../stores"
+import { setGuildBoardInFront } from "../../stores/GameStore"
 import type AnimationManager from "../animation-manager"
 import { DEPTH } from "../depths"
 import type GameScene from "../scenes/game-scene"
@@ -56,7 +64,8 @@ import PokemonAvatar from "./pokemon-avatar"
 import PokemonSpecial from "./pokemon-special"
 import { Portal, SynergySymbol } from "./portal"
 
-const SECRET_BAZAAR_HOP_IN_INTERVAL = 100
+const WALK_ROOM_HOP_IN_INTERVAL = 100
+const GUILD_BACKDROP_COLOR = 0x302820
 
 export default class MinigameManager {
   pokemons: Map<string, PokemonAvatar>
@@ -69,7 +78,7 @@ export default class MinigameManager {
   animationManager: AnimationManager
   villagers: PokemonSpecial[] = []
   eventNpcVillager: PokemonSpecial | null = null
-  townDecorations: Phaser.GameObjects.Sprite[] = []
+  townDecorations: Phaser.GameObjects.GameObject[] = []
   encounterDescription: GameDialog | null = null
   secretBazaarStallShown: SecretBazaarStall | null = null
   secretBazaarThankingStall: SecretBazaarStall | null = null
@@ -139,6 +148,16 @@ export default class MinigameManager {
     this.symbols.forEach(interpolatePosition(0.02, 0.25, 50))
     this.updateSecretBazaarDescription()
     this.thankSecretBazaarCustomer()
+    this.updateGuildBoardInFront()
+  }
+
+  updateGuildBoardInFront() {
+    const state = this.scene.room?.state
+    if (!state?.isGuildOpen) return
+    const avatar = state.avatars.get(this.uid)
+    const board = avatar ? getGuildBoardAt(avatar.x, avatar.y) : null
+    if (board === store.getState().game.guildBoardInFront) return
+    store.dispatch(setGuildBoardInFront(board))
   }
 
   buildPokemons(avatars: MapSchema<IPokemonAvatar, string>) {
@@ -360,10 +379,10 @@ export default class MinigameManager {
       })
     }
 
-    if (
-      this.scene.room?.state.secretBazaarVisitor &&
-      !pokemonUI.isCurrentPlayerAvatar
-    ) {
+    const isInWalkRoom = Boolean(
+      this.scene.room?.state && isWalkRoomOpen(this.scene.room.state)
+    )
+    if (isInWalkRoom && !pokemonUI.isCurrentPlayerAvatar) {
       pokemonUI.setWandering(true)
     }
 
@@ -374,23 +393,25 @@ export default class MinigameManager {
         this.resumeAvatarAnimation(pokemonUI)
       )
     })
-    if (isArriving && this.scene.room?.state.secretBazaarVisitor) {
-      this.hopIntoSecretBazaar(pokemonUI)
+    if (isArriving && isInWalkRoom) {
+      this.hopIntoWalkRoom(pokemonUI)
     }
   }
 
   // the player lands first and the others follow one by one
-  hopIntoSecretBazaar(avatar: PokemonAvatar) {
+  hopIntoWalkRoom(avatar: PokemonAvatar) {
     const otherIds = schemaKeys(this.scene.room!.state.avatars).filter(
       (id) => id !== this.uid
     )
     const position = avatar.isCurrentPlayerAvatar
       ? 0
       : otherIds.indexOf(avatar.playerId) + 1
-    avatar.hopIntoSecretBazaar(position * SECRET_BAZAAR_HOP_IN_INTERVAL, () => {
-      this.syncSecretBazaarWalkRate(avatar)
+    avatar.hopIntoWalkRoom(position * WALK_ROOM_HOP_IN_INTERVAL, () => {
+      this.syncWalkRoomWalkRate(avatar)
       if (!avatar.isCurrentPlayerAvatar) return
-      this.playVillagerEmote(Pkm.KIRLIA)
+      this.playVillagerEmote(
+        this.scene.room?.state.isGuildOpen ? Pkm.WIGGLYTUFF : Pkm.KIRLIA
+      )
     })
   }
 
@@ -421,12 +442,13 @@ export default class MinigameManager {
   // an emote can end while the avatar is already walking
   resumeAvatarAnimation(avatar: PokemonAvatar) {
     this.animationManager.animatePokemon(avatar, avatar.action, false)
-    this.syncSecretBazaarWalkRate(avatar)
+    this.syncWalkRoomWalkRate(avatar)
   }
 
   // a hop keeps its own pace, the walk catches up on landing
-  syncSecretBazaarWalkRate(avatar: PokemonAvatar) {
-    if (!this.scene.room?.state.secretBazaarVisitor) return
+  syncWalkRoomWalkRate(avatar: PokemonAvatar) {
+    const state = this.scene.room?.state
+    if (!state || !isWalkRoomOpen(state)) return
     if (avatar.animationLocked) return
     syncWalkAnimationRate(avatar, avatar.action)
   }
@@ -442,13 +464,13 @@ export default class MinigameManager {
             pokemonUI.action,
             false
           )
-          this.syncSecretBazaarWalkRate(pokemonUI)
+          this.syncWalkRoomWalkRate(pokemonUI)
           break
 
         case "action":
           pokemonUI.action = value
           this.animationManager.animatePokemon(pokemonUI, value, false)
-          this.syncSecretBazaarWalkRate(pokemonUI)
+          this.syncWalkRoomWalkRate(pokemonUI)
           break
 
         case "x":
@@ -512,6 +534,33 @@ export default class MinigameManager {
     this.showEncounterDescription(t("secret_bazaar.welcome"))
     this.encounterDescription?.dom.classList.add("secret-bazaar-description")
     this.showSecretBazaarStall(null)
+  }
+
+  // Wigglytuff and Chatot stand in the middle; the boards open in the game UI
+  addGuild() {
+    this.townDecorations.push(
+      this.scene.add
+        .rectangle(-4000, -4000, 12000, 12000, GUILD_BACKDROP_COLOR)
+        .setOrigin(0, 0)
+        .setDepth(DEPTH.GROUND),
+      this.scene.add
+        .sprite(0, GUILD_MAP_ORIGIN_Y, "guild")
+        .setOrigin(0, 0)
+        .setScale(GUILD_MAP_SCALE)
+        .setDepth(DEPTH.GROUND)
+    )
+    GuildHostPositions.forEach(([name, position]) => {
+      const { x, y } = walkRoomMapToWorld(GUILD_LAYOUT, position)
+      this.villagers.push(
+        new PokemonSpecial({
+          scene: this.scene,
+          x: x - 24,
+          y: y - 24,
+          name,
+          dialog: t("guild.welcome")
+        })
+      )
+    })
   }
 
   updateSecretBazaarDescription() {
@@ -760,6 +809,13 @@ export default class MinigameManager {
       name: Pkm.WIGGLYTUFF
     })
 
+    const chatot = new PokemonSpecial({
+      scene: this.scene,
+      x: encounter === TownEncounters.CHATOT ? cx : 3 * 48,
+      y: encounter === TownEncounters.CHATOT ? cy : 9 * 48,
+      name: Pkm.CHATOT
+    })
+
     const cincinno = new PokemonSpecial({
       scene: this.scene,
       x: encounter === TownEncounters.CINCCINO ? cx : 18 * 48,
@@ -955,6 +1011,7 @@ export default class MinigameManager {
       jirachi,
       croagunk,
       wigglytuff,
+      chatot,
       cincinno,
       magnezone,
       kingambit,

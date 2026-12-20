@@ -2297,34 +2297,13 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
       ) {
         return false // prevent item from being equipped
       }
-      const pokemonEvolved = player.transformPokemon(pokemon, evolution)
-      const additionalArgs: any[] = []
-      if (pokemonEvolved.evolutionRule.type === EvolutionRuleType.ITEM) {
-        additionalArgs.push(item)
-      } else if (
-        pokemonEvolved.evolutionRule.type === EvolutionRuleType.MONEY
-      ) {
-        additionalArgs.push(player.money)
-      } else if (
-        pokemonEvolved.evolutionRule.type === EvolutionRuleType.PLACEMENT
-      ) {
-        additionalArgs.push(player.board)
-      } else if (
-        pokemonEvolved.evolutionRule.type === EvolutionRuleType.STACK
-      ) {
-        additionalArgs.push(pokemonEvolved.stacks)
-      } else if (
-        pokemonEvolved.evolutionRule.type === EvolutionRuleType.STATE
-      ) {
-        additionalArgs.push(room.state)
-      }
-
-      EvolutionManager.afterEvolve(
-        pokemonEvolved,
+      const pokemonEvolved = EvolutionManager.evolveOneStep(
         pokemon,
         player,
-        ...additionalArgs
+        room.state,
+        item
       )
+      if (!pokemonEvolved) return false
 
       pokemonEvolved.items.add(item)
       removeInArray(player.items, item)

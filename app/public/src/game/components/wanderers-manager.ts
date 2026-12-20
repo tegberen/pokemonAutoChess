@@ -5,10 +5,12 @@ import {
   HALLOWEEN_GHOST_GOLD_REWARD,
   OUTLAW_GOLD_REWARD
 } from "../../../../config"
+import type { GuildBounty } from "../../../../config/game/guild"
 import type { Wanderer } from "../../../../models/colyseus-models/wanderer"
 import PokemonFactory from "../../../../models/pokemon-factory"
-import { type Item, Transfer } from "../../../../types"
+import { Transfer } from "../../../../types"
 import { Orientation, PokemonActionState } from "../../../../types/enum/Game"
+import { Item } from "../../../../types/enum/Item"
 import { Pkm } from "../../../../types/enum/Pokemon"
 import { WandererBehavior, WandererType } from "../../../../types/enum/Wanderer"
 import { getBenchSize, getFreeSpaceOnBench } from "../../../../utils/board"
@@ -19,20 +21,37 @@ import type GameScene from "../scenes/game-scene"
 import { BoardMode } from "./board-manager"
 import PokemonSprite from "./pokemon"
 import PokemonSpecial from "./pokemon-special"
+import { playSound, SOUNDS } from "../../pages/utils/audio"
 import { transformBoardCoordinates } from "../../pages/utils/utils"
 
 const DEFAULT_WANDERER_SPEED = 0.25
+// between the board and the Tide Guardian island, above Croagunk
+const GUILD_VISITOR_X = 1488
+const GUILD_VISITOR_Y = 610
+const GUILD_VISITOR_ENTRANCE_Y = -60
+// world pixels per second, an unhurried stroll
+const GUILD_VISITOR_WALK_SPEED = 110
+const GUILD_VISITOR_EMOTE_DURATION = 900
+const GUILD_VISITOR_OUTLINE_THICKNESS = 3
+const GUILD_REWARD_POPUP_MIN_Y = 300
+const GUILD_VISITOR_PAUSE_BEFORE_GREETING = 600
+const GUILD_VISITOR_DIALOG_DURATION = 5000
+const REDUCED_MOTION =
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
 
 /*
 List of wanderers:
 - Unowns: give shard when caught
 - Halloween Ghost: replaces the Unowns in October, gives gold when caught
+- Wigglytuff: waits beside the board until the Guild reward is claimed
 - Others: from Gotta catch em all scribble, added to bench when caught
 */
 
 export default class WanderersManager {
   scene: GameScene
   croagunkSprite: PokemonSpecial | null = null
+  guildVisitorSprite: PokemonSpecial | null = null
+  guildVisitorWalk: Phaser.Tweens.Tween | null = null
 
   constructor(scene: GameScene) {
     this.scene = scene
@@ -55,6 +74,8 @@ export default class WanderersManager {
       this.addOutlawWanderer(wanderer)
     } else if (wanderer.type === WandererType.CROAGUNK_TRADE) {
       this.addCroagunkTrader(wanderer)
+    } else if (wanderer.type === WandererType.GUILD_REWARD) {
+      this.addGuildVisitor(wanderer)
     } else if (wanderer.type === WandererType.HALLOWEEN_GHOST) {
       this.addHalloweenGhostWanderer(wanderer)
     }
@@ -389,6 +410,180 @@ export default class WanderersManager {
   removeCroagunkTrader() {
     this.croagunkSprite?.destroy()
     this.croagunkSprite = null
+  }
+
+  addGuildVisitor(wanderer: Wanderer) {
+    this.removeGuildVisitor()
+    const visitor = new PokemonSpecial({
+      scene: this.scene,
+      x: GUILD_VISITOR_X - 24,
+      y: (REDUCED_MOTION ? GUILD_VISITOR_Y : GUILD_VISITOR_ENTRANCE_Y) - 24,
+      name: wanderer.pkm,
+      orientation: Orientation.DOWN,
+      animation: REDUCED_MOTION
+        ? PokemonActionState.IDLE
+        : PokemonActionState.WALK,
+      dialog: t("npc_dialog.guild_reward"),
+      dialogTitle: t(`item.${wanderer.data as GuildBounty}`)
+    })
+    this.guildVisitorSprite = visitor
+    this.updateGuildVisitorVisibility()
+    if (visitor.input) visitor.input.cursor = "pointer"
+    visitor.on("pointerover", () =>
+      this.scene.setHovered(visitor.sprite, GUILD_VISITOR_OUTLINE_THICKNESS)
+    )
+    visitor.on("pointerout", () => this.scene.clearHovered(visitor.sprite))
+    visitor.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+      if (pointer.button !== 0) return
+      this.haltGuildVisitorWalk(visitor)
+      this.claimGuildReward(wanderer)
+    })
+
+    const greet = () => {
+      if (this.guildVisitorSprite !== visitor) return
+      visitor.emoteAnimation()
+      visitor.openDetail()
+      this.scene.time.delayedCall(GUILD_VISITOR_DIALOG_DURATION, () => {
+        if (visitor.active) visitor.closeDetail()
+      })
+    }
+    if (REDUCED_MOTION) {
+      greet()
+      return
+    }
+    this.walkGuildVisitor(visitor, GUILD_VISITOR_Y, () => {
+      visitor.orientation = Orientation.DOWNLEFT
+      this.scene.animationManager?.animatePokemon(
+        visitor,
+        PokemonActionState.IDLE,
+        false
+      )
+      this.scene.time.delayedCall(GUILD_VISITOR_PAUSE_BEFORE_GREETING, greet)
+    })
+  }
+
+  walkGuildVisitor(
+    visitor: PokemonSpecial,
+    destinationY: number,
+    onArrival: () => void
+  ) {
+    visitor.orientation =
+      destinationY > visitor.y ? Orientation.DOWN : Orientation.UP
+    this.playGuildVisitorWalk(visitor)
+    const walk = this.scene.tweens.add({
+      targets: visitor,
+      y: destinationY,
+      duration:
+        (Math.abs(destinationY - visitor.y) / GUILD_VISITOR_WALK_SPEED) * 1000,
+      onComplete: () => {
+        if (this.guildVisitorWalk === walk) this.guildVisitorWalk = null
+        onArrival()
+      }
+    })
+    this.guildVisitorWalk = walk
+  }
+
+  playGuildVisitorWalk(visitor: PokemonSpecial) {
+    visitor.animationLocked = false
+    this.scene.animationManager?.animatePokemon(
+      visitor,
+      PokemonActionState.WALK,
+      false
+    )
+  }
+
+  // a click plays the emote, which would slide along the ground mid-walk
+  haltGuildVisitorWalk(visitor: PokemonSpecial) {
+    const walk = this.guildVisitorWalk
+    if (!walk?.isPlaying()) return
+    walk.pause()
+    this.scene.time.delayedCall(GUILD_VISITOR_EMOTE_DURATION, () => {
+      if (this.guildVisitorSprite !== visitor) return
+      this.playGuildVisitorWalk(visitor)
+      walk.resume()
+    })
+  }
+
+  claimGuildReward(wanderer: Wanderer) {
+    const room = this.scene.room
+    const visitor = this.guildVisitorSprite
+    const player = this.scene.uid
+      ? room?.state.players.get(this.scene.uid)
+      : undefined
+    if (!room || !visitor || !player) return
+    const say = (label: string) =>
+      this.scene.board?.displayText(visitor.x, visitor.y - 60, label, true)
+    if (player.choices.length > 0) {
+      say(t("guild.finish_choice_first"))
+      return
+    }
+    room.send(Transfer.WANDERER_CLICKED, { id: wanderer.id })
+    // the server keeps the visitor when the Bloom! bounty has nothing to evolve
+    if (wanderer.data === Item.XERNEAS_BOUNTY) {
+      this.scene.time.delayedCall(1000, () => {
+        if (this.guildVisitorSprite === visitor) say(t("guild.no_evolution"))
+      })
+    }
+  }
+
+  removeGuildVisitor(walksAway = false) {
+    const visitor = this.guildVisitorSprite
+    if (!visitor) return
+    this.guildVisitorSprite = null
+    this.guildVisitorWalk = null
+    this.scene.tweens.killTweensOf(visitor)
+    visitor.closeDetail()
+    const hasClaimed =
+      this.scene.room?.state.guildBountyClaimedByPlayerId.get(
+        this.scene.uid ?? ""
+      ) === true
+    if (walksAway && hasClaimed) this.celebrateGuildReward(visitor)
+    if (!walksAway || REDUCED_MOTION || !visitor.visible) {
+      visitor.destroy()
+      return
+    }
+    visitor.disableInteractive()
+    this.scene.clearHovered(visitor.sprite)
+    this.scene.time.delayedCall(
+      hasClaimed ? GUILD_VISITOR_EMOTE_DURATION : 0,
+      () => {
+        if (!visitor.active) return
+        this.walkGuildVisitor(visitor, GUILD_VISITOR_ENTRANCE_Y, () =>
+          visitor.destroy()
+        )
+      }
+    )
+  }
+
+  celebrateGuildReward({ x, y }: PokemonSpecial) {
+    playSound(SOUNDS.CAROUSEL_UNLOCK)
+    // claimed early in the walk, the visitor is still at the top of the screen
+    const textY = Math.max(y, GUILD_REWARD_POPUP_MIN_Y) - 60
+    this.scene.board?.displayText(x, textY, t("guild.reward_claimed"), true)
+    const bounty = this.scene.room?.state.guildBountyByPlayerId.get(
+      this.scene.uid ?? ""
+    )
+    if (!bounty) return
+    const icon = this.scene.add
+      .image(x, textY - 98, "item", `${bounty}.png`)
+      .setScale(0.5)
+      .setDepth(DEPTH.TEXT)
+    // same path as displayText, so the icon rides right above the words
+    this.scene.tweens.add({
+      targets: icon,
+      y: textY - 158,
+      alpha: { from: 1, to: 0, ease: "Cubic.easeIn" },
+      duration: 2000,
+      ease: "Linear",
+      onComplete: () => icon.destroy()
+    })
+  }
+
+  // only the player's own board shows their visitor, not a scouted one
+  updateGuildVisitorVisibility() {
+    this.guildVisitorSprite?.setVisible(
+      this.scene.board?.player.id === this.scene.uid
+    )
   }
 
   updateCroagunkItem(myOffer: string, partnerOffer: string = "") {

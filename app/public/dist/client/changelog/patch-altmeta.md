@@ -489,6 +489,12 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 20 December 2026
+
+**Game Mode**
+- Wigglytuff | changed encounter
+- Chatot {{new}} | old Wigglytuff encounter
+
 ### 19 December 2026
 
 **Game Mode**

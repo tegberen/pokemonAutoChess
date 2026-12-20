@@ -5,6 +5,10 @@ import { Tooltip } from "../tooltip/tooltip"
 import {
   AdditionalPicksStages,
   ArmoryAssistStages,
+  GUILD_STAGE,
+  GUILD_VISIT_STAGE,
+  GuildBountyDetails,
+  isGuildBounty,
   ItemCarouselStages,
   PortalCarouselStages,
   RegionDetails,
@@ -19,7 +23,7 @@ import {
   GameMode,
   GamePhaseState
 } from "../../../../../types/enum/Game"
-import { type Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
+import { Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
 import { SynergyAssociatedToWeather } from "../../../../../types/enum/Weather"
 import { getAvatarSrc, getPortraitSrc } from "../../../../../utils/avatar"
 import { min } from "../../../../../utils/number"
@@ -64,6 +68,12 @@ export default function GameStageInfo() {
     phase === GamePhaseState.FIGHT ? spectatedPlayer.opponentAvatar : ""
   const opponentTitle =
     phase === GamePhaseState.FIGHT ? spectatedPlayer.opponentTitle : ""
+  const opponentGuildBounty = isPVE
+    ? opponentName.replace(/^item\./, "")
+    : ""
+  const guildGuardian = isGuildBounty(opponentGuildBounty)
+    ? GuildBountyDetails[opponentGuildBounty].pkm
+    : null
 
   return (
     <>
@@ -148,6 +158,9 @@ export default function GameStageInfo() {
                     <p className="player-title">
                       {t(`title.${opponentTitle}`)}
                     </p>
+                  )}
+                  {guildGuardian && (
+                    <p className="player-title">{t(`pkm.${guildGuardian}`)}</p>
                   )}
                   <p className="player-name">
                     {isPVE ? t(opponentName as `pkm.${Pkm}`) : opponentName}
@@ -286,6 +299,13 @@ export function StagePath() {
   const isSecretBazaarOpen = useAppSelector(
     (state) => state.game.isSecretBazaarOpen
   )
+  const hasGuild = useAppSelector((state) => state.game.hasGuild)
+  const isGuildOpen = useAppSelector((state) => state.game.isGuildOpen)
+  const spectatedGuildBounty = useAppSelector((state) =>
+    spectatedPlayer
+      ? state.game.guildBountyByPlayerId[spectatedPlayer.id]
+      : undefined
+  )
   const startStage = min(1)(stageLevel - 3)
   let level = startStage
   let path: PathStep[] = []
@@ -370,8 +390,36 @@ export function StagePath() {
       addChoiceStep("/assets/icons/present.svg", t("stage_type.gift"))
     }
 
+    if (hasGuild && level === GUILD_VISIT_STAGE) {
+      path.push({
+        level,
+        icon: getPortraitSrc(PkmIndex[Pkm.WIGGLYTUFF]),
+        title: t("guild.title")
+      })
+      if (isGuildOpen) currentLevelPathIndex = path.length - 1
+    }
+
     const pveStage = PVEStages[level]
-    if (pveStage) {
+    if (hasGuild && level === GUILD_STAGE) {
+      const guardian = spectatedGuildBounty
+        ? GuildBountyDetails[spectatedGuildBounty].pkm
+        : null
+      path.push({
+        level,
+        icon: record?.avatar
+          ? getAvatarSrc(record.avatar)
+          : guardian
+            ? getPortraitSrc(PkmIndex[guardian])
+            : "/assets/ui/battle.svg",
+        title: spectatedGuildBounty
+          ? t(`item.${spectatedGuildBounty}`)
+          : t("guild.bounty_fight"),
+        result: record?.result
+      })
+      if (level === stageLevel && currentLevelPathIndex === undefined) {
+        currentLevelPathIndex = path.length - 1
+      }
+    } else if (pveStage) {
       const encounter = resolvePveStage(
         pveStage,
         pveVariantIndexByStage[`${level}`] ?? 0

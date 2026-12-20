@@ -62,6 +62,7 @@ import {
 import { EvolutionManager } from "../core/evolution-logic/evolution-manager"
 import type { ChampionRunSource } from "../config/game/bots"
 import ChampionRunRecorder from "../core/champion-run-recorder"
+import { inviteGuildRewardVisitor } from "../core/guild"
 import { MiniGame } from "../core/mini-game"
 import {
   applyJuggernautStats,
@@ -693,6 +694,16 @@ export default class GameRoom extends Room<{ state: GameState }> {
         }
       }
     )
+
+    this.onMessage(Transfer.GUILD_BOUNTY, (client, bounty: unknown) => {
+      try {
+        if (client.auth) {
+          this.miniGame.chooseGuildBounty(this.state, client.auth.uid, bounty)
+        }
+      } catch (error) {
+        logger.error(error)
+      }
+    })
 
     this.onMessage(Transfer.SELL_POKEMON, (client, pokemonId: string) => {
       if (!this.state.gameFinished && client.auth) {
@@ -2161,7 +2172,8 @@ export default class GameRoom extends Room<{ state: GameState }> {
         player,
         this.state,
         player.legendaryPortalSynergies,
-        index
+        index,
+        "legendary"
       )
       return
     }
@@ -2711,6 +2723,9 @@ export default class GameRoom extends Room<{ state: GameState }> {
     }
 
     removeInArray(player.choices, choice)
+    if (choice.type === "legendary") {
+      inviteGuildRewardVisitor(player, this.state)
+    }
   }
 
   grantWildCardLeader(player: Player, pkm: Pkm) {

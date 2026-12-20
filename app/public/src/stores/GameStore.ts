@@ -1,5 +1,10 @@
 import { createSlice, type PayloadAction, type Slice } from "@reduxjs/toolkit"
-import { PARTNER_CHAT_HISTORY_SIZE, StageDuration } from "../../../config"
+import {
+  type GuildBoard,
+  type GuildBounty,
+  PARTNER_CHAT_HISTORY_SIZE,
+  StageDuration
+} from "../../../config"
 import type Simulation from "../../../core/simulation"
 import ExperienceManager from "../../../models/colyseus-models/experience-manager"
 import Synergies from "../../../models/colyseus-models/synergies"
@@ -58,6 +63,10 @@ export interface GameStateStore {
   stageLevel: number
   pveVariantIndexByStage: { [stage: string]: number }
   isSecretBazaarOpen: boolean
+  hasGuild: boolean
+  isGuildOpen: boolean
+  guildBountyByPlayerId: { [playerId: string]: GuildBounty }
+  guildBoardInFront: GuildBoard | null
   finalistIds: string[]
   specialGameRule: SpecialGameRule | null
   playerIdSpectated: string
@@ -133,6 +142,10 @@ const initialState: GameStateStore = {
   stageLevel: 0,
   pveVariantIndexByStage: {},
   isSecretBazaarOpen: false,
+  hasGuild: false,
+  isGuildOpen: false,
+  guildBountyByPlayerId: {},
+  guildBoardInFront: null,
   weather: Weather.NEUTRAL,
   weatherThreshold: 8,
   finalistIds: [],
@@ -213,6 +226,23 @@ export const gameSlice: Slice<GameStateStore> = createSlice({
     },
     setIsSecretBazaarOpen: (state, action: PayloadAction<boolean>) => {
       state.isSecretBazaarOpen = action.payload
+    },
+    setHasGuild: (state, action: PayloadAction<boolean>) => {
+      state.hasGuild = action.payload
+    },
+    setIsGuildOpen: (state, action: PayloadAction<boolean>) => {
+      state.isGuildOpen = action.payload
+    },
+    setGuildBoardInFront: (state, action: PayloadAction<GuildBoard | null>) => {
+      state.guildBoardInFront = action.payload
+    },
+    setGuildBounty: (
+      state,
+      action: PayloadAction<{ playerId: string; bounty: GuildBounty | null }>
+    ) => {
+      const { playerId, bounty } = action.payload
+      if (bounty) state.guildBountyByPlayerId[playerId] = bounty
+      else delete state.guildBountyByPlayerId[playerId]
     },
     setPveVariantIndexByStage: (
       state,
@@ -593,6 +623,10 @@ export const {
   setStageLevel,
   setPveVariantIndexByStage,
   setIsSecretBazaarOpen,
+  setHasGuild,
+  setIsGuildOpen,
+  setGuildBounty,
+  setGuildBoardInFront,
   setWeather,
   setWeatherThreshold,
   setFinalistIds,

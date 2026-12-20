@@ -16,6 +16,7 @@ export const TownEncountersByStage: {
 } = {
   4: {
     [Pkm.WIGGLYTUFF]: 1 / 20,
+    [Pkm.CHATOT]: 1 / 20,
     [Pkm.CHANSEY]: 1 / 20,
     [Pkm.MEOWTH]: 1 / 20,
     [Pkm.DUSKULL]: 1 / 20,

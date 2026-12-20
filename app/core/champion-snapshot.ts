@@ -72,7 +72,8 @@ const PLAYER_STATE = [
   "crystalClustersRocksGranted",
   "convergentParadoxAmberGranted",
   "convergentParadoxGenesectGranted",
-  "earthenBarrierScarvesGranted"
+  "earthenBarrierScarvesGranted",
+  "claimedGuildBounty"
 ] as const satisfies (keyof Player & keyof IChampionRunPlayer)[]
 
 function pickFields<T, K extends keyof T>(

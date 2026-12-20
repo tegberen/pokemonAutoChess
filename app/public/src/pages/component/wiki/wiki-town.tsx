@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next"
 import {
+  GUILD_VISIT_STAGE,
+  type GuildBounty,
   getSecretBazaarHeal,
   SECRET_BAZAAR_GOLD,
   SECRET_BAZAAR_GOLD_IF_BENCH_FULL,
@@ -13,11 +15,13 @@ import {
   TownEncountersByStage
 } from "../../../../../config"
 import { GameMode } from "../../../../../types/enum/Game"
+import { GuildBountyItems, Item } from "../../../../../types/enum/Item"
 import { Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
 import {
   type TownEncounter,
   TownEncounters
 } from "../../../../../types/enum/TownEncounter"
+import { isIn } from "../../../../../utils/array"
 import { addIconsToDescription } from "../../utils/descriptions"
 import PokemonPortrait from "../pokemon-portrait"
 
@@ -30,6 +34,7 @@ export default function WikiTown() {
         <p>{t("wiki.town.town_encounters_hint2")}</p>
       </div>
       <WikiSecretBazaar />
+      <WikiGuild />
       <ul>
         {Object.values(TownEncounters).map((encounter: TownEncounter) => (
           <li key={encounter} className="my-box">
@@ -64,6 +69,66 @@ export default function WikiTown() {
         ))}
       </ul>
     </div>
+  )
+}
+
+const GuildBountiesWithWikiNote = [
+  Item.XERNEAS_BOUNTY,
+  Item.HOOPA_BOUNTY,
+  Item.DIANCIE_BOUNTY
+] as const
+
+function WikiGuild() {
+  const { t } = useTranslation()
+  return (
+    <section className="wiki-secret-bazaar">
+      <div className="my-box">
+        <header>
+          <h2>
+            <PokemonPortrait
+              portrait={{ index: PkmIndex[Pkm.WIGGLYTUFF] }}
+            />{" "}
+            {t("guild.title")}
+          </h2>
+          <span>
+            {t("stage")} {GUILD_VISIT_STAGE}
+          </span>
+        </header>
+        <p>{t("guild.wiki_hint")}</p>
+      </div>
+      <ul>
+        {GuildBountyItems.map((bounty: GuildBounty) => (
+          <li key={bounty} className="my-box">
+            <header>
+              <h2>
+                <img
+                  className="wiki-guild-bounty-icon"
+                  src={`assets/item/${bounty}.png`}
+                  alt=""
+                  width={40}
+                  height={40}
+                />{" "}
+                {t(`item.${bounty}`)}
+              </h2>
+            </header>
+            <p className="description">
+              {addIconsToDescription(t(`item_description.${bounty}`))}
+            </p>
+            {isIn(GuildBountiesWithWikiNote, bounty) && (
+              <details className="wiki-guild-note">
+                <summary>
+                  {t("guild.wiki_details")}
+                  <span className="wiki-guild-note-chevron" />
+                </summary>
+                <p className="description">
+                  {t(`guild.wiki_bounty.${bounty}`)}
+                </p>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

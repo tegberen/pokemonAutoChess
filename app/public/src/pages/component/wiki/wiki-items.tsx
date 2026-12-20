@@ -21,6 +21,7 @@ import {
   TMsSilver,
   Tools,
   TownItems,
+  GuildBountyItems,
   Wands,
   WeatherRocks
 } from "../../../../../types/enum/Item"
@@ -81,6 +82,7 @@ export default function WikiItems() {
     const specialItemsToExclude: Item[] = [
       ...MemoryDiscs,
       ...TownItems,
+      ...GuildBountyItems,
       ...otherBuriedItems,
       ...FishingRods,
       ...Mulches,

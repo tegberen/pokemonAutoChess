@@ -1,3 +1,4 @@
+import type { GuildBounty } from "../config/game/guild"
 import { Emotion } from "../types"
 import { Ability } from "../types/enum/Ability"
 import { Passive } from "../types/enum/Passive"
@@ -28,6 +29,7 @@ export type PVEStagesNames =
   | "legendary_beasts"
   | "super_ancients"
   | "legendary_giants"
+  | `item.${GuildBounty}`
 
 // Double Up: the team fights one shared PVE encounter, scaled dynamically
 // to the combined power of both boards

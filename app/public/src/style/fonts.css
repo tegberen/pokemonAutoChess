@@ -3,6 +3,11 @@
   src: url("assets/ui/Jost-VF.ttf") format("truetype");
 }
 
+@font-face {
+  font-family: Explorers;
+  src: url("assets/ui/Explorers.ttf") format("truetype");
+}
+
 /* the origin theme declares it too, but patch covers need it in every theme */
 @font-face {
   font-family: PokemonClassic;

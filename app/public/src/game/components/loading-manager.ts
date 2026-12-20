@@ -48,12 +48,14 @@ export default class LoadingManager {
     scene.load.xhr.timeout = 5000 // help avoiding failed loading of assets when server is overloaded
     scene.load.image("town_tileset", "/assets/tilesets/Town/tileset.png")
     scene.load.image("secret_bazaar", "/assets/environment/secret_bazaar.png")
+    scene.load.image("guild", "/assets/environment/guild.png")
     scene.load.tilemapTiledJSON("town", "/assets/tilesets/Town/town.json")
     preloadMusic(scene, getMusicAlt(DungeonMusic.TREASURE_TOWN_STAGE_0))
     preloadMusic(scene, getMusicAlt(DungeonMusic.TREASURE_TOWN_STAGE_10))
     preloadMusic(scene, getMusicAlt(DungeonMusic.TREASURE_TOWN_STAGE_20))
     preloadMusic(scene, DungeonMusic.CARNIVAL_LUDICOLO)
     preloadMusic(scene, DungeonMusic.SPINDA_CAFE)
+    preloadMusic(scene, DungeonMusic.WIGGLYTUFFS_GUILD)
 
     scene.load.image("rain", "/assets/environment/rain.png")
     scene.load.image("sand", "/assets/environment/sand.png")

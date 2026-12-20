@@ -1,9 +1,9 @@
 import {
-  getSecretBazaarSpawn,
-  getSecretBazaarStep,
-  SECRET_BAZAAR_FLOOR,
-  secretBazaarMapToMiniGame
-} from "../config"
+  getWalkRoomSpawn,
+  getWalkRoomStep,
+  type WalkRoomLayout,
+  walkRoomMapToMiniGame
+} from "../config/game/walk-room"
 
 type Point = { x: number; y: number }
 type WalkSpot = Point & { neighbours: { index: number; cost: number }[] }
@@ -18,12 +18,12 @@ function getDistance(a: Point, b: Point) {
   return Math.hypot(a.x - b.x, a.y - b.y)
 }
 
-function canStandAt(point: Point) {
-  const step = getSecretBazaarStep(point.x, point.y)
+function canStandAt(layout: WalkRoomLayout, point: Point) {
+  const step = getWalkRoomStep(layout, point.x, point.y)
   return step !== null && getDistance(step, point) < 0.5
 }
 
-function canWalkStraight(from: Point, to: Point) {
+function canWalkStraight(layout: WalkRoomLayout, from: Point, to: Point) {
   const nbChecks = Math.ceil(getDistance(from, to) / SIGHT_CHECK_SPACING)
   for (let i = 1; i < nbChecks; i++) {
     const progress = i / nbChecks
@@ -31,9 +31,9 @@ function canWalkStraight(from: Point, to: Point) {
       x: from.x + (to.x - from.x) * progress,
       y: from.y + (to.y - from.y) * progress
     }
-    if (!canStandAt(point)) return false
+    if (!canStandAt(layout, point)) return false
   }
-  return canStandAt(to)
+  return canStandAt(layout, to)
 }
 
 function getNearestSpotIndex(spots: readonly Point[], point: Point) {
@@ -74,9 +74,9 @@ function exploreFrom(
   return { costs, previous }
 }
 
-function buildWalkSpots(): WalkSpot[] {
-  const mapXs = SECRET_BAZAAR_FLOOR.map(([mapX]) => mapX)
-  const mapYs = SECRET_BAZAAR_FLOOR.map(([, mapY]) => mapY)
+function buildWalkSpots(layout: WalkRoomLayout): WalkSpot[] {
+  const mapXs = layout.floor.map(([mapX]) => mapX)
+  const mapYs = layout.floor.map(([, mapY]) => mapY)
   const spots: WalkSpot[] = []
   const indexByCell = new Map<string, number>()
   const nbColumns =
@@ -84,11 +84,11 @@ function buildWalkSpots(): WalkSpot[] {
   const nbRows = (Math.max(...mapYs) - Math.min(...mapYs)) / SPOT_SPACING_MAP_PX
   for (let row = 0; row <= nbRows; row++) {
     for (let column = 0; column <= nbColumns; column++) {
-      const point = secretBazaarMapToMiniGame([
+      const point = walkRoomMapToMiniGame(layout, [
         Math.min(...mapXs) + column * SPOT_SPACING_MAP_PX,
         Math.min(...mapYs) + row * SPOT_SPACING_MAP_PX
       ])
-      if (!canStandAt(point)) continue
+      if (!canStandAt(layout, point)) continue
       const index = spots.push({ ...point, neighbours: [] }) - 1
       indexByCell.set(`${column},${row}`, index)
       for (const [x, y] of [
@@ -98,7 +98,10 @@ function buildWalkSpots(): WalkSpot[] {
         [column + 1, row - 1]
       ]) {
         const other = indexByCell.get(`${x},${y}`)
-        if (other === undefined || !canWalkStraight(point, spots[other])) {
+        if (
+          other === undefined ||
+          !canWalkStraight(layout, point, spots[other])
+        ) {
           continue
         }
         const cost = x === column || y === row ? STRAIGHT_COST : DIAGONAL_COST
@@ -110,20 +113,21 @@ function buildWalkSpots(): WalkSpot[] {
   return spots
 }
 
-let walkSpots: WalkSpot[] | null = null
+const walkSpotsByLayout = new WeakMap<WalkRoomLayout, WalkSpot[]>()
 
 // leaves out the pockets closed off by props, which nobody can walk to
-function getWalkSpots(): WalkSpot[] {
-  if (walkSpots) return walkSpots
-  const spots = buildWalkSpots()
-  const middle = getNearestSpotIndex(spots, getSecretBazaarSpawn(0, 1))
+function getWalkSpots(layout: WalkRoomLayout): WalkSpot[] {
+  const cached = walkSpotsByLayout.get(layout)
+  if (cached) return cached
+  const spots = buildWalkSpots(layout)
+  const middle = getNearestSpotIndex(spots, getWalkRoomSpawn(layout, 0, 1))
   const { costs } = exploreFrom(spots, middle)
   const isReachable = (index: number) => Number.isFinite(costs[index])
   const newIndexes = new Map<number, number>()
   spots.forEach((_, index) => {
     if (isReachable(index)) newIndexes.set(index, newIndexes.size)
   })
-  walkSpots = spots
+  const walkSpots = spots
     .filter((_, index) => isReachable(index))
     .map((spot) => ({
       ...spot,
@@ -132,19 +136,24 @@ function getWalkSpots(): WalkSpot[] {
         cost
       }))
     }))
+  walkSpotsByLayout.set(layout, walkSpots)
   return walkSpots
 }
 
 // the corners to walk through, ending on the free place nearest to the goal
-export function findSecretBazaarPath(from: Point, goal: Point): Point[] {
-  if (canWalkStraight(from, goal)) return [goal]
-  const spots = getWalkSpots()
+export function findWalkRoomPath(
+  layout: WalkRoomLayout,
+  from: Point,
+  goal: Point
+): Point[] {
+  if (canWalkStraight(layout, from, goal)) return [goal]
+  const spots = getWalkSpots(layout)
   const start =
     spots
       .map((spot, index) => ({ spot, index, gap: getDistance(spot, from) }))
       .filter(({ gap }) => gap < MAX_DISTANCE_TO_FIRST_SPOT)
       .sort((a, b) => a.gap - b.gap)
-      .find(({ spot }) => canWalkStraight(from, spot))?.index ??
+      .find(({ spot }) => canWalkStraight(layout, from, spot))?.index ??
     getNearestSpotIndex(spots, from)
   const end = getNearestSpotIndex(spots, goal)
   const { previous } = exploreFrom(spots, start, end)
@@ -153,13 +162,13 @@ export function findSecretBazaarPath(from: Point, goal: Point): Point[] {
   for (let index = end; index !== -1; index = previous[index]) {
     route.unshift({ x: spots[index].x, y: spots[index].y })
   }
-  if (canWalkStraight(spots[end], goal)) route.push(goal)
+  if (canWalkStraight(layout, spots[end], goal)) route.push(goal)
 
   const corners: Point[] = []
   let current = from
   route.forEach((point, i) => {
     const next = route[i + 1]
-    if (next && canWalkStraight(current, next)) return
+    if (next && canWalkStraight(layout, current, next)) return
     corners.push(point)
     current = point
   })

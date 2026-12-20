@@ -1,5 +1,6 @@
 import type Phaser from "phaser"
 import { GameObjects } from "phaser"
+import { isWalkRoomOpen } from "../../../../config/game/walk-room"
 import PokemonFactory from "../../../../models/pokemon-factory"
 import type { Emotion, IPokemonAvatar } from "../../../../types"
 import { GamePhaseState, PokemonActionState } from "../../../../types/enum/Game"
@@ -77,8 +78,8 @@ export default class PokemonAvatar extends PokemonSprite {
     this.emoteBubble = null
     this.emoteMenu = null
     this.isCurrentPlayerAvatar = this.playerId === scene.uid
-    if (scene.room?.state.secretBazaarVisitor) {
-      // nobody collides or waits in the Secret Bazaar: no ring to show
+    if (scene.room?.state && isWalkRoomOpen(scene.room.state)) {
+      // nobody collides or waits in the Secret Bazaar or the Guild
     } else if (scene.room?.state.phase === GamePhaseState.TOWN) {
       this.drawCircles()
     } else if (!scouting) {
@@ -106,7 +107,7 @@ export default class PokemonAvatar extends PokemonSprite {
 
   // hops over the lower edge of the room. Only the drawing moves: the avatar
   // itself already stands where it lands, so it can be sent walking mid-hop
-  hopIntoSecretBazaar(delay: number, onLand: () => void) {
+  hopIntoWalkRoom(delay: number, onLand: () => void) {
     if (REDUCED_MOTION) {
       onLand()
       return
@@ -117,7 +118,7 @@ export default class PokemonAvatar extends PokemonSprite {
     const start = () => {
       if (hasStarted || !this.scene) return
       hasStarted = true
-      this.playHopIntoSecretBazaar(onLand)
+      this.playHopIntoWalkRoom(onLand)
     }
     scene.time.delayedCall(delay, () => {
       if (this.sprite?.texture?.key !== "loading_pokeball") {
@@ -129,7 +130,7 @@ export default class PokemonAvatar extends PokemonSprite {
     })
   }
 
-  private playHopIntoSecretBazaar(onLand: () => void) {
+  private playHopIntoWalkRoom(onLand: () => void) {
     const spriteY = this.sprite.y
     const shadowY = this.shadow?.y ?? 0
     const setDistanceToLanding = (distance: number) => {

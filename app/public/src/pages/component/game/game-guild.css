@@ -1,0 +1,188 @@
+.game-guild-board,
+.game-guild-note,
+.game-guild-talk {
+  position: absolute;
+  top: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* half of the 2x art, so every art pixel stays one pixel wide */
+.game-guild-board,
+.game-guild-note {
+  top: 64px;
+  transform: translateX(-50%) scale(0.5);
+  transform-origin: 50% 0;
+}
+
+.game-guild-talk {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.75em 1em;
+  color: var(--color-fg-primary);
+}
+
+.game-guild-talk p {
+  margin: 0;
+}
+
+.guild-host-portrait {
+  border: var(--border-thin);
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+
+.game-guild-board {
+  display: grid;
+  grid-template-columns: repeat(3, 396px);
+  align-items: center;
+  width: 1312px;
+  height: 432px;
+  padding: 0 54px;
+  background: none center / 1296px 416px no-repeat;
+  /* the container border, doubled to undo the board's half scale */
+  border: 8px solid black;
+  border-radius: 24px;
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+
+.guild-poster,
+.game-guild-note {
+  font-family: Explorers, Jost, sans-serif;
+  font-synthesis: none;
+  font-weight: 400;
+  color: #3a2108;
+  image-rendering: pixelated;
+}
+
+.guild-poster {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 372px;
+  height: 360px;
+  margin: 0 auto;
+  padding: 24px 24px 0;
+  text-align: center;
+  background: none;
+  border: 0;
+  cursor: var(--cursor-hover);
+  isolation: isolate;
+}
+
+.guild-poster::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("assets/ui/guild/poster.png") center / 372px 360px no-repeat;
+}
+
+/* only the hovered or chosen poster changes, the others always stay light */
+.guild-poster[aria-pressed="false"]:is(:hover, :focus-visible) {
+  filter: brightness(0.82);
+}
+
+/* everything but the tag, which stays readable */
+.guild-poster[aria-pressed="true"]::before,
+.guild-poster[aria-pressed="true"] > :not(.guild-bounty-tag) {
+  filter: brightness(0.58) saturate(0.6);
+}
+
+.guild-bounty-tag {
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  transform: translateX(-50%);
+  padding: 0 12px;
+  font-size: 24px;
+  line-height: 26px;
+  white-space: nowrap;
+  color: #fff;
+  background: #54596b;
+  border: 3px solid #000;
+  border-radius: 8px;
+  visibility: hidden;
+}
+
+.guild-poster[aria-pressed="true"] .guild-bounty-tag,
+.game-guild-note .guild-bounty-tag {
+  visibility: visible;
+}
+
+.guild-bounty-names h3 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 36px;
+  white-space: nowrap;
+}
+
+/* the portrait at three times its pixels, seen through the poster's star */
+.guild-bounty-star {
+  position: absolute;
+  left: 110px;
+  top: 92px;
+  width: 154px;
+  height: 134px;
+  mask: url("assets/ui/guild/star.png") 0 0 / 100% 100%;
+}
+
+.guild-bounty-star img {
+  position: absolute;
+  left: 16px;
+  top: 8px;
+  image-rendering: pixelated;
+}
+
+.guild-bounty-reward {
+  margin: 0;
+  font-size: 26px;
+  line-height: 28px;
+  text-wrap: balance;
+}
+
+/* starts right under the star, clear of the poster's curled bottom edge */
+.guild-poster .guild-bounty-reward {
+  margin-top: 170px;
+}
+
+.guild-bounty-reward img {
+  width: 26px;
+  height: 26px;
+  vertical-align: -5px;
+}
+
+/* keyword colours and white icons are made for dark boxes and vanish on the
+   paper */
+.guild-bounty-reward .description-icon > span {
+  color: inherit;
+}
+
+.guild-bounty-reward img[src$="EXP.svg"],
+.guild-bounty-reward img[src$="strongest.svg"] {
+  filter: brightness(0);
+}
+
+.game-guild-note {
+  display: flex;
+  align-items: center;
+  width: 700px;
+  height: 152px;
+  padding: 12px 24px 4px 190px;
+  background: url("assets/ui/guild/note.png") 0 0 / 100% 100% no-repeat;
+}
+
+.game-guild-note .guild-bounty-star {
+  left: 20px;
+  top: 8px;
+}
+
+.game-guild-note .guild-bounty-names {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}

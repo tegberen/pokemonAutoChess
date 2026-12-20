@@ -240,6 +240,39 @@ export const EvolutionManager = {
     return handler.getEvolution(pokemon, player, ...additionalArgs)
   },
 
+  // skips the evolution's own condition: Rare Candy, the Xerneas bounty
+  evolveOneStep(
+    pokemon: Pokemon,
+    player: Player,
+    state: unknown,
+    item?: Item
+  ): Pokemon | null {
+    const evolution = this.getEvolution(pokemon, player)
+    if (
+      !evolution ||
+      evolution === Pkm.DEFAULT ||
+      isMegaEvolutionLocked(evolution)
+    ) {
+      return null
+    }
+    const pokemonEvolved = player.transformPokemon(pokemon, evolution)
+    const additionalArgs: unknown[] = []
+    const ruleType = pokemonEvolved.evolutionRule.type
+    if (ruleType === EvolutionRuleType.ITEM && item) {
+      additionalArgs.push(item)
+    } else if (ruleType === EvolutionRuleType.MONEY) {
+      additionalArgs.push(player.money)
+    } else if (ruleType === EvolutionRuleType.PLACEMENT) {
+      additionalArgs.push(player.board)
+    } else if (ruleType === EvolutionRuleType.STACK) {
+      additionalArgs.push(pokemonEvolved.stacks)
+    } else if (ruleType === EvolutionRuleType.STATE) {
+      additionalArgs.push(state)
+    }
+    this.afterEvolve(pokemonEvolved, pokemon, player, ...additionalArgs)
+    return pokemonEvolved
+  },
+
   canEvolve(
     pokemon: Pokemon,
     player: Player,
