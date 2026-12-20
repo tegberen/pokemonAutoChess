@@ -55,6 +55,12 @@ export const ANCIENT_POWER_ROCK_FLIGHT_MS = 260
 export const ANCIENT_POWER_LAUNCH_STAGGER_MS = 90
 export const ANCIENT_POWER_ROCKS_BY_STAR = [2, 4, 6, 8]
 
+// a 5-star Thunder gathers a storm first, then strikes its targets in turn
+export const THUNDER_STORM_MIN_STARS = 5
+export const THUNDER_STORM_GATHER_MS = 600
+export const THUNDER_STRIKE_STAGGER_MS = 500
+export const THUNDER_MAX_STRIKES = 3
+
 export const InimitableAbilities: Ability[] = [
   Ability.ASSIST,
   Ability.AURA_WHEEL,

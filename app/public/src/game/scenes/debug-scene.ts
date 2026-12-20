@@ -4,6 +4,11 @@ import {
   getRegionTint,
   RegionDetails
 } from "../../../../config"
+import {
+  THUNDER_MAX_STRIKES,
+  THUNDER_STORM_GATHER_MS,
+  THUNDER_STRIKE_STAGGER_MS
+} from "../../../../config/game/abilities"
 import type { DesignTiled } from "../../../../core/design"
 import PokemonFactory from "../../../../models/pokemon-factory"
 import { AnimationType } from "../../../../types/Animation"
@@ -34,6 +39,10 @@ import {
 } from "../components/mega-evolution-animation"
 import PokemonSprite, { resetSpriteCounts } from "../components/pokemon"
 import { Surfboard } from "../components/surfboard"
+import {
+  gatherThunderStorm,
+  strikeFromThunderStorm
+} from "../components/thunder-storm"
 import { addTideGuardianSpot } from "../components/tide-guardian-spot"
 import {
   DEFAULT_POKEMON_ANIMATION_CONFIG,
@@ -103,12 +112,12 @@ export class DebugScene extends Phaser.Scene {
     })
     this.load.once("complete", () => {
       this.animationManager = new AnimationManager(this)
+      this.abilitiesVfxGroup = this.add.group()
       this.onComplete()
     })
   }
 
   create() {
-    this.abilitiesVfxGroup = this.add.group()
     this.weatherManager = new WeatherManager(this)
   }
 
@@ -619,9 +628,32 @@ export class DebugScene extends Phaser.Scene {
     )
   }
 
+  // the server sends each bolt on its own, so the viewer plays them in turn
+  showThunderStorm() {
+    const [targetX, targetY] = [
+      this.pokemonSprite!.targetX ?? 0,
+      this.pokemonSprite!.targetY ?? 0
+    ]
+    gatherThunderStorm(this)
+    for (let strike = 0; strike < THUNDER_MAX_STRIKES; strike++) {
+      this.time.delayedCall(
+        THUNDER_STORM_GATHER_MS + strike * THUNDER_STRIKE_STAGGER_MS,
+        () =>
+          strikeFromThunderStorm(
+            this,
+            transformEntityCoordinates(targetX, targetY, false),
+            strike
+          )
+      )
+    }
+  }
+
   addAbilityAnim() {
     const showAbilityAnim = () => {
       const ability = this.effectOverride || this.pokemonSprite!.pokemon.skill
+      if (this.pokemonSprite!.pokemon.name === Pkm.MEGA_AMPHAROS) {
+        return this.showThunderStorm()
+      }
       // a level-3 wave rising toward the dummy, with the picked properties
       const isTidalWave = ability === "TIDAL_WAVE"
       displayAbility({

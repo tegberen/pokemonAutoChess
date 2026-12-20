@@ -495,6 +495,15 @@ Every balance change on this server, newest first.
 - Wigglytuff | changed encounter
 - Chatot {{new}} | old Wigglytuff encounter
 
+**Pokémon**
+- Mega Ampharos {{new}} | summons a Darkened Storm with its first Thunder. Every ally's first cast is one STAR higher
+
+**Abilities**
+- Thunder | added a 5-star value: 400 SPECIAL
+
+**Wishes**
+- Light of Olivine | Gold → Prismatic, replaced Mareep's ability with Thunder, unlocks the MEGA Ampharos Quest {{mega_quest:AMPHAROS}}
+
 ### 19 December 2026
 
 **Game Mode**

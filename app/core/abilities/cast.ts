@@ -88,8 +88,11 @@ export function castAbility(
   const previousSummoningCaster = pokemon.simulation.summoningCaster
   pokemon.simulation.summoningCaster = pokemon
   pokemon.isProcessingAbility = true
+  const isFirstCastOneStarHigher = pokemon.isNextCastOneStarHigher
+  pokemon.isNextCastOneStarHigher = false
   const castsOneStarHigher =
-    pokemon.stars < MAX_STARS && rollsProdigyHigherStarCast(pokemon, board)
+    pokemon.stars < MAX_STARS &&
+    (isFirstCastOneStarHigher || rollsProdigyHigherStarCast(pokemon, board))
   if (castsOneStarHigher) pokemon.stars += 1
   abilityStrategy.process(pokemon, board, target, crit, preventDefaultAnim)
   if (castsOneStarHigher) pokemon.stars -= 1

@@ -307,6 +307,15 @@ export const PokemonAnimations: {
     attackSprite: AttackSprite.ELECTRIC_RANGE,
     hitSprite: HitSprite.ELECTRIC_HIT
   },
+  [Pkm.MEGA_AMPHAROS]: {
+    attack: AnimationType.Shoot,
+    ability: AnimationType.Charge,
+    emote: AnimationType.Shoot,
+    eat: AnimationType.Idle,
+    attackSprite: AttackSprite.ELECTRIC_RANGE,
+    hitSprite: HitSprite.ELECTRIC_HIT,
+    shinyUnavailable: true
+  },
   [Pkm.CLEFFA]: {
     attack: AnimationType.Shoot,
     ability: AnimationType.Dance,

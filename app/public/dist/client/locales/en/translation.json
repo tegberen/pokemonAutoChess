@@ -26,6 +26,7 @@
 		"MAREEP": "Mareep",
 		"FLAFFY": "Flaaffy",
 		"AMPHAROS": "Ampharos",
+		"MEGA_AMPHAROS": "Mega Ampharos",
 		"CLEFFA": "Cleffa",
 		"CLEFAIRY": "Clefairy",
 		"CLEFABLE": "Clefable",
@@ -1949,7 +1950,7 @@
 		"ROCK_SLIDE": "Deal [30,60,120,150,300,SP] SPECIAL to the target. The damage is doubled if the target is FLYING.",
 		"FLAMETHROWER": "Scorch all enemies in a line, burning PP equal to [100,200,300,400,SP]% of the user’s ATK and inflicting BURN for 3 seconds. If it burns more PP than the target has remaining, the exceeding amount erupts as SPECIAL to that target.",
 		"THUNDER_SHOCK": "Deal [30,60,120,240,SP] SPECIAL to the target.",
-		"THUNDER": "Lightning strikes up to 3 random enemies, inflicting [25,50,100,200,SP] SPECIAL with [30,LK]% chance to inflict PARALYSIS for 3 seconds",
+		"THUNDER": "Lightning strikes up to 3 random enemies, inflicting [25,50,100,200,400,SP] SPECIAL with [30,LK]% chance to inflict PARALYSIS for 3 seconds",
 		"HYDRO_PUMP": "Deal [20,40,80,160,SP] SPECIAL to all enemies in a line.",
 		"DRACO_METEOR": "A meteor falls from the sky on target, dealing [30,60,120,150,300,SP] SPECIAL to target and ADJACENT opponents, then user loses 20 AP.",
 		"WITHDRAW": "Retreat into its shell while blasting out water in all directions, dealing [10,20,40, 80, SP] SPECIAL to Pokémon hit and pushing them back. Increase the users DEF by [2,4,8, 16,SP].",
@@ -3105,6 +3106,7 @@
 		"EELEKTROSSITE": "Eelektrossite",
 		"SABLENITE": "Sablenite",
 		"HOUNDOOMINITE": "Houndoominite",
+		"AMPHAROSITE": "Ampharosite",
 		"MEMORY_DISCS": "Memory Discs",
 		"FIRE_MEMORY": "Fire Memory",
 		"FOSSIL_MEMORY": "Fossil Memory",
@@ -3563,6 +3565,7 @@
 		"EELEKTROSSITE": "Drop it on Eelektross to Mega Evolve it.",
 		"SABLENITE": "Drop it on Sableye to Mega Evolve it.",
 		"HOUNDOOMINITE": "Drop it on Houndoom to Mega Evolve it.",
+		"AMPHAROSITE": "Drop it on Ampharos to Mega Evolve it.",
 		"MEMORY_DISCS": "Can be equipped on $t(pkm.SILVALLY) to get a previously used type.",
 		"FIRE_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FIRE type.",
 		"FOSSIL_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FOSSIL type.",
@@ -3974,6 +3977,7 @@
 		"MEGA_STEELIX": "Mega Steelix can crystallize without ROCK active. While fielded, collect up to 2 more weather rocks.",
 		"MEGA_DRAGALGE": "Enemies lose 5 SPEED for each stack of POISONNED your team inflicts.",
 		"MEGA_HOUNDOOM": "Allies gain 10% CRIT_CHANCE and 5% CRIT_POWER for each ally ADJACENT to their target, including themselves.",
+		"MEGA_AMPHAROS": "Summons a Darkened Storm with its first Thunder. Every ally's first cast is one STAR higher.",
 		"INTIMIDATE": "When attacking, has a [30,LK]% chance to FLINCH the target for 3 seconds.",
 		"STEELY_SPIRIT": "Allies ADJACENT_IN_THE_SAME_ROW deal 10% of their ATK as TRUE.",
 		"ZERAORA": "Gains a stack for each KO. Mega evolves after 20 stacks.",
@@ -4558,7 +4562,8 @@
 			"DRAGALGE": "KO 25 enemies affected by POISONNED to gain DRAGALGITE.",
 			"EELEKTROSS": "Reach 200 AP or 200 SPEED in one fight with Eelektross to gain EELEKTROSSITE.",
 			"SABLEYE": "Have a Sableye with 6 synergies to gain SABLENITE.",
-			"HOUNDOOM": "KO an enemy while 5 Houndour or Houndoom are ADJACENT to it to gain HOUNDOOMINITE."
+			"HOUNDOOM": "KO an enemy while 5 Houndour or Houndoom are ADJACENT to it to gain HOUNDOOMINITE.",
+			"AMPHAROS": "Light up 30 Pokémon to gain AMPHAROSITE."
 		},
 		"goal": {
 			"UNSTABLE_VOLCANO_ABOVE": "Above",
@@ -6739,7 +6744,7 @@
 		},
 		"LIGHT_OF_OLIVINE": {
 			"name": "Light of Olivine",
-			"description": "When your STRONGEST Mareep KO's an enemy with its ability, it gains your LIGHT spot's effects. If it already has them, your STRONGEST ally without them gains them instead. Gain a Flaaffy."
+			"description": "Your STRONGEST Mareep's ability is replaced with Thunder. When it KO's an enemy with its ability, it gains your LIGHT spot's effects. If it already has them, your STRONGEST ally without them gains them instead. Unlock the MEGA Ampharos Quest. Gain a Flaaffy."
 		},
 		"UNSEALED_GOLEMANCY": {
 			"name": "Unsealed Golemancy",

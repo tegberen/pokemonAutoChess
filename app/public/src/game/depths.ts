@@ -4,6 +4,7 @@ export const DEPTH = {
   // 1-10: ground level
   GROUND: 1,
   GROUND_DECORATION: 2,
+  STORM_SKY: 2.5,
   BOARD_EFFECT_GROUND_LEVEL: 3,
   ABILITY_GROUND_LEVEL: 4,
   POKEMON_SHADOW: 5,

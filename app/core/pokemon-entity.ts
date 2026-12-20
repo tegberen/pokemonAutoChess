@@ -301,6 +301,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   packHuntCrit = { nbAllies: 0, critChance: 0, critPower: 0 }
   hasOwnSpotlight: boolean = false
   isProcessingAbility: boolean = false
+  isNextCastOneStarHigher: boolean = false
   hexes: Hex[] = []
   ghostAttacksSinceRitual = 0
   isRitualSpirit = false

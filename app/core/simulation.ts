@@ -5624,6 +5624,7 @@ export default class Simulation extends Schema implements ISimulation {
 
     const lightOfOlivineChampion = championOf.get(Blessing.LIGHT_OF_OLIVINE)
     if (lightOfOlivineChampion) {
+      lightOfOlivineChampion.skill = Ability.THUNDER
       lightOfOlivineChampion.effectsSet.add(
         new OnKillEffect(({ attacker, board }) => {
           if (!attacker.isProcessingAbility) return
@@ -5652,6 +5653,9 @@ export default class Simulation extends Schema implements ISimulation {
           activeLightEffects.forEach((lightEffect) =>
             this.applyEffect(lit, lightEffect)
           )
+          if (!attacker.isGhostOpponent) {
+            player.advanceMegaQuest(Blessing.LIGHT_OF_OLIVINE)
+          }
         })
       )
     }

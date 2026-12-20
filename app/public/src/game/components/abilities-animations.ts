@@ -104,6 +104,7 @@ import { DEPTH } from "../depths"
 import type { DebugScene } from "../scenes/debug-scene"
 import type GameScene from "../scenes/game-scene"
 import PokemonSprite, { loadCompressedAtlas } from "./pokemon"
+import { gatherThunderStorm, strikeFromThunderStorm } from "./thunder-storm"
 
 /** Fixed base angle (degrees) per feather type so each stat feather has a distinct tilt */
 const FeatherBaseAngles: Record<string, number> = {
@@ -5056,6 +5057,129 @@ function galvanicRainThrowAnimation(args: AbilityAnimationArgs) {
         flyingGeodude.setAngle(tumbleDirection * 360 * progress)
       },
       onComplete: () => flyingGeodude.destroy()
+    })
+  })
+}
+
+// the bolts' own centre sits off the middle of the Shockwave frames
+const SHOCKWAVE_ORIGIN: [number, number] = [49 / 96, 43.5 / 80]
+const SHOCKWAVE_FEET_OFFSET = 8
+const SHOCKWAVE_CHARGE_OFFSET = -4
+const SHOCKWAVE_HIT_DELAYS = [200, 300]
+const SHOCKWAVE_RANGE = 2
+
+const SHOCKWAVE_BLASTS = [
+  { start: 160, frameMs: 90, firstFrame: 0, scale: 5, glow: 0.7 },
+  { start: 250, frameMs: 90, firstFrame: 1, scale: 4 },
+  { start: 160, frameMs: 90, firstFrame: 0, scale: 3 },
+  { start: 320, frameMs: 60, firstFrame: 0, scale: 5 }
+]
+
+function playSpriteFrames(
+  scene: AbilityAnimationArgs["scene"],
+  options: {
+    ability: Ability
+    frames: number[]
+    frameMs: number
+    start: number
+    scale: number
+    depth: number
+    position: () => Point
+    origin?: [number, number]
+    additiveAlpha?: number
+  }
+) {
+  const frameName = (frame: number) =>
+    `${options.ability}/${frame.toString().padStart(3, "0")}.png`
+  scene.time.delayedCall(options.start, () => {
+    const { x, y } = options.position()
+    const image = scene.add
+      .image(x, y, "abilities", frameName(options.frames[0]))
+      .setOrigin(...(options.origin ?? [0.5, 0.5]))
+      .setScale(options.scale)
+      .setDepth(options.depth)
+    if (options.additiveAlpha) {
+      image
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setAlpha(options.additiveAlpha)
+    }
+    scene.abilitiesVfxGroup?.add(image)
+    followEveryFrame(scene, image, options.position)
+    options.frames.forEach((frame, index) => {
+      if (index === 0) return
+      scene.time.delayedCall(index * options.frameMs, () => {
+        if (image.active) image.setFrame(frameName(frame))
+      })
+    })
+    scene.time.delayedCall(options.frames.length * options.frameMs, () =>
+      image.destroy()
+    )
+  })
+}
+
+// a short charge, then one blast that fills the range it hits
+function shockwaveAnimation(args: AbilityAnimationArgs) {
+  const { scene, pokemonsOnBoard, positionX, positionY, flip } = args
+  const caster = spriteAt(pokemonsOnBoard, positionX, positionY)
+  const [cellX, cellY] = transformEntityCoordinates(positionX, positionY, flip)
+  const range = SHOCKWAVE_RANGE + (caster?.electricField ? 1 : 0)
+  const reach = (range + 0.5) / (SHOCKWAVE_RANGE + 0.5)
+  const casterPoint = (offsetY: number) => () => ({
+    x: caster?.active ? caster.x : cellX,
+    y: (caster?.active ? caster.y : cellY) + offsetY
+  })
+
+  playSpriteFrames(scene, {
+    ability: Ability.DISCHARGE,
+    frames: [0, 1, 2],
+    frameMs: 55,
+    start: 0,
+    scale: 4,
+    depth: DEPTH.ABILITY_BELOW_POKEMON,
+    position: casterPoint(SHOCKWAVE_CHARGE_OFFSET)
+  })
+  SHOCKWAVE_BLASTS.forEach(({ start, frameMs, firstFrame, scale, glow }) => {
+    const blast = {
+      ability: Ability.SHOCKWAVE,
+      frameMs,
+      start,
+      scale: Math.round(scale * reach),
+      depth: DEPTH.ABILITY_BELOW_POKEMON,
+      position: casterPoint(SHOCKWAVE_FEET_OFFSET),
+      origin: SHOCKWAVE_ORIGIN
+    }
+    playSpriteFrames(scene, {
+      ...blast,
+      frames: [0, 1, 2].slice(firstFrame)
+    })
+    if (glow) {
+      playSpriteFrames(scene, { ...blast, frames: [0], additiveAlpha: glow })
+    }
+  })
+
+  if (!caster || !("team" in caster.pokemon)) return
+  const casterTeam = caster.pokemon.team
+  pokemonsOnBoard.forEach((enemy) => {
+    if (!("team" in enemy.pokemon) || enemy.pokemon.team === casterTeam) return
+    const distanceX = enemy.positionX - positionX
+    const distanceY = enemy.positionY - positionY
+    // the same round area as Board.getCellsInRadius
+    if (Math.hypot(distanceX, distanceY) >= range + 0.5) return
+    const isAdjacent =
+      Math.max(Math.abs(distanceX), Math.abs(distanceY)) <= 1
+    let { x, y } = enemy
+    playSpriteFrames(scene, {
+      ability: Ability.SHOCKWAVE,
+      frames: [0, 1],
+      frameMs: 80,
+      start: SHOCKWAVE_HIT_DELAYS[isAdjacent ? 0 : 1],
+      scale: 2,
+      depth: DEPTH.ABILITY,
+      origin: SHOCKWAVE_ORIGIN,
+      position: () => {
+        if (enemy.active) ({ x, y } = enemy)
+        return { x, y: y + SHOCKWAVE_FEET_OFFSET }
+      }
     })
   })
 }
@@ -11963,6 +12087,13 @@ export const AbilitiesAnimations: {
     scale: 2,
     origin: [0.5, 1]
   }),
+  ["THUNDER_STORM"]: ({ scene }) => gatherThunderStorm(scene),
+  ["THUNDER_STORM_STRIKE"]: ({ scene, targetX, targetY, flip, ap }) =>
+    strikeFromThunderStorm(
+      scene,
+      transformEntityCoordinates(targetX, targetY, flip),
+      ap
+    ),
   [Ability.HYDRO_PUMP]: onCaster({
     oriented: true,
     rotation: Math.PI / 2,
@@ -12015,7 +12146,7 @@ export const AbilitiesAnimations: {
     origin: [0.5, 0.8]
   }),
   [Ability.DISCHARGE]: onCasterScale3,
-  [Ability.SHOCKWAVE]: onCasterScale3,
+  [Ability.SHOCKWAVE]: shockwaveAnimation,
   [Ability.OVERDRIVE]: onCaster({ scale: 3, positionOffset: [0, -20] }),
   [Ability.SMOG]: onCaster({ scale: 4, depth: DEPTH.ABILITY_MINOR }),
   [Ability.POISON_GAS]: onCaster({

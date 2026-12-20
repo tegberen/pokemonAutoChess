@@ -1474,6 +1474,7 @@ export const EELEVATION_STAT_REQUIRED = 200
 export const GEM_FEAST_GEMS = 1
 export const GEM_FEAST_CAROUSEL_STAGE = 10
 export const GEM_FEAST_SYNERGIES_REQUIRED = 6
+export const LIGHT_OF_OLIVINE_POKEMON_LIT_UP_REQUIRED = 30
 
 export type MegaWish = {
   base: Pkm
@@ -1635,6 +1636,17 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
         progressKey: Blessing.PACK_ATTACK,
         target: PACK_ATTACK_SURROUNDING_PACK_REQUIRED,
         tracksBest: true
+      }
+    ]
+  },
+  [Blessing.LIGHT_OF_OLIVINE]: {
+    base: Pkm.AMPHAROS,
+    mega: Pkm.MEGA_AMPHAROS,
+    stone: Item.AMPHAROSITE,
+    questGoals: [
+      {
+        progressKey: Blessing.LIGHT_OF_OLIVINE,
+        target: LIGHT_OF_OLIVINE_POKEMON_LIT_UP_REQUIRED
       }
     ]
   }

@@ -5493,6 +5493,25 @@ export class Ampharos extends Pokemon {
   skill = Ability.THUNDER_SHOCK
 }
 
+export class MegaAmpharos extends Pokemon {
+  types = new SetSchema<Synergy>([
+    Synergy.ELECTRIC,
+    Synergy.FIELD,
+    Synergy.LIGHT
+  ])
+  rarity = Rarity.COMMON
+  stars = 4
+  hp = 360
+  atk = 30
+  speed = 45
+  def = 8
+  speDef = 16
+  maxPP = 100
+  range = 2
+  skill = Ability.THUNDER
+  passive = Passive.MEGA_AMPHAROS
+}
+
 export class Cleffa extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.FAIRY, Synergy.NORMAL, Synergy.BABY])
   rarity = Rarity.UNCOMMON
@@ -22758,6 +22777,7 @@ export const PokemonClasses: Record<
   [Pkm.GOLBAT]: Golbat,
   [Pkm.CROBAT]: Crobat,
   [Pkm.AMPHAROS]: Ampharos,
+  [Pkm.MEGA_AMPHAROS]: MegaAmpharos,
   [Pkm.MAREEP]: Mareep,
   [Pkm.FLAFFY]: Flaffy,
   [Pkm.CLEFFA]: Cleffa,

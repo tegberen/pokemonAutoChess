@@ -2265,6 +2265,15 @@ export const PassiveEffects: Partial<
       })
     })
   ],
+  [Passive.MEGA_AMPHAROS]: [
+    new OnSimulationStartEffect(({ simulation, entity }) => {
+      simulation.board.forEach((x, y, unit) => {
+        if (unit && unit.team === entity.team && !unit.isSpawn) {
+          unit.isNextCastOneStarHigher = true
+        }
+      })
+    })
+  ],
   [Passive.MEGA_TYRANITAR]: [
     () => {
       let hasRoared = false
