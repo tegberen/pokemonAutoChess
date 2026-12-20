@@ -15,7 +15,7 @@ export const TownEncountersByStage: {
   [stageLevel: number]: { [encounter in TownEncounter]?: number }
 } = {
   4: {
-    [Pkm.WIGGLYTUFF]: 1 / 20,
+    [Pkm.WIGGLYTUFF]: 1 / 40,
     [Pkm.CHATOT]: 1 / 20,
     [Pkm.CHANSEY]: 1 / 20,
     [Pkm.MEOWTH]: 1 / 20,
@@ -31,6 +31,7 @@ export const TownEncountersByStage: {
     [Pkm.JIRACHI]: 1 / 20
   },
   12: {
+    [Pkm.WIGGLYTUFF]: 1 / 40,
     [Pkm.KANGASKHAN]: 1 / 20,
     [Pkm.WOBBUFFET]: 1 / 20,
     [Pkm.KECLEON]: 1 / 20,

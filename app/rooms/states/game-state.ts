@@ -111,7 +111,7 @@ export default class GameState extends Schema {
   @type("boolean") startedAsVictoryRoadGame = false
   // who visits Swalot, only set while the Secret Bazaar is open
   @type("string") secretBazaarVisitor: SecretBazaarVisitor | "" = ""
-  // Wigglytuff announced the Guild at stage 4
+  // Wigglytuff announced the Guild at stage 4 or 12
   @type("boolean") hasGuild = false
   @type("boolean") isGuildOpen = false
   @type({ map: "string" }) guildBountyByPlayerId = new MapSchema<GuildBounty>()
