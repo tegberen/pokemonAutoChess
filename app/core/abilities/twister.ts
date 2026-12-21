@@ -15,7 +15,7 @@ export class TwisterStrategy extends AbilityStrategy {
     crit: boolean
   ) {
     super.process(pokemon, board, target, crit, true)
-    const damage = [30, 60, 90, 90][pokemon.stars - 1] ?? 90
+    const damage = [25, 50, 100, 100][pokemon.stars - 1] ?? 100
     const radius = [1, 1, 2, 3][pokemon.stars - 1] ?? 3
     // named, so Mega Dragonite's bonus Twister never shows the caster's skill
     pokemon.broadcastAbility({
