@@ -11,10 +11,14 @@ export class VictoryDanceStrategy extends AbilityStrategy {
 }
 
 // also used by the VICTORIOUS Wish, which must not spend the unit's PP
-export function danceToVictory(pokemon: PokemonEntity, crit: boolean) {
-  const attack = [3, 6, 12, 24][pokemon.stars - 1] ?? 24
-  const defense = [3, 6, 9, 12][pokemon.stars - 1] ?? 12
-  const speed = [10, 20, 30, 40][pokemon.stars - 1] ?? 40
+export function danceToVictory(
+  pokemon: PokemonEntity,
+  crit: boolean,
+  stars = pokemon.stars
+) {
+  const attack = [3, 6, 12, 24][stars - 1] ?? 24
+  const defense = [3, 6, 9, 12][stars - 1] ?? 12
+  const speed = [10, 20, 30, 40][stars - 1] ?? 40
   pokemon.addAttack(attack, pokemon, 1, crit)
   pokemon.addDefense(defense, pokemon, 1, crit)
   pokemon.addSpeed(speed, pokemon, 1, crit)

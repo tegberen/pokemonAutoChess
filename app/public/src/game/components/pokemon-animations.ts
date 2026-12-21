@@ -6359,6 +6359,16 @@ export const PokemonAnimations: {
     attackSprite: AttackSprite.FIGHTING_MELEE,
     hitSprite: HitSprite.FIGHTING_HIT
   },
+  [Pkm.MEGA_HAWLUCHA]: {
+    attack: AnimationType.Swing,
+    ability: AnimationType.Rotate,
+    emote: AnimationType.Rotate,
+    hurt: AnimationType.Idle,
+    hop: AnimationType.Idle,
+    sleep: AnimationType.Idle,
+    attackSprite: AttackSprite.FIGHTING_MELEE,
+    hitSprite: HitSprite.FIGHTING_HIT
+  },
   [Pkm.MIENFOO]: {
     attack: AnimationType.Attack,
     ability: AnimationType.Strike,

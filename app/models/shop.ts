@@ -1223,6 +1223,27 @@ export default class Shop {
       if (freeSlot !== undefined) pokemonsProposed[freeSlot] = Pkm.MAWILE
     }
 
+    if (
+      stageLevel === PortalCarouselStages[1] &&
+      player.blessings?.includes(Blessing.EL_LUCHADOR) &&
+      !pokemonsProposed.includes(Pkm.HAWLUCHA)
+    ) {
+      const picksPromisedByOtherWishes: string[] = [
+        gymTrainerUnique ?? "",
+        PkmDuo.ILLUMISE_VOLBEAT,
+        ...PURRFECT_PLAN_UNIQUES,
+        Pkm.SANDY_SHOCKS,
+        Pkm.GIMMIGHOUL,
+        Pkm.SABLEYE,
+        Pkm.SKARMORY,
+        Pkm.MAWILE
+      ]
+      const freeSlot = [4, 3, 2, 1].find(
+        (slot) => !picksPromisedByOtherWishes.includes(pokemonsProposed[slot])
+      )
+      if (freeSlot !== undefined) pokemonsProposed[freeSlot] = Pkm.HAWLUCHA
+    }
+
     // clear of the Paradox swap in the last slot and of a promised Arceus
     if (
       type === "legendary" &&

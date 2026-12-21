@@ -504,6 +504,7 @@ Every balance change on this server, newest first.
 - Mega Gallade | PP 95 → 100, new passive: shared with Mega Gardevoir
 - Mega Darkrai | new passive replaces Bad Dreams: enemy SLEEP duration is no longer reduced by taking damage, SPEED 65 → 40, DEF 4 → 12, SPE_DEF 4 → 12
 - Mega Dragonite {{new}} | after Hyper Beam, allies with both DRAGON and FLYING, including the user, cast Twister at their own STAR level
+- Mega Hawlucha {{new}} | attracts a catchable FIGHTING fan with each Victory Dance, the fan's rarity depends on the STAR level of the Victory Dance cast (COMMON, UNCOMMON, RARE, EPIC)
 
 **Abilities**
 - Thunder | added a 5 STAR value: 400 SPECIAL
@@ -520,6 +521,7 @@ Every balance change on this server, newest first.
 - The Knight and the Princess {{new}} | {{wish:THE_KNIGHT_AND_THE_PRINCESS}} {{mega_quest:GARDEVOIR}}
 - Endless Nightmare {{new}} | {{wish:ENDLESS_NIGHTMARE}} {{mega_quest:DARKRAI}}
 - Lance's Ace | unlocks the MEGA Dragonite Quest {{mega_quest:DRAGONITE}}
+- El Luchador {{new}} | {{wish:EL_LUCHADOR}} {{mega_quest:HAWLUCHA}}
 
 ### 20 December 2026
 

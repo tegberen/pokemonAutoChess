@@ -943,6 +943,7 @@
 		"HEATMOR": "Heatmor",
 		"KLEFKI": "Klefki",
 		"HAWLUCHA": "Hawlucha",
+		"MEGA_HAWLUCHA": "Mega Hawlucha",
 		"MIENFOO": "Mienfoo",
 		"MIENSHAO": "Mienshao",
 		"STONJOURNER": "Stonjourner",
@@ -3118,6 +3119,7 @@
 		"GALLADITE": "Galladite",
 		"DARKRANITE": "Darkranite",
 		"DRAGONINITE": "Dragoninite",
+		"HAWLUCHANITE": "Hawluchanite",
 		"MEMORY_DISCS": "Memory Discs",
 		"FIRE_MEMORY": "Fire Memory",
 		"FOSSIL_MEMORY": "Fossil Memory",
@@ -3586,6 +3588,7 @@
 		"GALLADITE": "Drop it on Gallade to Mega Evolve it.",
 		"DARKRANITE": "Drop it on Darkrai to Mega Evolve it.",
 		"DRAGONINITE": "Drop it on Dragonite to Mega Evolve it.",
+		"HAWLUCHANITE": "Drop it on Hawlucha to Mega Evolve it.",
 		"MEMORY_DISCS": "Can be equipped on $t(pkm.SILVALLY) to get a previously used type.",
 		"FIRE_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FIRE type.",
 		"FOSSIL_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FOSSIL type.",
@@ -4012,6 +4015,7 @@
 		"DARKRAI": "Gain one stack for each KO of an enemy hexed by a HEXING_INCANTATION. Mega evolves after 10 stacks.",
 		"MEGA_DARKRAI": "Enemy SLEEP duration is no longer reduced by taking damage.",
 		"MEGA_DRAGONITE": "After Hyper Beam, allies with both DRAGON and FLYING, including the user, cast Twister at their own STAR level.",
+		"MEGA_HAWLUCHA": "Attract a catchable FIGHTING fan with each Victory Dance. The fan's rarity depends on the STAR level of the Victory Dance cast (COMMON, UNCOMMON, RARE, EPIC).",
 		"VESPIQUEN": "Vespiquen's RANGE and ability differs based on the row it starts in.\nBUG synergy effect does not spawn a copy of Vespiquen but 2 Combee instead.",
 		"PELIPPER": "Allied FLYING Pokémon, deliver their LETTER faster.",
 		"ILLUSION": "Copy the apperance of the ally on its left (if it is not on the bench).",
@@ -4598,7 +4602,8 @@
 			"GLALIE": "KO 10 enemies under FREEZE to gain GLALITITE.",
 			"GARDEVOIR": "Have both Gardevoir and Gallade to gain GARDEVOIRITE and GALLADITE.",
 			"DARKRAI": "Put enemies to SLEEP 13 times with Darkrai to gain DARKRANITE.",
-			"DRAGONITE": "Gain 50 permanent AP with Dratini to gain DRAGONINITE."
+			"DRAGONITE": "Gain 50 permanent AP with Dratini to gain DRAGONINITE.",
+			"HAWLUCHA": "Cast Victory Dance at 4 STAR with Hawlucha to gain HAWLUCHANITE."
 		},
 		"goal": {
 			"UNSTABLE_VOLCANO_ABOVE": "Above",
@@ -6772,6 +6777,10 @@
 		"ENDLESS_NIGHTMARE": {
 			"name": "Endless Nightmare",
 			"description": "Your Legendary options always include Darkrai. Your STRONGEST Darkrai steals 10 HP per second from each enemy under SLEEP. Hoothoot, Drowzee and Munna gain DARK. Unlock the MEGA Darkrai Quest. Gain a Hoothoot, a Drowzee and a Munna."
+		},
+		"EL_LUCHADOR": {
+			"name": "El Luchador",
+			"description": "Your Unique options always include Hawlucha. When Hawlucha KOs with Flying Press, it casts Victory Dance at 1 STAR, then one STAR higher each time in that fight (max. 4). Unlock the MEGA Hawlucha Quest."
 		},
 		"MOUNTAIN_EATER": {
 			"name": "Easy Prey",

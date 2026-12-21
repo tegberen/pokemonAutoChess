@@ -222,6 +222,7 @@ export enum Blessing {
   FROZEN_MAW = "FROZEN_MAW",
   THE_KNIGHT_AND_THE_PRINCESS = "THE_KNIGHT_AND_THE_PRINCESS",
   ENDLESS_NIGHTMARE = "ENDLESS_NIGHTMARE",
+  EL_LUCHADOR = "EL_LUCHADOR",
   BONEMERANG_RANGER = "BONEMERANG_RANGER",
   SPOOKY_SCARECROW = "SPOOKY_SCARECROW",
   PURRFECT_PLAN = "PURRFECT_PLAN",
@@ -1501,6 +1502,7 @@ export const KNIGHT_AND_PRINCESS_DAMAGE_PER_RALTS = 200
 export const ENDLESS_NIGHTMARE_HP_STOLEN_PER_SECOND = 10
 export const ENDLESS_NIGHTMARE_SLEEPS_REQUIRED = 13
 export const ENDLESS_NIGHTMARE_EXTRA_GIFTS = [Pkm.HOOTHOOT, Pkm.MUNNA]
+export const EL_LUCHADOR_MAX_VICTORY_DANCE_STARS = 4
 export const MEGA_GALLADE_HEAL_RATIO = 0.3
 export const MEGA_GARDEVOIR_DAMAGE_REDIRECTED = 0.75
 
@@ -1768,6 +1770,12 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
       }
     ]
   },
+  [Blessing.EL_LUCHADOR]: {
+    base: Pkm.HAWLUCHA,
+    mega: Pkm.MEGA_HAWLUCHA,
+    stone: Item.HAWLUCHANITE,
+    questGoals: [{ progressKey: Blessing.EL_LUCHADOR, target: 1 }]
+  },
   [Blessing.LANCES_ACE]: {
     base: Pkm.DRAGONITE,
     mega: Pkm.MEGA_DRAGONITE,
@@ -2010,7 +2018,8 @@ export const HERO_BLESSING_POKEMON: { [blessing in Blessing]?: Pkm[] } = {
   [Blessing.SEA_CRYSTAL]: [Pkm.PHIONE],
   [Blessing.GEM_FEAST]: [Pkm.SABLEYE],
   [Blessing.HAZARD_STACKING]: [Pkm.SKARMORY],
-  [Blessing.SUCKER_CRUNCH]: [Pkm.MAWILE]
+  [Blessing.SUCKER_CRUNCH]: [Pkm.MAWILE],
+  [Blessing.EL_LUCHADOR]: [Pkm.HAWLUCHA]
 }
 
 export const HERO_BLESSING_EXTRA_SYNERGIES: {
@@ -2045,6 +2054,7 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.FROZEN_MAW]: Pkm.SNORUNT,
   [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: Pkm.RALTS,
   [Blessing.ENDLESS_NIGHTMARE]: Pkm.DARKRAI,
+  [Blessing.EL_LUCHADOR]: Pkm.HAWLUCHA,
   [Blessing.OLIVE_GARDEN]: Pkm.SMOLIV,
   [Blessing.ORBITAL_STRIKE]: Pkm.BLIPBUG,
   [Blessing.ROOSTING_FLOCK]: Pkm.PIDOVE,

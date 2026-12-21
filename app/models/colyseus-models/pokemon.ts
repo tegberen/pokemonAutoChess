@@ -17422,6 +17422,25 @@ export class Hawlucha extends Pokemon {
   skill = Ability.FLYING_PRESS
 }
 
+export class MegaHawlucha extends Pokemon {
+  types = new SetSchema<Synergy>([
+    Synergy.FIGHTING,
+    Synergy.FLYING,
+    Synergy.HUMAN
+  ])
+  rarity = Rarity.UNIQUE
+  stars = 4
+  hp = 300
+  atk = 28
+  speed = 63
+  def = 14
+  speDef = 16
+  maxPP = 100
+  range = 1
+  skill = Ability.FLYING_PRESS
+  passive = Passive.MEGA_HAWLUCHA
+}
+
 export class Stonjourner extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.ROCK, Synergy.GROUND, Synergy.LIGHT])
   rarity = Rarity.UNIQUE
@@ -23722,6 +23741,7 @@ export const PokemonClasses: Record<
   [Pkm.HEATMOR]: Heatmor,
   [Pkm.KLEFKI]: Klefki,
   [Pkm.HAWLUCHA]: Hawlucha,
+  [Pkm.MEGA_HAWLUCHA]: MegaHawlucha,
   [Pkm.MIENFOO]: Mienfoo,
   [Pkm.MIENSHAO]: Mienshao,
   [Pkm.STONJOURNER]: Stonjourner,

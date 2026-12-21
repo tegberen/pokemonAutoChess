@@ -2427,6 +2427,12 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     grantsPokemonImmediately: true,
     benchSlotsRequired: ENDLESS_NIGHTMARE_EXTRA_GIFTS.length + 1
   },
+  [Blessing.EL_LUCHADOR]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4],
+    icon: "el_luchador",
+    grantsPokemonImmediately: false
+  },
   [Blessing.BONEMERANG_RANGER]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [12],

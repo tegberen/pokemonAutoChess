@@ -1,5 +1,7 @@
+import { Blessing } from "../../types/enum/Blessing"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
+import { castElLuchadorVictoryDance } from "../el-luchador"
 import type { PokemonEntity } from "../pokemon-entity"
 import { DelayedCommand } from "../simulation-command"
 import { AbilityStrategy } from "./ability-strategy"
@@ -27,13 +29,20 @@ export class FlyingPressStrategy extends AbilityStrategy {
           if (destination.target && destination.target.hp > 0) {
             const damageMultiplier = [0.5, 0.5, 0.5, 1][pokemon.stars - 1] ?? 1
             const damage = damageMultiplier * pokemon.maxHP
-            destination.target.handleSpecialDamage(
+            const { death } = destination.target.handleSpecialDamage(
               damage,
               board,
               AttackType.SPECIAL,
               pokemon,
               crit
             )
+            if (
+              death &&
+              pokemon.hp > 0 &&
+              pokemon.heroBlessings.has(Blessing.EL_LUCHADOR)
+            ) {
+              castElLuchadorVictoryDance(pokemon)
+            }
           }
         }, 1000)
       )
