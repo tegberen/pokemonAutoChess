@@ -3109,6 +3109,7 @@
 		"AMPHAROSITE": "Ampharosite",
 		"MEDICHAMITE": "Medichamite",
 		"LOPUNNITE": "Lopunnite",
+		"SKARMORITE": "Skarmorite",
 		"MEMORY_DISCS": "Memory Discs",
 		"FIRE_MEMORY": "Fire Memory",
 		"FOSSIL_MEMORY": "Fossil Memory",
@@ -3570,6 +3571,7 @@
 		"AMPHAROSITE": "Drop it on Ampharos to Mega Evolve it.",
 		"MEDICHAMITE": "Drop it on Medicham to Mega Evolve it.",
 		"LOPUNNITE": "Drop it on Lopunny to Mega Evolve it.",
+		"SKARMORITE": "Drop it on Skarmory to Mega Evolve it.",
 		"MEMORY_DISCS": "Can be equipped on $t(pkm.SILVALLY) to get a previously used type.",
 		"FIRE_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FIRE type.",
 		"FOSSIL_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FOSSIL type.",
@@ -3984,6 +3986,7 @@
 		"MEGA_AMPHAROS": "Summons a Darkened Storm with its first Thunder. Every ally's first cast is one STAR higher.",
 		"MEGA_MEDICHAM": "Always under ZEN_ZONE. Critical attacks summon a zen arm that deals [50,SP]% of ATK as SPECIAL to the target.",
 		"MEGA_LOPUNNY": "Attacks cannot miss, and user is protected from retaliation effects.",
+		"MEGA_SKARMORY": "BOARD_EFFECT: At the start of the fight, scatters SPIKES around the field. Roar knocks enemies in the direction that crosses the most SPIKES, and they take 10 TRUE for each SPIKES they pass through, even if STEEL or FLYING.",
 		"INTIMIDATE": "When attacking, has a [30,LK]% chance to FLINCH the target for 3 seconds.",
 		"STEELY_SPIRIT": "Allies ADJACENT_IN_THE_SAME_ROW deal 10% of their ATK as TRUE.",
 		"ZERAORA": "Gains a stack for each KO. Mega evolves after 20 stacks.",
@@ -4571,7 +4574,8 @@
 			"HOUNDOOM": "KO an enemy while 5 Houndour or Houndoom are ADJACENT to it to gain HOUNDOOMINITE.",
 			"AMPHAROS": "Light up 30 Pokémon to gain AMPHAROSITE.",
 			"MEDICHAM": "Reach 150 ATK with Medicham to gain MEDICHAMITE.",
-			"LOPUNNY": "Steal 180 PP in one fight with Lopunny to gain LOPUNNITE."
+			"LOPUNNY": "Steal 180 PP in one fight with Lopunny to gain LOPUNNITE.",
+			"SKARMORY": "Deal 500 TRUE with SPIKES to gain SKARMORITE."
 		},
 		"goal": {
 			"UNSTABLE_VOLCANO_ABOVE": "Above",
@@ -6725,6 +6729,10 @@
 		"SCRAPPY": {
 			"name": "Scrappy",
 			"description": "When your STRONGEST Buneary throws its target away, it leaps to it and immediately casts its ability. Unlock the MEGA Lopunny Quest. Gain a Buneary."
+		},
+		"HAZARD_STACKING": {
+			"name": "Hazard Stacking",
+			"description": "Your Unique options always include Skarmory. SPIKES can stack up to 3 times on the same tile. When Skarmory casts its ability or flies away, spread SPIKES around the field. Unlock the MEGA Skarmory Quest."
 		},
 		"MOUNTAIN_EATER": {
 			"name": "Easy Prey",

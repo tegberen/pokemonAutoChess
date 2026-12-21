@@ -517,7 +517,13 @@ function scatterSmokeBallSpikes(pokemon: PokemonEntity, board: Board) {
   }
   origins.forEach(({ x, y }) => {
     board.getAdjacentCells(x, y, true).forEach((cell) => {
-      board.addBoardEffect(cell.x, cell.y, EffectEnum.SPIKES, pokemon.simulation)
+      board.addBoardEffect(
+        cell.x,
+        cell.y,
+        EffectEnum.SPIKES,
+        pokemon.simulation,
+        pokemon
+      )
       if (cell.value && cell.value.team !== pokemon.team) {
         cell.value.status.triggerLocked(
           SMOKE_BALL_SPIKES_LOCK_DURATION,

@@ -1,7 +1,9 @@
+import { Blessing } from "../../types/enum/Blessing"
 import { Team } from "../../types/enum/Game"
 import { onFossilUnlockSpotlightCast } from "../../services/fossil-unlocks"
 import { min } from "../../utils/number"
 import type { Board } from "../board"
+import { spreadHazardStackingSpikes } from "../hazard-stacking"
 import type { PokemonEntity } from "../pokemon-entity"
 
 export class AbilityStrategy {
@@ -32,5 +34,8 @@ export class AbilityStrategy {
     }
 
     onFossilUnlockSpotlightCast(pokemon)
+    if (pokemon.heroBlessings.has(Blessing.HAZARD_STACKING)) {
+      spreadHazardStackingSpikes(pokemon, board)
+    }
   }
 }

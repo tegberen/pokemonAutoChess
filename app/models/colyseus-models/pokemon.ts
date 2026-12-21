@@ -17947,7 +17947,7 @@ export class MegaSkarmory extends Pokemon {
   maxPP = 80
   range = 1
   skill = Ability.ROAR
-  passive = Passive.SKARMORY
+  passive = Passive.MEGA_SKARMORY
 }
 
 function ogerponOnAcquired(

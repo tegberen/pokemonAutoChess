@@ -217,6 +217,7 @@ export enum Blessing {
   KELP_FOREST = "KELP_FOREST",
   EELEVATION = "EELEVATION",
   GEM_FEAST = "GEM_FEAST",
+  HAZARD_STACKING = "HAZARD_STACKING",
   BONEMERANG_RANGER = "BONEMERANG_RANGER",
   SPOOKY_SCARECROW = "SPOOKY_SCARECROW",
   PURRFECT_PLAN = "PURRFECT_PLAN",
@@ -1477,6 +1478,10 @@ export const EELEVATION_STAT_REQUIRED = 200
 export const GEM_FEAST_GEMS = 1
 export const GEM_FEAST_CAROUSEL_STAGE = 10
 export const GEM_FEAST_SYNERGIES_REQUIRED = 6
+export const HAZARD_STACKING_MAX_SPIKES_STACKS = 3
+export const HAZARD_STACKING_SPREAD_SPIKES = 3
+export const HAZARD_STACKING_SPIKES_DAMAGE_REQUIRED = 500
+export const MEGA_SKARMORY_DAMAGE_PER_SPIKES_PASSED = 10
 export const LIGHT_OF_OLIVINE_POKEMON_LIT_UP_REQUIRED = 30
 export const THIRD_EYE_ATTACK_REQUIRED = 150
 
@@ -1675,6 +1680,17 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
         progressKey: Blessing.SCRAPPY,
         target: SCRAPPY_PP_STOLEN_REQUIRED,
         tracksBest: true
+      }
+    ]
+  },
+  [Blessing.HAZARD_STACKING]: {
+    base: Pkm.SKARMORY,
+    mega: Pkm.MEGA_SKARMORY,
+    stone: Item.SKARMORITE,
+    questGoals: [
+      {
+        progressKey: Blessing.HAZARD_STACKING,
+        target: HAZARD_STACKING_SPIKES_DAMAGE_REQUIRED
       }
     ]
   }
@@ -1889,7 +1905,8 @@ export const HERO_BLESSING_POKEMON: { [blessing in Blessing]?: Pkm[] } = {
   [Blessing.AURORA_BOREALIS]: [Pkm.AMAURA],
   [Blessing.PRIMAL_RAMPAGE]: [Pkm.CRANIDOS],
   [Blessing.SEA_CRYSTAL]: [Pkm.PHIONE],
-  [Blessing.GEM_FEAST]: [Pkm.SABLEYE]
+  [Blessing.GEM_FEAST]: [Pkm.SABLEYE],
+  [Blessing.HAZARD_STACKING]: [Pkm.SKARMORY]
 }
 
 export const HERO_BLESSING_EXTRA_SYNERGIES: {
@@ -1918,6 +1935,7 @@ export const HERO_BLESSING_EXTRA_SYNERGIES: {
 
 export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.GEM_FEAST]: Pkm.SABLEYE,
+  [Blessing.HAZARD_STACKING]: Pkm.SKARMORY,
   [Blessing.OLIVE_GARDEN]: Pkm.SMOLIV,
   [Blessing.ORBITAL_STRIKE]: Pkm.BLIPBUG,
   [Blessing.ROOSTING_FLOCK]: Pkm.PIDOVE,

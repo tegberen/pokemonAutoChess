@@ -490,6 +490,14 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 21 December 2026
+
+**Pokémon**
+- Mega Skarmory | new passive: Roar knocks enemies in the direction that crosses the most SPIKES, and they take 10 TRUE for each SPIKES they pass through, even if STEEL or FLYING
+
+**Wishes**
+- Hazard Stacking {{new}} | {{wish:HAZARD_STACKING}} {{mega_quest:SKARMORY}}
+
 ### 20 December 2026
 
 **Game Mode**

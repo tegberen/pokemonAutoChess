@@ -1607,8 +1607,12 @@ export default abstract class PokemonState {
       !pokemon.types.has(Synergy.STEEL) &&
       !pokemon.items.has(Item.HEAVY_DUTY_BOOTS)
     ) {
+      const spikesStacks = Math.max(
+        1,
+        board.getSpikesStacks(pokemon.positionX, pokemon.positionY)
+      )
       const { takenDamage } = pokemon.handleDamage({
-        damage: 10,
+        damage: 10 * spikesStacks,
         board,
         attackType: AttackType.TRUE,
         attacker: null,
@@ -1620,6 +1624,7 @@ export default abstract class PokemonState {
         AttackType.TRUE,
         takenDamage
       )
+      pokemon.simulation.advanceHazardStackingQuest(pokemon, takenDamage)
       pokemon.status.triggerArmorReduction(1000, pokemon)
     }
 

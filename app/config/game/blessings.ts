@@ -2395,6 +2395,12 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "gem_feast",
     grantsPokemonImmediately: false
   },
+  [Blessing.HAZARD_STACKING]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4],
+    icon: "hazard_stacking",
+    grantsPokemonImmediately: false
+  },
   [Blessing.BONEMERANG_RANGER]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [12],

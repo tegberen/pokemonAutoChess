@@ -1118,6 +1118,15 @@ export default class Simulation extends Schema implements ISimulation {
     )
   }
 
+  advanceHazardStackingQuest(victim: PokemonEntity, spikesDamage: number) {
+    const ownerTeam =
+      victim.team === Team.BLUE_TEAM ? Team.RED_TEAM : Team.BLUE_TEAM
+    if (this.isGhostBattle && ownerTeam === Team.RED_TEAM) return
+    const owner =
+      ownerTeam === Team.BLUE_TEAM ? this.bluePlayer : this.redPlayer
+    owner?.advanceMegaQuest(Blessing.HAZARD_STACKING, Math.round(spikesDamage))
+  }
+
   // Credit damage that has no attacker (board effects, weather, curse…) to the
   // synthetic Battle-Stats row `id`, on the team opposing the victim — so it
   // reads as damage inflicted on the enemy team, like a real attacker would.
@@ -3555,7 +3564,8 @@ export default class Simulation extends Schema implements ISimulation {
                   target.positionX,
                   target.positionY,
                   EffectEnum.SPIKES,
-                  pokemon.simulation
+                  pokemon.simulation,
+                  pokemon
                 )
               })
             )

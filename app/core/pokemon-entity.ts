@@ -95,6 +95,7 @@ import { distanceC, distanceM } from "../utils/distance"
 import { spreadClangorousSoulblazeBuffs } from "./clangorous-soulblaze"
 import { type EelevationRecord, startEelevation } from "./eelevation"
 import { grantHatcheryEggOnLeafStormKO } from "./hatchery"
+import { spreadHazardStackingSpikes } from "./hazard-stacking"
 import { recordPackAttackKnockOut, setPackHuntAllies } from "./pack-hunt"
 import { grantSaltShakerRockSalt } from "./salt-shaker"
 import { summonSpookyScarecrowMurkrows } from "./spooky-scarecrow"
@@ -2220,6 +2221,10 @@ flyAway(
     } else if (flyAwayCell) {
       this.moveTo(flyAwayCell.x, flyAwayCell.y, board, false)
       spawnDecoySubstitute()
+    }
+
+    if (flyAwayCell && this.heroBlessings.has(Blessing.HAZARD_STACKING)) {
+      spreadHazardStackingSpikes(this, board)
     }
 
     // make enemies lose aggro after target flies away

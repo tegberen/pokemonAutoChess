@@ -20,7 +20,8 @@ export class CeaselessEdgeStrategy extends AbilityStrategy {
         cell.x,
         cell.y,
         EffectEnum.SPIKES,
-        pokemon.simulation
+        pokemon.simulation,
+        pokemon
       )
       pokemon.broadcastAbility({ positionX: cell.x, positionY: cell.y })
 

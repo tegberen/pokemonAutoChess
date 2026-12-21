@@ -1078,7 +1078,7 @@ const skarmorySpikesOnSimulationStartEffect = new OnSimulationStartEffect(
           } while (positions.has(`${x},${y}`))
           positions.add(`${x},${y}`)
 
-          board.addBoardEffect(x, y, EffectEnum.SPIKES, simulation)
+          board.addBoardEffect(x, y, EffectEnum.SPIKES, simulation, entity)
           entity.broadcastAbility({
             skill: Ability.SPIKES,
             targetX: x,
@@ -1594,6 +1594,7 @@ export const PassiveEffects: Partial<
   [Passive.SUDOWOODO]: [treeEffect, createSudowoodoGainAttackEffect],
   [Passive.INANIMATE]: [inanimateObjectEffect],
   [Passive.SKARMORY]: [skarmorySpikesOnSimulationStartEffect],
+  [Passive.MEGA_SKARMORY]: [skarmorySpikesOnSimulationStartEffect],
   [Passive.DRY_SKIN]: [drySkinOnSpawnEffect],
   [Passive.SPOT_PANDA]: [
     new OnSpawnEffect((entity) => {

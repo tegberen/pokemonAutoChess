@@ -52,6 +52,11 @@ import {
   PokemonAnimations
 } from "./pokemon-animations"
 
+const SPIKES_STACK_OFFSETS: [number, number][] = [
+  [0, 16],
+  [-15, 6],
+  [15, 6]
+]
 const GALE_WINGS_COLLECT_RISE = 36
 const GALE_WINGS_COLLECT_RISE_DURATION = 350
 const GALE_WINGS_COLLECT_FLIGHT_DURATION = 600
@@ -1498,9 +1503,14 @@ export default class BattleManager {
     }
 
     if (event.effect === EffectEnum.SPIKES) {
+      const spikesAlreadyOnCell = this.boardEventSprites[index].filter(
+        (sprite) => sprite.active && sprite.frame.name === "SPIKES/001.png"
+      ).length
+      const [offsetX, offsetY] =
+        SPIKES_STACK_OFFSETS[spikesAlreadyOnCell] ?? SPIKES_STACK_OFFSETS[0]
       const sprite = this.scene.add.sprite(
-        coordinates[0],
-        coordinates[1] + 16,
+        coordinates[0] + offsetX,
+        coordinates[1] + offsetY,
         "abilities",
         "SPIKES/001.png"
       )

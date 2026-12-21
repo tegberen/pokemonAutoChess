@@ -1,4 +1,8 @@
 import { type IPokemonEntity, Transfer } from "../types"
+import {
+  Blessing,
+  HAZARD_STACKING_MAX_SPIKES_STACKS
+} from "../types/enum/Blessing"
 import { type BoardEffect, EffectEnum } from "../types/enum/Effect"
 import { Orientation, OrientationKnockback, Team } from "../types/enum/Game"
 import { Item } from "../types/enum/Item"
@@ -21,6 +25,7 @@ export class Board {
   columns: number
   cells: Array<PokemonEntity | undefined>
   boardEffects: Set<EffectEnum>[]
+  spikesStacks: number[]
 
   constructor(rows: number, colums: number) {
     this.rows = rows
@@ -30,6 +35,11 @@ export class Board {
       { length: this.rows * this.columns },
       () => new Set()
     )
+    this.spikesStacks = new Array<number>(this.rows * this.columns).fill(0)
+  }
+
+  getSpikesStacks(x: number, y: number): number {
+    return this.isOnBoard(x, y) ? this.spikesStacks[y * this.columns + x] : 0
   }
 
   getEntityOnCell(x: number, y: number): PokemonEntity | undefined {
@@ -681,9 +691,11 @@ export class Board {
     x: number,
     y: number,
     effect: BoardEffect,
-    simulation: Simulation
+    simulation: Simulation,
+    placer?: PokemonEntity
   ) {
-    const previousEffects = this.boardEffects[y * this.columns + x]
+    const index = y * this.columns + x
+    const previousEffects = this.boardEffects[index]
     const entityOnCell = this.getEntityOnCell(x, y)
     if (
       entityOnCell &&
@@ -693,8 +705,18 @@ export class Board {
       entityOnCell.effects.add(effect)
     }
 
-    if (!previousEffects.has(effect)) {
-      this.boardEffects[y * this.columns + x].add(effect)
+    const maxSpikesStacks = placer?.player?.blessings?.includes(
+      Blessing.HAZARD_STACKING
+    )
+      ? HAZARD_STACKING_MAX_SPIKES_STACKS
+      : 1
+    const addsSpikesStack =
+      effect === EffectEnum.SPIKES &&
+      this.spikesStacks[index] < maxSpikesStacks
+    if (addsSpikesStack) this.spikesStacks[index]++
+
+    if (!previousEffects.has(effect) || addsSpikesStack) {
+      this.boardEffects[index].add(effect)
       // show anim effect client side
       simulation.room.broadcast(Transfer.BOARD_EVENT, {
         simulationId: simulation.id,
@@ -714,6 +736,9 @@ export class Board {
     const index = y * this.columns + x
     const existingEffects = this.boardEffects[index]
     const entityOnCell = this.getEntityOnCell(x, y)
+    if (!effectToClear || effectToClear === EffectEnum.SPIKES) {
+      this.spikesStacks[index] = 0
+    }
 
     if (effectToClear) {
       // Clear specific effect
