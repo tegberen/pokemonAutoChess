@@ -1131,6 +1131,15 @@ export default function Game() {
         }
       )
 
+      room.onMessage(
+        Transfer.UNOWN_DUPLICATE_TICKETS,
+        (message: { id: string; tickets: number }) =>
+          getGameScene()?.wandererManager?.displayUnownDuplicateTickets(
+            message.id,
+            message.tickets
+          )
+      )
+
       room.onDrop((code) => {
         if (code >= 1001 && code <= 1015) {
           // Between 1001 and 1015 - Abnormal socket shutdown

@@ -95,6 +95,7 @@ import { unlockNextSeasonalHerdDeerling } from "../../core/seasonal-herd"
 import { ScribbleShapeType } from "../../config/game/scribble-shapes"
 import { PlayerBlessings } from "../../models/colyseus-models/player-blessings"
 import { rollScribbleQuiz } from "../../services/scribble-quiz"
+import { UNOWN_DUPLICATE_CATCH_TICKETS } from "../../config/game/season"
 import { catchUnownWanderer } from "../../services/season-shop"
 import { WATER_FOUNTAIN_REROLL_INTERVAL } from "../../config/game/water-ponds"
 import { AbilityStrategies } from "../../core/abilities/abilities"
@@ -587,9 +588,18 @@ export class OnPokemonCatchCommand extends Command<
     if (wanderer.type === WandererType.UNOWN) {
       if (client.auth) {
         const { uid } = client.auth
-        catchUnownWanderer(uid, wanderer.pkm, wanderer.shiny).catch((error) =>
-          logger.error("Error catching Unown wanderer", error)
-        )
+        catchUnownWanderer(uid, wanderer.pkm, wanderer.shiny)
+          .then((result) => {
+            if (result && !result.card.new) {
+              client.send(Transfer.UNOWN_DUPLICATE_TICKETS, {
+                id: wanderer.id,
+                tickets: UNOWN_DUPLICATE_CATCH_TICKETS
+              })
+            }
+          })
+          .catch((error) =>
+            logger.error("Error catching Unown wanderer", error)
+          )
       }
     } else if (wanderer.type === WandererType.CATCHABLE) {
       const pokemon = PokemonFactory.createPokemonFromName(wanderer.pkm, player)

@@ -86,6 +86,10 @@ export default class LoadingManager {
       width: 64,
       height: 64
     })
+    scene.load.svg("season-tickets", "/assets/icons/season_poke.svg", {
+      width: 64,
+      height: 64
+    })
     scene.load.image("arrowDown", "/assets/ui/arrowDown.png")
     // marker above the unit a hero blessing has chosen for this combat
     scene.load.svg("blessed-hero", "/assets/ui/strongest.svg", {

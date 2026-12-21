@@ -52,6 +52,7 @@ export default class WanderersManager {
   croagunkSprite: PokemonSpecial | null = null
   guildVisitorSprite: PokemonSpecial | null = null
   guildVisitorWalk: Phaser.Tweens.Tween | null = null
+  unownCatchPositionById = new Map<string, [number, number]>()
 
   constructor(scene: GameScene) {
     this.scene = scene
@@ -102,6 +103,7 @@ export default class WanderersManager {
       wanderer,
       onClick: (wanderer, unownSprite, pointer) => {
         this.scene.room?.send(Transfer.WANDERER_CLICKED, { id: wanderer.id })
+        this.unownCatchPositionById.set(wanderer.id, [pointer.x, pointer.y])
         this.displayUnownCatch(
           [pointer.x, pointer.y],
           unownSprite.pokemon.index
@@ -382,6 +384,37 @@ export default class WanderersManager {
       onComplete: () => {
         container.destroy()
       }
+    })
+  }
+
+  displayUnownDuplicateTickets(wandererId: string, tickets: number) {
+    const catchPosition = this.unownCatchPositionById.get(wandererId)
+    this.unownCatchPositionById.delete(wandererId)
+    if (!catchPosition) return
+    const [x, y] = catchPosition
+
+    const icon = new GameObjects.Image(this.scene, 0, 0, "season-tickets")
+      .setDisplaySize(32, 32)
+      .setOrigin(0, 0.5)
+    const text = new GameObjects.Text(this.scene, 36, 0, `+${tickets}`, {
+      fontSize: "25px",
+      fontFamily: "Verdana",
+      color: "#FFFFFF",
+      strokeThickness: 2,
+      stroke: "#000"
+    }).setOrigin(0, 0.5)
+    const container = this.scene.add.existing(
+      new GameObjects.Container(this.scene, x + 48, y - 30, [icon, text])
+    )
+    container.setDepth(DEPTH.TEXT_MAJOR)
+
+    this.scene.add.tween({
+      targets: [container],
+      ease: "linear",
+      duration: 1500,
+      alpha: { from: 1, to: 0 },
+      y: REDUCED_MOTION ? y - 30 : { from: y - 30, to: y - 90 },
+      onComplete: () => container.destroy()
     })
   }
 

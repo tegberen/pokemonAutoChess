@@ -15,6 +15,7 @@ import {
   SEASON_CASUAL_PICK_HOLO_CARDS,
   SEASON_CASUAL_PICK_INTERVAL_MS,
   SEASON_DUPLICATE_CARD_TICKETS,
+  UNOWN_DUPLICATE_CATCH_TICKETS,
   getSeasonShopOffers,
   SEASON_WONDER_PICK_CARD_COUNT,
   SEASON_WONDER_PICK_FREE_REROLLS,
@@ -612,7 +613,7 @@ async function catchUnownWandererNow(
         : unlockNextNormalEmotion(draft, unown)
     const increments: Record<string, number> = card.new
       ? {}
-      : { seasonTickets: SEASON_DUPLICATE_CARD_TICKETS }
+      : { seasonTickets: UNOWN_DUPLICATE_CATCH_TICKETS }
 
     const userDoc = await UserMetadata.findOneAndUpdate(
       { uid, ...draft.getGuards() },
