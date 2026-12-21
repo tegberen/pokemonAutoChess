@@ -1788,6 +1788,13 @@ export const PokemonAnimations: {
     attackSprite: AttackSprite.ICE_RANGE,
     hitSprite: HitSprite.ICE_HIT
   },
+  [Pkm.MEGA_GLALIE]: {
+    attack: AnimationType.Attack,
+    ability: AnimationType.Bite,
+    emote: AnimationType.Shoot,
+    attackSprite: AttackSprite.ICE_MELEE,
+    hitSprite: HitSprite.ICE_HIT
+  },
   [Pkm.FROSLASS]: {
     attack: AnimationType.Shoot,
     ability: AnimationType.Attack,

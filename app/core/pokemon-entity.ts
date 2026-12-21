@@ -1688,6 +1688,9 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
       if (target.status.charm) {
         this.player?.advanceMegaQuest(Blessing.SUCKER_CRUNCH)
       }
+      if (target.status.freeze) {
+        this.player?.advanceMegaQuest(Blessing.FROZEN_MAW)
+      }
     }
     this.getEffects(OnKillEffect).forEach((effect) => {
       effect.apply({ attacker: this, target, board, attackType })

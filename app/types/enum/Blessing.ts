@@ -219,6 +219,7 @@ export enum Blessing {
   GEM_FEAST = "GEM_FEAST",
   HAZARD_STACKING = "HAZARD_STACKING",
   SUCKER_CRUNCH = "SUCKER_CRUNCH",
+  FROZEN_MAW = "FROZEN_MAW",
   THE_KNIGHT_AND_THE_PRINCESS = "THE_KNIGHT_AND_THE_PRINCESS",
   ENDLESS_NIGHTMARE = "ENDLESS_NIGHTMARE",
   BONEMERANG_RANGER = "BONEMERANG_RANGER",
@@ -1488,6 +1489,10 @@ export const MEGA_SKARMORY_DAMAGE_PER_SPIKES_PASSED = 10
 export const SUCKER_CRUNCH_CHARMED_KOS_REQUIRED = 20
 export const SUCKER_CRUNCH_CRUNCH_DELAY_MS = 400
 export const MEGA_MAWILE_TARGETS = 2
+export const FROZEN_MAW_HP = 50
+export const FROZEN_MAW_PP_ON_ATTACK = 5
+export const FROZEN_MAW_FROZEN_KOS_REQUIRED = 10
+export const MEGA_GLALIE_FREEZE_DURATION = 2000
 export const LIGHT_OF_OLIVINE_POKEMON_LIT_UP_REQUIRED = 30
 export const THIRD_EYE_ATTACK_REQUIRED = 150
 export const KNIGHT_AND_PRINCESS_SYNERGY_MEMBERS = 2
@@ -1727,6 +1732,17 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
       }
     ]
   },
+  [Blessing.FROZEN_MAW]: {
+    base: Pkm.GLALIE,
+    mega: Pkm.MEGA_GLALIE,
+    stone: Item.GLALITITE,
+    questGoals: [
+      {
+        progressKey: Blessing.FROZEN_MAW,
+        target: FROZEN_MAW_FROZEN_KOS_REQUIRED
+      }
+    ]
+  },
   [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: {
     base: Pkm.GARDEVOIR,
     mega: Pkm.MEGA_GARDEVOIR,
@@ -1947,6 +1963,7 @@ export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
   [Blessing.AURA_READER]: Pkm.RIOLU,
   [Blessing.CHARGING_UP]: Pkm.ELECTRIKE,
   [Blessing.MOUNTAIN_EATER]: Pkm.LARVITAR,
+  [Blessing.FROZEN_MAW]: Pkm.SNORUNT,
   [Blessing.VANISHING_ACT]: Pkm.GASTLY,
   [Blessing.REGROWING_FANGS]: Pkm.TOTODILE,
   [Blessing.SCRAPPY]: Pkm.BUNEARY,
@@ -2013,6 +2030,7 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.GEM_FEAST]: Pkm.SABLEYE,
   [Blessing.HAZARD_STACKING]: Pkm.SKARMORY,
   [Blessing.SUCKER_CRUNCH]: Pkm.MAWILE,
+  [Blessing.FROZEN_MAW]: Pkm.SNORUNT,
   [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: Pkm.RALTS,
   [Blessing.ENDLESS_NIGHTMARE]: Pkm.DARKRAI,
   [Blessing.OLIVE_GARDEN]: Pkm.SMOLIV,
@@ -2115,12 +2133,24 @@ export const HERO_BLESSING_RANGE_BONUS: { [blessing in Blessing]?: number } = {
   [Blessing.AURA_READER]: AURA_READER_RANGE_BONUS
 }
 
+// the hero is the strongest unit of this one form, not of its whole family
+export const HERO_BLESSING_CHAMPION_FORM: { [blessing in Blessing]?: Pkm } = {
+  [Blessing.FROZEN_MAW]: Pkm.GLALIE
+}
+
+export function isHeroRangeSetToOne(hero: { heroBlessings: Set<Blessing> }) {
+  return (
+    hero.heroBlessings.has(Blessing.CELL_BRAWLER) ||
+    hero.heroBlessings.has(Blessing.FROZEN_MAW)
+  )
+}
+
 // resurrect() rebuilds RANGE from scratch, so a revive calls this again
 export function applyHeroBlessingRange(hero: {
   range: number
   heroBlessings: Set<Blessing>
 }) {
-  if (hero.heroBlessings.has(Blessing.CELL_BRAWLER)) {
+  if (isHeroRangeSetToOne(hero)) {
     hero.range = 1
     return
   }

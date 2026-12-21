@@ -3714,6 +3714,21 @@ export class Froslass extends Pokemon {
   skill = Ability.ICY_WIND
 }
 
+export class MegaGlalie extends Pokemon {
+  types = new SetSchema<Synergy>([Synergy.ICE, Synergy.ROCK, Synergy.MONSTER])
+  rarity = Rarity.UNCOMMON
+  stars = 3
+  hp = 280
+  atk = 26
+  speed = 70
+  def = 10
+  speDef = 12
+  maxPP = 100
+  range = 1
+  skill = Ability.CRUNCH
+  passive = Passive.MEGA_GLALIE
+}
+
 export class Vanillite extends Pokemon {
   types = new SetSchema<Synergy>([
     Synergy.ICE,
@@ -23007,6 +23022,7 @@ export const PokemonClasses: Record<
   [Pkm.MAMOSWINE]: Mamoswine,
   [Pkm.SNORUNT]: Snorunt,
   [Pkm.GLALIE]: Glalie,
+  [Pkm.MEGA_GLALIE]: MegaGlalie,
   [Pkm.FROSLASS]: Froslass,
   [Pkm.SNOVER]: Snover,
   [Pkm.ABOMASNOW]: Abomasnow,

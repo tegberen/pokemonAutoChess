@@ -273,6 +273,7 @@ import {
   GRAND_IGNITION_TORCH_TRAVEL_DELAY,
   MEGA_DELPHOX_IGNITION_SPEED,
   MEGA_WISHES,
+  HERO_BLESSING_CHAMPION_FORM,
   UNSTABLE_VOLCANO_AP_PER_SECOND,
   UNSTABLE_VOLCANO_HP_THRESHOLD,
   UNSTABLE_VOLCANO_PP_PER_SECOND,
@@ -417,6 +418,7 @@ import {
 } from "../services/fossil-unlocks"
 import { AbilityStrategies } from "./abilities/abilities"
 import { castAbility } from "./abilities/cast"
+import { applyFrozenMaw } from "./frozen-maw"
 import { electrify } from "./abilities/electrify"
 import { advanceAlakazamQuest } from "./abilities/teleport"
 import { applyWhirlpoolDamage } from "./abilities/whirlpool"
@@ -4669,14 +4671,21 @@ export default class Simulation extends Schema implements ISimulation {
       if (!family || HERO_BLESSINGS_WITHOUT_CHAMPION.includes(blessing)) return
       /* alt forms are their own family: the player's Flabebe colour is decided
          by their first flower pot, so the champion must be resolved per player */
-      const champion =
-        heroCandidates.find(
-          ({ name }) => name === MEGA_WISHES[blessing]?.mega
-        ) ??
-        getStrongestUnitOfFamily(
-          heroCandidates,
-          getAltFormForPlayer(family, player)
-        )
+      const championForm = HERO_BLESSING_CHAMPION_FORM[blessing]
+      const unitsOfChampionForm = heroCandidates.filter(
+        ({ name }) => name === championForm
+      )
+      const champion = championForm
+        ? unitsOfChampionForm.length > 0
+          ? getStrongestUnit(unitsOfChampionForm)
+          : undefined
+        : (heroCandidates.find(
+            ({ name }) => name === MEGA_WISHES[blessing]?.mega
+          ) ??
+          getStrongestUnitOfFamily(
+            heroCandidates,
+            getAltFormForPlayer(family, player)
+          ))
       if (!champion) return
       champion.heroBlessings.add(blessing)
       champion.isBlessedHero = true
@@ -5670,6 +5679,16 @@ export default class Simulation extends Schema implements ISimulation {
           }
         })
       )
+    }
+
+    const frozenMawChampion = championOf.get(Blessing.FROZEN_MAW)
+    if (frozenMawChampion) {
+      applyFrozenMaw(frozenMawChampion, (glalie) => {
+        const monsterEffect = SynergyTiers[Synergy.MONSTER].find((effect) =>
+          teamEffects.has(effect)
+        )
+        if (monsterEffect) this.applyEffect(glalie, monsterEffect)
+      })
     }
 
     const suckerCrunchChampion = championOf.get(Blessing.SUCKER_CRUNCH)

@@ -2408,6 +2408,12 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "sucker_crunch",
     grantsPokemonImmediately: false
   },
+  [Blessing.FROZEN_MAW]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: [4],
+    icon: "frozen_maw",
+    grantsPokemonImmediately: true
+  },
   [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [4],

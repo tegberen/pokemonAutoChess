@@ -251,6 +251,7 @@
 		"MAMOSWINE": "Mamoswine",
 		"SNORUNT": "Snorunt",
 		"GLALIE": "Glalie",
+		"MEGA_GLALIE": "Mega Glalie",
 		"FROSLASS": "Froslass",
 		"SNOVER": "Snover",
 		"ABOMASNOW": "Abomasnow",
@@ -3111,6 +3112,7 @@
 		"LOPUNNITE": "Lopunnite",
 		"SKARMORITE": "Skarmorite",
 		"MAWILITE": "Mawilite",
+		"GLALITITE": "Glalitite",
 		"GARDEVOIRITE": "Gardevoirite",
 		"GALLADITE": "Galladite",
 		"DARKRANITE": "Darkranite",
@@ -3577,6 +3579,7 @@
 		"LOPUNNITE": "Drop it on Lopunny to Mega Evolve it.",
 		"SKARMORITE": "Drop it on Skarmory to Mega Evolve it.",
 		"MAWILITE": "Drop it on Mawile to Mega Evolve it.",
+		"GLALITITE": "Drop it on Glalie to Mega Evolve it.",
 		"GARDEVOIRITE": "Drop it on Gardevoir to Mega Evolve it.",
 		"GALLADITE": "Drop it on Gallade to Mega Evolve it.",
 		"DARKRANITE": "Drop it on Darkrai to Mega Evolve it.",
@@ -3977,6 +3980,7 @@
 		"ABSOL": "Gain one stack for each KO. Mega evolves after 20 stacks.",
 		"MAWILE": "Gain one stack for each KO. Mega evolves after 20 stacks.",
 		"MEGA_MAWILE": "Attacks and abilities hit up to 2 enemies within RANGE.",
+		"MEGA_GLALIE": "Crunch inflicts FREEZE for 2 seconds and executes enemies already under FREEZE.",
 		"SUPER_LUCK": "Increase allies CRIT_CHANCE by +10.",
 		"PALKIA": "Palkia switches between its Altered Form and Origin Form through the use of the LUSTROUS_GLOBE.",
 		"DIALGA": "Dialga switches between its Altered Form and Origin Form through the use of the ADAMANT_CRYSTAL.",
@@ -4587,6 +4591,7 @@
 			"LOPUNNY": "Steal 180 PP in one fight with Lopunny to gain LOPUNNITE.",
 			"SKARMORY": "Deal 2000 TRUE with SPIKES to gain SKARMORITE.",
 			"MAWILE": "KO 20 enemies under CHARM to gain MAWILITE.",
+			"GLALIE": "KO 10 enemies under FREEZE to gain GLALITITE.",
 			"GARDEVOIR": "Have both Gardevoir and Gallade to gain GARDEVOIRITE and GALLADITE.",
 			"DARKRAI": "Put enemies to SLEEP 13 times with Darkrai to gain DARKRANITE."
 		},
@@ -6750,6 +6755,10 @@
 		"SUCKER_CRUNCH": {
 			"name": "Sucker Crunch",
 			"description": "Your Unique options always include Mawile. Your STRONGEST Mawile's Play Rough casts at 1 STAR, then it immediately casts Crunch. Unlock the MEGA Mawile Quest."
+		},
+		"FROZEN_MAW": {
+			"name": "Frozen Maw",
+			"description": "Your STRONGEST Glalie's RANGE is set to 1. It gains 50 HP and 5 PP on attack, swaps GHOST for MONSTER, and its ability is replaced with Crunch. Unlock the MEGA Glalie Quest. Gain a Snorunt."
 		},
 		"THE_KNIGHT_AND_THE_PRINCESS": {
 			"name": "The Knight and the Princess",

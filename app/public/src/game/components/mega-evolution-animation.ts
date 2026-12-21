@@ -1292,6 +1292,55 @@ const MEGA_GARDEVOIR_PALETTE: MegaAnimationPalette = {
   ]
 }
 
+const MEGA_GLALIE_PALETTE: MegaAnimationPalette = {
+  swirlArcs: [
+    ["#ffffff", "#7f8f97"],
+    ["#7fcfff", "#0067b7"],
+    ["#d7dfdf", "#5f6876"],
+    ["#1f9fe7", "#1a3858"],
+    ["#ff9373", "#f65b44"]
+  ],
+  swirlFilaments: ["#ffffff", "#7fcfff", "#d7dfdf", "#ffffff"],
+  revealRibbons: [
+    ["#ffffff", "#afb7bf"],
+    ["#7fcfff", "#0067b7"],
+    ["#5f6876", "#1a3858"]
+  ],
+  bands: ["#1a3858", "#d7dfdf", "#1f9fe7", "#5f6876", "#7fcfff", "#ffffff"],
+  bandRim: "#ffffff",
+  orbit: [
+    ["#ffffff", "#d7dfdf"],
+    ["#7fcfff", "#1f9fe7"],
+    ["#ffffff", "#7fcfff"]
+  ],
+  shatterSparks: [0xffffff, 0x7fcfff, 0x1f9fe7, 0xd7dfdf, 0xafb7bf],
+  lightRays: ["#ffffff", "#7fcfff", "#d7dfdf", "#1f9fe7", "#ffffff"],
+  aura: [
+    [127, 207, 255],
+    [215, 223, 223],
+    [31, 159, 231],
+    [175, 183, 191]
+  ],
+  seams: [
+    [127, 207, 255],
+    [255, 255, 255],
+    [31, 159, 231]
+  ],
+  crack: [240, 250, 255],
+  shells: [
+    [26, 56, 88],
+    [70, 70, 88],
+    [95, 104, 118]
+  ],
+  halo: [127, 207, 255],
+  rim: [215, 223, 223],
+  coreCenter: "#ffffff",
+  coreEdge: [
+    [127, 207, 255],
+    [215, 223, 223]
+  ]
+}
+
 const MEGA_GENGAR_PALETTE: MegaAnimationPalette = {
   swirlArcs: [
     ["#b797df", "#572f9f"],
@@ -2278,6 +2327,7 @@ const PALETTE_BY_MEGA: Partial<Record<Pkm, MegaAnimationPalette>> = {
   [Pkm.MEGA_GALLADE]: MEGA_GALLADE_PALETTE,
   [Pkm.MEGA_GARDEVOIR]: MEGA_GARDEVOIR_PALETTE,
   [Pkm.MEGA_GENGAR]: MEGA_GENGAR_PALETTE,
+  [Pkm.MEGA_GLALIE]: MEGA_GLALIE_PALETTE,
   [Pkm.MEGA_HOUNDOOM]: MEGA_HOUNDOOM_PALETTE,
   [Pkm.MEGA_LATIAS]: MEGA_LATI_PALETTE,
   [Pkm.MEGA_LATIOS]: MEGA_LATI_PALETTE,

@@ -113,6 +113,7 @@ import {
   UPGRADE_BLESSED_SPEED_RATIO,
   UPGRADE_BLESSED_STACKS_REQUIRED,
   WIDE_LENS_BLESSED_RANGE,
+  isHeroRangeSetToOne,
   XRAY_VISION_BLESSED_RANGE,
   XRAY_VISION_EXPOSE_DURATION,
   XRAY_VISION_FLINCH_DURATION,
@@ -1482,7 +1483,10 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
   ],
   [Item.WIDE_LENS]: [
     new OnSimulationStartEffect(({ entity }) => {
-      if (hasBlessing(entity, Blessing.WIDE_LENS_BLESSING)) {
+      if (
+        hasBlessing(entity, Blessing.WIDE_LENS_BLESSING) &&
+        !isHeroRangeSetToOne(entity)
+      ) {
         entity.range = WIDE_LENS_BLESSED_RANGE
       }
     }),
