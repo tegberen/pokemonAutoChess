@@ -498,9 +498,13 @@ Every balance change on this server, newest first.
 - Mega Lopunny | new passive: attacks cannot miss, and user is protected from retaliation effects, HP 270 → 225, ATK 28 → 36, SPEED 59 → 74, DEF 8 → 10
 - Mega Skarmory | new passive: Roar knocks enemies in the direction that crosses the most SPIKES, and they take 10 TRUE for each SPIKES they pass through, even if STEEL or FLYING, DEF 16 → 24, SPE_DEF 8 → 12
 - Mega Mawile | new passive: attacks and abilities hit up to 2 enemies within RANGE, HP 330 → 300, DEF 12 → 16, SPE_DEF 6 → 16
+- Ralts, Kirlia, Gardevoir, Gallade | PP 95 → 100
+- Mega Gardevoir | PP 85 → 100, new passive: Mega Gallade heals for 30% of the damage your STRONGEST Mega Gardevoir deals. 75% of the damage taken by Mega Gardevoir is redirected to Mega Gallade
+- Mega Gallade | PP 95 → 100, new passive: shared with Mega Gardevoir
 
 **Abilities**
-- Thunder | added a 5-star value: 400 SPECIAL
+- Thunder | added a 5 STAR value: 400 SPECIAL
+- Psycho Cut | now hits in a straight line toward the target at any angle, not only in 8 directions
 
 **Wishes**
 - Light of Olivine | Gold → Prismatic, replaced Mareep's ability with Thunder, unlocks the MEGA Ampharos Quest {{mega_quest:AMPHAROS}}
@@ -508,6 +512,7 @@ Every balance change on this server, newest first.
 - Scrappy {{new}} | {{wish:SCRAPPY}} {{mega_quest:LOPUNNY}}
 - Hazard Stacking {{new}} | {{wish:HAZARD_STACKING}} {{mega_quest:SKARMORY}}
 - Sucker Crunch {{new}} | {{wish:SUCKER_CRUNCH}} {{mega_quest:MAWILE}}
+- The Knight and the Princess {{new}} | {{wish:THE_KNIGHT_AND_THE_PRINCESS}} {{mega_quest:GARDEVOIR}}
 
 ### 20 December 2026
 

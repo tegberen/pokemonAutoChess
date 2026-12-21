@@ -4,7 +4,11 @@ import { Tab, TabList, TabPanel, Tabs } from "react-tabs"
 import { Blessings } from "../../../../../config/game/blessings"
 import { precomputedPokemonsImplemented } from "../../../../../models/precomputed/precomputed-pokemons"
 import type { Pokemon } from "../../../../../models/colyseus-models/pokemon"
-import { type Blessing, MEGA_WISHES } from "../../../../../types/enum/Blessing"
+import {
+  type Blessing,
+  getMegaForms,
+  MEGA_WISHES
+} from "../../../../../types/enum/Blessing"
 import { Passive } from "../../../../../types/enum/Passive"
 import { Pkm, PkmFamily, PkmIndex } from "../../../../../types/enum/Pokemon"
 import {
@@ -134,16 +138,18 @@ export default function WikiPassives() {
       addToCard(cardsByFamilies, families, entry)
     })
     keys(MEGA_WISHES).forEach((blessing) => {
-      const { base, mega } = MEGA_WISHES[blessing]!
-      const basePokemons = precomputedPokemonsImplemented.filter(
-        (pokemon) => pokemon.name === base
-      )
-      const entry = createEntry(
-        `mega.how_to.${base}`,
-        basePokemons,
-        blessing
-      )
-      addToCard(cardsByMegas, [mega], entry)
+      const megaWish = MEGA_WISHES[blessing]!
+      getMegaForms(megaWish).forEach(({ base, mega }) => {
+        const basePokemons = precomputedPokemonsImplemented.filter(
+          (pokemon) => pokemon.name === base
+        )
+        const entry = createEntry(
+          `mega.how_to.${megaWish.base}`,
+          basePokemons,
+          blessing
+        )
+        addToCard(cardsByMegas, [mega], entry)
+      })
     })
 
     const firstPokemon = (card: PassiveCard) => card.entries[0].pokemons[0]

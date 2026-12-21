@@ -8970,6 +8970,9 @@ const projectile: AbilityAnimationMaker<
         dx = Math.cos(angleToTarget)
         dy = Math.sin(angleToTarget)
       }
+      // the flipped board mirrors y only, so a sprite aimed from the raw
+      // vector would point its tip backward in the opponent's view
+      const drawnDy = options.orientation === undefined && args.flip ? -dy : dy
       endPosition = transformEntityCoordinates(
         ox + dx * (distance ?? 12),
         oy + dy * (distance ?? 12),
@@ -8977,7 +8980,7 @@ const projectile: AbilityAnimationMaker<
       )
 
       if (oriented) {
-        rotation = angleBetween([dx, -dy], [0, 0]) + (rotation ?? 0)
+        rotation = angleBetween([dx, -drawnDy], [0, 0]) + (rotation ?? 0)
         oriented = false // rotation is already set, prevent computation from tweenAnimation
       }
     } else {
@@ -13858,10 +13861,11 @@ export const AbilitiesAnimations: {
   ],
   [Ability.PSYCHO_CUT]: range(1, 3).map((i) =>
     projectile({
-      distance: 8,
-      duration: 1000,
+      distance: 12,
+      duration: 1500,
       oriented: true,
       rotation: +Math.PI / 2,
+      ability: "PSYCHO_CUT_VIOLET",
       tweenProps: { delay: i * 100 }
     })
   ),

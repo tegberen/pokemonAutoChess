@@ -39,6 +39,7 @@ import { Ability } from "../../types/enum/Ability"
 import { Awakening } from "../../types/enum/Awakening"
 import {
   Blessing,
+  getKnightAndPrincessPair,
   getSynergiesGivenByItem,
   LIMIT_BREAKER_REROLLS_PER_GOLD,
   WISH_COPY_EXCLUDED_RARITIES,
@@ -1774,7 +1775,7 @@ export class Ralts extends Pokemon {
   speed = 51
   def = 2
   speDef = 2
-  maxPP = 95
+  maxPP = 100
   range = 3
   skill = Ability.FUTURE_SIGHT
   regional = true
@@ -1793,6 +1794,14 @@ export class Kirlia extends Pokemon {
     type: EvolutionRuleType.COUNT,
     numberRequired: 3,
     divergentEvolution: (pokemon, player) => {
+      if (player.blessings?.includes(Blessing.THE_KNIGHT_AND_THE_PRINCESS)) {
+        const { hasGardevoir, hasGallade } = getKnightAndPrincessPair(
+          schemaValues(player.board)
+        )
+        if (hasGardevoir !== hasGallade) {
+          return hasGardevoir ? Pkm.GALLADE : Pkm.GARDEVOIR
+        }
+      }
       const fairyCount = player.synergies.get(Synergy.FAIRY) ?? 0
       const fightingCount = player.synergies.get(Synergy.FIGHTING) ?? 0
       return fightingCount >= fairyCount ? Pkm.GALLADE : Pkm.GARDEVOIR
@@ -1803,7 +1812,7 @@ export class Kirlia extends Pokemon {
   speed = 51
   def = 3
   speDef = 3
-  maxPP = 95
+  maxPP = 100
   range = 3
   skill = Ability.FUTURE_SIGHT
   passive = Passive.KIRLIA
@@ -1826,7 +1835,7 @@ export class Gardevoir extends Pokemon {
   speed = 51
   def = 4
   speDef = 5
-  maxPP = 95
+  maxPP = 100
   range = 3
   skill = Ability.FUTURE_SIGHT
   passive = Passive.GARDEVOIR
@@ -1846,9 +1855,10 @@ export class MegaGardevoir extends Pokemon {
   speed = 51
   def = 4
   speDef = 5
-  maxPP = 85
+  maxPP = 100
   range = 3
   skill = Ability.FUTURE_SIGHT
+  passive = Passive.MEGA_GARDEVOIR
   regional = true
 }
 
@@ -1868,7 +1878,7 @@ export class Gallade extends Pokemon {
   speed = 51
   def = 4
   speDef = 5
-  maxPP = 95
+  maxPP = 100
   range = 1
   skill = Ability.PSYCHO_CUT
   passive = Passive.GALLADE
@@ -1888,9 +1898,10 @@ export class MegaGallade extends Pokemon {
   speed = 51
   def = 4
   speDef = 5
-  maxPP = 95
+  maxPP = 100
   range = 1
   skill = Ability.PSYCHO_CUT
+  passive = Passive.MEGA_GALLADE
   regional = true
 }
 

@@ -46,8 +46,10 @@ import {
   DEEP_SEA_TOOTH_EXECUTE_HP_RATIO,
   SHINY_CHARM_MARK_DURATION,
   FLUFFY_TAIL_RARITY_STAGE,
-  SYMBIOTIC_SYMPHONY_SOUND_PP_PER_HEAL
+  SYMBIOTIC_SYMPHONY_SOUND_PP_PER_HEAL,
+  MEGA_GARDEVOIR_DAMAGE_REDIRECTED
 } from "../types/enum/Blessing"
+import { getMegaGalladeGuarding } from "./knight-and-princess"
 import {
   isFacingFieldedPurrfectPlanGlameow,
   isPurrfectPlanGlameow
@@ -1013,6 +1015,25 @@ export default abstract class PokemonState {
             pokemon.def
           }, spedefense: ${pokemon.speDef}, life: ${pokemon.hp}`
         )
+      }
+
+      const galladeGuarding =
+        pokemon.passive === Passive.MEGA_GARDEVOIR
+          ? getMegaGalladeGuarding(pokemon, board)
+          : undefined
+      if (galladeGuarding) {
+        const redirectedDamage = Math.round(
+          reducedDamage * MEGA_GARDEVOIR_DAMAGE_REDIRECTED
+        )
+        reducedDamage -= redirectedDamage
+        galladeGuarding.handleDamage({
+          damage: redirectedDamage,
+          board,
+          attackType: AttackType.TRUE,
+          attacker,
+          shouldTargetGainMana: false,
+          isRetaliation: true
+        })
       }
 
       let residualDamage = reducedDamage

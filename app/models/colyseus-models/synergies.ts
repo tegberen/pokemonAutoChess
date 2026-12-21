@@ -3,8 +3,9 @@ import { SynergyTiers, SynergyTiersThresholds } from "../../config"
 import type { IPlayer, IPokemon } from "../../types"
 import { AwakeningTypes } from "../../types/enum/Awakening"
 import {
-  type Blessing,
-  getSynergiesGivenByItem
+  Blessing,
+  getSynergiesGivenByItem,
+  KNIGHT_AND_PRINCESS_SYNERGY_MEMBERS
 } from "../../types/enum/Blessing"
 import type { EffectEnum } from "../../types/enum/Effect"
 import { SynergyGivenByItem } from "../../types/enum/Item"
@@ -115,6 +116,28 @@ export function computeSynergies(
   })
 
   const typesPerFamily = new Map<string, Set<Synergy>>()
+  let raltsMembersCounted = 0
+  const familyKeys = board.map((pkm, index) => {
+    const family = PkmFamily[pkm.name]
+    if (
+      specialGameRule === SpecialGameRule.FAMILY_OUTING ||
+      separateFamilies?.includes(family)
+    ) {
+      return `pkm${index}`
+    }
+    if (
+      family === Pkm.RALTS &&
+      pkm.positionY !== 0 &&
+      blessings?.includes(Blessing.THE_KNIGHT_AND_THE_PRINCESS)
+    ) {
+      raltsMembersCounted = Math.min(
+        raltsMembersCounted + 1,
+        KNIGHT_AND_PRINCESS_SYNERGY_MEMBERS
+      )
+      return `${family}${raltsMembersCounted}`
+    }
+    return family
+  })
 
   board.forEach((pkm: IPokemon, index) => {
     // reset dynamic synergies
@@ -145,11 +168,7 @@ export function computeSynergies(
     if (pkm.positionY != 0) {
       /* RAINBOW_HOUR and BEAUTY_CONTEST borrow the FAMILY_OUTING trick for one
          line each: a unique family key per unit means every member contributes */
-      const family =
-        specialGameRule === SpecialGameRule.FAMILY_OUTING ||
-        separateFamilies?.includes(PkmFamily[pkm.name])
-          ? `pkm${index}`
-          : PkmFamily[pkm.name]
+      const family = familyKeys[index]
       if (!typesPerFamily.has(family)) typesPerFamily.set(family, new Set())
       const types: Set<Synergy> = typesPerFamily.get(family)!
       pkm.types.forEach((type) => types.add(type))
@@ -170,11 +189,7 @@ export function computeSynergies(
         pkm.types.has(Synergy.DRAGON) &&
         pkm.types.size > 1
       ) {
-        const family =
-          specialGameRule === SpecialGameRule.FAMILY_OUTING ||
-          separateFamilies?.includes(PkmFamily[pkm.name])
-            ? `pkm${index}`
-            : PkmFamily[pkm.name]
+        const family = familyKeys[index]
         if (!dragonDoubleTypes.has(family))
           dragonDoubleTypes.set(family, new Set())
         dragonDoubleTypes.get(family)!.add(schemaValues(pkm.types)[1])

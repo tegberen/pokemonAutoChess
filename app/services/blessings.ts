@@ -90,6 +90,8 @@ import {
   HERO_BLESSINGS_WITH_STRONG_GIFT,
   SEASONAL_HERD_DEERLINGS,
   HERO_BLESSING_FAMILY_FOUND_EVERYWHERE,
+  getKnightAndPrincessPair,
+  KNIGHT_AND_PRINCESS_DAMAGE_PER_RALTS,
   ITEM_GRANTED_BY_BLESSING,
   LANGUAGE_BARRIER_UNOWNS_GRANTED,
   MANIFESTATION_UNLOCK_STAGE,
@@ -2437,6 +2439,17 @@ function grantRankUpExperience(player: Player, state: GameState) {
   player.addExperience(RANK_UP_EXPERIENCE)
 }
 
+function giftRaltsForRaltsLineDamage(player: Player) {
+  if (player.raltsLineDamage < KNIGHT_AND_PRINCESS_DAMAGE_PER_RALTS) return
+  const { hasGardevoir, hasGallade } = getKnightAndPrincessPair(
+    schemaValues(player.board)
+  )
+  if (hasGardevoir && hasGallade) return
+  if (giftPokemonIfBenchHasRoom(player, Pkm.RALTS)) {
+    player.raltsLineDamage -= KNIGHT_AND_PRINCESS_DAMAGE_PER_RALTS
+  }
+}
+
 function rewardFullBench(player: Player) {
   if (getFreeSpaceOnBench(player.board, getBenchSize(player.blessings)) === 0) {
     player.addExperience(PARK_BENCH_FULL_BENCH_EXPERIENCE)
@@ -2453,6 +2466,11 @@ export const blessingTriggerEffectService: {
       player.items.push(pickRandomIn(Berries)),
     [BlessingTrigger.PVP_END]: (player) =>
       player.items.push(pickRandomIn(Berries))
+  },
+
+  [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: {
+    [BlessingTrigger.PVE_END]: giftRaltsForRaltsLineDamage,
+    [BlessingTrigger.PVP_END]: giftRaltsForRaltsLineDamage
   },
 
   [Blessing.PARK_BENCH]: {
@@ -3859,6 +3877,13 @@ export const blessingEffectService: {
     heroBlessingEffect(Blessing.HAZARD_STACKING, player, state, room),
   [Blessing.SUCKER_CRUNCH]: (player, state, room) =>
     heroBlessingEffect(Blessing.SUCKER_CRUNCH, player, state, room),
+  [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: (player, state, room) =>
+    heroBlessingEffect(
+      Blessing.THE_KNIGHT_AND_THE_PRINCESS,
+      player,
+      state,
+      room
+    ),
 
   [Blessing.BONEMERANG_RANGER]: (player, state, room) =>
     heroBlessingEffect(Blessing.BONEMERANG_RANGER, player, state, room),

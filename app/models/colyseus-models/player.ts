@@ -57,6 +57,8 @@ import {
   PRIZE_MONEY_DAMAGE_REQUIRED,
   PRIZE_MONEY_GOLD,
   MEGA_WISHES,
+  getKnightAndPrincessPair,
+  getMegaForms,
   SUPPLY_EXTRA_ITEMS,
   getPlayerDamageDealtRequired,
   getSupplyPlayerHpRequired,
@@ -459,6 +461,7 @@ export default class Player extends Schema implements IPlayer {
   // BERRY_GROWTH: berries the trees carry when they are not golden
   berryTreesTypeBeforeGolden: Item[] = []
   robinGemsOpponentsRewarded: string[] = []
+  raltsLineDamage = 0
   regions: DungeonPMDO[] = []
   unownReminiscences: number = 0
   maxLife: number = process.env.MODE == "dev" ? 1000 : 100
@@ -561,7 +564,9 @@ export default class Player extends Schema implements IPlayer {
     const isQuestComplete = megaWish.questGoals.every(
       (goal) => (progress.get(goal.progressKey) ?? 0) >= goal.target
     )
-    if (isQuestComplete) this.items.push(megaWish.stone)
+    if (isQuestComplete) {
+      getMegaForms(megaWish).forEach(({ stone }) => this.items.push(stone))
+    }
   }
 
   recordMegaQuestBest(blessing: Blessing, value: number, goalIndex = 0) {
@@ -965,6 +970,12 @@ export default class Player extends Schema implements IPlayer {
     const pokemons: Pokemon[] = schemaValues(this.board).filter(
       (pokemon) => !pokemon.truffleCottagePet
     )
+    if (this.blessings?.includes(Blessing.THE_KNIGHT_AND_THE_PRINCESS)) {
+      const { hasGardevoir, hasGallade } = getKnightAndPrincessPair(pokemons)
+      if (hasGardevoir && hasGallade) {
+        this.advanceMegaQuest(Blessing.THE_KNIGHT_AND_THE_PRINCESS)
+      }
+    }
     WISH_GRANTED_FAMILY_SYNERGIES.forEach(({ blessing, family, synergy }) => {
       if (!this.blessings?.includes(blessing)) return
       pokemons.forEach((pokemon) => {
@@ -2127,6 +2138,13 @@ export default class Player extends Schema implements IPlayer {
     if (finals.has(Pkm.BURMY_PLANT)) {
       finals.add(Pkm.BURMY_TRASH)
       finals.add(Pkm.BURMY_SANDY)
+    }
+    if (this.blessings?.includes(Blessing.THE_KNIGHT_AND_THE_PRINCESS)) {
+      const { hasGardevoir, hasGallade } = getKnightAndPrincessPair([
+        ...schemaValues(this.board),
+        ...this.pokemonsTrainingInDojo.map(({ pokemon }) => pokemon)
+      ])
+      if (!hasGardevoir || !hasGallade) finals.delete(Pkm.RALTS)
     }
     return finals
   }

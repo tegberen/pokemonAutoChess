@@ -219,6 +219,7 @@ export enum Blessing {
   GEM_FEAST = "GEM_FEAST",
   HAZARD_STACKING = "HAZARD_STACKING",
   SUCKER_CRUNCH = "SUCKER_CRUNCH",
+  THE_KNIGHT_AND_THE_PRINCESS = "THE_KNIGHT_AND_THE_PRINCESS",
   BONEMERANG_RANGER = "BONEMERANG_RANGER",
   SPOOKY_SCARECROW = "SPOOKY_SCARECROW",
   PURRFECT_PLAN = "PURRFECT_PLAN",
@@ -1481,19 +1482,32 @@ export const GEM_FEAST_CAROUSEL_STAGE = 10
 export const GEM_FEAST_SYNERGIES_REQUIRED = 6
 export const HAZARD_STACKING_MAX_SPIKES_STACKS = 3
 export const HAZARD_STACKING_SPREAD_SPIKES = 3
-export const HAZARD_STACKING_SPIKES_DAMAGE_REQUIRED = 500
+export const HAZARD_STACKING_SPIKES_DAMAGE_REQUIRED = 2000
 export const MEGA_SKARMORY_DAMAGE_PER_SPIKES_PASSED = 10
 export const SUCKER_CRUNCH_CHARMED_KOS_REQUIRED = 20
 export const SUCKER_CRUNCH_CRUNCH_DELAY_MS = 400
 export const MEGA_MAWILE_TARGETS = 2
 export const LIGHT_OF_OLIVINE_POKEMON_LIT_UP_REQUIRED = 30
 export const THIRD_EYE_ATTACK_REQUIRED = 150
+export const KNIGHT_AND_PRINCESS_SYNERGY_MEMBERS = 2
+export const KNIGHT_AND_PRINCESS_DAMAGE_PER_RALTS = 200
+export const MEGA_GALLADE_HEAL_RATIO = 0.3
+export const MEGA_GARDEVOIR_DAMAGE_REDIRECTED = 0.75
 
-export type MegaWish = {
+export type MegaForm = {
   base: Pkm
   mega: Pkm
   stone: Item
+}
+
+// partner: a second Mega unlocked by the same quest, whose stone comes with it
+export type MegaWish = MegaForm & {
+  partner?: MegaForm
   questGoals: { progressKey: string; target: number; tracksBest?: boolean }[]
+}
+
+export function getMegaForms(megaWish: MegaWish): MegaForm[] {
+  return megaWish.partner ? [megaWish, megaWish.partner] : [megaWish]
 }
 
 export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
@@ -1708,30 +1722,58 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
         target: SUCKER_CRUNCH_CHARMED_KOS_REQUIRED
       }
     ]
+  },
+  [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: {
+    base: Pkm.GARDEVOIR,
+    mega: Pkm.MEGA_GARDEVOIR,
+    stone: Item.GARDEVOIRITE,
+    partner: {
+      base: Pkm.GALLADE,
+      mega: Pkm.MEGA_GALLADE,
+      stone: Item.GALLADITE
+    },
+    questGoals: [
+      { progressKey: Blessing.THE_KNIGHT_AND_THE_PRINCESS, target: 1 }
+    ]
   }
 }
 
-export function getOwnedMegaWishes(
+export const ALL_MEGA_FORMS: MegaForm[] =
+  Object.values(MEGA_WISHES).flatMap(getMegaForms)
+
+export function getOwnedMegaForms(
   blessings: readonly Blessing[] | undefined
-): MegaWish[] {
-  return [...(blessings ?? [])].flatMap(
-    (blessing) => MEGA_WISHES[blessing] ?? []
-  )
+): MegaForm[] {
+  return [...(blessings ?? [])].flatMap((blessing) => {
+    const megaWish = MEGA_WISHES[blessing]
+    return megaWish ? getMegaForms(megaWish) : []
+  })
 }
 
-export function getMegaWishOfStone(item: Item): MegaWish | undefined {
-  return Object.values(MEGA_WISHES).find(({ stone }) => stone === item)
+export function getMegaFormOfStone(item: Item): MegaForm | undefined {
+  return ALL_MEGA_FORMS.find(({ stone }) => stone === item)
 }
 
 export function getFormBeforeWishMega(name: Pkm): Pkm | undefined {
-  return Object.values(MEGA_WISHES).find(({ mega }) => mega === name)?.base
+  return ALL_MEGA_FORMS.find(({ mega }) => mega === name)?.base
+}
+
+export function getKnightAndPrincessPair(units: { name: Pkm }[]) {
+  return {
+    hasGardevoir: units.some(
+      ({ name }) => name === Pkm.GARDEVOIR || name === Pkm.MEGA_GARDEVOIR
+    ),
+    hasGallade: units.some(
+      ({ name }) => name === Pkm.GALLADE || name === Pkm.MEGA_GALLADE
+    )
+  }
 }
 
 export function isWishMega(
   name: Pkm,
   blessings: readonly Blessing[] | undefined
 ): boolean {
-  return getOwnedMegaWishes(blessings).some(({ mega }) => mega === name)
+  return getOwnedMegaForms(blessings).some(({ mega }) => mega === name)
 }
 
 /* TEMPLE_OF_LANGUAGE exempts Unown from the board cap. Kept here rather than on
@@ -1905,7 +1947,8 @@ export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
   [Blessing.JOLLY_ROGER]: Pkm.CROCONAW,
   [Blessing.BUBBLE_RESCUE]: Pkm.MARILL,
   [Blessing.ANCIENT_POWER]: Pkm.PILOSWINE,
-  [Blessing.OCEAN_KING]: Pkm.GOLDEEN
+  [Blessing.OCEAN_KING]: Pkm.GOLDEEN,
+  [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: Pkm.KIRLIA
 }
 
 export const HERO_BLESSING_POKEMON: { [blessing in Blessing]?: Pkm[] } = {
@@ -1953,6 +1996,7 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.GEM_FEAST]: Pkm.SABLEYE,
   [Blessing.HAZARD_STACKING]: Pkm.SKARMORY,
   [Blessing.SUCKER_CRUNCH]: Pkm.MAWILE,
+  [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: Pkm.RALTS,
   [Blessing.OLIVE_GARDEN]: Pkm.SMOLIV,
   [Blessing.ORBITAL_STRIKE]: Pkm.BLIPBUG,
   [Blessing.ROOSTING_FLOCK]: Pkm.PIDOVE,
@@ -2070,7 +2114,8 @@ export function applyHeroBlessingRange(hero: {
 // hero Wishes whose effect is not tied to one unit: they keep their family for
 // the gift and region move, but no unit is marked as their hero in combat
 export const HERO_BLESSINGS_WITHOUT_CHAMPION: Blessing[] = [
-  Blessing.THUNDER_AND_LIGHTNING
+  Blessing.THUNDER_AND_LIGHTNING,
+  Blessing.THE_KNIGHT_AND_THE_PRINCESS
 ]
 
 // a regional hero: for its owner, the family can be found in every region, so
@@ -2092,7 +2137,8 @@ export const HERO_BLESSING_FAMILY_FOUND_EVERYWHERE: {
   [Blessing.SWAMP_FATHER]: Pkm.MUDKIP,
   [Blessing.UNSTABLE_VOLCANO]: Pkm.NUMEL,
   [Blessing.EELEVATION]: Pkm.TYNAMO,
-  [Blessing.SINNOHS_COOLEST]: Pkm.STARLY
+  [Blessing.SINNOHS_COOLEST]: Pkm.STARLY,
+  [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: Pkm.RALTS
 }
 
 // the owner's units of this family carry the extra synergy; a unit sent to a

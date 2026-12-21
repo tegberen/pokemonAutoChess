@@ -16,6 +16,7 @@ import {
   MEGA_CAMERUPT_AP_PER_SECOND,
   MEGA_CAMERUPT_PP_PER_SECOND,
   MEGA_DELPHOX_AP_REDUCTION_ON_ATTACK,
+  MEGA_GALLADE_HEAL_RATIO,
   MEGA_MEDICHAM_PHANTOM_ARM_ATK_RATIO,
   SWAMP_FATHER_PP_PER_ENEMY_CAST,
   UNSTABLE_VOLCANO_HP_THRESHOLD
@@ -63,6 +64,7 @@ import {
   OnAttackEffect,
   OnAttackReceivedEffect,
   OnChangePositionEffect,
+  OnDamageDealtEffect,
   OnDamageReceivedEffect,
   OnDeathEffect,
   type OnDeathEffectArgs,
@@ -86,6 +88,7 @@ import { BergmiteOnBackEffect } from "./passives/bergmite-on-back"
 import { FalinksFormationEffect } from "./passives/falinks-formation"
 import { isProtectedFromRetaliation } from "../retaliation"
 import { getMegaMawileExtraTargets } from "../mega-mawile"
+import { getMegaGalladeGuarding } from "../knight-and-princess"
 
 export function drumBeat(pokemon: PokemonEntity, board: Board) {
   const speed = pokemon.status.paralysis ? pokemon.speed / 2 : pokemon.speed
@@ -2366,6 +2369,18 @@ export const PassiveEffects: Partial<
         Passive.MEGA_CAMERUPT,
         1000
       )
+  ],
+  [Passive.MEGA_GARDEVOIR]: [
+    new OnDamageDealtEffect(({ pokemon, target, damage }) => {
+      if (target.team === pokemon.team) return
+      const gallade = getMegaGalladeGuarding(pokemon, pokemon.simulation.board)
+      gallade?.handleHeal(
+        Math.ceil(damage * MEGA_GALLADE_HEAL_RATIO),
+        gallade,
+        0,
+        false
+      )
+    })
   ],
   [Passive.MEGA_MAWILE]: [
     new OnAttackEffect(({ pokemon, target, board, isTripleAttack }) => {

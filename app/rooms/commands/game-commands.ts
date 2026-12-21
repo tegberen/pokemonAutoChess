@@ -180,7 +180,7 @@ import {
   FAST_DELIVERY_RETURN_DELAY,
   BlessingTier,
   BlessingTrigger,
-  getMegaWishOfStone,
+  getMegaFormOfStone,
   getTeamSlots,
   isWishMega,
   isBlessingSelectionStage,
@@ -1610,10 +1610,10 @@ export class OnDragDropItemCommand extends Command<
       return
     }
 
-    const megaWish = getMegaWishOfStone(item)
-    if (megaWish) {
+    const megaForm = getMegaFormOfStone(item)
+    if (megaForm) {
       const canUseStone =
-        pokemon.name === megaWish.base &&
+        pokemon.name === megaForm.base &&
         !isPokemonManifestationLocked(player, pokemon.id)
       if (canUseStone && this.state.phase !== GamePhaseState.PICK) {
         client.send(Transfer.DRAG_DROP_CANCEL, {
@@ -1625,7 +1625,7 @@ export class OnDragDropItemCommand extends Command<
       }
       if (canUseStone) {
         removeInArray(player.items, item)
-        megaEvolveWithMegaStone(player, pokemon, megaWish)
+        megaEvolveWithMegaStone(player, pokemon, megaForm)
         player.boardSize = this.room.getTeamSize(player.board, player.blessings)
       }
       client.send(Transfer.DRAG_DROP_CANCEL, message)

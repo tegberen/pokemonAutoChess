@@ -6,7 +6,10 @@ import { RarityColor } from "../../../../../config"
 import { getPokemonData } from "../../../../../models/precomputed/precomputed-pokemon-data"
 import {
   type Blessing,
+  getMegaForms,
+  getOwnedMegaForms,
   MEGA_WISHES,
+  type MegaForm,
   type MegaWish
 } from "../../../../../types/enum/Blessing"
 import { Passive } from "../../../../../types/enum/Passive"
@@ -32,7 +35,7 @@ export function MegaSynergy() {
   const megaBlessings = blessings.filter((blessing) => MEGA_WISHES[blessing])
   if (megaBlessings.length === 0) return null
 
-  const megaWishes = megaBlessings.map((blessing) => MEGA_WISHES[blessing]!)
+  const megaForms = getOwnedMegaForms(megaBlessings)
 
   const forEachMegaSprite = (
     callback: (
@@ -44,7 +47,7 @@ export function MegaSynergy() {
     const board = scene?.room?.state.players.get(playerId)?.board
     if (!scene || !board) return
     for (const pokemon of schemaValues(board)) {
-      const canBeMega = megaWishes.some(
+      const canBeMega = megaForms.some(
         ({ base, mega }) => pokemon.name === base || pokemon.name === mega
       )
       const sprite = scene.board?.pokemons.get(pokemon.id)?.sprite
@@ -100,24 +103,33 @@ function MegaSynergyDetail(props: { playerId: string; blessings: Blessing[] }) {
         <h3>{t("mega.title")}</h3>
       </div>
       <p>{addIconsToDescription(t("mega.description"))}</p>
-      {props.blessings.map((blessing) => (
-        <MegaDetail
-          key={blessing}
-          playerId={props.playerId}
-          megaWish={MEGA_WISHES[blessing]!}
-        />
-      ))}
+      {props.blessings.flatMap((blessing) => {
+        const megaWish = MEGA_WISHES[blessing]!
+        return getMegaForms(megaWish).map((megaForm) => (
+          <MegaDetail
+            key={megaForm.mega}
+            playerId={props.playerId}
+            megaWish={megaWish}
+            megaForm={megaForm}
+          />
+        ))
+      })}
     </div>
   )
 }
 
-function MegaDetail(props: { playerId: string; megaWish: MegaWish }) {
+function MegaDetail(props: {
+  playerId: string
+  megaWish: MegaWish
+  megaForm: MegaForm
+}) {
   const { t: tBase } = useTranslation()
   const t = tBase as any
   const questProgress = useAppSelector(
     (state) => state.game.blessingQuestProgressByPlayerId[props.playerId]
   )
-  const { base, mega, stone, questGoals } = props.megaWish
+  const { questGoals } = props.megaWish
+  const { base, mega, stone } = props.megaForm
   const { passive, index, rarity } = getPokemonData(mega)
   const player = getGameScene()?.room?.state.players.get(props.playerId)
   const isUnlocked =
@@ -154,7 +166,9 @@ function MegaDetail(props: { playerId: string; megaWish: MegaWish }) {
       )}
       {!isUnlocked && !hasStone && (
         <>
-          <p>{addIconsToDescription(t(`mega.how_to.${base}`))}</p>
+          <p>
+            {addIconsToDescription(t(`mega.how_to.${props.megaWish.base}`))}
+          </p>
           <div className="mega-detail-quest-bars">
             {questGoals.map(({ progressKey, target, tracksBest }) => (
               <GameTooltipBar

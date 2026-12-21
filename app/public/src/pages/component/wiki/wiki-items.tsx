@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
-import { MEGA_WISHES } from "../../../../../types/enum/Blessing"
+import { ALL_MEGA_FORMS } from "../../../../../types/enum/Blessing"
 import {
   ArtificialItems,
   Berries,
@@ -41,7 +41,7 @@ import {
   PaidOptions
 } from "../../../../../types/enum/ArmoryOptions"
 
-const megaStones = Object.values(MEGA_WISHES).map(({ stone }) => stone)
+const megaStones = ALL_MEGA_FORMS.map(({ stone }) => stone)
 
 export function ItemList(props: { items: readonly Item[]; icon?: string }) {
   return props.items.map((i) => (

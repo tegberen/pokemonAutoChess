@@ -1,13 +1,13 @@
 import type Player from "../models/colyseus-models/player"
 import type { Pokemon } from "../models/colyseus-models/pokemon"
-import type { MegaWish } from "../types/enum/Blessing"
+import type { MegaForm } from "../types/enum/Blessing"
 
 export function megaEvolveWithMegaStone(
   player: Player,
   pokemon: Pokemon,
-  megaWish: MegaWish
+  megaForm: MegaForm
 ) {
-  const mega = player.transformPokemon(pokemon, megaWish.mega)
+  const mega = player.transformPokemon(pokemon, megaForm.mega)
   mega.supercharged = pokemon.supercharged
   mega.chosenOne = pokemon.chosenOne
   // Crystal Guardian: an already crystallized Steelix can be charging another

@@ -13,9 +13,9 @@ import type { Emotion, IPokemon, IPokemonEntity } from "../../../../../types"
 import { Ability } from "../../../../../types/enum/Ability"
 import { Awakening } from "../../../../../types/enum/Awakening"
 import {
-  getOwnedMegaWishes,
-  MEGA_TEAM_SLOTS,
-  MEGA_WISHES
+  ALL_MEGA_FORMS,
+  getOwnedMegaForms,
+  MEGA_TEAM_SLOTS
 } from "../../../../../types/enum/Blessing"
 import { Stat } from "../../../../../types/enum/Game"
 import {
@@ -60,10 +60,10 @@ function getMegaMarkers(
   const blessings = scene?.room?.state.blessingsByPlayerId.get(
     scene?.board?.player.id ?? ""
   )?.blessings
-  const canMegaEvolve = getOwnedMegaWishes(blessings).some(
+  const canMegaEvolve = getOwnedMegaForms(blessings).some(
     ({ base }) => base === pokemon.name
   )
-  const takesMegaSlots = Object.values(MEGA_WISHES).some(
+  const takesMegaSlots = ALL_MEGA_FORMS.some(
     ({ mega }) => mega === pokemon.name
   )
   if (!takesMegaSlots) return { canMegaEvolve }

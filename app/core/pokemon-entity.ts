@@ -84,7 +84,7 @@ import {
 } from "../types/enum/Item"
 import { Awakening } from "../types/enum/Awakening"
 import { Passive } from "../types/enum/Passive"
-import { Pkm, PkmByIndex, Unowns } from "../types/enum/Pokemon"
+import { Pkm, PkmByIndex, PkmFamily, Unowns } from "../types/enum/Pokemon"
 import { isMegaEvolutionLocked } from "../types/enum/SpecialGameRule"
 import { Synergy } from "../types/enum/Synergy"
 import { Weather } from "../types/enum/Weather"
@@ -1595,6 +1595,16 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
       this.player?.blessings?.includes(Blessing.VAMPIRIC)
     ) {
       this.handleHeal(Math.ceil(damage * VAMPIRIC_HEAL_RATIO), this, 0, false)
+    }
+
+    if (
+      damage > 0 &&
+      target.team !== this.team &&
+      !this.isGhostOpponent &&
+      PkmFamily[this.name] === Pkm.RALTS &&
+      this.player?.blessings?.includes(Blessing.THE_KNIGHT_AND_THE_PRINCESS)
+    ) {
+      this.player.raltsLineDamage += damage
     }
 
     if (
