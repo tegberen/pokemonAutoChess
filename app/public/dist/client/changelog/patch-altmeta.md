@@ -485,31 +485,13 @@ Smeargle Scribbles do not change your Elo.
 - Tooth and Nail Wish icon based on the Mega Feraligatr icon by Hyperagua.
 - Peekaboo Wish icon based on the minimalist Mega Gengar wallpaper by ItsRamos.
 - Scrappy Wish icon based on the Lopunny icon by Ferra-Leah.
+- Power Gem gems from the Marvel Super Heroes in War of the Gems sprites ripped by FrederickCrescent on The Spriters Resource.
 
 ## Patch Log
 
 Every balance change on this server, newest first.
 
 ### 21 December 2026
-
-**Pokémon**
-- Mega Ampharos {{new}} | summons a Darkened Storm with its first Thunder. Every ally's first cast is one STAR higher
-- Mega Medicham | HP 310 → 290, RANGE 3 → 2, new passive: always under ZEN_ZONE. Critical attacks summon a zen arm that deals [50,SP]% of ATK as SPECIAL to the target
-- Mega Lopunny | new passive: attacks cannot miss, and user is protected from retaliation effects, HP 270 → 225, ATK 28 → 36, SPEED 59 → 74, DEF 8 → 10
-- Mega Skarmory | new passive: Roar knocks enemies in the direction that crosses the most SPIKES, and they take 10 TRUE for each SPIKES they pass through, even if STEEL or FLYING, DEF 16 → 24, SPE_DEF 8 → 12
-- Mega Mawile | new passive: attacks and abilities hit up to 2 enemies within RANGE, HP 330 → 300, DEF 12 → 16, SPE_DEF 6 → 16
-- Mega Glalie {{new}} | Crunch inflicts FREEZE for 2 seconds and executes enemies already under FREEZE
-- Ralts, Kirlia, Gardevoir, Gallade | PP 95 → 100
-- Mega Gardevoir | PP 85 → 100, new passive: Mega Gallade heals for 30% of the damage your STRONGEST Mega Gardevoir deals. 75% of the damage taken by Mega Gardevoir is redirected to Mega Gallade
-- Mega Gallade | PP 95 → 100, new passive: shared with Mega Gardevoir
-- Mega Darkrai | new passive replaces Bad Dreams: enemy SLEEP duration is no longer reduced by taking damage, SPEED 65 → 40, DEF 4 → 12, SPE_DEF 4 → 12
-- Mega Dragonite {{new}} | after Hyper Beam, allies with both DRAGON and FLYING, including the user, cast Twister at their own STAR level
-- Mega Hawlucha {{new}} | attracts a catchable FIGHTING fan with each Victory Dance, the fan's rarity depends on the STAR level of the Victory Dance cast (COMMON, UNCOMMON, RARE, EPIC)
-
-**Abilities**
-- Thunder | added a 5 STAR value: 400 SPECIAL
-- Psycho Cut | now hits in a straight line toward the target at any angle, not only in 8 directions
-- Twister | now hits in a radius that grows with STAR level (1/1/2/3), damage at 4 STAR 200 → 100
 
 **Wishes**
 - Light of Olivine | Gold → Prismatic, replaced Mareep's ability with Thunder, unlocks the MEGA Ampharos Quest {{mega_quest:AMPHAROS}}
@@ -522,6 +504,25 @@ Every balance change on this server, newest first.
 - Endless Nightmare {{new}} | {{wish:ENDLESS_NIGHTMARE}} {{mega_quest:DARKRAI}}
 - Lance's Ace | unlocks the MEGA Dragonite Quest {{mega_quest:DRAGONITE}}
 - El Luchador {{new}} | {{wish:EL_LUCHADOR}} {{mega_quest:HAWLUCHA}}
+- Cover Me in Diamonds {{new}} | {{wish:COVER_ME_IN_DIAMONDS}} {{mega_quest:DIANCIE}}
+
+**Pokémon**
+- Mega Ampharos {{new}} | summons a Darkened Storm with its first Thunder. Every ally's first cast is one STAR higher
+- Mega Medicham | HP 310 → 290, RANGE 3 → 2, new passive: always under ZEN_ZONE. Critical attacks summon a zen arm that deals [50,SP]% of ATK as SPECIAL to the target
+- Mega Lopunny | new passive: attacks cannot miss and user is protected from retaliation effects, HP 270 → 225, ATK 28 → 36, SPEED 59 → 74, DEF 8 → 10
+- Mega Skarmory | new passive: Roar knocks enemies in the direction that crosses the most SPIKES and they take 10 TRUE for each SPIKES they pass through even if STEEL or FLYING, DEF 16 → 24, SPE_DEF 8 → 12
+- Mega Mawile | new passive: attacks and abilities hit up to 2 enemies within RANGE, HP 330 → 300, DEF 12 → 16, SPE_DEF 6 → 16
+- Mega Glalie {{new}} | Crunch inflicts FREEZE for 2 seconds and executes enemies already under FREEZE
+- Mega Gardevoir, Mega Gallade | new shared passive: Mega Gallade heals for 30% of the damage your STRONGEST Mega Gardevoir deals. 75% of the damage taken by Mega Gardevoir is redirected to Mega Gallade
+- Mega Darkrai | new passive replaces Bad Dreams: enemy SLEEP duration is no longer reduced by taking damage, SPEED 65 → 40, DEF 4 → 12, SPE_DEF 4 → 12
+- Mega Dragonite {{new}} | after Hyper Beam allies with both DRAGON and FLYING (user included) cast Twister at their own STAR level
+- Mega Hawlucha {{new}} | Victory Dance attracts a catchable FIGHTING fan whose rarity rises with its STAR level from COMMON to EPIC
+- Mega Diancie | Diamond Storm replaced with Power Gem, new passive: allies gain 10% of their base ATK for each weather rock in your inventory, HP 350 → 250, ATK 35 → 34, SPEED 41 → 72, DEF 30 → 6, SPE_DEF 30 → 4, RANGE 1 → 2
+
+**Abilities**
+- Thunder | added a 5 STAR value: 400 SPECIAL
+- Psycho Cut | now hits in a straight line toward the target at any angle, not only in 8 directions
+- Twister | now hits in a radius that grows with STAR level (1/1/2/3), damage at 4 STAR 200 → 100
 
 ### 20 December 2026
 

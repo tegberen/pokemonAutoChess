@@ -3880,6 +3880,8 @@ export const blessingEffectService: {
     heroBlessingEffect(Blessing.SUCKER_CRUNCH, player, state, room),
   [Blessing.EL_LUCHADOR]: (player, state, room) =>
     heroBlessingEffect(Blessing.EL_LUCHADOR, player, state, room),
+  [Blessing.COVER_ME_IN_DIAMONDS]: (player, state, room) =>
+    heroBlessingEffect(Blessing.COVER_ME_IN_DIAMONDS, player, state, room),
   [Blessing.FROZEN_MAW]: (player, state, room) =>
     heroBlessingEffect(Blessing.FROZEN_MAW, player, state, room),
   [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: (player, state, room) =>

@@ -673,10 +673,18 @@
 }
 
 .season-challenge-period {
+  display: inline-flex;
   flex-shrink: 0;
-  min-width: 5.5em;
+  align-items: center;
+  gap: 0.4em;
+  min-width: 7.5em;
   color: var(--color-fg-secondary);
   font-size: 0.9em;
+}
+
+.season-challenge-period > .season-challenge-portrait {
+  width: 1.6em;
+  height: 1.6em;
 }
 
 .season-challenge-label {

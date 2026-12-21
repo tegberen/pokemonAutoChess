@@ -3666,7 +3666,7 @@ export const PokemonAnimations: {
     attack: AnimationType.Strike,
     ability: AnimationType.Shoot,
     emote: AnimationType.Charge,
-    attackSprite: AttackSprite.FAIRY_MELEE,
+    attackSprite: AttackSprite.FAIRY_RANGE,
     hitSprite: HitSprite.ROCK_HIT
   },
   [Pkm.MEGA_TYRANITAR]: {

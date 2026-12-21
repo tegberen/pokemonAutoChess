@@ -48,6 +48,8 @@ import {
   MYSTICAL_FIRE_CIRCLE_MS,
   MYSTICAL_FIRE_FLAMES,
   MYSTICAL_FIRE_STRIKE_STAGGER_MS,
+  POWER_GEM_BEAM_STAGGER_MS,
+  POWER_GEM_FIRST_BEAM_MS,
   SHADOW_PUNCH_FLIGHT_MS,
   SHADOW_PUNCH_LAUNCH_MS,
   SHADOW_PUNCH_WINDUP_MS,
@@ -5250,6 +5252,292 @@ const TRICK_ROOM_TRAPPED_TINT = 0xc4b0ff
 const REDUCED_MOTION =
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
+
+type PowerGemColour = "BLUE" | "RED" | "YELLOW" | "GREEN" | "PURPLE" | "PINK"
+type PowerGemRamp = {
+  outline: number
+  deep: number
+  mid: number
+  light: number
+  shine: number
+}
+type PowerGemBeamStage = "full" | "coreAndOutline" | "coreOnly"
+
+// sampled from each gem's own sprite, darkest to palest
+const POWER_GEM_RAMPS: Record<PowerGemColour, PowerGemRamp> = {
+  BLUE: {
+    outline: 0x001040,
+    deep: 0x002090,
+    mid: 0x2050e0,
+    light: 0x6090f0,
+    shine: 0xc0f0f0
+  },
+  RED: {
+    outline: 0x400040,
+    deep: 0xa01030,
+    mid: 0xd02030,
+    light: 0xf06070,
+    shine: 0xf0d0e0
+  },
+  YELLOW: {
+    outline: 0x401000,
+    deep: 0xb06000,
+    mid: 0xe09000,
+    light: 0xf0c020,
+    shine: 0xf0f0a0
+  },
+  GREEN: {
+    outline: 0x005000,
+    deep: 0x008040,
+    mid: 0x00a040,
+    light: 0x40e060,
+    shine: 0xd0f0d0
+  },
+  PURPLE: {
+    outline: 0x701090,
+    deep: 0xa010c0,
+    mid: 0xd020f0,
+    light: 0xe070f0,
+    shine: 0xf0d0f0
+  },
+  PINK: {
+    outline: 0x500030,
+    deep: 0x900050,
+    mid: 0xd02080,
+    light: 0xf060b0,
+    shine: 0xf0c0e0
+  }
+}
+
+// a diamond around the caster; the upper and left gems sit behind the unit
+const POWER_GEM_FORMATIONS: {
+  dx: number
+  dy: number
+  colour: PowerGemColour
+}[][] = [
+  [
+    { dx: 0, dy: -42, colour: "PINK" },
+    { dx: -38, dy: 0, colour: "BLUE" },
+    { dx: 38, dy: 0, colour: "YELLOW" },
+    { dx: 0, dy: 34, colour: "GREEN" }
+  ],
+  [
+    { dx: 0, dy: -42, colour: "PINK" },
+    { dx: -19, dy: -21, colour: "PURPLE" },
+    { dx: -38, dy: 0, colour: "BLUE" },
+    { dx: -19, dy: 17, colour: "RED" },
+    { dx: 0, dy: 34, colour: "GREEN" },
+    { dx: 19, dy: 17, colour: "YELLOW" },
+    { dx: 38, dy: 0, colour: "BLUE" },
+    { dx: 19, dy: -21, colour: "PURPLE" }
+  ]
+]
+const POWER_GEM_CENTRE_OFFSET = { x: -4, y: -30 }
+const POWER_GEM_TARGET_OFFSET_Y = -20
+const POWER_GEM_AIM_SPREAD = 4
+const POWER_GEM_SPAWN_MS = 100
+const POWER_GEM_SPAWN_STAGGER_MS = 40
+const POWER_GEM_SHINE_FRAME_RATE = 12
+const POWER_GEM_BEAM_FRAMES = 5
+const POWER_GEM_SHRUNK_FRAMES = 2
+
+function powerGemBeamPixelColour(
+  x: number,
+  y: number,
+  beam: {
+    from: { x: number; y: number }
+    along: { x: number; y: number }
+    across: { x: number; y: number }
+    length: number
+    bands: number[]
+  }
+) {
+  const relativeX = x + 0.5 - beam.from.x
+  const relativeY = y + 0.5 - beam.from.y
+  const along = relativeX * beam.along.x + relativeY * beam.along.y
+  if (along < 0 || along > beam.length) return -1
+  const across = relativeX * beam.across.x + relativeY * beam.across.y
+  const halfWidth = beam.bands.length / 2
+  const taper = Math.min(along, beam.length - along)
+  const widthHere = Math.min(halfWidth, 1.5 + taper * 0.5)
+  if (Math.abs(across) >= widthHere) return -1
+  if (widthHere < halfWidth && Math.abs(across) >= widthHere - 1) {
+    return beam.bands[0]
+  }
+  const band = Math.floor(across + halfWidth)
+  return beam.bands[Math.max(0, Math.min(beam.bands.length - 1, band))]
+}
+
+// drawn by distance to the true line on a 1 px grid, so it never staircases
+function drawPowerGemBeam(
+  graphics: Phaser.GameObjects.Graphics,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  ramp: PowerGemRamp,
+  stage: PowerGemBeamStage,
+  bright: boolean
+) {
+  const length = Math.hypot(to.x - from.x, to.y - from.y)
+  if (length === 0) return
+  const along = { x: (to.x - from.x) / length, y: (to.y - from.y) / length }
+  const across =
+    along.x >= 0
+      ? { x: -along.y, y: along.x }
+      : { x: along.y, y: -along.x }
+  const bandTones =
+    stage === "full"
+      ? [
+          ramp.outline,
+          bright ? ramp.light : ramp.mid,
+          ramp.shine,
+          bright ? ramp.light : ramp.deep,
+          ramp.outline
+        ]
+      : stage === "coreAndOutline"
+        ? [ramp.outline, ramp.shine, ramp.outline]
+        : [ramp.shine]
+  const beam = {
+    from,
+    along,
+    across,
+    length,
+    bands: bandTones.flatMap((tone) => [tone, tone])
+  }
+  const margin = 6
+  const left = Math.floor(Math.min(from.x, to.x)) - margin
+  const right = Math.ceil(Math.max(from.x, to.x)) + margin
+  const top = Math.floor(Math.min(from.y, to.y)) - margin
+  const bottom = Math.ceil(Math.max(from.y, to.y)) + margin
+  for (let y = top; y <= bottom; y++) {
+    let runColour = -1
+    let runStart = left
+    for (let x = left; x <= right + 1; x++) {
+      const colour = x <= right ? powerGemBeamPixelColour(x, y, beam) : -1
+      if (colour === runColour) continue
+      if (runColour >= 0) {
+        graphics.fillStyle(runColour, 1)
+        graphics.fillRect(runStart, y, x - runStart, 1)
+      }
+      runColour = colour
+      runStart = x
+    }
+  }
+  if (stage === "full") drawPowerGemImpactStar(graphics, to, ramp, bright)
+}
+
+function drawPowerGemImpactStar(
+  graphics: Phaser.GameObjects.Graphics,
+  centre: { x: number; y: number },
+  ramp: PowerGemRamp,
+  bright: boolean
+) {
+  const x = Math.round(centre.x)
+  const y = Math.round(centre.y)
+  const reach = bright ? 8 : 6
+  for (let offset = -reach; offset <= reach; offset++) {
+    const distance = Math.abs(offset)
+    graphics.fillStyle(
+      distance <= 2 ? ramp.shine : distance < reach - 1 ? ramp.light : ramp.mid,
+      1
+    )
+    graphics.fillRect(x + offset, y, 1, 2)
+    graphics.fillRect(x, y + offset, 2, 1)
+  }
+  graphics.fillStyle(ramp.light, 1)
+  for (const [dx, dy] of [
+    [1, 1],
+    [1, -1],
+    [-1, 1],
+    [-1, -1]
+  ]) {
+    graphics.fillRect(x + dx, y + dy, 1, 1)
+  }
+}
+
+const powerGemAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  const [casterX, casterY] =
+    args.casterWorldPosition ??
+    transformEntityCoordinates(args.positionX, args.positionY, args.flip)
+  const [targetX, targetY] = transformEntityCoordinates(
+    args.targetX,
+    args.targetY,
+    args.flip
+  )
+  const formation =
+    (args.data?.gemCount ?? 4) > 4
+      ? POWER_GEM_FORMATIONS[1]
+      : POWER_GEM_FORMATIONS[0]
+  const centreX = casterX + POWER_GEM_CENTRE_OFFSET.x
+  const centreY = casterY + POWER_GEM_CENTRE_OFFSET.y
+  formation.forEach(({ dx, dy, colour }, gemIndex) => {
+    const isBehindCaster = dy < 0 || (dx < 0 && dy <= 0)
+    const depth = isBehindCaster ? DEPTH.ABILITY_BELOW_POKEMON : DEPTH.ABILITY
+    const gemPosition = { x: centreX + dx, y: centreY + dy }
+    const aim = {
+      x: targetX,
+      y:
+        targetY +
+        POWER_GEM_TARGET_OFFSET_Y +
+        (gemIndex - (formation.length - 1) / 2) * POWER_GEM_AIM_SPREAD
+    }
+    const fireMs =
+      POWER_GEM_FIRST_BEAM_MS + gemIndex * POWER_GEM_BEAM_STAGGER_MS
+    const beamEndMs = fireMs + POWER_GEM_BEAM_FRAMES * VFX_FRAME_MS
+    const spawnMs = POWER_GEM_SPAWN_MS + gemIndex * POWER_GEM_SPAWN_STAGGER_MS
+
+    scene.time.delayedCall(spawnMs, () => {
+      const animationKey = `POWER_GEM_${colour}`
+      const gem = scene.add
+        .sprite(
+          gemPosition.x,
+          gemPosition.y,
+          "abilities",
+          `${animationKey}/000.png`
+        )
+        .setScale(2)
+        .setDepth(depth)
+      scene.abilitiesVfxGroup?.add(gem)
+      if (!REDUCED_MOTION && scene.anims.exists(animationKey)) {
+        gem.anims.play({
+          key: animationKey,
+          frameRate: POWER_GEM_SHINE_FRAME_RATE,
+          repeat: -1
+        })
+      }
+      scene.time.delayedCall(beamEndMs - spawnMs, () => gem.setScale(1))
+      scene.time.delayedCall(
+        beamEndMs + POWER_GEM_SHRUNK_FRAMES * VFX_FRAME_MS - spawnMs,
+        () => gem.destroy()
+      )
+    })
+
+    playPixelFrames(
+      scene,
+      {
+        x: 0,
+        y: 0,
+        delay: fireMs,
+        duration: POWER_GEM_BEAM_FRAMES * VFX_FRAME_MS,
+        depth
+      },
+      (graphics, _progress, elapsedMs) => {
+        const frame = Math.round(elapsedMs / VFX_FRAME_MS)
+        const stage: PowerGemBeamStage =
+          frame < 3 ? "full" : frame === 3 ? "coreAndOutline" : "coreOnly"
+        const bright = REDUCED_MOTION || frame % 2 === 0
+        drawPowerGemBeam(
+          graphics,
+          gemPosition,
+          aim,
+          POWER_GEM_RAMPS[colour],
+          stage,
+          bright
+        )
+      }
+    )
+  })
+}
 
 // staggered across the room so the tiles shimmer instead of blinking in sync
 function trickRoomTileColor(row: number, column: number, seconds: number) {
@@ -12282,6 +12570,7 @@ export const AbilitiesAnimations: {
     origin: [0.5, 0],
     scale: [1, 2]
   }),
+  [Ability.POWER_GEM]: powerGemAnimation,
   [Ability.TWIN_BEAM]: onCaster({
     ability: Ability.PSYBEAM,
     oriented: true,

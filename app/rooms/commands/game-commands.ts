@@ -3551,6 +3551,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
             // add their synergy, so the unit keeps a single awakening effect
             if (pokemon.awakening === Awakening.NONE) {
               pokemon.awakening = crystalRock
+              player.advanceMegaQuest(Blessing.COVER_ME_IN_DIAMONDS)
             } else {
               const crystalRockSynergy = AwakeningTypes[crystalRock]
               if (crystalRockSynergy) {

@@ -223,6 +223,7 @@ export enum Blessing {
   THE_KNIGHT_AND_THE_PRINCESS = "THE_KNIGHT_AND_THE_PRINCESS",
   ENDLESS_NIGHTMARE = "ENDLESS_NIGHTMARE",
   EL_LUCHADOR = "EL_LUCHADOR",
+  COVER_ME_IN_DIAMONDS = "COVER_ME_IN_DIAMONDS",
   BONEMERANG_RANGER = "BONEMERANG_RANGER",
   SPOOKY_SCARECROW = "SPOOKY_SCARECROW",
   PURRFECT_PLAN = "PURRFECT_PLAN",
@@ -1503,6 +1504,8 @@ export const ENDLESS_NIGHTMARE_HP_STOLEN_PER_SECOND = 10
 export const ENDLESS_NIGHTMARE_SLEEPS_REQUIRED = 13
 export const ENDLESS_NIGHTMARE_EXTRA_GIFTS = [Pkm.HOOTHOOT, Pkm.MUNNA]
 export const EL_LUCHADOR_MAX_VICTORY_DANCE_STARS = 4
+export const COVER_ME_IN_DIAMONDS_CRYSTALLISATIONS_REQUIRED = 2
+export const MEGA_DIANCIE_BASE_ATK_RATIO_PER_WEATHER_ROCK = 0.1
 export const MEGA_GALLADE_HEAL_RATIO = 0.3
 export const MEGA_GARDEVOIR_DAMAGE_REDIRECTED = 0.75
 
@@ -1776,6 +1779,17 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
     stone: Item.HAWLUCHANITE,
     questGoals: [{ progressKey: Blessing.EL_LUCHADOR, target: 1 }]
   },
+  [Blessing.COVER_ME_IN_DIAMONDS]: {
+    base: Pkm.DIANCIE,
+    mega: Pkm.MEGA_DIANCIE,
+    stone: Item.DIANCITE,
+    questGoals: [
+      {
+        progressKey: Blessing.COVER_ME_IN_DIAMONDS,
+        target: COVER_ME_IN_DIAMONDS_CRYSTALLISATIONS_REQUIRED
+      }
+    ]
+  },
   [Blessing.LANCES_ACE]: {
     base: Pkm.DRAGONITE,
     mega: Pkm.MEGA_DRAGONITE,
@@ -2019,7 +2033,8 @@ export const HERO_BLESSING_POKEMON: { [blessing in Blessing]?: Pkm[] } = {
   [Blessing.GEM_FEAST]: [Pkm.SABLEYE],
   [Blessing.HAZARD_STACKING]: [Pkm.SKARMORY],
   [Blessing.SUCKER_CRUNCH]: [Pkm.MAWILE],
-  [Blessing.EL_LUCHADOR]: [Pkm.HAWLUCHA]
+  [Blessing.EL_LUCHADOR]: [Pkm.HAWLUCHA],
+  [Blessing.COVER_ME_IN_DIAMONDS]: [Pkm.CARBINK]
 }
 
 export const HERO_BLESSING_EXTRA_SYNERGIES: {
@@ -2055,6 +2070,7 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: Pkm.RALTS,
   [Blessing.ENDLESS_NIGHTMARE]: Pkm.DARKRAI,
   [Blessing.EL_LUCHADOR]: Pkm.HAWLUCHA,
+  [Blessing.COVER_ME_IN_DIAMONDS]: Pkm.CARBINK,
   [Blessing.OLIVE_GARDEN]: Pkm.SMOLIV,
   [Blessing.ORBITAL_STRIKE]: Pkm.BLIPBUG,
   [Blessing.ROOSTING_FLOCK]: Pkm.PIDOVE,

@@ -16,6 +16,7 @@ import {
   MEGA_CAMERUPT_AP_PER_SECOND,
   MEGA_CAMERUPT_PP_PER_SECOND,
   MEGA_DELPHOX_AP_REDUCTION_ON_ATTACK,
+  MEGA_DIANCIE_BASE_ATK_RATIO_PER_WEATHER_ROCK,
   MEGA_GALLADE_HEAL_RATIO,
   MEGA_MEDICHAM_PHANTOM_ARM_ATK_RATIO,
   SWAMP_FATHER_PP_PER_ENEMY_CAST,
@@ -33,7 +34,8 @@ import {
   SpecialBerries,
   SynergyFlavors,
   SynergyItems,
-  TMs
+  TMs,
+  WeatherRocks
 } from "../../types/enum/Item"
 import { Passive } from "../../types/enum/Passive"
 import { Pkm, PkmFamily, PkmIndex } from "../../types/enum/Pokemon"
@@ -2182,34 +2184,22 @@ export const PassiveEffects: Partial<
     }
   ],
   [Passive.MEGA_DIANCIE]: [
-    () => {
-      const effect = new class extends PeriodicEffect {
-        constructor() {
-          super(
-            (pokemon) => {
-              const s = pokemon.status
-              if (
-                s.burn ||
-                s.poisonStacks > 0 ||
-                s.paralysis ||
-                s.confusion ||
-                s.freeze ||
-                s.sleep ||
-                s.wound ||
-                s.silence
-              ) {
-                pokemon.status.triggerMagicBounce(5000);
-                pokemon.status.triggerRuneProtect(5000, pokemon, pokemon)
-                pokemon.effectsSet.delete(effect)
-              }
-            },
-            Passive.MEGA_DIANCIE,
-            500
-          )
-        }
-      }()
-      return effect
-    }
+    new OnSimulationStartEffect(({ entity, team, player }) => {
+      const weatherRocksInInventory = (player?.items ?? []).filter((item) =>
+        isIn(WeatherRocks, item)
+      ).length
+      if (weatherRocksInInventory === 0) return
+      schemaValues(team).forEach((ally) => {
+        ally.addAttack(
+          MEGA_DIANCIE_BASE_ATK_RATIO_PER_WEATHER_ROCK *
+            weatherRocksInInventory *
+            ally.baseAtk,
+          entity,
+          0,
+          false
+        )
+      })
+    }, Passive.MEGA_DIANCIE)
   ],
   [Passive.AURA]: [
     new OnSimulationStartEffect(({ entity }) => {

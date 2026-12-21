@@ -1741,6 +1741,7 @@
 		"THOUSAND_ARROWS": "Thousand Arrows",
 		"CORE_ENFORCER": "Core Enforcer",
 		"NIHIL_LIGHT": "Nihil Light",
+		"POWER_GEM": "Power Gem",
 		"POWER_HUG": "Power Hug",
 		"MORTAL_SPIN": "Mortal Spin",
 		"METAL_CLAW": "Metal Claw",
@@ -2345,6 +2346,7 @@
 		"THOUSAND_ARROWS": "33 energy arrows rain down on random tiles, dealing [40,50,60,100,SP] SPECIAL each. All enemies hit are LOCKED for 1 second.",
 		"CORE_ENFORCER": "Hits in a Z-shape area around the target, dealing [40,60,80,160,320,SP] SPECIAL and inflicting SILENCE for 3 seconds.",
 		"NIHIL_LIGHT": "Unleash a powerful light that defies all laws of nature, dealing [10,20,40,80,160,SP] TRUE to the first target and 20% less for each enemy behind. All enemies hit lose any HP gained during the fight.",
+		"POWER_GEM": "Spawn [4,4,4,4,8] gems that each deal [100,SP]% of ATK as SPECIAL to the target.",
 		"POWER_HUG": "Deal [40,80,160,320,SP] SPECIAL to the target. The target is LOCKED and PARALYSIS for [3,3,6,10,SP] seconds.",
 		"MORTAL_SPIN": "Knock back any Pokémon targeting the user in melee range. Deal [20,40,80,160,SP] SPECIAL to any enemies hit, and apply POISONNED for [4,4,8,16,SP] seconds",
 		"METAL_CLAW": "Deal [10,20,40,80,SP] TRUE to the target and raise the user's ATK by [2,4,6,12,SP].",
@@ -3120,6 +3122,7 @@
 		"DARKRANITE": "Darkranite",
 		"DRAGONINITE": "Dragoninite",
 		"HAWLUCHANITE": "Hawluchanite",
+		"DIANCITE": "Diancite",
 		"MEMORY_DISCS": "Memory Discs",
 		"FIRE_MEMORY": "Fire Memory",
 		"FOSSIL_MEMORY": "Fossil Memory",
@@ -3589,6 +3592,7 @@
 		"DARKRANITE": "Drop it on Darkrai to Mega Evolve it.",
 		"DRAGONINITE": "Drop it on Dragonite to Mega Evolve it.",
 		"HAWLUCHANITE": "Drop it on Hawlucha to Mega Evolve it.",
+		"DIANCITE": "Drop it on Diancie to Mega Evolve it.",
 		"MEMORY_DISCS": "Can be equipped on $t(pkm.SILVALLY) to get a previously used type.",
 		"FIRE_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FIRE type.",
 		"FOSSIL_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FOSSIL type.",
@@ -3975,7 +3979,7 @@
 		"MEGA_GENGAR": "Enemies hit by Phantom Force are LOCKED for 2 seconds.",
 		"MEGA_CAMERUPT": "Allies above 50% HP gain 3 AP per second. Allies below 50% HP gain 3 PP per second.",
 		"MEGA_DELPHOX": "Reduce the target's AP by 5 ON_ATTACK. When the battlefield ignites, all allies gain 50 SPEED.",
-		"MEGA_DIANCIE": "Trigger Magic Bounce for 5 seconds and RUNE_PROTECT itself, the first time it is affected by a negative status effect.",
+		"MEGA_DIANCIE": "Allies gain 10% of their base ATK for each weather rock in your inventory.",
 		"TYRANITAR": "Gains a stack for each 200 damage blocked or MONSTER stack. Mega evolves after 30 stacks.",
 		"AERODACTYL": "Gains one stack for each KO, two if the target was FLYING. Mega evolves after 20 stacks.",
 		"LUCARIO": "Gains a stack for each KO. Mega evolves after 10 stacks.",
@@ -4015,7 +4019,7 @@
 		"DARKRAI": "Gain one stack for each KO of an enemy hexed by a HEXING_INCANTATION. Mega evolves after 10 stacks.",
 		"MEGA_DARKRAI": "Enemy SLEEP duration is no longer reduced by taking damage.",
 		"MEGA_DRAGONITE": "After Hyper Beam, allies with both DRAGON and FLYING, including the user, cast Twister at their own STAR level.",
-		"MEGA_HAWLUCHA": "Attract a catchable FIGHTING fan with each Victory Dance. The fan's rarity depends on the STAR level of the Victory Dance cast (COMMON, UNCOMMON, RARE, EPIC).",
+		"MEGA_HAWLUCHA": "Attract a catchable FIGHTING fan with each Victory Dance. Its rarity follows the cast's STAR level: COMMON, UNCOMMON, RARE, EPIC.",
 		"VESPIQUEN": "Vespiquen's RANGE and ability differs based on the row it starts in.\nBUG synergy effect does not spawn a copy of Vespiquen but 2 Combee instead.",
 		"PELIPPER": "Allied FLYING Pokémon, deliver their LETTER faster.",
 		"ILLUSION": "Copy the apperance of the ally on its left (if it is not on the bench).",
@@ -4603,7 +4607,8 @@
 			"GARDEVOIR": "Have both Gardevoir and Gallade to gain GARDEVOIRITE and GALLADITE.",
 			"DARKRAI": "Put enemies to SLEEP 13 times with Darkrai to gain DARKRANITE.",
 			"DRAGONITE": "Gain 50 permanent AP with Dratini to gain DRAGONINITE.",
-			"HAWLUCHA": "Cast Victory Dance at 4 STAR with Hawlucha to gain HAWLUCHANITE."
+			"HAWLUCHA": "Cast Victory Dance at 4 STAR with Hawlucha to gain HAWLUCHANITE.",
+			"DIANCIE": "Crystallize 2 Pokémon to gain DIANCITE."
 		},
 		"goal": {
 			"UNSTABLE_VOLCANO_ABOVE": "Above",
@@ -6781,6 +6786,10 @@
 		"EL_LUCHADOR": {
 			"name": "El Luchador",
 			"description": "Your Unique options always include Hawlucha. When Hawlucha KOs with Flying Press, it casts Victory Dance at 1 STAR, then one STAR higher each time in that fight (max. 4). Unlock the MEGA Hawlucha Quest."
+		},
+		"COVER_ME_IN_DIAMONDS": {
+			"name": "Cover Me in Diamonds",
+			"description": "Your Unique options always include Carbink. Unlock the MEGA Diancie Quest."
 		},
 		"MOUNTAIN_EATER": {
 			"name": "Easy Prey",

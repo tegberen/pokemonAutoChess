@@ -978,6 +978,15 @@ function ChallengeRow({ challenge }: { challenge: SeasonChallenge }) {
     <li className={cc("season-challenge", { done: isDone })}>
       <div className="season-challenge-top">
         <span className={cc("season-challenge-period", challenge.period)}>
+          {challenge.period === "weekly" && (
+            <img
+              src={getPortraitSrc(PkmIndex[Pkm.CHATOT])}
+              className="season-tab-portrait season-challenge-portrait"
+              width={24}
+              height={24}
+              alt=""
+            />
+          )}
           {CHALLENGE_PERIOD_LABELS[challenge.period]}
         </span>
         <span className="season-challenge-label" title={challenge.label}>

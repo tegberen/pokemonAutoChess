@@ -8890,14 +8890,14 @@ export class MegaDiancie extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.ROCK, Synergy.FAIRY, Synergy.FOSSIL])
   rarity = Rarity.LEGENDARY
   stars = 4
-  hp = 350
-  atk = 35
-  speed = 41
-  def = 30
-  speDef = 30
+  hp = 250
+  atk = 34
+  speed = 72
+  def = 6
+  speDef = 4
   maxPP = 100
-  range = 1
-  skill = Ability.DIAMOND_STORM
+  range = 2
+  skill = Ability.POWER_GEM
   passive = Passive.MEGA_DIANCIE
 }
 
