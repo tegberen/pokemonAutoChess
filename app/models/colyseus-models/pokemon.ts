@@ -7193,13 +7193,13 @@ export class MegaDarkrai extends Pokemon {
   evolution = Pkm.DARKRAI
   hp = 400
   atk = 37
-  speed = 65
-  def = 4
-  speDef = 4
+  speed = 40
+  def = 12
+  speDef = 12
   maxPP = 120
   range = 2
   skill = Ability.DARK_VOID
-  passive = Passive.BAD_DREAMS
+  passive = Passive.MEGA_DARKRAI
 }
 
 export class Larvesta extends Pokemon {

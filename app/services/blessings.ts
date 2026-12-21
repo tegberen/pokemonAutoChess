@@ -84,6 +84,7 @@ import {
   FLEXIBILITY_FOSSIL_STONES,
   HARD_COMMIT_STAGES,
   HERO_BLESSING_ADDS_TO_POOL,
+  ENDLESS_NIGHTMARE_EXTRA_GIFTS,
   HERO_BLESSING_FAMILY,
   HERO_BLESSING_GIFT,
   HERO_BLESSING_HATCH_MAX_HP,
@@ -3884,6 +3885,16 @@ export const blessingEffectService: {
       state,
       room
     ),
+  [Blessing.ENDLESS_NIGHTMARE]: (player, state, room) => {
+    if (!heroBlessingEffect(Blessing.ENDLESS_NIGHTMARE, player, state, room)) {
+      return false
+    }
+    ENDLESS_NIGHTMARE_EXTRA_GIFTS.forEach((pkm) => {
+      state.shop.addAdditionalPokemon(pkm, state, true)
+      giftPokemonIfBenchHasRoom(player, pkm)
+    })
+    return true
+  },
 
   [Blessing.BONEMERANG_RANGER]: (player, state, room) =>
     heroBlessingEffect(Blessing.BONEMERANG_RANGER, player, state, room),

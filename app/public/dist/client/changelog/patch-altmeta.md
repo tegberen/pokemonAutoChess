@@ -501,6 +501,7 @@ Every balance change on this server, newest first.
 - Ralts, Kirlia, Gardevoir, Gallade | PP 95 → 100
 - Mega Gardevoir | PP 85 → 100, new passive: Mega Gallade heals for 30% of the damage your STRONGEST Mega Gardevoir deals. 75% of the damage taken by Mega Gardevoir is redirected to Mega Gallade
 - Mega Gallade | PP 95 → 100, new passive: shared with Mega Gardevoir
+- Mega Darkrai | new passive replaces Bad Dreams: enemy SLEEP duration is no longer reduced by taking damage, SPEED 65 → 40, DEF 4 → 12, SPE_DEF 4 → 12
 
 **Abilities**
 - Thunder | added a 5 STAR value: 400 SPECIAL
@@ -513,6 +514,7 @@ Every balance change on this server, newest first.
 - Hazard Stacking {{new}} | {{wish:HAZARD_STACKING}} {{mega_quest:SKARMORY}}
 - Sucker Crunch {{new}} | {{wish:SUCKER_CRUNCH}} {{mega_quest:MAWILE}}
 - The Knight and the Princess {{new}} | {{wish:THE_KNIGHT_AND_THE_PRINCESS}} {{mega_quest:GARDEVOIR}}
+- Endless Nightmare {{new}} | {{wish:ENDLESS_NIGHTMARE}} {{mega_quest:DARKRAI}}
 
 ### 20 December 2026
 

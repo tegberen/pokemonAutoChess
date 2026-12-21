@@ -1223,6 +1223,19 @@ export default class Shop {
       if (freeSlot !== undefined) pokemonsProposed[freeSlot] = Pkm.MAWILE
     }
 
+    // clear of the Paradox swap in the last slot and of a promised Arceus
+    if (
+      type === "legendary" &&
+      !isGuildLegendary &&
+      player.blessings?.includes(Blessing.ENDLESS_NIGHTMARE) &&
+      !pokemonsProposed.includes(Pkm.DARKRAI)
+    ) {
+      const freeSlot = [4, 3, 2, 1].find(
+        (slot) => pokemonsProposed[slot] !== Pkm.ARCEUS
+      )
+      if (freeSlot !== undefined) pokemonsProposed[freeSlot] = Pkm.DARKRAI
+    }
+
     /* CONVERGENT_PARADOX promises a Paradox among the Unique and Legendary
        options, so one slot is swapped when the roll produced none */
     const paradoxRoster =

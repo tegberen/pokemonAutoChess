@@ -100,6 +100,7 @@ import { updatePackHuntCrit } from "./pack-hunt"
 import { steelTrueDamageRatio, type PokemonEntity } from "./pokemon-entity"
 import { healWindySandsFromSandstorm } from "./windy-sands"
 import { isProtectedFromRetaliation } from "./retaliation"
+import { stealHpFromSleepingEnemies } from "./endless-nightmare"
 
 function tickTrueDamageMark(pokemon: PokemonEntity, dt: number) {
   if (pokemon.trueDamageMarkRemainingMs <= 0) return
@@ -199,7 +200,6 @@ export default abstract class PokemonState {
         pokemon.shodanCritReady ||
         chance(critChance, pokemon) ||
         (hasLockOnLens && target.pp < pokemon.pp) ||
-        (target.status.sleep && pokemon.passive === Passive.BAD_DREAMS) ||
         (pokemon.status.confusion &&
           target !== pokemon &&
           target.team === pokemon.team &&
@@ -1698,6 +1698,10 @@ export default abstract class PokemonState {
         takenDamage
       )
       pokemon.status.triggerBurn(1100, pokemon, null)
+    }
+
+    if (pokemon.heroBlessings.has(Blessing.ENDLESS_NIGHTMARE)) {
+      stealHpFromSleepingEnemies(pokemon, board)
     }
   }
 

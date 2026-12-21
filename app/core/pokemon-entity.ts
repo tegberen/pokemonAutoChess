@@ -148,6 +148,7 @@ import type PokemonState from "./pokemon-state"
 import type Simulation from "./simulation"
 import { DelayedCommand, type SimulationCommand } from "./simulation-command"
 import { isProtectedFromRetaliation } from "./retaliation"
+import { isSleepKeptDespiteDamage } from "./endless-nightmare"
 
 /* the share of damage STEEL turns into TRUE damage, one step per STEEL tier */
 export function steelTrueDamageRatio(pokemon: PokemonEntity): number {
@@ -1648,8 +1649,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
       this.eatBerry(berry)
     }
 
-    // Reduce sleep duration
-    if (this.status.sleepCooldown > 0) {
+    if (this.status.sleepCooldown > 0 && !isSleepKeptDespiteDamage(this)) {
       this.status.sleepCooldown -= 300
     }
 

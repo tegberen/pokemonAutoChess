@@ -1,4 +1,6 @@
+import { Blessing } from "../../types/enum/Blessing"
 import { AttackType } from "../../types/enum/Game"
+import { Pkm } from "../../types/enum/Pokemon"
 import { chance } from "../../utils/random"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
@@ -13,6 +15,8 @@ export class DarkVoidStrategy extends AbilityStrategy {
   ) {
     super.process(pokemon, board, target, crit)
     const damage = [10,20,30,60,120][pokemon.stars - 1] ?? 120
+    const countsTowardEndlessNightmare =
+      pokemon.name === Pkm.DARKRAI && !pokemon.isGhostOpponent
     board
       .getCellsInRadius(target.positionX, target.positionY, 4, true)
       .forEach((cell) => {
@@ -26,7 +30,15 @@ export class DarkVoidStrategy extends AbilityStrategy {
             crit
           )
           if (chance(0.8, pokemon)) {
+            const wasAsleep = enemy.status.sleep
             enemy.status.triggerSleep(2000, enemy)
+            if (
+              countsTowardEndlessNightmare &&
+              !wasAsleep &&
+              enemy.status.sleep
+            ) {
+              pokemon.player?.advanceMegaQuest(Blessing.ENDLESS_NIGHTMARE)
+            }
           }
         }
       })

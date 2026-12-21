@@ -9,6 +9,7 @@ import {
   GREEDY_WISH_PRISMATIC_GOLD,
   GYM_TRAINER_ROSTERS,
   HERO_BLESSING_EXTRA_SYNERGIES,
+  ENDLESS_NIGHTMARE_EXTRA_GIFTS,
   HERO_BLESSING_GIFT,
   HERO_BLESSING_POKEMON,
   ITEM_BLESSING_STAGES_OVERRIDE,
@@ -2412,6 +2413,13 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     availableAtStages: [4],
     icon: "the_knight_and_the_princess",
     grantsPokemonImmediately: true
+  },
+  [Blessing.ENDLESS_NIGHTMARE]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [12],
+    icon: "endless_nightmare",
+    grantsPokemonImmediately: true,
+    benchSlotsRequired: ENDLESS_NIGHTMARE_EXTRA_GIFTS.length + 1
   },
   [Blessing.BONEMERANG_RANGER]: {
     tier: BlessingTier.GOLD,

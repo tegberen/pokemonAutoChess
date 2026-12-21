@@ -220,6 +220,7 @@ export enum Blessing {
   HAZARD_STACKING = "HAZARD_STACKING",
   SUCKER_CRUNCH = "SUCKER_CRUNCH",
   THE_KNIGHT_AND_THE_PRINCESS = "THE_KNIGHT_AND_THE_PRINCESS",
+  ENDLESS_NIGHTMARE = "ENDLESS_NIGHTMARE",
   BONEMERANG_RANGER = "BONEMERANG_RANGER",
   SPOOKY_SCARECROW = "SPOOKY_SCARECROW",
   PURRFECT_PLAN = "PURRFECT_PLAN",
@@ -1491,6 +1492,9 @@ export const LIGHT_OF_OLIVINE_POKEMON_LIT_UP_REQUIRED = 30
 export const THIRD_EYE_ATTACK_REQUIRED = 150
 export const KNIGHT_AND_PRINCESS_SYNERGY_MEMBERS = 2
 export const KNIGHT_AND_PRINCESS_DAMAGE_PER_RALTS = 200
+export const ENDLESS_NIGHTMARE_HP_STOLEN_PER_SECOND = 10
+export const ENDLESS_NIGHTMARE_SLEEPS_REQUIRED = 13
+export const ENDLESS_NIGHTMARE_EXTRA_GIFTS = [Pkm.HOOTHOOT, Pkm.MUNNA]
 export const MEGA_GALLADE_HEAL_RATIO = 0.3
 export const MEGA_GARDEVOIR_DAMAGE_REDIRECTED = 0.75
 
@@ -1735,6 +1739,17 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
     questGoals: [
       { progressKey: Blessing.THE_KNIGHT_AND_THE_PRINCESS, target: 1 }
     ]
+  },
+  [Blessing.ENDLESS_NIGHTMARE]: {
+    base: Pkm.DARKRAI,
+    mega: Pkm.MEGA_DARKRAI,
+    stone: Item.DARKRANITE,
+    questGoals: [
+      {
+        progressKey: Blessing.ENDLESS_NIGHTMARE,
+        target: ENDLESS_NIGHTMARE_SLEEPS_REQUIRED
+      }
+    ]
   }
 }
 
@@ -1948,7 +1963,8 @@ export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
   [Blessing.BUBBLE_RESCUE]: Pkm.MARILL,
   [Blessing.ANCIENT_POWER]: Pkm.PILOSWINE,
   [Blessing.OCEAN_KING]: Pkm.GOLDEEN,
-  [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: Pkm.KIRLIA
+  [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: Pkm.KIRLIA,
+  [Blessing.ENDLESS_NIGHTMARE]: Pkm.DROWZEE
 }
 
 export const HERO_BLESSING_POKEMON: { [blessing in Blessing]?: Pkm[] } = {
@@ -1989,7 +2005,8 @@ export const HERO_BLESSING_EXTRA_SYNERGIES: {
   [Blessing.SHUTTLE_BUS]: [Synergy.FLORA],
   [Blessing.JUNGLE_CACOPHONY]: [Synergy.FLORA],
   [Blessing.INFINITE_CONVERSION]: [Synergy.AMORPHOUS],
-  [Blessing.ROLLOUT_RALLY]: [Synergy.AMORPHOUS]
+  [Blessing.ROLLOUT_RALLY]: [Synergy.AMORPHOUS],
+  [Blessing.ENDLESS_NIGHTMARE]: [Synergy.DARK]
 }
 
 export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
@@ -1997,6 +2014,7 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.HAZARD_STACKING]: Pkm.SKARMORY,
   [Blessing.SUCKER_CRUNCH]: Pkm.MAWILE,
   [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: Pkm.RALTS,
+  [Blessing.ENDLESS_NIGHTMARE]: Pkm.DARKRAI,
   [Blessing.OLIVE_GARDEN]: Pkm.SMOLIV,
   [Blessing.ORBITAL_STRIKE]: Pkm.BLIPBUG,
   [Blessing.ROOSTING_FLOCK]: Pkm.PIDOVE,
@@ -2127,6 +2145,7 @@ export const HERO_BLESSING_FAMILY_FOUND_EVERYWHERE: {
   [Blessing.PLUNDER]: Pkm.GALAR_MEOWTH,
   [Blessing.FROST_BURST]: Pkm.SNOVER,
   [Blessing.MOTHER_YARN]: Pkm.SEWADDLE,
+  [Blessing.ENDLESS_NIGHTMARE]: Pkm.DROWZEE,
   [Blessing.GALVANIC_RAIN]: Pkm.ALOLAN_GEODUDE,
   [Blessing.DREEPY_DEPLOYMENT]: Pkm.DREEPY,
   [Blessing.WICKED_HUNTER]: Pkm.HISUI_SNEASEL,
@@ -2172,6 +2191,21 @@ export const WISH_GRANTED_FAMILY_SYNERGIES: {
     blessing: Blessing.UNSEALED_GOLEMANCY,
     family: Pkm.GOLETT,
     synergy: Synergy.MONSTER
+  },
+  {
+    blessing: Blessing.ENDLESS_NIGHTMARE,
+    family: Pkm.HOOTHOOT,
+    synergy: Synergy.DARK
+  },
+  {
+    blessing: Blessing.ENDLESS_NIGHTMARE,
+    family: Pkm.DROWZEE,
+    synergy: Synergy.DARK
+  },
+  {
+    blessing: Blessing.ENDLESS_NIGHTMARE,
+    family: Pkm.MUNNA,
+    synergy: Synergy.DARK
   }
 ]
 
