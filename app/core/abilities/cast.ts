@@ -10,6 +10,7 @@ import {
   ECHO_CHAMBER_PP_TO_LEADER,
   LANGUAGE_BARRIER_SHIELD
 } from "../../types/enum/Blessing"
+import { Passive } from "../../types/enum/Passive"
 import { Synergy } from "../../types/enum/Synergy"
 import { Rarity } from "../../types/enum/Game"
 import { Pkm, Unowns } from "../../types/enum/Pokemon"
@@ -21,6 +22,7 @@ import { chance, pickRandomIn } from "../../utils/random"
 import type { Board } from "../board"
 import { OnAbilityCastEffect } from "../effects/effect"
 import { getIncantationSideOf, triggerRitual } from "../ghost-incantations"
+import { getMegaMawileExtraTargets } from "../mega-mawile"
 import { updatePackHuntCrit } from "../pack-hunt"
 import type { PokemonEntity } from "../pokemon-entity"
 import type { AbilityStrategy } from "./ability-strategy"
@@ -95,6 +97,16 @@ export function castAbility(
     (isFirstCastOneStarHigher || rollsProdigyHigherStarCast(pokemon, board))
   if (castsOneStarHigher) pokemon.stars += 1
   abilityStrategy.process(pokemon, board, target, crit, preventDefaultAnim)
+  if (target && pokemon.passive === Passive.MEGA_MAWILE) {
+    getMegaMawileExtraTargets(pokemon, board, target).forEach((enemy) => {
+      const ppLeft = pokemon.pp
+      const castCount = pokemon.count.ult
+      pokemon.pp += pokemon.maxPP
+      abilityStrategy.process(pokemon, board, enemy, crit, preventDefaultAnim)
+      pokemon.pp = ppLeft
+      pokemon.count.ult = castCount
+    })
+  }
   if (castsOneStarHigher) pokemon.stars -= 1
   pokemon.isProcessingAbility = false
   pokemon.simulation.summoningCaster = previousSummoningCaster

@@ -85,6 +85,7 @@ import { AccelerationEffect } from "./passives/acceleration"
 import { BergmiteOnBackEffect } from "./passives/bergmite-on-back"
 import { FalinksFormationEffect } from "./passives/falinks-formation"
 import { isProtectedFromRetaliation } from "../retaliation"
+import { getMegaMawileExtraTargets } from "../mega-mawile"
 
 export function drumBeat(pokemon: PokemonEntity, board: Board) {
   const speed = pokemon.status.paralysis ? pokemon.speed / 2 : pokemon.speed
@@ -2367,14 +2368,11 @@ export const PassiveEffects: Partial<
       )
   ],
   [Passive.MEGA_MAWILE]: [
-    new OnDamageReceivedEffect(({ pokemon, attacker, attackType}) => {
-      if (
-        attackType === AttackType.PHYSICAL &&
-        attacker &&
-        chance(0.2, pokemon)
-      ) {
-        attacker.status.triggerCharm(1000, attacker, pokemon)
-      }
+    new OnAttackEffect(({ pokemon, target, board, isTripleAttack }) => {
+      if (!target || isTripleAttack) return
+      getMegaMawileExtraTargets(pokemon, board, target).forEach((enemy) =>
+        pokemon.state.attack(pokemon, board, enemy, true)
+      )
     })
   ],
   [Passive.SUPER_LUCK]: [

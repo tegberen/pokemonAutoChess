@@ -1203,6 +1203,26 @@ export default class Shop {
       if (freeSlot !== undefined) pokemonsProposed[freeSlot] = Pkm.SKARMORY
     }
 
+    if (
+      stageLevel === PortalCarouselStages[1] &&
+      player.blessings?.includes(Blessing.SUCKER_CRUNCH) &&
+      !pokemonsProposed.includes(Pkm.MAWILE)
+    ) {
+      const picksPromisedByOtherWishes: string[] = [
+        gymTrainerUnique ?? "",
+        PkmDuo.ILLUMISE_VOLBEAT,
+        ...PURRFECT_PLAN_UNIQUES,
+        Pkm.SANDY_SHOCKS,
+        Pkm.GIMMIGHOUL,
+        Pkm.SABLEYE,
+        Pkm.SKARMORY
+      ]
+      const freeSlot = [4, 3, 2, 1].find(
+        (slot) => !picksPromisedByOtherWishes.includes(pokemonsProposed[slot])
+      )
+      if (freeSlot !== undefined) pokemonsProposed[freeSlot] = Pkm.MAWILE
+    }
+
     /* CONVERGENT_PARADOX promises a Paradox among the Unique and Legendary
        options, so one slot is swapped when the roll produced none */
     const paradoxRoster =

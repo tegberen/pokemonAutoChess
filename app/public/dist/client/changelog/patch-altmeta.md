@@ -493,21 +493,11 @@ Every balance change on this server, newest first.
 ### 21 December 2026
 
 **Pokémon**
-- Mega Skarmory | new passive: Roar knocks enemies in the direction that crosses the most SPIKES, and they take 10 TRUE for each SPIKES they pass through, even if STEEL or FLYING
-
-**Wishes**
-- Hazard Stacking {{new}} | {{wish:HAZARD_STACKING}} {{mega_quest:SKARMORY}}
-
-### 20 December 2026
-
-**Game Mode**
-- Wigglytuff | changed encounter
-- Chatot {{new}} | old Wigglytuff encounter
-
-**Pokémon**
 - Mega Ampharos {{new}} | summons a Darkened Storm with its first Thunder. Every ally's first cast is one STAR higher
 - Mega Medicham | HP 310 → 290, RANGE 3 → 2, new passive: always under ZEN_ZONE. Critical attacks summon a zen arm that deals [50,SP]% of ATK as SPECIAL to the target
-- Mega Lopunny | new passive: attacks cannot miss, and user is protected from retaliation effects
+- Mega Lopunny | new passive: attacks cannot miss, and user is protected from retaliation effects, HP 270 → 225, ATK 28 → 36, SPEED 59 → 74, DEF 8 → 10
+- Mega Skarmory | new passive: Roar knocks enemies in the direction that crosses the most SPIKES, and they take 10 TRUE for each SPIKES they pass through, even if STEEL or FLYING, DEF 16 → 24, SPE_DEF 8 → 12
+- Mega Mawile | new passive: attacks and abilities hit up to 2 enemies within RANGE, HP 330 → 300, DEF 12 → 16, SPE_DEF 6 → 16
 
 **Abilities**
 - Thunder | added a 5-star value: 400 SPECIAL
@@ -516,6 +506,14 @@ Every balance change on this server, newest first.
 - Light of Olivine | Gold → Prismatic, replaced Mareep's ability with Thunder, unlocks the MEGA Ampharos Quest {{mega_quest:AMPHAROS}}
 - Third Eye | unlocks the MEGA Medicham Quest {{mega_quest:MEDICHAM}}
 - Scrappy {{new}} | {{wish:SCRAPPY}} {{mega_quest:LOPUNNY}}
+- Hazard Stacking {{new}} | {{wish:HAZARD_STACKING}} {{mega_quest:SKARMORY}}
+- Sucker Crunch {{new}} | {{wish:SUCKER_CRUNCH}} {{mega_quest:MAWILE}}
+
+### 20 December 2026
+
+**Game Mode**
+- Wigglytuff | changed encounter
+- Chatot {{new}} | old Wigglytuff encounter
 
 ### 19 December 2026
 

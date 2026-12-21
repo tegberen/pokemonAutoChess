@@ -2401,6 +2401,12 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "hazard_stacking",
     grantsPokemonImmediately: false
   },
+  [Blessing.SUCKER_CRUNCH]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: [4],
+    icon: "sucker_crunch",
+    grantsPokemonImmediately: false
+  },
   [Blessing.BONEMERANG_RANGER]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [12],

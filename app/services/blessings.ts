@@ -3857,6 +3857,8 @@ export const blessingEffectService: {
     giftRandomSynergyGems(player, GEM_FEAST_GEMS),
   [Blessing.HAZARD_STACKING]: (player, state, room) =>
     heroBlessingEffect(Blessing.HAZARD_STACKING, player, state, room),
+  [Blessing.SUCKER_CRUNCH]: (player, state, room) =>
+    heroBlessingEffect(Blessing.SUCKER_CRUNCH, player, state, room),
 
   [Blessing.BONEMERANG_RANGER]: (player, state, room) =>
     heroBlessingEffect(Blessing.BONEMERANG_RANGER, player, state, room),

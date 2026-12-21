@@ -359,6 +359,7 @@ import {
   VERDANT_GROWTH_INTERVAL,
   SWAMP_FATHER_BUBBLE_DELAY,
   SWAMP_FATHER_BUBBLE_POP_TIME,
+  SUCKER_CRUNCH_CRUNCH_DELAY_MS,
   hasGluttonGrowth
 } from "../types/enum/Blessing"
 import { GracideaBlossomEffect } from "./effects/items"
@@ -415,6 +416,7 @@ import {
   onFossilUnlockTidalWave
 } from "../services/fossil-unlocks"
 import { AbilityStrategies } from "./abilities/abilities"
+import { castAbility } from "./abilities/cast"
 import { electrify } from "./abilities/electrify"
 import { advanceAlakazamQuest } from "./abilities/teleport"
 import { applyWhirlpoolDamage } from "./abilities/whirlpool"
@@ -5666,6 +5668,36 @@ export default class Simulation extends Schema implements ISimulation {
           if (!attacker.isGhostOpponent) {
             player.advanceMegaQuest(Blessing.LIGHT_OF_OLIVINE)
           }
+        })
+      )
+    }
+
+    const suckerCrunchChampion = championOf.get(Blessing.SUCKER_CRUNCH)
+    if (suckerCrunchChampion) {
+      suckerCrunchChampion.effectsSet.add(
+        new OnAbilityCastEffect((caster, board, target) => {
+          if (caster.skill !== Ability.PLAY_ROUGH || !target) return
+          const charmedTarget = target
+          caster.commands.push(
+            new DelayedCommand(() => {
+              if (
+                caster.hp <= 0 ||
+                charmedTarget.hp <= 0 ||
+                !caster.canCast
+              ) {
+                return
+              }
+              caster.skill = Ability.CRUNCH
+              caster.pp += caster.maxPP
+              castAbility(
+                AbilityStrategies[Ability.CRUNCH],
+                caster,
+                board,
+                charmedTarget
+              )
+              caster.skill = Ability.PLAY_ROUGH
+            }, SUCKER_CRUNCH_CRUNCH_DELAY_MS)
+          )
         })
       )
     }

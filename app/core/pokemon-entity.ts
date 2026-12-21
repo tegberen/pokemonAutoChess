@@ -1675,6 +1675,9 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
     if (!this.isGhostOpponent) {
       this.refToBoardPokemon.killCount++
       this.player?.advancePrismaticQuest(PrismaticQuest.PILLAGE)
+      if (target.status.charm) {
+        this.player?.advanceMegaQuest(Blessing.SUCKER_CRUNCH)
+      }
     }
     this.getEffects(OnKillEffect).forEach((effect) => {
       effect.apply({ attacker: this, target, board, attackType })

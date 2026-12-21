@@ -1,3 +1,4 @@
+import { Blessing } from "../../types/enum/Blessing"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
@@ -11,7 +12,10 @@ export class PlayRoughStrategy extends AbilityStrategy {
     crit: boolean
   ) {
     super.process(pokemon, board, target, crit)
-    const damage = [30, 60, 120, 150, 300][pokemon.stars - 1] ?? 300
+    const castStars = pokemon.heroBlessings.has(Blessing.SUCKER_CRUNCH)
+      ? 1
+      : pokemon.stars
+    const damage = [30, 60, 120, 150, 300][castStars - 1] ?? 300
     target.status.triggerCharm(2500, target, pokemon, false)
     target.handleSpecialDamage(
       damage,

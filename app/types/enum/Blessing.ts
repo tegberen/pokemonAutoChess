@@ -218,6 +218,7 @@ export enum Blessing {
   EELEVATION = "EELEVATION",
   GEM_FEAST = "GEM_FEAST",
   HAZARD_STACKING = "HAZARD_STACKING",
+  SUCKER_CRUNCH = "SUCKER_CRUNCH",
   BONEMERANG_RANGER = "BONEMERANG_RANGER",
   SPOOKY_SCARECROW = "SPOOKY_SCARECROW",
   PURRFECT_PLAN = "PURRFECT_PLAN",
@@ -1482,6 +1483,9 @@ export const HAZARD_STACKING_MAX_SPIKES_STACKS = 3
 export const HAZARD_STACKING_SPREAD_SPIKES = 3
 export const HAZARD_STACKING_SPIKES_DAMAGE_REQUIRED = 500
 export const MEGA_SKARMORY_DAMAGE_PER_SPIKES_PASSED = 10
+export const SUCKER_CRUNCH_CHARMED_KOS_REQUIRED = 20
+export const SUCKER_CRUNCH_CRUNCH_DELAY_MS = 400
+export const MEGA_MAWILE_TARGETS = 2
 export const LIGHT_OF_OLIVINE_POKEMON_LIT_UP_REQUIRED = 30
 export const THIRD_EYE_ATTACK_REQUIRED = 150
 
@@ -1691,6 +1695,17 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
       {
         progressKey: Blessing.HAZARD_STACKING,
         target: HAZARD_STACKING_SPIKES_DAMAGE_REQUIRED
+      }
+    ]
+  },
+  [Blessing.SUCKER_CRUNCH]: {
+    base: Pkm.MAWILE,
+    mega: Pkm.MEGA_MAWILE,
+    stone: Item.MAWILITE,
+    questGoals: [
+      {
+        progressKey: Blessing.SUCKER_CRUNCH,
+        target: SUCKER_CRUNCH_CHARMED_KOS_REQUIRED
       }
     ]
   }
@@ -1906,7 +1921,8 @@ export const HERO_BLESSING_POKEMON: { [blessing in Blessing]?: Pkm[] } = {
   [Blessing.PRIMAL_RAMPAGE]: [Pkm.CRANIDOS],
   [Blessing.SEA_CRYSTAL]: [Pkm.PHIONE],
   [Blessing.GEM_FEAST]: [Pkm.SABLEYE],
-  [Blessing.HAZARD_STACKING]: [Pkm.SKARMORY]
+  [Blessing.HAZARD_STACKING]: [Pkm.SKARMORY],
+  [Blessing.SUCKER_CRUNCH]: [Pkm.MAWILE]
 }
 
 export const HERO_BLESSING_EXTRA_SYNERGIES: {
@@ -1936,6 +1952,7 @@ export const HERO_BLESSING_EXTRA_SYNERGIES: {
 export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.GEM_FEAST]: Pkm.SABLEYE,
   [Blessing.HAZARD_STACKING]: Pkm.SKARMORY,
+  [Blessing.SUCKER_CRUNCH]: Pkm.MAWILE,
   [Blessing.OLIVE_GARDEN]: Pkm.SMOLIV,
   [Blessing.ORBITAL_STRIKE]: Pkm.BLIPBUG,
   [Blessing.ROOSTING_FLOCK]: Pkm.PIDOVE,

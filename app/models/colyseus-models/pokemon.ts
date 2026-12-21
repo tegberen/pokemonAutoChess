@@ -1255,10 +1255,10 @@ export class MegaLopunny extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.NORMAL, Synergy.FIGHTING])
   rarity = Rarity.UNCOMMON
   stars = 3
-  hp = 270
-  atk = 28
-  speed = 59
-  def = 8
+  hp = 225
+  atk = 36
+  speed = 74
+  def = 10
   speDef = 10
   maxPP = 80
   range = 1
@@ -7649,11 +7649,11 @@ export class MegaMawile extends Pokemon {
   ])
   rarity = Rarity.UNIQUE
   stars = 4
-  hp = 330
+  hp = 300
   atk = 33
   speed = 47
-  def = 12
-  speDef = 6
+  def = 16
+  speDef = 16
   maxPP = 80
   range = 1
   skill = Ability.PLAY_ROUGH
@@ -17942,8 +17942,8 @@ export class MegaSkarmory extends Pokemon {
   hp = 340
   atk = 33
   speed = 47
-  def = 16
-  speDef = 8
+  def = 24
+  speDef = 12
   maxPP = 80
   range = 1
   skill = Ability.ROAR

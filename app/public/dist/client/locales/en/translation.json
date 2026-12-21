@@ -3110,6 +3110,7 @@
 		"MEDICHAMITE": "Medichamite",
 		"LOPUNNITE": "Lopunnite",
 		"SKARMORITE": "Skarmorite",
+		"MAWILITE": "Mawilite",
 		"MEMORY_DISCS": "Memory Discs",
 		"FIRE_MEMORY": "Fire Memory",
 		"FOSSIL_MEMORY": "Fossil Memory",
@@ -3572,6 +3573,7 @@
 		"MEDICHAMITE": "Drop it on Medicham to Mega Evolve it.",
 		"LOPUNNITE": "Drop it on Lopunny to Mega Evolve it.",
 		"SKARMORITE": "Drop it on Skarmory to Mega Evolve it.",
+		"MAWILITE": "Drop it on Mawile to Mega Evolve it.",
 		"MEMORY_DISCS": "Can be equipped on $t(pkm.SILVALLY) to get a previously used type.",
 		"FIRE_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FIRE type.",
 		"FOSSIL_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FOSSIL type.",
@@ -3968,7 +3970,7 @@
 		"MEGA_ALAKAZAM": "Bends a spoon to distract the target on hit. Has a [30,LK]% chance to BLINDED them for 2 seconds",
 		"ABSOL": "Gain one stack for each KO. Mega evolves after 20 stacks.",
 		"MAWILE": "Gain one stack for each KO. Mega evolves after 20 stacks.",
-		"MEGA_MAWILE": "Its docile face lulls foes off guard. When struck by a regular attack, [20,LK]% chance to CHARM the opponent for 1 second.",
+		"MEGA_MAWILE": "Attacks and abilities hit up to 2 enemies within RANGE.",
 		"SUPER_LUCK": "Increase allies CRIT_CHANCE by +10.",
 		"PALKIA": "Palkia switches between its Altered Form and Origin Form through the use of the LUSTROUS_GLOBE.",
 		"DIALGA": "Dialga switches between its Altered Form and Origin Form through the use of the ADAMANT_CRYSTAL.",
@@ -4575,7 +4577,8 @@
 			"AMPHAROS": "Light up 30 Pokémon to gain AMPHAROSITE.",
 			"MEDICHAM": "Reach 150 ATK with Medicham to gain MEDICHAMITE.",
 			"LOPUNNY": "Steal 180 PP in one fight with Lopunny to gain LOPUNNITE.",
-			"SKARMORY": "Deal 500 TRUE with SPIKES to gain SKARMORITE."
+			"SKARMORY": "Deal 500 TRUE with SPIKES to gain SKARMORITE.",
+			"MAWILE": "KO 20 enemies under CHARM to gain MAWILITE."
 		},
 		"goal": {
 			"UNSTABLE_VOLCANO_ABOVE": "Above",
@@ -6733,6 +6736,10 @@
 		"HAZARD_STACKING": {
 			"name": "Hazard Stacking",
 			"description": "Your Unique options always include Skarmory. SPIKES can stack up to 3 times on the same tile. When Skarmory casts its ability or flies away, spread SPIKES around the field. Unlock the MEGA Skarmory Quest."
+		},
+		"SUCKER_CRUNCH": {
+			"name": "Sucker Crunch",
+			"description": "Your Unique options always include Mawile. Your STRONGEST Mawile's Play Rough casts at 1 STAR, then it immediately casts Crunch. Unlock the MEGA Mawile Quest."
 		},
 		"MOUNTAIN_EATER": {
 			"name": "Easy Prey",
