@@ -503,6 +503,7 @@ Every balance change on this server, newest first.
 - Mega Gardevoir | PP 85 → 100, new passive: Mega Gallade heals for 30% of the damage your STRONGEST Mega Gardevoir deals. 75% of the damage taken by Mega Gardevoir is redirected to Mega Gallade
 - Mega Gallade | PP 95 → 100, new passive: shared with Mega Gardevoir
 - Mega Darkrai | new passive replaces Bad Dreams: enemy SLEEP duration is no longer reduced by taking damage, SPEED 65 → 40, DEF 4 → 12, SPE_DEF 4 → 12
+- Mega Dragonite {{new}} | after Hyper Beam, allies with both DRAGON and FLYING, including the user, cast Twister at their own STAR level
 
 **Abilities**
 - Thunder | added a 5 STAR value: 400 SPECIAL
@@ -517,6 +518,7 @@ Every balance change on this server, newest first.
 - Frozen Maw {{new}} | {{wish:FROZEN_MAW}} {{mega_quest:GLALIE}}
 - The Knight and the Princess {{new}} | {{wish:THE_KNIGHT_AND_THE_PRINCESS}} {{mega_quest:GARDEVOIR}}
 - Endless Nightmare {{new}} | {{wish:ENDLESS_NIGHTMARE}} {{mega_quest:DARKRAI}}
+- Lance's Ace | unlocks the MEGA Dragonite Quest {{mega_quest:DRAGONITE}}
 
 ### 20 December 2026
 

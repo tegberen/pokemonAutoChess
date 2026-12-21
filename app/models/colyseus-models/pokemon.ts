@@ -3193,6 +3193,25 @@ export class Dragonite extends Pokemon {
   skill = Ability.TWISTER
 }
 
+export class MegaDragonite extends Pokemon {
+  types = new SetSchema<Synergy>([
+    Synergy.DRAGON,
+    Synergy.FLYING,
+    Synergy.AQUATIC
+  ])
+  rarity = Rarity.RARE
+  stars = 4
+  hp = 420
+  atk = 30
+  speed = 51
+  def = 18
+  speDef = 18
+  maxPP = 100
+  range = 1
+  skill = Ability.HYPER_BEAM
+  passive = Passive.MEGA_DRAGONITE
+}
+
 export class Goomy extends Pokemon {
   types = new SetSchema<Synergy>([
     Synergy.DRAGON,
@@ -22923,6 +22942,7 @@ export const PokemonClasses: Record<
   [Pkm.DRATINI]: Dratini,
   [Pkm.DRAGONAIR]: Dragonair,
   [Pkm.DRAGONITE]: Dragonite,
+  [Pkm.MEGA_DRAGONITE]: MegaDragonite,
   [Pkm.LARVITAR]: Larvitar,
   [Pkm.PUPITAR]: Pupitar,
   [Pkm.TYRANITAR]: Tyranitar,

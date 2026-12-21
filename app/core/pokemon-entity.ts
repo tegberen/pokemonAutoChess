@@ -941,6 +941,9 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
     }
     if (permanent && !this.isGhostOpponent) {
       update(this.refToBoardPokemon)
+      if (this.isLancesAceThisFight) {
+        this.player?.advanceMegaQuest(Blessing.LANCES_ACE, value)
+      }
     }
   }
 

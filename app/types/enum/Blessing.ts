@@ -865,6 +865,7 @@ export const EXHAUSTING_FLAME_LUCK_PER_STAR = 5
 export const ETERNAL_RAGE_DURATION_PER_STAR = 1000
 export const AXE_BLAST_RANGE_BONUS = 1
 export const LANCES_ACE_RANGE_BONUS = 2
+export const LANCES_ACE_PERMANENT_AP_REQUIRED = 50
 export const ORBITAL_STRIKE_RANGE_BONUS = 2
 export const GALVANIC_RAIN_RANGE_BONUS = 2
 export const GALVANIC_RAIN_THROW_CHANCE = 0.1
@@ -1764,6 +1765,17 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
       {
         progressKey: Blessing.ENDLESS_NIGHTMARE,
         target: ENDLESS_NIGHTMARE_SLEEPS_REQUIRED
+      }
+    ]
+  },
+  [Blessing.LANCES_ACE]: {
+    base: Pkm.DRAGONITE,
+    mega: Pkm.MEGA_DRAGONITE,
+    stone: Item.DRAGONINITE,
+    questGoals: [
+      {
+        progressKey: Blessing.LANCES_ACE,
+        target: LANCES_ACE_PERMANENT_AP_REQUIRED
       }
     ]
   }

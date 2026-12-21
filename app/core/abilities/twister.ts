@@ -1,3 +1,4 @@
+import { Ability } from "../../types/enum/Ability"
 import { AttackType } from "../../types/enum/Game"
 import { Synergy } from "../../types/enum/Synergy"
 import { distanceM } from "../../utils/distance"
@@ -13,7 +14,14 @@ export class TwisterStrategy extends AbilityStrategy {
     target: PokemonEntity,
     crit: boolean
   ) {
-    super.process(pokemon, board, target, crit)
+    super.process(pokemon, board, target, crit, true)
+    // named, so Mega Dragonite's bonus Twister never shows the caster's skill
+    pokemon.broadcastAbility({
+      skill: Ability.TWISTER,
+      targetX: target.positionX,
+      targetY: target.positionY,
+      ap: Math.round(pokemon.ap * (crit ? pokemon.critPower : 1))
+    })
     const damage = [25, 50, 100, 200][pokemon.stars - 1] ?? 200
     const cells = board.getAdjacentCells(pokemon.positionX, pokemon.positionY)
     const flyRange = [1, 2, 3, 6][pokemon.stars - 1] ?? 6
