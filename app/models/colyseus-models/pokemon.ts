@@ -3715,7 +3715,11 @@ export class Froslass extends Pokemon {
 }
 
 export class MegaGlalie extends Pokemon {
-  types = new SetSchema<Synergy>([Synergy.ICE, Synergy.ROCK, Synergy.MONSTER])
+  types = new SetSchema<Synergy>([
+    Synergy.GHOST,
+    Synergy.ICE,
+    Synergy.MONSTER
+  ])
   rarity = Rarity.UNCOMMON
   stars = 3
   hp = 280
