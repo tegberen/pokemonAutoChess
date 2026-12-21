@@ -424,6 +424,7 @@ export type AbilityAnimationArgs = {
   ap: number
   casterId?: string
   waveSynergies?: Synergy[]
+  data?: Record<string, number>
   // a unit off the grid, like the Tide Guardian on its chair
   casterWorldPosition?: [number, number]
 }

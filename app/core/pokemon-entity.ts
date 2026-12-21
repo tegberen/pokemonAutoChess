@@ -2626,7 +2626,8 @@ flyAway(
     targetX = this.targetX,
     targetY = this.targetY,
     delay,
-    casterId
+    casterId,
+    data
   }: {
     skill?: Ability | string
     ap?: number
@@ -2637,6 +2638,7 @@ flyAway(
     targetY?: number
     delay?: number
     casterId?: string
+    data?: Record<string, number>
   } = {}) {
     if (!this.simulation || !this.simulation.room) {
       return
@@ -2651,7 +2653,8 @@ flyAway(
       targetX,
       targetY,
       delay,
-      casterId
+      casterId,
+      data
     })
   }
 

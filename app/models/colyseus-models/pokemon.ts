@@ -3201,8 +3201,8 @@ export class MegaDragonite extends Pokemon {
   ])
   rarity = Rarity.RARE
   stars = 4
-  hp = 420
-  atk = 30
+  hp = 350
+  atk = 16
   speed = 51
   def = 18
   speDef = 18

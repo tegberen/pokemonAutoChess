@@ -15,16 +15,26 @@ export class TwisterStrategy extends AbilityStrategy {
     crit: boolean
   ) {
     super.process(pokemon, board, target, crit, true)
+    const damage = [30, 60, 90, 90][pokemon.stars - 1] ?? 90
+    const radius = [1, 1, 2, 3][pokemon.stars - 1] ?? 3
     // named, so Mega Dragonite's bonus Twister never shows the caster's skill
     pokemon.broadcastAbility({
       skill: Ability.TWISTER,
       targetX: target.positionX,
       targetY: target.positionY,
-      ap: Math.round(pokemon.ap * (crit ? pokemon.critPower : 1))
+      ap: Math.round(pokemon.ap * (crit ? pokemon.critPower : 1)),
+      data: { radius }
     })
-    const damage = [25, 50, 100, 200][pokemon.stars - 1] ?? 200
-    const cells = board.getAdjacentCells(pokemon.positionX, pokemon.positionY)
-    const flyRange = [1, 2, 3, 6][pokemon.stars - 1] ?? 6
+    const cells =
+      radius === 1
+        ? board.getAdjacentCells(pokemon.positionX, pokemon.positionY)
+        : board.getCellsInRadius(
+            pokemon.positionX,
+            pokemon.positionY,
+            radius,
+            false
+          )
+    const flyRange = [1, 2, 3, 4][pokemon.stars - 1] ?? 4
     cells.forEach((cell) => {
       if (cell.value && pokemon.team != cell.value.team) {
         cell.value.handleSpecialDamage(

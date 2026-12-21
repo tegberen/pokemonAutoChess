@@ -508,6 +508,7 @@ Every balance change on this server, newest first.
 **Abilities**
 - Thunder | added a 5 STAR value: 400 SPECIAL
 - Psycho Cut | now hits in a straight line toward the target at any angle, not only in 8 directions
+- Twister | now hits in a radius that grows with STAR level (1/1/2/3), damage 25/50/100/200 → 30/60/90/90
 
 **Wishes**
 - Light of Olivine | Gold → Prismatic, replaced Mareep's ability with Thunder, unlocks the MEGA Ampharos Quest {{mega_quest:AMPHAROS}}

@@ -1304,6 +1304,7 @@ export default class BattleManager {
     delay?: number
     casterId?: string
     waveSynergies?: Synergy[]
+    data?: Record<string, number>
   }) {
     if (this.simulation?.id === args.id && args.skill) {
       displayAbility({
@@ -1319,7 +1320,8 @@ export default class BattleManager {
         flip: this.flip,
         delay: args.delay ?? -1,
         casterId: args.casterId,
-        waveSynergies: args.waveSynergies
+        waveSynergies: args.waveSynergies,
+        data: args.data
       })
     }
   }

@@ -865,6 +865,7 @@ class GameContainer {
     ap?: number
     casterId?: string
     waveSynergies?: Synergy[]
+    data?: Record<string, number>
   }) {
     if (document.hidden) return // do not display abilities when the tab is not focused
     this.gameScene?.battle?.displayAbility(message)
