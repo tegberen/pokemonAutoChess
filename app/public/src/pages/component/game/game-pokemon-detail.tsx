@@ -293,6 +293,27 @@ export function GamePokemonDetail(props: {
     ["shop", "proposition", "team", "battle"].includes(props.origin)
   )
 
+  const isPassiveShown = (passive: Passive) =>
+    passive !== Passive.NONE &&
+    !isMegaStackPassiveHidden(passive, pokemonData.evolution)
+  const describePassive = (passive: Passive) =>
+    addIconsToDescription(
+      t(`passive_description.${passive}`, { stacks: pokemon.stacks }),
+      {
+        ap: pokemon.ap,
+        luck: pokemon.luck,
+        stars,
+        stages,
+        showAbilityTiers: props.origin === "wiki"
+      }
+    )
+  const isFieldedMega =
+    pokemon.name.startsWith("MEGA_") &&
+    (props.origin === "team" || props.origin === "battle")
+  const megaFramePassives = isFieldedMega
+    ? [pokemon.passive, pokemon.passive2].filter(isPassiveShown)
+    : []
+
   return (
     <div className="game-pokemon-detail">
       <PokemonPortrait
@@ -428,26 +449,19 @@ export function GamePokemonDetail(props: {
           <p>{addIconsToDescription(t(`item_description.${dish}`))}</p>
         </div>
       )}
-      {pokemon.passive !== Passive.NONE &&
-        !isMegaStackPassiveHidden(
-          pokemon.passive,
-          getPokemonData(pokemon.name).evolution
-        ) && (
+      {megaFramePassives.length > 0 && (
+        <div className="game-pokemon-detail-mega-passive">
+          <div className="game-pokemon-detail-mega-passive-text">
+            {megaFramePassives.map((passive) => (
+              <p key={passive}>{describePassive(passive)}</p>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!isFieldedMega && isPassiveShown(pokemon.passive) && (
         <div className="game-pokemon-detail-passive">
-          <p>
-            {addIconsToDescription(
-              t(`passive_description.${pokemon.passive}`, {
-                stacks: pokemon.stacks
-              }),
-              {
-                ap: pokemon.ap,
-                luck: pokemon.luck,
-                stars,
-                stages,
-                showAbilityTiers: props.origin === "wiki"
-              }
-            )}
-          </p>
+          <p>{describePassive(pokemon.passive)}</p>
           {pokemon.stacksRequired > 0 &&
             !isMegaEvolutionLocked(
               getPokemonData(pokemon.name).evolution ?? Pkm.DEFAULT
@@ -465,26 +479,9 @@ export function GamePokemonDetail(props: {
       )}
 
       {/* Secondary passive (e.g. a weather-support passive) */}
-      {pokemon.passive2 !== Passive.NONE &&
-        !isMegaStackPassiveHidden(
-          pokemon.passive2,
-          getPokemonData(pokemon.name).evolution
-        ) && (
+      {!isFieldedMega && isPassiveShown(pokemon.passive2) && (
         <div className="game-pokemon-detail-passive">
-          <p>
-            {addIconsToDescription(
-              t(`passive_description.${pokemon.passive2}`, {
-                stacks: pokemon.stacks
-              }),
-              {
-                ap: pokemon.ap,
-                luck: pokemon.luck,
-                stars,
-                stages,
-                showAbilityTiers: props.origin === "wiki"
-              }
-            )}
-          </p>
+          <p>{describePassive(pokemon.passive2)}</p>
         </div>
       )}
 

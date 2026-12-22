@@ -30,3 +30,12 @@
 .scales-ap .ability-value {
   color: #eae6ee;
 }
+
+/* white text is too pale on the tertiary mauve */
+.game-pokemon-detail-mega-passive-text {
+  background-color: var(--color-bg-primary);
+}
+
+.game-pokemon-detail-mega-passive p + p {
+  border-top-color: var(--color-bg-tertiary);
+}

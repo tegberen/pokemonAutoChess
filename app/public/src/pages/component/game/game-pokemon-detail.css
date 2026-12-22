@@ -259,6 +259,41 @@
   border-radius: 0 0 8px 8px;
 }
 
+/* the six bands of the Mega emblem (assets/types/MEGA.svg) */
+.game-pokemon-detail-mega-passive {
+  grid-column: span 3;
+  margin: 3px 0 4px;
+  padding: 5px;
+  border: var(--border-thin);
+  border-radius: 9px;
+  background: linear-gradient(
+    120deg,
+    #ff31d2 0 16.6%,
+    #a05cff 0 33.3%,
+    #00bdff 0 50%,
+    #52cd10 0 66.6%,
+    #b8f03c 0 83.3%,
+    #ffff60 0
+  );
+}
+
+.game-pokemon-detail-mega-passive-text {
+  padding: 5px 6px;
+  border: var(--border-thin);
+  border-radius: 5px;
+  background-color: var(--color-bg-tertiary);
+}
+
+.game-pokemon-detail-mega-passive p {
+  white-space: pre-wrap;
+}
+
+.game-pokemon-detail-mega-passive p + p {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: var(--divider);
+}
+
 .game-pokemon-detail-passive-bar {
   grid-column: span 3;
   display: grid;
