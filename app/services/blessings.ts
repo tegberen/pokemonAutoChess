@@ -1920,6 +1920,21 @@ export function grantSweetTreat(player: Player) {
   player.items.push(player.sweetTreat)
 }
 
+function buryExcadrite(player: Player) {
+  if (player.buriedItems.includes(Item.EXCADRITE)) return
+  const undugTiles = player.buriedItems
+    .map((_, index) => index)
+    .filter((index) => player.groundHoles[index] < 5)
+  const undugTilesWithoutTreasure = undugTiles.filter(
+    (index) => player.buriedItems[index] == null
+  )
+  const tiles =
+    undugTilesWithoutTreasure.length > 0
+      ? undugTilesWithoutTreasure
+      : undugTiles
+  if (tiles.length > 0) player.buriedItems[pickRandomIn(tiles)] = Item.EXCADRITE
+}
+
 /* TREASURE_TRAIL: point at an undug tile that still holds something, or clear
    the marker once the board has nothing left to find */
 export function revealNextBuriedTreasure(
@@ -3789,8 +3804,13 @@ export const blessingEffectService: {
   [Blessing.PACK_ATTACK]: (player, state, room) =>
     heroBlessingEffect(Blessing.PACK_ATTACK, player, state, room),
 
-  [Blessing.MOLE_MAZE]: (player, state, room) =>
-    heroBlessingEffect(Blessing.MOLE_MAZE, player, state, room),
+  [Blessing.MOLE_MAZE]: (player, state, room) => {
+    if (!heroBlessingEffect(Blessing.MOLE_MAZE, player, state, room)) {
+      return false
+    }
+    buryExcadrite(player)
+    return true
+  },
 
   [Blessing.GALVANIC_RAIN]: (player, state, room) =>
     heroBlessingEffect(Blessing.GALVANIC_RAIN, player, state, room),

@@ -1713,7 +1713,16 @@ function grantGemRushRowReward(player: Player, index: number) {
   player.updateSynergies()
 }
 
+// abilities such as Hyper Drill can finish a hole without digging up its item
+function collectExcadriteFromFinishedHole(player: Player) {
+  const tile = player.buriedItems.indexOf(Item.EXCADRITE)
+  if (tile >= 0 && player.groundHoles[tile] === 5) {
+    player.advanceMegaQuest(Blessing.MOLE_MAZE)
+  }
+}
+
 export const groundDigEffect = new OnStageStartEffect(({ player, room }) => {
+  collectExcadriteFromFinishedHole(player)
   /* ponds cover the ground the diggers would work on, so taking WATER_FOUNTAIN
      freezes digging where it stands rather than fighting the water for cells */
   if (player.blessings?.includes(Blessing.WATER_FOUNTAIN)) return
@@ -1855,7 +1864,9 @@ export const groundDigEffect = new OnStageStartEffect(({ player, room }) => {
 
           if (buriedItem) {
             room.clock.setTimeout(() => {
-              if (buriedItem === Item.COIN) {
+              if (buriedItem === Item.EXCADRITE) {
+                player.advanceMegaQuest(Blessing.MOLE_MAZE)
+              } else if (buriedItem === Item.COIN) {
                 player.addMoney(1, true, null)
               } else if (buriedItem === Item.NUGGET) {
                 player.addMoney(3, true, null)

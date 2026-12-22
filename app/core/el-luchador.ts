@@ -2,7 +2,8 @@ import { getPokemonData } from "../models/precomputed/precomputed-pokemon-data"
 import { Ability } from "../types/enum/Ability"
 import {
   Blessing,
-  EL_LUCHADOR_MAX_VICTORY_DANCE_STARS
+  EL_LUCHADOR_MAX_VICTORY_DANCE_STARS,
+  EL_LUCHADOR_QUEST_VICTORY_DANCE_STARS
 } from "../types/enum/Blessing"
 import { Rarity } from "../types/enum/Game"
 import { Passive } from "../types/enum/Passive"
@@ -18,16 +19,18 @@ const WRESTLING_FAN_RARITY_BY_DANCE_STARS = [
   Rarity.EPIC
 ]
 
-export function castElLuchadorVictoryDance(hawlucha: PokemonEntity) {
+export function castElLuchadorVictoryDance(
+  hawlucha: PokemonEntity,
+  defeatedEnemy: PokemonEntity
+) {
   const stars = Math.min(
-    hawlucha.elLuchadorVictoryDanceStars + 1,
+    defeatedEnemy.stars,
     EL_LUCHADOR_MAX_VICTORY_DANCE_STARS
   )
-  hawlucha.elLuchadorVictoryDanceStars = stars
   hawlucha.broadcastAbility({ skill: Ability.VICTORY_DANCE })
   danceToVictory(hawlucha, false, stars)
   if (hawlucha.isGhostOpponent) return
-  if (stars >= EL_LUCHADOR_MAX_VICTORY_DANCE_STARS) {
+  if (stars >= EL_LUCHADOR_QUEST_VICTORY_DANCE_STARS) {
     hawlucha.player?.advanceMegaQuest(Blessing.EL_LUCHADOR)
   }
   if (hawlucha.passive === Passive.MEGA_HAWLUCHA) {

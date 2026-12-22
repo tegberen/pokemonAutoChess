@@ -3865,7 +3865,7 @@
 		"SABLEYE": "Crystallization unleashes its Mega Evolution.",
 		"MEGA_SABLEYE": "Mega Sableye gains RUNE_PROTECT for the entire fight",
 		"MELMETAL": "Melmetal can't gain SPEED. Bonus SPEED is converted into ATK (10 SPEED: 5 ATK)",
-		"SKARMORY": "BOARD_EFFECT: At the start of the fight, Skarmory scatters SPIKES around the field.",
+		"SKARMORY": "BOARD_EFFECT: At the start of the fight, Skarmory scatters 10 SPIKES around the field.",
 		"DURANT": "Durant basic attacks deals 1 extra TRUE for each BUG ally on your board",
 		"OGERPON_TEAL": "Ogerpon can wear TEAL_MASK, HEARTHFLAME_MASK, WELLSPRING_MASK and CORNERSTONE_MASK to change its appearance.\nUpon casting, gain [6,6,6,6,SP] ATK for each ADJACENT enemy.",
 		"OGERPON_WELLSPRING": "Ogerpon can wear TEAL_MASK, HEARTHFLAME_MASK, WELLSPRING_MASK and CORNERSTONE_MASK to change its appearance.\nUpon casting, gives [50,50,50,50,SP] HP and [25,25,25,25,SP] PP to ADJACENT allies.",
@@ -4008,7 +4008,7 @@
 		"MEGA_AMPHAROS": "Summons a Darkened Storm with its first Thunder. Every ally's first cast is one STAR higher.",
 		"MEGA_MEDICHAM": "Always under ZEN_ZONE. Critical attacks summon a zen arm that deals [50,SP]% of ATK as SPECIAL to the target.",
 		"MEGA_LOPUNNY": "Attacks cannot miss, and user is protected from retaliation effects.",
-		"MEGA_SKARMORY": "BOARD_EFFECT: At the start of the fight, scatters SPIKES around the field. Roar knocks enemies in the direction that crosses the most SPIKES, and they take 10 TRUE for each SPIKES they pass through, even if STEEL or FLYING.",
+		"MEGA_SKARMORY": "BOARD_EFFECT: At the start of the fight, scatters 10 SPIKES around the field. Roar knocks enemies in the direction that crosses the most SPIKES, and they take 10 TRUE for each SPIKES they pass through, even if STEEL or FLYING.",
 		"MEGA_GARDEVOIR": "Mega Gallade heals for 30% of the damage your STRONGEST Mega Gardevoir deals. 75% of the damage taken by Mega Gardevoir is redirected to Mega Gallade.",
 		"MEGA_GALLADE": "$t(passive_description.MEGA_GARDEVOIR)",
 		"INTIMIDATE": "When attacking, has a [30,LK]% chance to FLINCH the target for 3 seconds.",
@@ -4585,14 +4585,14 @@
 		"drop_stone": "Drop {{stone}} on {{pokemon}} to Mega Evolve it.",
 		"how_to": {
 			"DELPHOX": "Reduce enemies' AP by a total of 2000 to gain DELPHOXITE.",
-			"CAMERUPT": "Cast 4 times above 50% HP and 4 times below 50% HP to gain CAMERUPTITE.",
+			"CAMERUPT": "Cast 3 times above 50% HP and 3 times below 50% HP to gain CAMERUPTITE.",
 			"LUCARIO": "Give a total of 1000 SHIELD with Aura Sphere to gain LUCARIONITE.",
 			"MANECTRIC": "Use 5 CELL_BATTERY on Manectric to gain MANECTITE.",
 			"TYRANITAR": "KO 5 enemies in one fight to gain TYRANITARITE.",
 			"GENGAR": "Hit 6 enemies with one Phantom Force cast to gain GENGARITE.",
 			"FERALIGATR": "Rip out 50 teeth with Bite to gain FERALIGATRITE.",
 			"ALAKAZAM": "Have other allies cast Teleport 100 times to gain ALAKAZITE.",
-			"EXCADRILL": "KO 20 enemies with Excadrill to gain EXCADRITE.",
+			"EXCADRILL": "Dig out the EXCADRITE from an undug hole.",
 			"STEELIX": "Crystallize Steelix 2 times to gain STEELIXITE.",
 			"DRAGALGE": "KO 25 enemies affected by POISONNED to gain DRAGALGITE.",
 			"EELEKTROSS": "Reach 200 AP or 200 SPEED in one fight with Eelektross to gain EELEKTROSSITE.",
@@ -4601,13 +4601,13 @@
 			"AMPHAROS": "Light up 30 Pokémon to gain AMPHAROSITE.",
 			"MEDICHAM": "Reach 150 ATK with Medicham to gain MEDICHAMITE.",
 			"LOPUNNY": "Steal 180 PP in one fight with Lopunny to gain LOPUNNITE.",
-			"SKARMORY": "Deal 2000 TRUE with SPIKES to gain SKARMORITE.",
+			"SKARMORY": "Deal 1000 TRUE with SPIKES to gain SKARMORITE.",
 			"MAWILE": "KO 20 enemies under CHARM to gain MAWILITE.",
 			"GLALIE": "KO 10 enemies under FREEZE to gain GLALITITE.",
 			"GARDEVOIR": "Have both Gardevoir and Gallade to gain GARDEVOIRITE and GALLADITE.",
 			"DARKRAI": "Put enemies to SLEEP 13 times with Darkrai to gain DARKRANITE.",
 			"DRAGONITE": "Gain 50 permanent AP with Dratini to gain DRAGONINITE.",
-			"HAWLUCHA": "Cast Victory Dance at 4 STAR with Hawlucha to gain HAWLUCHANITE.",
+			"HAWLUCHA": "Cast Victory Dance 3 times at 3 STAR or higher with Hawlucha to gain HAWLUCHANITE.",
 			"DIANCIE": "Crystallize 2 Pokémon to gain DIANCITE."
 		},
 		"goal": {
@@ -6765,7 +6765,7 @@
 		},
 		"HAZARD_STACKING": {
 			"name": "Hazard Stacking",
-			"description": "Your Unique options always include Skarmory. SPIKES can stack up to 3 times on the same tile. When Skarmory casts its ability or flies away, spread SPIKES around the field. Unlock the MEGA Skarmory Quest."
+			"description": "Your Unique options always include Skarmory. SPIKES can stack up to 3 times on the same tile. When Skarmory casts its ability or flies away, spread 5 SPIKES around the field. Unlock the MEGA Skarmory Quest."
 		},
 		"SUCKER_CRUNCH": {
 			"name": "Sucker Crunch",
@@ -6785,7 +6785,7 @@
 		},
 		"EL_LUCHADOR": {
 			"name": "El Luchador",
-			"description": "Your Unique options always include Hawlucha. When Hawlucha KOs with Flying Press, it casts Victory Dance at 1 STAR, then one STAR higher each time in that fight (max. 4). Unlock the MEGA Hawlucha Quest."
+			"description": "Your Unique options always include Hawlucha. When Hawlucha KOs with Flying Press, it casts Victory Dance at the STAR level of the defeated enemy. Unlock the MEGA Hawlucha Quest."
 		},
 		"COVER_ME_IN_DIAMONDS": {
 			"name": "Cover Me in Diamonds",

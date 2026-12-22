@@ -1458,7 +1458,7 @@ export const MEGA_CAMERUPT_PP_PER_SECOND = 3
 export const UNSTABLE_VOLCANO_AP_PER_SECOND = 5
 export const UNSTABLE_VOLCANO_PP_PER_SECOND = 5
 export const UNSTABLE_VOLCANO_HP_THRESHOLD = 0.5
-export const UNSTABLE_VOLCANO_CASTS_REQUIRED = 4
+export const UNSTABLE_VOLCANO_CASTS_REQUIRED = 3
 export const AURA_READER_RANGE_BONUS = 1
 export const AURA_READER_SHIELD_REQUIRED = 1000
 export const AURA_LINK_DODGE_CHANCE = 0.1
@@ -1472,7 +1472,6 @@ export const REGROWING_FANGS_RIPPED_FANGS_REQUIRED = 50
 export const SHRAPNEL_FANGS_ARMOR_BREAK_DURATION = 3000
 export const SCRAPPY_PP_STOLEN_REQUIRED = 180
 export const SILVER_SPOON_TELEPORTS_REQUIRED = 100
-export const MOLE_MAZE_KOS_REQUIRED = 20
 export const CRYSTAL_GUARDIAN_CRYSTALS_REQUIRED = 2
 export const MEGA_EXCADRILL_LEVELS_PER_DIG = 2
 export const KELP_FOREST_RADIUS = 2
@@ -1486,8 +1485,8 @@ export const GEM_FEAST_GEMS = 1
 export const GEM_FEAST_CAROUSEL_STAGE = 10
 export const GEM_FEAST_SYNERGIES_REQUIRED = 6
 export const HAZARD_STACKING_MAX_SPIKES_STACKS = 3
-export const HAZARD_STACKING_SPREAD_SPIKES = 3
-export const HAZARD_STACKING_SPIKES_DAMAGE_REQUIRED = 2000
+export const HAZARD_STACKING_SPREAD_SPIKES = 5
+export const HAZARD_STACKING_SPIKES_DAMAGE_REQUIRED = 1000
 export const MEGA_SKARMORY_DAMAGE_PER_SPIKES_PASSED = 10
 export const SUCKER_CRUNCH_CHARMED_KOS_REQUIRED = 20
 export const SUCKER_CRUNCH_CRUNCH_DELAY_MS = 400
@@ -1504,6 +1503,8 @@ export const ENDLESS_NIGHTMARE_HP_STOLEN_PER_SECOND = 10
 export const ENDLESS_NIGHTMARE_SLEEPS_REQUIRED = 13
 export const ENDLESS_NIGHTMARE_EXTRA_GIFTS = [Pkm.HOOTHOOT, Pkm.MUNNA]
 export const EL_LUCHADOR_MAX_VICTORY_DANCE_STARS = 4
+export const EL_LUCHADOR_QUEST_VICTORY_DANCE_STARS = 3
+export const EL_LUCHADOR_VICTORY_DANCES_REQUIRED = 3
 export const COVER_ME_IN_DIAMONDS_CRYSTALLISATIONS_REQUIRED = 2
 export const MEGA_DIANCIE_BASE_ATK_RATIO_PER_WEATHER_ROCK = 0.1
 export const MEGA_GALLADE_HEAL_RATIO = 0.3
@@ -1619,9 +1620,7 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
     base: Pkm.EXCADRILL,
     mega: Pkm.MEGA_EXCADRILL,
     stone: Item.EXCADRITE,
-    questGoals: [
-      { progressKey: Blessing.MOLE_MAZE, target: MOLE_MAZE_KOS_REQUIRED }
-    ]
+    questGoals: [{ progressKey: Blessing.MOLE_MAZE, target: 1 }]
   },
   [Blessing.CRYSTAL_GUARDIAN]: {
     base: Pkm.STEELIX,
@@ -1777,7 +1776,12 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
     base: Pkm.HAWLUCHA,
     mega: Pkm.MEGA_HAWLUCHA,
     stone: Item.HAWLUCHANITE,
-    questGoals: [{ progressKey: Blessing.EL_LUCHADOR, target: 1 }]
+    questGoals: [
+      {
+        progressKey: Blessing.EL_LUCHADOR,
+        target: EL_LUCHADOR_VICTORY_DANCES_REQUIRED
+      }
+    ]
   },
   [Blessing.COVER_ME_IN_DIAMONDS]: {
     base: Pkm.DIANCIE,

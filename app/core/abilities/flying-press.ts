@@ -41,7 +41,7 @@ export class FlyingPressStrategy extends AbilityStrategy {
               pokemon.hp > 0 &&
               pokemon.heroBlessings.has(Blessing.EL_LUCHADOR)
             ) {
-              castElLuchadorVictoryDance(pokemon)
+              castElLuchadorVictoryDance(pokemon, destination.target)
             }
           }
         }, 1000)

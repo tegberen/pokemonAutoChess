@@ -491,6 +491,14 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 22 December 2026
+
+**Wishes**
+- Hazard Stacking | increased SPIKES spread per cast or fly away 3 → 5, reduced the MEGA Skarmory Quest 2000 → 1000
+- El Luchador | Victory Dance now casts at the STAR level of the defeated enemy, changed the MEGA Hawlucha Quest {{mega_quest:HAWLUCHA}} *Beating a Pidgey (1 STAR) shouldn't hype him up as much as beating a Unique (3 STAR)*
+- Unstable Volcano | reduced the MEGA Camerupt Quest casts above and below 50% HP 4 → 3
+- Mole Maze | changed the MEGA Excadrill Quest {{mega_quest:EXCADRILL}}
+
 ### 21 December 2026
 
 **Wishes**

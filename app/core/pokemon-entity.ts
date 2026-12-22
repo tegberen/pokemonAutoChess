@@ -294,7 +294,6 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   // items handed over by a blessing at spawn: part of the effect, not loot to steal
   unremovableItems: Set<Item> = new Set()
   heroBlessings = new Set<Blessing>()
-  elLuchadorVictoryDanceStars = 0
   hasAuraLink: boolean = false
   pursuitMarkedTargetId: string | null = null
   leapsAfterKnockOut: boolean = false
@@ -1738,9 +1737,6 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
 
     if (this.heroBlessings.has(Blessing.MOLE_MAZE)) {
       this.addAbilityPower(1, this, 0, false, true)
-      if (this.name === Pkm.EXCADRILL && !this.isGhostOpponent) {
-        this.player?.advanceMegaQuest(Blessing.MOLE_MAZE)
-      }
     }
 
     /* IMPENDING_DOOM: killing a cursed enemy pulls the killer's own shadow
