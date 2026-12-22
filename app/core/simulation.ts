@@ -552,6 +552,14 @@ type FloodWaveSweep = {
   struckIds: Set<string>
 }
 
+function recordMedichamQuest(medicham: PokemonEntity) {
+  if (medicham.isGhostOpponent) return
+  medicham.player?.recordMegaQuestBest(
+    Blessing.THIRD_EYE,
+    Math.floor(medicham.atk)
+  )
+}
+
 export default class Simulation extends Schema implements ISimulation {
   @type("string") weather: Weather = Weather.NEUTRAL
   @type("string") winnerId = ""
@@ -5393,6 +5401,16 @@ export default class Simulation extends Schema implements ISimulation {
       eelevationChampion.effectsSet.add(
         new PeriodicEffect(recordEelektrossQuest, Passive.NONE, 1000)
       )
+    }
+
+    if (blessings.includes(Blessing.THIRD_EYE)) {
+      ownUnits
+        .filter(({ name }) => name === Pkm.MEDICHAM)
+        .forEach((medicham) => {
+          medicham.effectsSet.add(
+            new PeriodicEffect(recordMedichamQuest, Passive.NONE, 1000)
+          )
+        })
     }
 
     const mountainEaterChampion = championOf.get(Blessing.MOUNTAIN_EATER)

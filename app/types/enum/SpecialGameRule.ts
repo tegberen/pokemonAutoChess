@@ -1,5 +1,4 @@
 import { getFormBeforeWishMega } from "./Blessing"
-import { Passive } from "./Passive"
 import { Pkm } from "./Pokemon"
 import { type TownEncounter, TownEncounters } from "./TownEncounter"
 
@@ -44,50 +43,4 @@ export function isMegaEvolutionLocked(evolution: Pkm): boolean {
 // no game can reach these, so the wiki and the team builder leave them out
 export function isMegaWithoutWish(pkm: Pkm): boolean {
   return isMegaEvolutionLocked(pkm) && !getFormBeforeWishMega(pkm)
-}
-
-// passives whose only purpose is reaching a Mega Evolution
-const MEGA_STACK_PASSIVES: Passive[] = [
-  Passive.LATI_MEGA,
-  Passive.DRAMPA_MEGA,
-  Passive.ZYGARDE_MEGA,
-  Passive.FLOETTE_ETERNAL,
-  Passive.MANECTRIC,
-  Passive.BANETTE,
-  Passive.LUCARIO,
-  Passive.ALTARIA,
-  Passive.LOPUNNY,
-  Passive.STEELIX,
-  Passive.CAMERUPT,
-  Passive.MEDICHAM,
-  Passive.GARDEVOIR,
-  Passive.GALLADE,
-  Passive.TYRANITAR,
-  Passive.GENGAR,
-  Passive.ALAKAZAM,
-  Passive.SLOWBRO,
-  Passive.FERALIGATR,
-  Passive.CHARIZARD,
-  Passive.ZERAORA,
-  Passive.DARKRAI,
-  Passive.MAWILE,
-  Passive.ABSOL,
-  Passive.MEWTWO,
-  Passive.DIANCIE,
-  Passive.AERODACTYL,
-  Passive.HOUNDOOM,
-  Passive.SABLEYE,
-  Passive.DRAGALGE,
-  Passive.EELEKTROSS,
-  Passive.EXCADRILL
-]
-
-export function isMegaStackPassiveHidden(
-  passive: Passive,
-  evolution: Pkm | null
-): boolean {
-  return (
-    MEGA_STACK_PASSIVES.includes(passive) &&
-    isMegaEvolutionLocked(evolution ?? Pkm.DEFAULT)
-  )
 }

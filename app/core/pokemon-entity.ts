@@ -85,7 +85,6 @@ import {
 import { Awakening } from "../types/enum/Awakening"
 import { Passive } from "../types/enum/Passive"
 import { Pkm, PkmByIndex, PkmFamily, Unowns } from "../types/enum/Pokemon"
-import { isMegaEvolutionLocked } from "../types/enum/SpecialGameRule"
 import { Synergy } from "../types/enum/Synergy"
 import { Weather } from "../types/enum/Weather"
 import { isUnderZenith } from "../utils/weather"
@@ -1477,9 +1476,6 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
       const silenceChance = 0.1
       if (chance(silenceChance, { luck: this.luckAgainst(target) })) {
         target.status.triggerSilence(2000, target, this)
-        if (this.name === Pkm.GENGAR) {
-          this.addStack()
-        }
       }
     }
 
@@ -2690,16 +2686,6 @@ flyAway(
   addStack(amount = 1) {
     if (!this.player) return
     this.refToBoardPokemon.stacks += amount
-    // a locked Mega never evolves and resets, so stacks would overflow uint8
-    if (
-      this.refToBoardPokemon.stacksRequired > 0 &&
-      isMegaEvolutionLocked(this.refToBoardPokemon.evolution)
-    ) {
-      const stacksRequired = this.refToBoardPokemon.stacksRequired
-      this.refToBoardPokemon.stacks = max(stacksRequired)(
-        this.refToBoardPokemon.stacks
-      )
-    }
     this.stacks = this.refToBoardPokemon.stacks
     //logger.debug(`${this.name} gained a stack (${this.stacks}/${this.stacksRequired})`)
     if (

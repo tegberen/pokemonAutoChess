@@ -604,7 +604,6 @@ export class FloetteEternal extends Pokemon {
   stars = 3
   evolution = Pkm.MEGA_FLOETTE_ETERNAL
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 20
   atk = 12
   speed = 55
   def = 6
@@ -612,7 +611,6 @@ export class FloetteEternal extends Pokemon {
   maxPP = 120
   range = 3
   skill = Ability.LIGHT_OF_RUIN
-  passive = Passive.FLOETTE_ETERNAL
 }
 export class MegaFloetteEternal extends Pokemon {
   types = new SetSchema<Synergy>([
@@ -817,7 +815,6 @@ export class Manectric extends Pokemon {
   stars = 2
   evolution = Pkm.MEGA_MANECTRIC
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 10
   hp = 190
   atk = 17
   speed = 74
@@ -827,7 +824,6 @@ export class Manectric extends Pokemon {
   range = 1
   skill = Ability.RISING_VOLTAGE
   additional = true
-  passive = Passive.MANECTRIC
 }
 
 export class MegaManectric extends Pokemon {
@@ -868,7 +864,6 @@ export class Banette extends Pokemon {
   stars = 2
   evolution = Pkm.MEGA_BANETTE
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired: number = 10
   hp = 180
   atk = 20
   speed = 46
@@ -878,7 +873,6 @@ export class Banette extends Pokemon {
   range = 1
   skill = Ability.SHADOW_CLONE
   additional = true
-  passive = Passive.BANETTE
 }
 
 export class MegaBanette extends Pokemon {
@@ -922,7 +916,6 @@ export class Lucario extends Pokemon {
   stars = 2
   evolution = Pkm.MEGA_LUCARIO
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired: number = 10
   hp = 170
   atk = 18
   speed = 54
@@ -932,7 +925,6 @@ export class Lucario extends Pokemon {
   range = 2
   skill = Ability.AURASPHERE
   additional = true
-  passive = Passive.LUCARIO
 }
 
 export class MegaLucario extends Pokemon {
@@ -1077,7 +1069,6 @@ export class Altaria extends Pokemon {
   stars = 2
   evolution = Pkm.MEGA_ALTARIA
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 10
   hp = 200
   atk = 19
   speed = 51
@@ -1087,7 +1078,6 @@ export class Altaria extends Pokemon {
   range = 2
   skill = Ability.HYPER_VOICE
   additional = true
-  passive = Passive.ALTARIA
   passive2 = Passive.CLOUDY_WEATHER_SUPPORT
 }
 
@@ -1238,7 +1228,6 @@ export class Lopunny extends Pokemon {
   rarity = Rarity.UNCOMMON
   stars = 2
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired: number = 20
   evolution = Pkm.MEGA_LOPUNNY
   hp = 120
   atk = 13
@@ -1249,7 +1238,6 @@ export class Lopunny extends Pokemon {
   range = 1
   skill = Ability.HIGH_JUMP_KICK
   additional = true
-  passive = Passive.LOPUNNY
 }
 
 export class MegaLopunny extends Pokemon {
@@ -1290,7 +1278,6 @@ export class Steelix extends Pokemon {
   stars = 2
   evolution = Pkm.MEGA_STEELIX
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 10
   hp = 200
   atk = 13
   speed = 35
@@ -1300,7 +1287,6 @@ export class Steelix extends Pokemon {
   range = 1
   skill = Ability.IRON_TAIL
   additional = true
-  passive = Passive.STEELIX
 }
 
 export class MegaSteelix extends Pokemon {
@@ -1341,7 +1327,6 @@ export class Camerupt extends Pokemon {
   stars = 2
   evolution = Pkm.MEGA_CAMERUPT
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 20
   hp = 210
   atk = 15
   speed = 38
@@ -1351,7 +1336,6 @@ export class Camerupt extends Pokemon {
   range = 2
   skill = Ability.ERUPTION
   regional = true
-  passive = Passive.CAMERUPT
 }
 
 export class MegaCamerupt extends Pokemon {
@@ -1400,7 +1384,6 @@ export class Medicham extends Pokemon {
   stars = 2
   evolution = Pkm.MEGA_MEDICHAM
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired: number = 10
 
   hp = 160
   atk = 16
@@ -1411,7 +1394,6 @@ export class Medicham extends Pokemon {
   range = 2
   skill = Ability.MEDITATE
   additional = true
-  passive = Passive.MEDICHAM
 }
 
 export class MegaMedicham extends Pokemon {
@@ -1829,7 +1811,6 @@ export class Gardevoir extends Pokemon {
   stars = 3
   evolution = Pkm.MEGA_GARDEVOIR
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired: number = 25
   hp = 180
   atk = 16
   speed = 51
@@ -1838,7 +1819,6 @@ export class Gardevoir extends Pokemon {
   maxPP = 100
   range = 3
   skill = Ability.FUTURE_SIGHT
-  passive = Passive.GARDEVOIR
   regional = true
 }
 
@@ -1872,7 +1852,6 @@ export class Gallade extends Pokemon {
   stars = 3
   evolution = Pkm.MEGA_GALLADE
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired: number = 25
   hp = 180
   atk = 20
   speed = 51
@@ -1881,7 +1860,6 @@ export class Gallade extends Pokemon {
   maxPP = 100
   range = 1
   skill = Ability.PSYCHO_CUT
-  passive = Passive.GALLADE
   regional = true
 }
 
@@ -2242,7 +2220,6 @@ export class Tyranitar extends Pokemon {
   stars = 3
   evolution = Pkm.MEGA_TYRANITAR
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired: number = 30
   hp = 210
   atk = 26
   speed = 39
@@ -2251,7 +2228,6 @@ export class Tyranitar extends Pokemon {
   maxPP = 90
   range = 1
   skill = Ability.PURSUIT
-  passive = Passive.TYRANITAR
 }
 
 export class MegaTyranitar extends Pokemon {
@@ -2397,7 +2373,6 @@ export class Gengar extends Pokemon {
   stars = 3
   evolution = Pkm.MEGA_GENGAR
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired: number = 10
   hp = 270
   atk = 28
   speed = 60
@@ -2406,7 +2381,6 @@ export class Gengar extends Pokemon {
   maxPP = 90
   range = 2
   skill = Ability.NIGHTMARE
-  passive = Passive.GENGAR
 }
 
 export class MegaGengar extends Pokemon {
@@ -2464,7 +2438,6 @@ export class Alakazam extends Pokemon {
   stars = 3
   evolution = Pkm.MEGA_ALAKAZAM
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired: number = 50
   hp = 230
   atk = 19
   speed = 63
@@ -2473,7 +2446,6 @@ export class Alakazam extends Pokemon {
   maxPP = 50
   range = 4
   skill = Ability.TELEPORT
-  passive = Passive.ALAKAZAM
 }
 
 export class MegaAlakazam extends Pokemon {
@@ -4936,7 +4908,6 @@ export class Slowbro extends Pokemon {
   stars = 2
   evolution = Pkm.MEGA_SLOWBRO
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired: number = 15
   hp = 160
   atk = 12
   speed = 35
@@ -4946,7 +4917,6 @@ export class Slowbro extends Pokemon {
   range = 1
   skill = Ability.YAWN
   additional = true
-  passive = Passive.SLOWBRO
 }
 
 export class MegaSlowbro extends Pokemon {
@@ -5339,7 +5309,6 @@ export class Feraligatr extends Pokemon {
   stars = 3
   evolution = Pkm.MEGA_FERALIGATR
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 20
   hp = 240
   atk = 27
   speed = 50
@@ -5348,7 +5317,6 @@ export class Feraligatr extends Pokemon {
   maxPP = 100
   range = 1
   skill = Ability.BITE
-  passive = Passive.FERALIGATR
 }
 
 export class MegaFeraligatr extends Pokemon {
@@ -5965,7 +5933,6 @@ export class Charizard extends Pokemon {
   rarity = Rarity.UNCOMMON
   stars = 3
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired: number = 20
   evolution = Pkm.MEGA_CHARIZARD_X
   hp = 240
   atk = 18
@@ -5975,7 +5942,6 @@ export class Charizard extends Pokemon {
   maxPP = 100
   range = 1
   skill = Ability.BLAST_BURN
-  passive = Passive.CHARIZARD
 }
 
 export class MegaCharizardX extends Pokemon {
@@ -6330,7 +6296,6 @@ export class Zeraora extends Pokemon {
   stars = 3
   evolution = Pkm.MEGA_ZERAORA
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired: number = 20
 
   hp = 220
   atk = 16
@@ -6340,7 +6305,6 @@ export class Zeraora extends Pokemon {
   maxPP = 100
   range = 1
   skill = Ability.PLASMA_FIST
-  passive = Passive.ZERAORA
 }
 
 export class MegaZeraora extends Pokemon {
@@ -7208,7 +7172,6 @@ export class Darkrai extends Pokemon {
   stars = 3
   evolution = Pkm.MEGA_DARKRAI
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 10
   hp = 250
   atk = 22
   speed = 65
@@ -7217,7 +7180,6 @@ export class Darkrai extends Pokemon {
   maxPP = 120
   range = 2
   skill = Ability.DARK_VOID
-  passive = Passive.DARKRAI
 }
 
 export class MegaDarkrai extends Pokemon {
@@ -7678,7 +7640,6 @@ export class Mawile extends Pokemon {
   stars = 3
   evolution = Pkm.MEGA_MAWILE
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 20
   hp = 180
   atk = 18
   speed = 47
@@ -7687,7 +7648,6 @@ export class Mawile extends Pokemon {
   maxPP = 80
   range = 1
   skill = Ability.PLAY_ROUGH
-  passive = Passive.MAWILE
 }
 
 export class MegaMawile extends Pokemon {
@@ -7968,7 +7928,6 @@ export class Absol extends Pokemon {
   stars = 3
   evolution = Pkm.MEGA_ABSOL
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired: number = 20
 
   hp = 200
   atk = 19
@@ -7978,7 +7937,6 @@ export class Absol extends Pokemon {
   maxPP = 100
   range = 1
   skill = Ability.NIGHT_SLASH
-  passive = Passive.ABSOL
 }
 
 export class MegaAbsol extends Pokemon {
@@ -8062,7 +8020,6 @@ export class Latias extends Pokemon {
   range = 3
   skill = Ability.MIST_BALL
   passive = Passive.SHARED_VISION
-  passive2 = Passive.LATI_MEGA
 }
 
 export class Latios extends Pokemon {
@@ -8083,7 +8040,6 @@ export class Latios extends Pokemon {
   range = 3
   skill = Ability.LUSTER_PURGE
   passive = Passive.SHARED_VISION
-  passive2 = Passive.LATI_MEGA
 }
 
 export class MegaLatias extends Pokemon {
@@ -8186,7 +8142,6 @@ export class Mewtwo extends Pokemon {
   rarity = Rarity.LEGENDARY
   evolution = Pkm.MEGA_MEWTWO_Y
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 20
   stars = 3
   hp = 200
   atk = 25
@@ -8196,7 +8151,6 @@ export class Mewtwo extends Pokemon {
   maxPP = 110
   range = 3
   skill = Ability.PSYSTRIKE
-  passive = Passive.MEWTWO
 }
 
 export class MegaMewtwoY extends Pokemon {
@@ -8664,7 +8618,6 @@ export class Drampa extends Pokemon {
   stars = 3
   evolution = Pkm.MEGA_DRAMPA
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 20
   hp = 250
   atk = 12
   speed = 37
@@ -8674,7 +8627,6 @@ export class Drampa extends Pokemon {
   range = 3
   skill = Ability.DRAGON_PULSE
   passive = Passive.BERSERK
-  passive2 = Passive.DRAMPA_MEGA
 }
 
 export class MegaDrampa extends Pokemon {
@@ -8873,7 +8825,6 @@ export class Diancie extends Pokemon {
   rarity = Rarity.LEGENDARY
   evolution = Pkm.MEGA_DIANCIE
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 10
   stars = 3
   hp = 200
   atk = 20
@@ -8883,7 +8834,6 @@ export class Diancie extends Pokemon {
   maxPP = 100
   range = 1
   skill = Ability.DIAMOND_STORM
-  passive = Passive.DIANCIE
 }
 
 export class MegaDiancie extends Pokemon {
@@ -9518,7 +9468,6 @@ export class Aerodactyl extends Pokemon {
   rarity = Rarity.UNIQUE
   evolution = Pkm.MEGA_AERODACTYL
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 20
   stars = 3
   hp = 200
   atk = 14
@@ -9528,7 +9477,6 @@ export class Aerodactyl extends Pokemon {
   maxPP = 100
   range = 1
   skill = Ability.ROCK_SLIDE
-  passive = Passive.AERODACTYL
 }
 
 export class MegaAerodactyl extends Pokemon {
@@ -10004,7 +9952,6 @@ export class Houndoom extends Pokemon {
   stars = 2
   evolution = Pkm.MEGA_HOUNDOOM
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 10
   hp = 160
   atk = 20
   speed = 55
@@ -10014,7 +9961,6 @@ export class Houndoom extends Pokemon {
   range = 1
   skill = Ability.BEAT_UP
   additional = true
-  passive = Passive.HOUNDOOM
 }
 
 export class MegaHoundoom extends Pokemon {
@@ -13943,7 +13889,6 @@ export class Sableye extends Pokemon {
   maxPP = 100
   range = 1
   skill = Ability.KNOCK_OFF
-  passive = Passive.SABLEYE
 }
 
 export class MegaSableye extends Pokemon {
@@ -17990,7 +17935,6 @@ export class Skarmory extends Pokemon {
   rarity = Rarity.UNIQUE
   evolution = Pkm.MEGA_SKARMORY
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 20
   stars = 3
   hp = 190
   atk = 19
@@ -18535,7 +18479,6 @@ export class Zygarde10 extends Pokemon {
   range = 1
   skill = Ability.LANDS_WRATH
   passive = Passive.ZYGARDE
-  passive2 = Passive.ZYGARDE_MEGA
   onAcquired(player: Player) {
     if (player.items.includes(Item.ZYGARDE_CUBE) === false) {
       player.items.push(Item.ZYGARDE_CUBE)
@@ -18562,7 +18505,6 @@ export class Zygarde50 extends Pokemon {
   range = 3
   skill = Ability.THOUSAND_ARROWS
   passive = Passive.ZYGARDE
-  passive2 = Passive.ZYGARDE_MEGA
   onAcquired(player: Player) {
     if (player.items.includes(Item.ZYGARDE_CUBE) === false) {
       player.items.push(Item.ZYGARDE_CUBE)
@@ -18588,7 +18530,6 @@ export class Zygarde100 extends Pokemon {
   maxPP = 100
   range = 2
   skill = Ability.CORE_ENFORCER
-  passive2 = Passive.ZYGARDE_MEGA
 }
 
 export class MegaZygarde extends Pokemon {
@@ -19059,7 +19000,6 @@ export class Dragalge extends Pokemon {
   stars = 2
   evolution = Pkm.MEGA_DRAGALGE
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 15
   hp = 130
   atk = 15
   speed = 39
@@ -19069,7 +19009,6 @@ export class Dragalge extends Pokemon {
   range = 3
   skill = Ability.SLUDGE_WAVE
   additional = true
-  passive = Passive.DRAGALGE
 }
 
 export class MegaDragalge extends Pokemon {
@@ -19774,7 +19713,6 @@ export class Eelektross extends Pokemon {
   rarity = Rarity.UNCOMMON
   stars = 3
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired: number = 20
   evolution = Pkm.MEGA_EELEKTROSS
   hp = 250
   atk = 24
@@ -19785,7 +19723,6 @@ export class Eelektross extends Pokemon {
   range = 1
   skill = Ability.SUCTION_HEAL
   regional = true
-  passive = Passive.EELEKTROSS
 }
 
 export class MegaEelektross extends Pokemon {
@@ -20619,7 +20556,6 @@ export class Excadrill extends Pokemon {
   stars = 2
   evolution = Pkm.MEGA_EXCADRILL
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  stacksRequired = 10
   hp = 180
   atk = 19
   speed = 56
@@ -20629,7 +20565,6 @@ export class Excadrill extends Pokemon {
   range = 1
   skill = Ability.DRILL_RUN
   additional = true
-  passive = Passive.EXCADRILL
 }
 
 export class MegaExcadrill extends Pokemon {

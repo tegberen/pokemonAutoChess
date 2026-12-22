@@ -11,10 +11,7 @@ import {
 } from "../../../../../types/enum/Blessing"
 import { Passive } from "../../../../../types/enum/Passive"
 import { Pkm, PkmFamily, PkmIndex } from "../../../../../types/enum/Pokemon"
-import {
-  isMegaStackPassiveHidden,
-  isMegaWithoutWish
-} from "../../../../../types/enum/SpecialGameRule"
+import { isMegaWithoutWish } from "../../../../../types/enum/SpecialGameRule"
 import { Synergy, SynergyArray } from "../../../../../types/enum/Synergy"
 import { PassivesAssociatedToWeather } from "../../../../../types/enum/Weather"
 import { getPortraitSrc } from "../../../../../utils/avatar"
@@ -78,7 +75,6 @@ export default function WikiPassives() {
       new Set([pokemon.passive, pokemon.passive2]).forEach((passive) => {
         if (!passive || passive === Passive.NONE) return
         if (passivesShownOnWeatherTab.has(passive)) return
-        if (isMegaStackPassiveHidden(passive, pokemon.evolution)) return
         if (!i18n.exists(`passive_description.${passive}`)) return
         pokemonsByPassive.set(passive, [
           ...(pokemonsByPassive.get(passive) ?? []),

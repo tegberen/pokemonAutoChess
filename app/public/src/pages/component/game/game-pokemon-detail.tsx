@@ -26,10 +26,7 @@ import {
 } from "../../../../../types/enum/Item"
 import { Passive } from "../../../../../types/enum/Passive"
 import { Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
-import {
-  isMegaEvolutionLocked,
-  isMegaStackPassiveHidden
-} from "../../../../../types/enum/SpecialGameRule"
+import { isMegaEvolutionLocked } from "../../../../../types/enum/SpecialGameRule"
 import { Synergy } from "../../../../../types/enum/Synergy"
 import { getPortraitSrc } from "../../../../../utils/avatar"
 import { roundToNDigits } from "../../../../../utils/number"
@@ -293,9 +290,7 @@ export function GamePokemonDetail(props: {
     ["shop", "proposition", "team", "battle"].includes(props.origin)
   )
 
-  const isPassiveShown = (passive: Passive) =>
-    passive !== Passive.NONE &&
-    !isMegaStackPassiveHidden(passive, pokemonData.evolution)
+  const isPassiveShown = (passive: Passive) => passive !== Passive.NONE
   const describePassive = (passive: Passive) =>
     addIconsToDescription(
       t(`passive_description.${passive}`, { stacks: pokemon.stacks }),
@@ -462,10 +457,7 @@ export function GamePokemonDetail(props: {
       {!isFieldedMega && isPassiveShown(pokemon.passive) && (
         <div className="game-pokemon-detail-passive">
           <p>{describePassive(pokemon.passive)}</p>
-          {pokemon.stacksRequired > 0 &&
-            !isMegaEvolutionLocked(
-              getPokemonData(pokemon.name).evolution ?? Pkm.DEFAULT
-            ) && (
+          {pokemon.stacksRequired > 0 && (
             <div className="game-pokemon-detail-passive-bar">
               <GameTooltipBar
                 type="XP"

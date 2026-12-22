@@ -1307,22 +1307,6 @@ export function transformToNoice(entity: PokemonEntity) {
   entity.shield = 0
 }
 
-const MewtwoOnKillEffect = new OnKillEffect(
-  ({ attacker: pokemon, target }) => {
-    if (pokemon.isGhostOpponent) return
-    if (!pokemon.player) return
-    const MAX_STACKS = 20
-    const currentStacks = pokemon.refToBoardPokemon.stacks
-    if (currentStacks < MAX_STACKS) {
-      pokemon.addStack()
-      if (pokemon.ap > (target?.ap ?? 0)) {
-        pokemon.addStack()
-      }
-    }
-  },
-  Passive.MEWTWO
-)
-
 const UnfezantBenchSwapEffect = new OnChangePositionEffect(
   ({ oldY, newY, pokemon, player }) => {
     if (newY !== 0 || oldY === 0) return
@@ -1861,22 +1845,6 @@ export const PassiveEffects: Partial<
       }
     })
   ],
-  [Passive.CHARIZARD]: [
-    new OnKillEffect(({ attacker }) => {
-      if (attacker.isGhostOpponent) return
-      attacker.addStack()
-    })
-  ],
-  [Passive.LOPUNNY]: [
-    new OnAbilityCastEffect((pokemon) => {
-      if (!pokemon.player) return
-      if (pokemon.isGhostOpponent) return
-      const effects = pokemon.player.effects
-      if (effects.has(EffectEnum.COACHING) || effects.has(EffectEnum.PURE_POWER)) {
-        pokemon.addStack()
-      }
-    })
-  ],
   [Passive.MELOETTA]: [
     new OnChangePositionEffect(({ newY, pokemon, player }) => {
       if (newY === 3 && pokemon.name === Pkm.MELOETTA) {
@@ -1979,210 +1947,6 @@ export const PassiveEffects: Partial<
     })
   ],
 
-  [Passive.BANETTE]: [
-    new OnAbilityCastEffect((pokemon) => {
-       if (pokemon.isGhostOpponent) return
-       pokemon.addStack()
-    })
-  ],
-  [Passive.HOUNDOOM]: [
-    new OnAbilityCastEffect((pokemon) => {
-       if (pokemon.isGhostOpponent) return
-       pokemon.addStack()
-    })
-  ],
-  [Passive.CAMERUPT]: [
-    new OnAbilityCastEffect((pokemon) => {
-      if (pokemon.isGhostOpponent) return
-      const { weather } = pokemon.simulation
-      pokemon.addStack()
-      if (weather === Weather.SANDSTORM || weather === Weather.DROUGHT) {
-        pokemon.addStack()
-      }
-    })
-  ],
-  [Passive.STEELIX]: [
-    () => new class extends OnDamageReceivedEffect {
-      accumulated = 0
-      stacksGiven = 0
-      constructor() {
-        super(({ pokemon, damage, damageBeforeReduction }) => {
-          if (pokemon.isGhostOpponent) return
-          const blocked = damageBeforeReduction - damage
-          if (blocked <= 0) return
-          this.accumulated += blocked
-          const newStacks = Math.floor(this.accumulated / 200)
-          if (newStacks > this.stacksGiven) {
-            for (let i = this.stacksGiven; i < newStacks; i++) {
-              pokemon.addStack()
-            }
-            this.stacksGiven = newStacks
-          }
-        }, Passive.STEELIX)
-      }
-    }()
-  ],
-  [Passive.MANECTRIC]: [
-    () => new class extends PeriodicEffect {
-      stacksGiven = 0
-      constructor() {
-        super(
-          (pokemon) => {
-            if (pokemon.isGhostOpponent) return
-            const newStacks = Math.floor(pokemon.speed / 100)
-            if (newStacks > this.stacksGiven) {
-              for (let i = this.stacksGiven; i < newStacks; i++) {
-                pokemon.addStack()
-              }
-              this.stacksGiven = newStacks
-            }
-          },
-          Passive.MANECTRIC,
-          1000
-        )
-      }
-    }()
-  ],
-  [Passive.SLOWBRO]: [
-    new OnAbilityCastEffect((pokemon) => {
-      if (!pokemon.player) return
-      if (pokemon.isGhostOpponent) return
-      pokemon.addStack()
-      if (pokemon.simulation.weather === Weather.RAIN) {
-        pokemon.addStack()
-      }
-    }, Passive.SLOWBRO)
-  ],
-  [Passive.MEDICHAM]: [
-    () => new class extends PeriodicEffect {
-      stacksGiven = 0
-      constructor() {
-        super(
-          (pokemon) => {
-            if (pokemon.isGhostOpponent) return
-            pokemon.player?.recordMegaQuestBest(
-              Blessing.THIRD_EYE,
-              Math.floor(pokemon.atk)
-            )
-            const newStacks = Math.floor(pokemon.atk / 50)
-            if (newStacks > this.stacksGiven) {
-              for (let i = this.stacksGiven; i < newStacks; i++) {
-                pokemon.addStack()
-              }
-              this.stacksGiven = newStacks
-            }
-          },
-          Passive.MEDICHAM,
-          1000
-        )
-      }
-    }()
-  ],
-  [Passive.GARDEVOIR]: [
-    new OnKillEffect(({ attacker }) => {
-      if (!attacker.player) return
-      if (attacker.isGhostOpponent) return
-      attacker.addStack()
-    })
-  ],
-  [Passive.GALLADE]: [
-    new OnKillEffect(({ attacker }) => {
-      if (!attacker.player) return
-      if (attacker.isGhostOpponent) return
-      attacker.addStack()
-    })
-  ],
-  [Passive.ALAKAZAM]: [
-    new OnAbilityCastEffect((pokemon) => {
-      if (pokemon.isGhostOpponent) return
-      pokemon.addStack()
-    })
-  ],
-  [Passive.AERODACTYL]: [
-    new OnKillEffect(({ attacker,target }) => {
-      if (attacker.isGhostOpponent) return
-      if (!attacker.player) return
-      attacker.addStack()
-      if (target.types.has(Synergy.FLYING)) {
-        attacker.addStack()
-      }
-    })
-  ],
-  [Passive.TYRANITAR]: [
-    new OnKillEffect(({ attacker }) => {
-      if (attacker.isGhostOpponent) return
-      if (!attacker.player) return
-      if (
-        attacker.effects.has(EffectEnum.PURSUIT) ||
-        attacker.effects.has(EffectEnum.BRUTAL_SWING) ||
-        attacker.effects.has(EffectEnum.POWER_TRIP) ||
-        attacker.effects.has(EffectEnum.MERCILESS)
-      ) {
-        attacker.addStack()
-      }
-    }),
-    () => new class extends OnDamageReceivedEffect {
-      accumulated = 0
-      stacksGiven = 0
-      constructor() {
-        super(({ pokemon, damage, damageBeforeReduction }) => {
-          if (pokemon.isGhostOpponent) return
-          if (!pokemon.player) return
-          const blocked = damageBeforeReduction - damage
-          if (blocked <= 0) return
-          this.accumulated += blocked
-          const newStacks = Math.floor(this.accumulated / 200)
-          if (newStacks > this.stacksGiven) {
-            for (let i = this.stacksGiven; i < newStacks; i++) {
-              pokemon.addStack()
-            }
-            this.stacksGiven = newStacks
-          }
-        }, Passive.TYRANITAR)
-      }
-    }()
-  ],
-  [Passive.DIANCIE]: [
-    () => {
-      const effect = new class extends PeriodicEffect {
-        prevBurn = false
-        prevPoison = false
-        prevParalysis = false
-        prevConfusion = false
-        prevFreeze = false
-        prevSleep = false
-        prevWound = false
-        prevSilence = false
-        constructor() {
-          super(
-            (pokemon) => {
-              if (pokemon.isGhostOpponent) return
-              const s = pokemon.status
-              if (s.burn && !this.prevBurn) pokemon.addStack()
-              if (s.poisonStacks > 0 && !this.prevPoison) pokemon.addStack()
-              if (s.paralysis && !this.prevParalysis) pokemon.addStack()
-              if (s.confusion && !this.prevConfusion) pokemon.addStack()
-              if (s.freeze && !this.prevFreeze) pokemon.addStack()
-              if (s.sleep && !this.prevSleep) pokemon.addStack()
-              if (s.wound && !this.prevWound) pokemon.addStack()
-              if (s.silence && !this.prevSilence) pokemon.addStack()
-              this.prevBurn = s.burn
-              this.prevPoison = s.poisonStacks > 0
-              this.prevParalysis = s.paralysis
-              this.prevConfusion = s.confusion
-              this.prevFreeze = s.freeze
-              this.prevSleep = s.sleep
-              this.prevWound = s.wound
-              this.prevSilence = s.silence
-            },
-            Passive.DIANCIE,
-            500
-          )
-        }
-      }()
-      return effect
-    }
-  ],
   [Passive.MEGA_DIANCIE]: [
     new OnSimulationStartEffect(({ entity, team, player }) => {
       const weatherRocksInInventory = (player?.items ?? []).filter((item) =>
@@ -2214,39 +1978,11 @@ export const PassiveEffects: Partial<
       })
     })
   ],
-  [Passive.LUCARIO]: [
-    new OnKillEffect(({ attacker }) => {
-      if (attacker.isGhostOpponent) return
-      if (!attacker.player) return
-      attacker.addStack()
-    })
-  ],
-  [Passive.GENGAR]: [
-    new OnKillEffect(({ attacker }) => {
-      if (attacker.isGhostOpponent) return
-      if (!attacker.player) return
-      attacker.addStack()
-    })
-  ],
   [Passive.MEGA_ALAKAZAM]: [
     new OnHitEffect(({ attacker, target }) => {
       if (chance(0.3, attacker)) {
         target.status.triggerBlinded(2000, target, attacker)
       }
-    })
-  ],
-  [Passive.ABSOL]: [
-    new OnKillEffect(({ attacker }) => {
-      if (attacker.isGhostOpponent) return
-      if (!attacker.player) return
-      attacker.addStack()
-    })
-  ],
-  [Passive.MAWILE]: [
-    new OnKillEffect(({ attacker }) => {
-      if (attacker.isGhostOpponent) return
-      if (!attacker.player) return
-      attacker.addStack()
     })
   ],
   // its SPEED on ignition is given where Grand Ignition lights the battlefield
@@ -2410,7 +2146,6 @@ export const PassiveEffects: Partial<
       })
     }, Passive.GOOD_LUCK)
   ],
-  [Passive.MEWTWO]: [MewtwoOnKillEffect],
   [Passive.SLITHER_WING]: [
     new OnSimulationStartEffect(({ entity, simulation }) => {
       if (entity.isSpawn) return
@@ -2430,62 +2165,7 @@ export const PassiveEffects: Partial<
       })
     }, Passive.SLITHER_WING)
   ],
-  [Passive.BERSERK]: [
-    () => new class extends PeriodicEffect {
-      stacksGiven = 0
-      constructor() {
-        super(
-          (pokemon) => {
-            if (pokemon.isGhostOpponent) return
-            const newStacks = Math.floor(pokemon.ap/ 50)
-            if (newStacks > this.stacksGiven) {
-              for (let i = this.stacksGiven; i < newStacks; i++) {
-                pokemon.addStack()
-              }
-              this.stacksGiven = newStacks
-            }
-          },
-          Passive.BERSERK,
-          1000
-        )
-      }
-    }()
-  ],
-  [Passive.EXCADRILL]: [
-    new OnKillEffect(({ attacker }) => {
-      if (attacker.isGhostOpponent) return
-      if (!attacker.player) return
-      attacker.addStack()
-    })
-  ],
 
-  [Passive.DRAGALGE]: [
-    new OnKillEffect(({ attacker }) => {
-      if (attacker.isGhostOpponent) return
-      if (!attacker.player) return
-      const { weather } = attacker.simulation
-      attacker.addStack()
-      if (weather === Weather.SMOG) {
-        attacker.addStack()
-      }
-    })
-  ],
-  [Passive.FLOETTE_ETERNAL]: [
-    new OnKillEffect(({ attacker }) => {
-      if (attacker.isGhostOpponent) return
-      if (!attacker.player) return
-      attacker.addStack()
-
-    })
-  ],
-  [Passive.FERALIGATR]: [
-    new OnKillEffect(({ attacker }) => {
-      if (attacker.isGhostOpponent) return
-      if (!attacker.player) return
-      attacker.addStack()
-
-    })
-  ],
   [Passive.INTIMIDATE]: [
     new OnAttackEffect(({ pokemon, target }) => {
       if (!target) return
@@ -2508,14 +2188,6 @@ export const PassiveEffects: Partial<
       })
     })
   ],
-  [Passive.ZERAORA]: [
-    new OnKillEffect(({ attacker }) => {
-      if (attacker.isGhostOpponent) return
-      if (!attacker.player) return
-      attacker.addStack()
-
-    })
-  ],
   [Passive.ICE_BODY]: [
     new OnSimulationStartEffect(({ entity }) => {
       const iceBodyEffect = new PeriodicEffect(
@@ -2532,14 +2204,6 @@ export const PassiveEffects: Partial<
     })
   ],
   [Passive.FORESTS_CURSE]: [ForestsCurseDeathEffect],
-  [Passive.DARKRAI]: [
-    new OnKillEffect(({ attacker, target }) => {
-      if (attacker.isGhostOpponent) return
-      if (!attacker.player) return
-      if (target.hexes.length === 0) return
-      attacker.addStack()
-    })
-  ],
   [Passive.PILLAR]: [
     new OnChangePositionEffect(({ player }) => {
       player.updatePillars()
@@ -2565,13 +2229,5 @@ export const PassiveEffects: Partial<
         })
       }
     })
-  ],
-  [Passive.EELEKTROSS]: [
-    new OnKillEffect(({ attacker }) => {
-      if (attacker.isGhostOpponent) return
-      if (!attacker.player) return
-      attacker.addStack()
-    })
   ]
-
 }

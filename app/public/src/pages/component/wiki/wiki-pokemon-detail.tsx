@@ -7,10 +7,7 @@ import { Ability } from "../../../../../types/enum/Ability"
 import { Stat } from "../../../../../types/enum/Game"
 import { Passive } from "../../../../../types/enum/Passive"
 import { Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
-import {
-  isMegaStackPassiveHidden,
-  isMegaWithoutWish
-} from "../../../../../types/enum/SpecialGameRule"
+import { isMegaWithoutWish } from "../../../../../types/enum/SpecialGameRule"
 import { getPortraitSrc } from "../../../../../utils/avatar"
 import { addIconsToDescription } from "../../utils/descriptions"
 import { AbilityTooltip } from "../ability/ability-tooltip"
@@ -174,11 +171,7 @@ export default function WikiPokemonDetail(props: {
             </dd>
           </>
         )}
-        {pokemonData.passive !== Passive.NONE &&
-          !isMegaStackPassiveHidden(
-            pokemonData.passive,
-            pokemonData.evolution
-          ) && (
+        {pokemonData.passive !== Passive.NONE && (
           <>
             <dt>{t("wiki.pokemons.passive")}</dt>
             <dd>
@@ -190,11 +183,7 @@ export default function WikiPokemonDetail(props: {
             </dd>
           </>
         )}
-        {pokemonData.passive2 !== Passive.NONE &&
-          !isMegaStackPassiveHidden(
-            pokemonData.passive2,
-            pokemonData.evolution
-          ) && (
+        {pokemonData.passive2 !== Passive.NONE && (
           <>
             <dt>{t("wiki.pokemons.passive")}</dt>
             <dd>
