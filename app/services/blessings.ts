@@ -2348,7 +2348,7 @@ function heroBlessingEffect(
   return true
 }
 
-const CHARGING_UP_DAMAGE_PER_CELL_BATTERY = 15
+const CHARGING_UP_DAMAGE_PER_CELL_BATTERY = 12
 const BURNING_SHARDS_DAMAGE_PER_FIRE_SHARD = 12
 
 export function updatePrismaticQuests(player: Player) {

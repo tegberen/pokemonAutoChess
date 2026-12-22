@@ -6769,7 +6769,7 @@
 		},
 		"CHARGING_UP": {
 			"name": "Charging Up",
-			"description": "For every 15 player damage you deal (8 in Double Up), gain a CELL_BATTERY. Unlock the MEGA Manectric Quest. Gain an Electrike."
+			"description": "For every 12 player damage you deal (6 in Double Up), gain a CELL_BATTERY. Unlock the MEGA Manectric Quest. Gain an Electrike."
 		},
 		"AURA_READER": {
 			"name": "Aura Bond",

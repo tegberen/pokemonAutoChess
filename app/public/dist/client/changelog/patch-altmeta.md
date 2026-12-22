@@ -498,6 +498,7 @@ Every balance change on this server, newest first.
 - El Luchador | Victory Dance now casts at the STAR level of the defeated enemy, changed the MEGA Hawlucha Quest {{mega_quest:HAWLUCHA}} *Beating a Pidgey (1 STAR) shouldn't hype him up as much as beating a Unique (3 STAR)*
 - Unstable Volcano | reduced the MEGA Camerupt Quest casts above and below 50% HP 4 → 3
 - Mole Maze | changed the MEGA Excadrill Quest {{mega_quest:EXCADRILL}}
+- Charging Up | player damage per CELL_BATTERY 15 → 12 (8 → 6 in Double Up)
 
 ### 21 December 2026
 
