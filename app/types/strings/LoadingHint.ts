@@ -1,5 +1,5 @@
 export type LoadingHint =
-  | "tab_out"
+  | "reopen_browser"
   | "max_loading_time"
   | "disconnection_time"
   | "translation_project"

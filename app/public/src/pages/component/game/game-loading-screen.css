@@ -108,6 +108,11 @@
   width: 80%;
 }
 
+/* this picture has no empty space above it for the bubble's tail */
+.game-loading-screen .loading-hint img[src$="HOT_STREAK.svg"] {
+  margin-top: 20px;
+}
+
 .game-loading-screen .error {
   color: var(--color-fg-red);
 }

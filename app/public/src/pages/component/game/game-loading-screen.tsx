@@ -22,11 +22,11 @@ export default function GameLoadingScreen(props: { connectError: string }) {
     Math.floor((progress / 100) * FOG_STAGES.length)
   )
   const [toAuth, setToAuth] = useState<boolean>(false)
-  const [hint, setHint] = useState<LoadingHint>("tab_out")
+  const [hint, setHint] = useState<LoadingHint>("reopen_browser")
 
   useEffect(() => {
     const loadingHints = [
-      "tab_out",
+      "reopen_browser",
       ...shuffleArray([
         "max_loading_time",
         "disconnection_time",
@@ -123,7 +123,13 @@ export default function GameLoadingScreen(props: { connectError: string }) {
       </div>
       <div className="loading-hint">
         <div className="speech-bubble">{t(`loading_hints.${hint}`)}</div>
-        <img src={"/assets/loading_hints/" + hint + ".webp"} />
+        <img
+          src={
+            hint === "reopen_browser"
+              ? "/assets/titles/HOT_STREAK.svg"
+              : `/assets/loading_hints/${hint}.webp`
+          }
+        />
       </div>
     </div>
   )
