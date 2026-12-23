@@ -44,6 +44,7 @@ import type AnimationManager from "../animation-manager"
 import { DEPTH } from "../depths"
 import type GameScene from "../scenes/game-scene"
 import { displayAbility, displayHit } from "./abilities-animations"
+import { applyReflectionLook, isReflectionTeam } from "./mirror-world-scene"
 import PokemonSprite, { removeKiAuraCloakTextures } from "./pokemon"
 import { Portal } from "./portal"
 import { Surfboard } from "./surfboard"
@@ -173,6 +174,11 @@ export default class BattleManager {
         this.flip
       )
       pokemonUI.setVisible(this.simulation?.started ?? false)
+      if (
+        isReflectionTeam(this.scene.room?.state, this.simulation, pokemon.team)
+      ) {
+        applyReflectionLook(pokemonUI)
+      }
 
       this.group.add(pokemonUI)
       this.pokemonSprites.set(pokemon.id, pokemonUI)

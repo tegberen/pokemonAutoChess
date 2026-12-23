@@ -64,6 +64,7 @@ export interface GameStateStore {
   pveVariantIndexByStage: { [stage: string]: number }
   isSecretBazaarOpen: boolean
   hasGuild: boolean
+  hasMirrorWorld: boolean
   isGuildOpen: boolean
   guildBountyByPlayerId: { [playerId: string]: GuildBounty }
   guildBoardInFront: GuildBoard | null
@@ -143,6 +144,7 @@ const initialState: GameStateStore = {
   pveVariantIndexByStage: {},
   isSecretBazaarOpen: false,
   hasGuild: false,
+  hasMirrorWorld: false,
   isGuildOpen: false,
   guildBountyByPlayerId: {},
   guildBoardInFront: null,
@@ -229,6 +231,9 @@ export const gameSlice: Slice<GameStateStore> = createSlice({
     },
     setHasGuild: (state, action: PayloadAction<boolean>) => {
       state.hasGuild = action.payload
+    },
+    setHasMirrorWorld: (state, action: PayloadAction<boolean>) => {
+      state.hasMirrorWorld = action.payload
     },
     setIsGuildOpen: (state, action: PayloadAction<boolean>) => {
       state.isGuildOpen = action.payload
@@ -624,6 +629,7 @@ export const {
   setPveVariantIndexByStage,
   setIsSecretBazaarOpen,
   setHasGuild,
+  setHasMirrorWorld,
   setIsGuildOpen,
   setGuildBounty,
   setGuildBoardInFront,

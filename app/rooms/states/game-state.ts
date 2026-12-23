@@ -27,6 +27,7 @@ import { Portal, SynergySymbol } from "../../models/colyseus-models/portal"
 import { MYSTERY_BOXES, type MysteryBox } from "../../models/mystery-box"
 import { PVEStages } from "../../models/pve-stages"
 import Shop from "../../models/shop"
+import type { IChampionRunStage } from "../../models/mongo-models/champion-run"
 import type { Blessing, BlessingTier } from "../../types/enum/Blessing"
 import { GameMode, GamePhaseState, type Stat } from "../../types/enum/Game"
 import type { Item } from "../../types/enum/Item"
@@ -117,6 +118,11 @@ export default class GameState extends Schema {
   @type({ map: "string" }) guildBountyByPlayerId = new MapSchema<GuildBounty>()
   @type({ map: "boolean" }) guildBountyClaimedByPlayerId =
     new MapSchema<boolean>()
+  @type("boolean") hasMirrorWorld = false
+  // MirrorUnit[] as JSON, the reflection each player meets
+  @type({ map: "string" }) shownReflectionByPlayerId = new MapSchema<string>()
+  // server-only: the same reflections with every stat, for the fight
+  reflectionByPlayerId = new Map<string, IChampionRunStage>()
   // server-only cursor recording which step already handed out its grants
   guideStepEntered = -1
   // server-only: true while a guide stage is being replayed with a different

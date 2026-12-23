@@ -41,6 +41,14 @@ import {
   type WalkRoomLayout,
   walkRoomMapToMiniGame
 } from "../config"
+import {
+  canRollMirrorWorld,
+  MIRROR_BAZAAR_GIFT_FLIGHT_MS,
+  MIRROR_WORLD_CHANCE,
+  MIRROR_WORLD_OMEN_STAGE,
+  MirrorBazaarGiftTimes,
+  MirrorBazaarStallsInOrder
+} from "../config/game/mirror-world"
 import { FloatingItem } from "../models/colyseus-models/floating-item"
 import type Player from "../models/colyseus-models/player"
 import { PlayerChoice } from "../models/colyseus-models/player-choice"
@@ -130,6 +138,7 @@ import {
 import { getPlayerAvatarWalkSpeed } from "./player-avatar-speed"
 import { getChosenGuildBounty } from "../models/guild-guardian-stages"
 import { pickRandomGuildBounty } from "./guild"
+import { grantMirrorBazaarGift } from "./mirror-world"
 import { grantSecretBazaarReward } from "./secret-bazaar"
 import { findWalkRoomPath } from "./walk-room-path"
 
@@ -160,6 +169,10 @@ export class MiniGame {
   rotationDirection: number = 1
   // the Secret Bazaar or the Guild, where everyone walks freely
   walkRoom: WalkRoomLayout | null = null
+  // every gift is thrown to the players, so nobody walks
+  isMirrorBazaar = false
+  mirrorBazaarStallsLeft: SecretBazaarStall[] = []
+  mirrorBazaarElapsedMs = 0
   walkRoomBotPlans = new Map<
     string,
     {
@@ -393,10 +406,13 @@ export class MiniGame {
       ) {
         encounter = null // prevent getting the same encounter twice in a game
       }
+      const isMirrorWorldOmen =
+        state.hasMirrorWorld && stageLevel === MIRROR_WORLD_OMEN_STAGE
+      if (isMirrorWorldOmen) encounter = TownEncounters.SHAYMIN_SKY
       /* FREE_COUPON promises a shop to buy from: if none has come up by the
          time its last chance arrives, force one */
       if (
-        encounter == null &&
+        (encounter == null || isMirrorWorldOmen) &&
         stageLevel === FREE_COUPON_GUARANTEED_SHOP_STAGE &&
         [...players.values()].some(
           (p) => p.alive && p.blessings?.includes(Blessing.FREE_COUPON)
@@ -596,7 +612,17 @@ export class MiniGame {
   initializeSecretBazaar(state: GameState) {
     this.walkRoom = SECRET_BAZAAR_LAYOUT
     state.townEncounter = null
-    state.secretBazaarVisitor = pickRandomIn(SecretBazaarVisitors)
+    state.hasMirrorWorld =
+      canRollMirrorWorld(state) && chance(MIRROR_WORLD_CHANCE)
+    // Meowth only marks the Bazaar as open then, the client leaves it out
+    state.secretBazaarVisitor = state.hasMirrorWorld
+      ? Pkm.MEOWTH
+      : pickRandomIn(SecretBazaarVisitors)
+    this.isMirrorBazaar = state.hasMirrorWorld
+    this.mirrorBazaarStallsLeft = state.hasMirrorWorld
+      ? [...MirrorBazaarStallsInOrder]
+      : []
+    this.mirrorBazaarElapsedMs = 0
     this.walkRoomBotPlans.clear()
     const botSpots = new Map(
       SecretBazaarStalls.map((stall) => [
@@ -613,7 +639,7 @@ export class MiniGame {
     }
 
     this.placeWalkRoomAvatars(state, (player) => {
-      if (player.isBot) {
+      if (player.isBot && !state.hasMirrorWorld) {
         const nbStalls = chance(SECRET_BAZAAR_BOT_SECOND_THOUGHT_CHANCE) ? 2 : 1
         this.walkRoomBotPlans.set(
           player.id,
@@ -636,7 +662,15 @@ export class MiniGame {
     const layout = this.walkRoom!
     this.alivePlayers = schemaValues(state.players).filter((p) => p.alive)
     this.alivePlayers.forEach((player, i) => {
-      const { x, y } = getWalkRoomSpawn(layout, i, this.alivePlayers.length)
+      // the two middle spots stay free for Chatot and Wigglytuff to run through
+      const nbPlayers = this.alivePlayers.length
+      const { x, y } = state.hasMirrorWorld
+        ? getWalkRoomSpawn(
+            layout,
+            i < nbPlayers / 2 ? i : i + 2,
+            nbPlayers + 2
+          )
+        : getWalkRoomSpawn(layout, i, nbPlayers)
       const avatar = new PokemonAvatarModel(player.id, player.avatar, x, y, 0)
       avatar.orientation = Orientation.UP
       const { name } = getPokemonCustomFromAvatar(player.avatar)
@@ -774,7 +808,36 @@ export class MiniGame {
     return true
   }
 
+  updateMirrorBazaar(state: GameState, dt: number) {
+    this.mirrorBazaarElapsedMs += dt
+    while (
+      this.mirrorBazaarStallsLeft.length > 0 &&
+      this.mirrorBazaarElapsedMs >=
+        MirrorBazaarGiftTimes[this.mirrorBazaarStallsLeft[0]] +
+          MIRROR_BAZAAR_GIFT_FLIGHT_MS
+    ) {
+      this.grantNextMirrorBazaarGift(state)
+    }
+  }
+
+  grantNextMirrorBazaarGift(state: GameState) {
+    const stall = this.mirrorBazaarStallsLeft.shift()!
+    state.players.forEach((player) => {
+      if (player.alive) grantMirrorBazaarGift(stall, player, state)
+    })
+  }
+
   stopSecretBazaar(state: GameState, room: GameRoom) {
+    if (this.isMirrorBazaar) {
+      this.isMirrorBazaar = false
+      while (this.mirrorBazaarStallsLeft.length > 0) {
+        this.grantNextMirrorBazaarGift(state)
+      }
+      this.avatars!.clear()
+      state.secretBazaarVisitor = ""
+      this.walkRoom = null
+      return
+    }
     this.avatars!.forEach((avatar) => {
       const player = state.players.get(avatar.id)
       const stall =
@@ -1251,6 +1314,7 @@ export class MiniGame {
 
   applyVector(id: string, x: number, y: number, encounter?: TownEncounter | null) {
     const avatar = this.avatars?.get(id)
+    if (this.isMirrorBazaar) return
     if (this.walkRoom) {
       if (!avatar || !Number.isFinite(x) || !Number.isFinite(y)) return
       avatar.walkDestination = clampToWalkRoomFloor(

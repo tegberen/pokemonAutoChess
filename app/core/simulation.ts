@@ -687,7 +687,8 @@ export default class Simulation extends Schema implements ISimulation {
     this.id = id
     this.room = room
     this.bluePlayer = bluePlayer
-    this.redPlayer = redPlayer.id === "pve" ? undefined : (redPlayer as Player)
+    // Giratina's reflection is a PVE side that has an owner
+    this.redPlayer = "synergies" in redPlayer ? redPlayer : undefined
     this.bluePartnerPlayer = bluePartnerPlayer
     this.bluePlayerId = bluePlayer.id
     this.redPlayerId = redPlayer.id
@@ -988,7 +989,7 @@ export default class Simulation extends Schema implements ISimulation {
 
   recruitIntoGoldPyramid(afterFight: boolean) {
     const { bluePlayer, redPlayer } = this
-    if (!bluePlayer || !redPlayer) return
+    if (!bluePlayer || !redPlayer || redPlayer.id === "pve") return
     // a skipped stage stops the fight before its delayed start, and stop()
     // deletes the room
     const state = this.room?.state

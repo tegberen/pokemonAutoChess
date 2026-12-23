@@ -11,8 +11,15 @@ import {
   getGuildBoardAt,
   getSecretBazaarHeal,
   getSecretBazaarStallAt,
+  isMirrorBazaarOpen,
   isWalkRoomOpen,
   ItemCarouselStages,
+  MIRROR_BAZAAR_DURATION,
+  MIRROR_BAZAAR_GIFT_FLIGHT_MS,
+  MIRROR_WORLD_HEAL,
+  MirrorBazaarGiftTimes,
+  MirrorBazaarStallsInOrder,
+  MirrorBazaarVendorPositions,
   SECRET_BAZAAR_HOST_POSITION,
   SECRET_BAZAAR_MAP_SCALE,
   SECRET_BAZAAR_VISITOR_POSITION,
@@ -34,6 +41,7 @@ import {
 } from "../../../../types"
 import { Blessing } from "../../../../types/enum/Blessing"
 import { Orientation, PokemonActionState } from "../../../../types/enum/Game"
+import { Item } from "../../../../types/enum/Item"
 import { Pkm, PkmIndex } from "../../../../types/enum/Pokemon"
 import { SpecialGameRule } from "../../../../types/enum/SpecialGameRule"
 import {
@@ -73,6 +81,34 @@ const SECRET_BAZAAR_REWARD_SOUND_DELAY_MS = 200
 // long enough for the reward sound to ring out in the dark
 const SECRET_BAZAAR_BLACK_HOLD_MS = 450
 const SECRET_BAZAAR_FADE_IN_MS = 900
+const MIRROR_BAZAAR_CATCH_INTERVAL_MS = 125
+const MIRROR_BAZAAR_GIFT_SIZE = 36
+// its picture leaves more room around the bag than the other gifts do
+const MIRROR_BAZAAR_BAG_SIZE = 48
+const MirrorBazaarMessengers = [
+  {
+    name: Pkm.CHATOT,
+    from: [504, 372],
+    to: [488, 268],
+    start: 1500,
+    end: 3300
+  },
+  {
+    name: Pkm.WIGGLYTUFF,
+    from: [504, 384],
+    to: [522, 272],
+    start: 2000,
+    end: 4000
+  }
+] as const
+const MIRROR_BAZAAR_NEWS_MS = 3400
+const MIRROR_BAZAAR_ANSWER_MS = 7000
+const MirrorBazaarGiftSprites: Record<SecretBazaarStall, string[]> = {
+  [Pkm.MIME_JR]: [Item.ORAN_BERRY, Item.SITRUS_BERRY],
+  [Pkm.SHEDINJA]: [Item.LAPRAS_PASSPORT],
+  [Pkm.LICKILICKY]: [Item.RECYCLE_TICKET, Item.EXCHANGE_TICKET],
+  [Pkm.SWALOT]: ["FORAGE_BAG"]
+}
 const REDUCED_MOTION =
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
@@ -89,6 +125,7 @@ export default class MinigameManager {
   villagers: PokemonSpecial[] = []
   eventNpcVillager: PokemonSpecial | null = null
   townDecorations: Phaser.GameObjects.GameObject[] = []
+  mirrorBazaarTimers: Phaser.Time.TimerEvent[] = []
   encounterDescription: GameDialog | null = null
   secretBazaarStallShown: SecretBazaarStall | null = null
   secretBazaarThankingStall: SecretBazaarStall | null = null
@@ -130,6 +167,8 @@ export default class MinigameManager {
     })
     this.villagers = []
     this.eventNpcVillager = null
+    this.mirrorBazaarTimers.forEach((timer) => timer.remove())
+    this.mirrorBazaarTimers = []
     this.townDecorations.forEach((decoration) => decoration?.destroy())
     this.townDecorations = []
     this.encounterDescription?.destroy()
@@ -373,7 +412,9 @@ export default class MinigameManager {
       pokemon.id
     )
 
-    if (pokemonUI.isCurrentPlayerAvatar) {
+    const state = this.scene.room?.state
+    const canWalk = !state || !isMirrorBazaarOpen(state)
+    if (pokemonUI.isCurrentPlayerAvatar && canWalk) {
       const arrowIndicator = this.scene.add
         .sprite(pokemonUI.x, pokemonUI.y - 70, "arrowDown")
         .setDepth(DEPTH.INDICATOR)
@@ -391,9 +432,7 @@ export default class MinigameManager {
       })
     }
 
-    const isInWalkRoom = Boolean(
-      this.scene.room?.state && isWalkRoomOpen(this.scene.room.state)
-    )
+    const isInWalkRoom = Boolean(state && isWalkRoomOpen(state))
     if (isInWalkRoom && !pokemonUI.isCurrentPlayerAvatar) {
       pokemonUI.setWandering(true)
     }
@@ -568,18 +607,24 @@ export default class MinigameManager {
       })
       this.villagers.push(resident)
     }
+    const isMirrorBazaar = this.scene.room?.state.hasMirrorWorld === true
+    const vendorPositions = isMirrorBazaar
+      ? MirrorBazaarVendorPositions
+      : SecretBazaarVendorPositions
     SecretBazaarStalls.forEach((stall) =>
       addResident(
         stall,
-        SecretBazaarVendorPositions[stall],
+        vendorPositions[stall],
         this.getSecretBazaarOffer(stall)
       )
     )
-    addResident(
-      visitor,
-      SECRET_BAZAAR_VISITOR_POSITION,
-      this.getSecretBazaarOffer(Pkm.SWALOT)
-    )
+    if (!isMirrorBazaar) {
+      addResident(
+        visitor,
+        SECRET_BAZAAR_VISITOR_POSITION,
+        this.getSecretBazaarOffer(Pkm.SWALOT)
+      )
+    }
     addResident(
       Pkm.KIRLIA,
       SECRET_BAZAAR_HOST_POSITION,
@@ -588,6 +633,140 @@ export default class MinigameManager {
     this.showEncounterDescription(t("secret_bazaar.welcome"))
     this.encounterDescription?.dom.classList.add("secret-bazaar-description")
     this.showSecretBazaarStall(null)
+    if (isMirrorBazaar) this.playMirrorBazaar()
+  }
+
+  playMirrorBazaar() {
+    const elapsed = Math.max(
+      0,
+      MIRROR_BAZAAR_DURATION - (this.scene.room?.state.roundTime ?? 0) * 1000
+    )
+    const at = (time: number, callback: () => void) => {
+      this.mirrorBazaarTimers.push(
+        this.scene.time.delayedCall(Math.max(0, time - elapsed), callback)
+      )
+    }
+    const say = (speaker: Pkm, text: string) =>
+      this.encounterDescription?.setDialog(text, { index: PkmIndex[speaker] })
+
+    MirrorBazaarMessengers.forEach(({ name, from, to, start, end }) => {
+      const hasArrived = elapsed >= end || REDUCED_MOTION
+      at(start, () => {
+        const [x, y] = hasArrived ? to : from
+        const messenger = new PokemonSpecial({
+          scene: this.scene,
+          x: x * SECRET_BAZAAR_MAP_SCALE - 24,
+          y: y * SECRET_BAZAAR_MAP_SCALE - 24,
+          name,
+          orientation: Orientation.UP,
+          animation: hasArrived
+            ? PokemonActionState.IDLE
+            : PokemonActionState.WALK,
+          dialog: t("mirror_world.news")
+        })
+        this.villagers.push(messenger)
+        if (hasArrived) return
+        this.scene.tweens.add({
+          targets: messenger,
+          x: to[0] * SECRET_BAZAAR_MAP_SCALE,
+          y: to[1] * SECRET_BAZAAR_MAP_SCALE,
+          duration: end - start,
+          onComplete: () => {
+            if (!messenger.active) return
+            this.animationManager.animatePokemon(
+              messenger,
+              PokemonActionState.IDLE,
+              false
+            )
+          }
+        })
+      })
+    })
+    at(MIRROR_BAZAAR_NEWS_MS, () => {
+      say(Pkm.CHATOT, t("mirror_world.news"))
+      this.playVillagerEmote(Pkm.CHATOT)
+    })
+    at(MIRROR_BAZAAR_ANSWER_MS, () => {
+      say(Pkm.KIRLIA, t("mirror_world.gifts"))
+      this.playVillagerEmote(Pkm.KIRLIA)
+    })
+    MirrorBazaarStallsInOrder.forEach((stall) => {
+      const time = MirrorBazaarGiftTimes[stall]
+      if (time < elapsed) return
+      at(time, () => this.throwMirrorBazaarGifts(stall))
+    })
+  }
+
+  throwMirrorBazaarGifts(stall: SecretBazaarStall) {
+    this.playVillagerEmote(stall)
+    const gifts = MirrorBazaarGiftSprites[stall]
+    const [stallX, stallY] = MirrorBazaarVendorPositions[stall]
+    const size =
+      stall === Pkm.SWALOT ? MIRROR_BAZAAR_BAG_SIZE : MIRROR_BAZAAR_GIFT_SIZE
+    const fromX = stallX * SECRET_BAZAAR_MAP_SCALE
+    const fromY = stallY * SECRET_BAZAAR_MAP_SCALE - 20
+    ;[...this.pokemons.values()].forEach((avatar, i) => {
+      const gift = this.scene.add
+        .image(fromX, fromY, "item", `${gifts[i % gifts.length]}.png`)
+        .setDisplaySize(size, size)
+        .setDepth(DEPTH.PROJECTILE)
+        .setVisible(false)
+      this.townDecorations.push(gift)
+      this.scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        delay: i * MIRROR_BAZAAR_CATCH_INTERVAL_MS,
+        duration: MIRROR_BAZAAR_GIFT_FLIGHT_MS,
+        onUpdate: (tween) => {
+          if (!gift.active || !avatar.active) return
+          const progress = tween.getValue() ?? 0
+          const arc = REDUCED_MOTION ? 0 : Math.sin(progress * Math.PI) * 76
+          gift
+            .setVisible(true)
+            .setPosition(
+              fromX + (avatar.x - fromX) * progress,
+              fromY + (avatar.y - 12 - fromY) * progress - arc
+            )
+        },
+        onComplete: () => {
+          if (!gift.active) return
+          gift.destroy()
+          if (avatar.active) this.catchMirrorBazaarGift(avatar, stall)
+        }
+      })
+    })
+  }
+
+  catchMirrorBazaarGift(avatar: PokemonAvatar, stall: SecretBazaarStall) {
+    if (!REDUCED_MOTION) {
+      this.scene.tweens.add({
+        targets: avatar.sprite,
+        y: avatar.sprite.y - 18,
+        duration: 150,
+        ease: "Sine.easeOut",
+        yoyo: true
+      })
+    }
+    if (stall !== Pkm.MIME_JR) return
+    const healText = this.scene.add
+      .text(avatar.x, avatar.y - 54, `+${MIRROR_WORLD_HEAL}`, {
+        fontFamily: "Verdana",
+        fontSize: "28px",
+        fontStyle: "bold",
+        color: "#78eb78",
+        stroke: "#14321e",
+        strokeThickness: 5
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.TEXT)
+    this.townDecorations.push(healText)
+    this.scene.tweens.add({
+      targets: healText,
+      y: healText.y - (REDUCED_MOTION ? 0 : 24),
+      duration: 1100,
+      ease: "Quad.easeOut",
+      onComplete: () => healText.destroy()
+    })
   }
 
   // Wigglytuff and Chatot stand in the middle; the boards open in the game UI
@@ -620,6 +799,7 @@ export default class MinigameManager {
   updateSecretBazaarDescription() {
     const state = this.scene.room?.state
     if (!state?.secretBazaarVisitor || !this.encounterDescription) return
+    if (state.hasMirrorWorld) return
     const avatar = state.avatars.get(this.uid)
     const stall = avatar ? getSecretBazaarStallAt(avatar.x, avatar.y) : null
     if (stall === this.secretBazaarStallShown) return
@@ -803,6 +983,17 @@ export default class MinigameManager {
       dialogTitle: "Curry",
       emotion: Emotion.HAPPY
     })
+
+    const shaymin =
+      encounter === TownEncounters.SHAYMIN_SKY
+        ? new PokemonSpecial({
+            scene: this.scene,
+            x: cx,
+            y: cy,
+            name: Pkm.SHAYMIN_SKY,
+            dialog: t("town_encounter_description.SHAYMIN_SKY")
+          })
+        : null
 
     const munchlax = new PokemonSpecial({
       scene: this.scene,
@@ -1077,6 +1268,7 @@ export default class MinigameManager {
       ...podiumPokemons,
       ...championVillagers,
       ...smeargleScribblePodium,
+      ...(shaymin ? [shaymin] : []),
       ...(eventNpcVillager ? [eventNpcVillager] : [])
     )
 

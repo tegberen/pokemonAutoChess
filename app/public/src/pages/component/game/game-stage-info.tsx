@@ -10,6 +10,7 @@ import {
   GuildBountyDetails,
   isGuildBounty,
   ItemCarouselStages,
+  MIRROR_WORLD_STAGE,
   PortalCarouselStages,
   RegionDetails,
   SECRET_BAZAAR_STAGE
@@ -300,6 +301,7 @@ export function StagePath() {
     (state) => state.game.isSecretBazaarOpen
   )
   const hasGuild = useAppSelector((state) => state.game.hasGuild)
+  const hasMirrorWorld = useAppSelector((state) => state.game.hasMirrorWorld)
   const isGuildOpen = useAppSelector((state) => state.game.isGuildOpen)
   const spectatedGuildBounty = useAppSelector((state) =>
     spectatedPlayer
@@ -414,6 +416,16 @@ export function StagePath() {
         title: spectatedGuildBounty
           ? t(`item.${spectatedGuildBounty}`)
           : t("guild.bounty_fight"),
+        result: record?.result
+      })
+      if (level === stageLevel && currentLevelPathIndex === undefined) {
+        currentLevelPathIndex = path.length - 1
+      }
+    } else if (hasMirrorWorld && level === MIRROR_WORLD_STAGE) {
+      path.push({
+        level,
+        icon: getPortraitSrc(PkmIndex[Pkm.GIRATINA]),
+        title: t("mirror_world.title"),
         result: record?.result
       })
       if (level === stageLevel && currentLevelPathIndex === undefined) {

@@ -491,6 +491,11 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 23 December 2026
+
+**Game Mode**
+- Shaymin (Sky) {{new}} | new town encounter
+
 ### 22 December 2026
 
 **Wishes**

@@ -30,6 +30,11 @@ import {
   HALLOWEEN_GHOST_WANDERER,
   isHalloweenGhostSeason,
   MAX_PLAYERS_PER_GAME,
+  MIRROR_BAZAAR_DURATION,
+  MIRROR_WORLD_EXTRA_TIME,
+  MIRROR_WORLD_FREE_ROLLS,
+  MIRROR_WORLD_FREE_ROLLS_AT,
+  MIRROR_WORLD_STAGE,
   OUTLAW_GOLD_REWARD,
   PkmsWithAltForms,
   PORTAL_CAROUSEL_BASE_DURATION,
@@ -129,6 +134,12 @@ import {
 import { canEatGems, feedGem } from "../../core/gem-feast"
 import { selectDoubleUpMatchups, selectMatchups } from "../../core/matchmaking"
 import { megaEvolveWithMegaStone } from "../../core/mega-evolution"
+import {
+  callMirrorWorldAlly,
+  getReflection,
+  makeReflectionOwner,
+  recordReflections
+} from "../../core/mirror-world"
 import { canSell, PokemonEntity } from "../../core/pokemon-entity"
 import { rollExplorerBonusReward } from "../../core/seeds"
 import Simulation from "../../core/simulation"
@@ -827,6 +838,7 @@ export class OnFinaleRequestCommand extends Command<
     this.room.cancelGameEndDisposal()
     this.room.finalePlayed = true
     this.state.finale = true
+    this.state.hasMirrorWorld = false
     this.state.gameFinished = false
     finalists.forEach((player) => {
       this.room.finaleLifeByPlayerId.set(player.id, player.life)
@@ -2268,6 +2280,9 @@ export class OnUpdateCommand extends Command<
         }
       } else if (this.state.phase === GamePhaseState.TOWN) {
         this.room.miniGame.update(deltaTime)
+        if (this.state.hasMirrorWorld && this.state.secretBazaarVisitor) {
+          this.room.miniGame.updateMirrorBazaar(this.state, deltaTime)
+        }
       }
       if (this.state.updatePhaseNeeded && this.state.time < 0) {
         return [new OnUpdatePhaseCommand()]
@@ -2903,6 +2918,18 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
 
 
     this.applyGuideStageSetup()
+
+    if (
+      this.state.hasMirrorWorld &&
+      this.state.stageLevel === MIRROR_WORLD_STAGE
+    ) {
+      this.state.time += MIRROR_WORLD_EXTRA_TIME
+      this.room.clock.setTimeout(() => {
+        this.state.players.forEach((player) => {
+          if (player.alive) player.shopFreeRolls += MIRROR_WORLD_FREE_ROLLS
+        })
+      }, MIRROR_WORLD_FREE_ROLLS_AT)
+    }
 
     // the booster or the Wonder Pick is opened, rerolled and played out first
     if (
@@ -4075,7 +4102,9 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
   initializeSecretBazaarPhase() {
     this.state.phase = GamePhaseState.TOWN
     this.room.miniGame.initializeSecretBazaar(this.state)
-    this.state.time = SECRET_BAZAAR_DURATION
+    this.state.time = this.state.hasMirrorWorld
+      ? MIRROR_BAZAAR_DURATION
+      : SECRET_BAZAAR_DURATION
     this.state.roundTime = Math.round(this.state.time / 1000)
   }
 
@@ -4172,6 +4201,8 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         .forEach((choice) => removeInArray(player.choices, choice))
     })
 
+    recordReflections(this.state)
+
     const pveStageBase = this.state.finale
       ? null
       : getPveStage(this.state, this.state.stageLevel)
@@ -4214,6 +4245,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
             group.map((player) => player.id)
           )
         )
+        const reflection = getReflection(this.state, group[0])
         group.forEach((player) => {
           const bounty = getChosenGuildBounty(this.state, player.id)
           const playerStage =
@@ -4236,6 +4268,11 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
             !isGuideWildStage(this.state.stageLevel)
               ? "TEACHER"
               : "WILD"
+          if (reflection) {
+            player.opponentName = "mirror_world.reflection"
+            player.opponentAvatar = player.avatar
+            player.opponentTitle = ""
+          }
           player.team = Team.BLUE_TEAM
 
           /* A guide's components come from its own timeline, so the wild
@@ -4284,11 +4321,15 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         const [player, partner] = group
         const [firstStage, ...otherGuardianStages] =
           guardianStages.length > 0 ? guardianStages : [pveStage]
-        const pveBoard = PokemonFactory.makePveBoard(
-          firstStage,
-          this.state.shinyEncounter,
-          this.state.townEncounter
-        )
+        const reflectionOwner =
+          reflection && makeReflectionOwner(reflection, player, this.state)
+        const pveBoard =
+          reflectionOwner?.board ??
+          PokemonFactory.makePveBoard(
+            firstStage,
+            this.state.shinyEncounter,
+            this.state.townEncounter
+          )
         otherGuardianStages.forEach((stage) =>
           PokemonFactory.makePveBoard(
             stage,
@@ -4296,7 +4337,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
             this.state.townEncounter
           ).forEach((guardian) => pveBoard.set(guardian.id, guardian))
         )
-        if (group.length > 1) {
+        if (group.length > 1 && !reflection) {
           PokemonFactory.scalePveBoardForDoubleUp(
             pveBoard,
             group,
@@ -4314,7 +4355,11 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
           crypto.randomUUID(),
           this.room,
           player,
-          { id: "pve", board: pveBoard, effects: buildPveEffects(pveBoard) },
+          reflectionOwner ?? {
+            id: "pve",
+            board: pveBoard,
+            effects: buildPveEffects(pveBoard)
+          },
           this.state.stageLevel,
           weather,
           false,
@@ -4323,6 +4368,10 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         group.forEach((p) => {
           p.simulationId = simulation.id
         })
+        if (reflectionOwner) {
+          reflectionOwner.simulationId = simulation.id
+          callMirrorWorldAlly(simulation)
+        }
         this.state.simulations.set(simulation.id, simulation)
         simulation.start()
       })

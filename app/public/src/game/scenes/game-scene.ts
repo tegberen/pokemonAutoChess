@@ -7,6 +7,7 @@ import {
   BOARD_WIDTH,
   getRegionTint,
   getRerollCostForBlessings,
+  isMirrorBazaarOpen,
   isWalkRoomOpen,
   MAP_TILE_SIZE,
   RegionDetails,
@@ -98,6 +99,7 @@ export default class GameScene extends Scene {
   music: Phaser.Sound.WebAudioSound | undefined
   pokemonHovered: PokemonSprite | null = null
   pokemonDragged: PokemonSprite | null = null
+  isPokemonDragRefused = false
   shopIndexHovered: number | null = null
   itemDragged: ItemContainer | null = null
   dropSpots: Phaser.GameObjects.Image[] = []
@@ -459,7 +461,7 @@ export default class GameScene extends Scene {
 
   // both the sell zone and the sell hotkey come through here
   sellPokemon(pokemon: PokemonSprite) {
-    if (!pokemon) return
+    if (!pokemon || this.isHeldOnField(pokemon)) return
     if (!this.canSellPokemon(pokemon.name as Pkm)) return
     if (
       this.room?.state.phase === GamePhaseState.FIGHT &&
@@ -490,7 +492,7 @@ export default class GameScene extends Scene {
   }
 
   switchBetweenBenchAndBoard(pokemon: PokemonSprite) {
-    if (!pokemon) return
+    if (!pokemon || this.board?.areFieldedUnitsHeld()) return
     this.room?.send(Transfer.SWITCH_BENCH_AND_BOARD, pokemon.id)
   }
 
@@ -671,7 +673,12 @@ export default class GameScene extends Scene {
     )
   }
 
+  isHeldOnField(pokemon: PokemonSprite): boolean {
+    return pokemon.positionY > 0 && this.board?.areFieldedUnitsHeld() === true
+  }
+
   isDropSpotUnlocked(spot: Phaser.GameObjects.Image): boolean {
+    if (spot.getData("y") > 0 && this.board?.areFieldedUnitsHeld()) return false
     if (spot.getData("x") < BOARD_WIDTH) return true
     return (
       this.room?.state.blessingsByPlayerId
@@ -776,7 +783,8 @@ export default class GameScene extends Scene {
         pointer.leftButtonDown() &&
         this.minigameManager &&
         this.room?.state.phase === GamePhaseState.TOWN &&
-        !this.spectate
+        !this.spectate &&
+        !isMirrorBazaarOpen(this.room.state)
       ) {
         // compute actual x/y coordinates after taking into account camera scroll and zoom
         const camera = this.cameras.main
@@ -836,6 +844,8 @@ export default class GameScene extends Scene {
       "dragstart",
       (pointer, gameObject: Phaser.GameObjects.GameObject) => {
         if (gameObject instanceof PokemonSprite) {
+          this.isPokemonDragRefused = this.isHeldOnField(gameObject)
+          if (this.isPokemonDragRefused) return
           this.pokemonDragged = gameObject
           this.pokemonDragged.setDepth(DEPTH.DRAGGED_POKEMON)
           this.dropSpots.forEach((spot) => {
@@ -876,6 +886,9 @@ export default class GameScene extends Scene {
         dragX: number,
         dragY: number
       ) => {
+        if (gameObject instanceof PokemonSprite && this.isPokemonDragRefused) {
+          return
+        }
         const g = <Phaser.GameObjects.Container>gameObject
         g.x = dragX
         g.y = dragY
@@ -920,6 +933,9 @@ export default class GameScene extends Scene {
         gameObject: Phaser.GameObjects.GameObject,
         dropZone: Phaser.GameObjects.Zone
       ) => {
+        if (gameObject instanceof PokemonSprite && this.isPokemonDragRefused) {
+          return
+        }
         this.dropSpots.forEach((spot) => spot.setVisible(false))
         this.tideGuardianDropArea?.setVisible(false)
         this.sellZone?.hide()
@@ -928,7 +944,18 @@ export default class GameScene extends Scene {
           // POKEMON -> BOARD-ZONE = PLACE POKEMON
           if (dropZone.name == "board-zone") {
             const [x, y] = [dropZone.getData("x"), dropZone.getData("y")]
-            if (gameObject.positionX !== x || gameObject.positionY !== y) {
+            const isCellHeld = y > 0 && this.board?.areFieldedUnitsHeld()
+            if (isCellHeld) {
+              gameObject.setPosition(
+                ...transformBoardCoordinates(
+                  gameObject.positionX,
+                  gameObject.positionY
+                )
+              )
+            } else if (
+              gameObject.positionX !== x ||
+              gameObject.positionY !== y
+            ) {
               this.dispatchEvent<IDragDropMessage>(Transfer.DRAG_DROP, {
                 x,
                 y,

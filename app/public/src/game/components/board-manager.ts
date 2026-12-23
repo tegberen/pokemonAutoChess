@@ -15,6 +15,8 @@ import {
   getRegionTint,
   ItemStats,
   MAP_TILE_SIZE,
+  MIRROR_WORLD_STAGE,
+  MirrorWorldShadowStages,
   packBoardCell,
   PortalCarouselStages,
   RegionDetails,
@@ -83,6 +85,7 @@ import { SpecialGameRule } from "../../../../types/enum/SpecialGameRule"
 import { Synergy } from "../../../../types/enum/Synergy"
 import { TownEncounters } from "../../../../types/enum/TownEncounter"
 import { Weather } from "../../../../types/enum/Weather"
+import type { MirrorUnit } from "../../../../types/mirror-world"
 import type { NonFunctionPropNames } from "../../../../types/HelperTypes"
 import {
   getBenchSize,
@@ -131,6 +134,12 @@ import {
   lookOf,
   type OriginalLook
 } from "./mega-evolution-animation"
+import MirrorWorldScene, {
+  applyReflectionLook,
+  REFLECTION_EMERGE_MS,
+  REFLECTION_INTERVAL_MS,
+  REFLECTIONS_START_MS
+} from "./mirror-world-scene"
 import PokemonSprite, { getAwakeningSegments } from "./pokemon"
 import PokemonAvatar from "./pokemon-avatar"
 import PokemonSpecial from "./pokemon-special"
@@ -256,6 +265,9 @@ export default class BoardManager {
   smeargle: PokemonSprite | null = null
   specialGameRule: SpecialGameRule | null = null
   boardReconciliationTimers: Phaser.Time.TimerEvent[] = []
+  mirrorWorldScene: MirrorWorldScene | null = null
+  reflectionTimers: Phaser.Time.TimerEvent[] = []
+  reflectionsSettleAt = 0
 
   constructor(
     scene: GameScene,
@@ -328,6 +340,7 @@ export default class BoardManager {
     }
 
     if (winnerId === this.player.id) {
+      this.mirrorWorldScene?.leave()
       if (this.playerAvatar) {
         /* remembered, not just played, so the avatar keeps hopping while the
            player walks it around */
@@ -549,6 +562,9 @@ export default class BoardManager {
 
   clearBoard() {
     this.cancelBoardReconciliation()
+    this.reflectionTimers.forEach((timer) => timer.remove())
+    this.reflectionTimers = []
+    this.reflectionsSettleAt = 0
     this.pokemons.forEach((pokemon) => {
       this.scene.tweens.killTweensOf(pokemon)
       pokemon.destroy()
@@ -647,6 +663,15 @@ export default class BoardManager {
       this.addSmeargle(this.specialGameRule)
     }
 
+    this.syncMirrorWorldScene(phaseJustChanged)
+    const reflection = this.getReflection()
+    if (reflection.length > 0) {
+      if (this.mode === BoardMode.PICK) {
+        this.addReflection(reflection, phaseJustChanged)
+      }
+      return
+    }
+
     const pveStage = getPveStage(this.state, this.state.stageLevel)
     if (pveStage && this.mode === BoardMode.PICK) {
       const resolvedStage = resolvePveStage(
@@ -670,6 +695,111 @@ export default class BoardManager {
         this.addPvePokemons(stage, phaseJustChanged, isLoneBoss, index)
       )
     }
+  }
+
+  syncMirrorWorldScene(phaseJustChanged: boolean) {
+    const { hasMirrorWorld, stageLevel } = this.state
+    const hasBoard =
+      this.mode === BoardMode.PICK || this.mode === BoardMode.BATTLE
+    if (hasMirrorWorld && hasBoard && stageLevel === MIRROR_WORLD_STAGE) {
+      if (this.mirrorWorldScene?.isArrival) return
+      this.mirrorWorldScene?.destroy()
+      this.mirrorWorldScene = new MirrorWorldScene(this.scene)
+      if (phaseJustChanged) this.mirrorWorldScene.arrive()
+      else this.mirrorWorldScene.showArrived()
+      return
+    }
+    this.mirrorWorldScene?.destroy()
+    this.mirrorWorldScene = null
+    if (
+      hasMirrorWorld &&
+      phaseJustChanged &&
+      this.mode === BoardMode.PICK &&
+      MirrorWorldShadowStages.includes(stageLevel)
+    ) {
+      this.mirrorWorldScene = new MirrorWorldScene(this.scene)
+      this.mirrorWorldScene.playShadowOnly()
+    }
+  }
+
+  getReflection(): MirrorUnit[] {
+    const { hasMirrorWorld, stageLevel, shownReflectionByPlayerId } = this.state
+    if (!hasMirrorWorld || stageLevel !== MIRROR_WORLD_STAGE) return []
+    const reflection = shownReflectionByPlayerId.get(this.player.id)
+    return reflection ? JSON.parse(reflection) : []
+  }
+
+  addReflection(units: MirrorUnit[], phaseJustChanged: boolean) {
+    const isEmerging = phaseJustChanged && !REDUCED_MOTION
+    if (isEmerging && units.length > 0) {
+      this.reflectionsSettleAt =
+        this.scene.time.now +
+        REFLECTIONS_START_MS +
+        (units.length - 1) * REFLECTION_INTERVAL_MS +
+        REFLECTION_EMERGE_MS
+    }
+    units.forEach((unit, i) => {
+      if (!isEmerging) {
+        this.addReflectionSprite(unit, i)
+        return
+      }
+      this.reflectionTimers.push(
+        this.scene.time.delayedCall(
+          REFLECTIONS_START_MS + i * REFLECTION_INTERVAL_MS,
+          () => this.pullOutReflection(unit, i)
+        )
+      )
+    })
+  }
+
+  // reflections are pulled out of the player's units, who hold still
+  areFieldedUnitsHeld(): boolean {
+    return this.scene.time.now < this.reflectionsSettleAt
+  }
+
+  addReflectionSprite(unit: MirrorUnit, index: number) {
+    const [x, y] = transformEntityCoordinates(unit.x, unit.y - 1, true)
+    const id = `pve_${this.state.stageLevel}_${index}`
+    const pokemon = PokemonFactory.createPokemonFromName(unit.name, {
+      shiny: unit.shiny,
+      emotion: unit.emotion
+    })
+    pokemon.maxHP = unit.hp
+    unit.items.forEach((item) => pokemon.items.add(item))
+    const sprite = new PokemonSprite(
+      this.scene,
+      x,
+      y,
+      pokemon,
+      id,
+      false,
+      false
+    )
+    applyReflectionLook(sprite)
+    sprite.setDepth(DEPTH.POKEMON)
+    sprite.orientation = Orientation.DOWNLEFT
+    this.pokemons.set(id, sprite)
+    this.scene.animationManager?.animatePokemon(
+      sprite,
+      PokemonActionState.IDLE,
+      false
+    )
+    return sprite
+  }
+
+  pullOutReflection(unit: MirrorUnit, index: number) {
+    const sprite = this.addReflectionSprite(unit, index)
+    const { x, y } = sprite
+    const [fromX, fromY] = transformBoardCoordinates(unit.x, unit.y)
+    sprite.setPosition(fromX, fromY).setAlpha(0.4)
+    this.scene.tweens.add({
+      targets: sprite,
+      x,
+      y,
+      alpha: 1,
+      duration: REFLECTION_EMERGE_MS,
+      ease: "Sine.easeInOut"
+    })
   }
 
   // a Double Up team meets both partners' guardians in one fight
@@ -1962,6 +2092,7 @@ export default class BoardManager {
     this.refreshReveilleSlots()
     if (!phaseJustChanged) this.removePokemonsOnBoard() // remove immediately board sprites if arriving in battle mode
     this.stepLoneBossOntoItsCell()
+    this.mirrorWorldScene?.startFight()
     this.scene.closeTooltips()
     this.scene.input.setDragState(this.scene.input.activePointer, 0)
     setTimeout(() => {
@@ -2125,6 +2256,7 @@ export default class BoardManager {
 
   minigameMode() {
     this.mode = BoardMode.TOWN
+    this.syncMirrorWorldScene(false)
     this.stopScribblePainting()
     this.scene.setMap("town")
     if (this.state.secretBazaarVisitor) {

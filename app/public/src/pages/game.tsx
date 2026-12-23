@@ -124,6 +124,7 @@ import {
   setStageLevel,
   setIsSecretBazaarOpen,
   setHasGuild,
+  setHasMirrorWorld,
   setIsGuildOpen,
   setGuildBounty,
   setPveVariantIndexByStage,
@@ -1242,6 +1243,10 @@ export default function Game() {
 
       $state.listen("hasGuild", (hasGuild) => {
         dispatch(setHasGuild(hasGuild))
+      })
+
+      $state.listen("hasMirrorWorld", (hasMirrorWorld) => {
+        dispatch(setHasMirrorWorld(hasMirrorWorld))
       })
 
       $state.listen("isGuildOpen", (isGuildOpen) => {

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 import {
   GUILD_VISIT_STAGE,
+  MIRROR_WORLD_OMEN_STAGE,
   type GuildBounty,
   getSecretBazaarHeal,
   SECRET_BAZAAR_GOLD,
@@ -25,6 +26,11 @@ import { isIn } from "../../../../../utils/array"
 import { addIconsToDescription } from "../../utils/descriptions"
 import PokemonPortrait from "../pokemon-portrait"
 
+// Shaymin only comes before Giratina and has its own entry
+const TownEncountersInWiki = Object.values(TownEncounters).filter(
+  (encounter) => encounter !== Pkm.SHAYMIN_SKY
+)
+
 export default function WikiTown() {
   const { t: tBase } = useTranslation(); const t = tBase as any
   return (
@@ -35,8 +41,9 @@ export default function WikiTown() {
       </div>
       <WikiSecretBazaar />
       <WikiGuild />
+      <WikiShaymin />
       <ul>
-        {Object.values(TownEncounters).map((encounter: TownEncounter) => (
+        {TownEncountersInWiki.map((encounter: TownEncounter) => (
           <li key={encounter} className="my-box">
             <header>
               <h2>
@@ -128,6 +135,26 @@ function WikiGuild() {
           </li>
         ))}
       </ul>
+    </section>
+  )
+}
+
+function WikiShaymin() {
+  const { t } = useTranslation()
+  return (
+    <section className="wiki-secret-bazaar">
+      <div className="my-box">
+        <header>
+          <h2>
+            <PokemonPortrait portrait={{ index: PkmIndex[Pkm.SHAYMIN_SKY] }} />{" "}
+            {t("pkm.SHAYMIN_SKY")}
+          </h2>
+          <span>
+            {t("stage")} {MIRROR_WORLD_OMEN_STAGE}
+          </span>
+        </header>
+        <p>{t("mirror_world.wiki_hint")}</p>
+      </div>
     </section>
   )
 }

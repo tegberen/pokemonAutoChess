@@ -8047,13 +8047,21 @@
 			"JIRACHI_BOUNTY": "Gained a Prismatic Wish choice."
 		},
 		"no_evolution": "No Pokémon on board can evolve!",
-		"wiki_hint": "In some games, Wigglytuff announces the Guild at stage 4 or 12. After the stage 14 fight, everyone visits it and chooses one bounty on its four boards. At stage 19, you fight that Legendary instead of the usual PvE round. If you win, Wigglytuff waits beside your board: click to claim your reward when you want. It lasts for the rest of the game. If you lose, you get nothing. In Double Up, each partner chooses a bounty and the team fights both Legendaries together.",
+		"wiki_hint": "Wigglytuff opens the Guild. Complete a Legendary bounty to claim a special reward.",
 		"wiki_details": "Details",
 		"wiki_bounty": {
 			"XERNEAS_BOUNTY": "Only Pokémon on board evolve, one per family: its other copies on board merge into it. Locked Megas and EVIOLITE holders do not evolve.",
 			"HOOPA_BOUNTY": "They get stronger with the stages.",
 			"DIANCIE_BOUNTY": "Synergies at their highest level are skipped. If fewer than 3 are left, the rest are random gems."
 		}
+	},
+	"mirror_world": {
+		"title": "Giratina",
+		"reflection": "Your reflection",
+		"news": "Something terrible is coming!",
+		"gifts": "Then take all of this, and protect our world!",
+		"free_rolls": "Take these free rolls to prepare against Giratina!",
+		"wiki_hint": "Shaymin warns of a bad omen that makes you face your own reflection."
 	},
 	"secret_bazaar": {
 		"title": "Secret Bazaar",
@@ -8107,7 +8115,8 @@
 		"CHIMECHO": "Chimecho recruits a Pokemon onto every carousel item, now and for the rest of the game",
 		"LUDICOLO": "Ludicolo grants a melodic treasure to every player",
 		"BIDOOF": "Both Wish selections are Prismatic.",
-		"JIRACHI": "Jirachi grants all players 20 max HP and an extra Wish selection at stage 8."
+		"JIRACHI": "Jirachi grants all players 20 max HP and an extra Wish selection at stage 8.",
+		"SHAYMIN_SKY": "I feel a bad omen coming..."
 	},
 	"loading_hints": {
 		"tab_out": "Don't tab out! Loading is paused when this browser window is inactive.",
