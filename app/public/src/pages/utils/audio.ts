@@ -30,6 +30,8 @@ export const SOUNDS = {
   LEAVE_ROOM: "leaveroom.ogg",
   MEGA_EVOLUTION: "mega_evolution.mp3",
   REFRESH: "refresh.ogg",
+  SECRET_BAZAAR_HOP_IN: "secret_bazaar_hop_in.mp3",
+  SECRET_BAZAAR_REWARD: "secret_bazaar_reward.mp3",
   SELL_UNIT: "sell_unit_sound.ogg",
   SET_READY: "setready.ogg",
   SHOW_OFF: "show_off_song.ogg",

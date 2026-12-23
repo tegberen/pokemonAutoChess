@@ -107,8 +107,9 @@ export default class PokemonAvatar extends PokemonSprite {
 
   // hops over the lower edge of the room. Only the drawing moves: the avatar
   // itself already stands where it lands, so it can be sent walking mid-hop
-  hopIntoWalkRoom(delay: number, onLand: () => void) {
+  hopIntoWalkRoom(delay: number, onHop: () => void, onLand: () => void) {
     if (REDUCED_MOTION) {
+      onHop()
       onLand()
       return
     }
@@ -118,6 +119,7 @@ export default class PokemonAvatar extends PokemonSprite {
     const start = () => {
       if (hasStarted || !this.scene) return
       hasStarted = true
+      onHop()
       this.playHopIntoWalkRoom(onLand)
     }
     scene.time.delayedCall(delay, () => {

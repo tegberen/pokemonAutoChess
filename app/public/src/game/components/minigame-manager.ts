@@ -48,6 +48,7 @@ import { SPECIAL_NPC_X, SPECIAL_NPC_Y } from "./board-manager"
 import { logger } from "../../../../utils/logger"
 import { clamp } from "../../../../utils/number"
 import { schemaKeys } from "../../../../utils/schemas"
+import { playSound, SOUNDS } from "../../pages/utils/audio"
 import {
   transformMiniGameXCoordinate,
   transformMiniGameYCoordinate
@@ -66,6 +67,15 @@ import { Portal, SynergySymbol } from "./portal"
 
 const WALK_ROOM_HOP_IN_INTERVAL = 100
 const GUILD_BACKDROP_COLOR = 0x302820
+// the countdown shows 0 for the last 500 ms, so the map is black by the switch
+const SECRET_BAZAAR_FADE_OUT_MS = 450
+const SECRET_BAZAAR_REWARD_SOUND_DELAY_MS = 200
+// long enough for the reward sound to ring out in the dark
+const SECRET_BAZAAR_BLACK_HOLD_MS = 450
+const SECRET_BAZAAR_FADE_IN_MS = 900
+const REDUCED_MOTION =
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
 
 export default class MinigameManager {
   pokemons: Map<string, PokemonAvatar>
@@ -82,6 +92,7 @@ export default class MinigameManager {
   encounterDescription: GameDialog | null = null
   secretBazaarStallShown: SecretBazaarStall | null = null
   secretBazaarThankingStall: SecretBazaarStall | null = null
+  isSecretBazaarClosing = false
 
   constructor(
     scene: GameScene,
@@ -148,6 +159,7 @@ export default class MinigameManager {
     this.symbols.forEach(interpolatePosition(0.02, 0.25, 50))
     this.updateSecretBazaarDescription()
     this.thankSecretBazaarCustomer()
+    this.closeSecretBazaar()
     this.updateGuildBoardInFront()
   }
 
@@ -406,7 +418,16 @@ export default class MinigameManager {
     const position = avatar.isCurrentPlayerAvatar
       ? 0
       : otherIds.indexOf(avatar.playerId) + 1
-    avatar.hopIntoWalkRoom(position * WALK_ROOM_HOP_IN_INTERVAL, () => {
+    const playHopInSound = () => {
+      if (
+        avatar.isCurrentPlayerAvatar &&
+        this.scene.room?.state.secretBazaarVisitor
+      ) {
+        playSound(SOUNDS.SECRET_BAZAAR_HOP_IN)
+      }
+    }
+    const delay = position * WALK_ROOM_HOP_IN_INTERVAL
+    avatar.hopIntoWalkRoom(delay, playHopInSound, () => {
       this.syncWalkRoomWalkRate(avatar)
       if (!avatar.isCurrentPlayerAvatar) return
       this.playVillagerEmote(
@@ -425,6 +446,39 @@ export default class MinigameManager {
       this.playVillagerEmote(stall)
     }
     this.secretBazaarThankingStall = stall
+  }
+
+  closeSecretBazaar() {
+    const state = this.scene.room?.state
+    if (
+      this.isSecretBazaarClosing ||
+      !state?.secretBazaarVisitor ||
+      state.roundTime > 0
+    ) {
+      return
+    }
+    this.isSecretBazaarClosing = true
+    if (state.players.get(this.uid)?.alive) {
+      this.scene.time.delayedCall(SECRET_BAZAAR_REWARD_SOUND_DELAY_MS, () =>
+        playSound(SOUNDS.SECRET_BAZAAR_REWARD)
+      )
+    }
+    if (REDUCED_MOTION) return
+    this.scene.cameras.main.fadeOut(SECRET_BAZAAR_FADE_OUT_MS)
+    this.scene.tweens.add({
+      targets: this.encounterDescription,
+      alpha: 0,
+      duration: SECRET_BAZAAR_FADE_OUT_MS
+    })
+  }
+
+  fadeInAfterSecretBazaar() {
+    if (!this.isSecretBazaarClosing) return
+    this.isSecretBazaarClosing = false
+    if (REDUCED_MOTION) return
+    this.scene.time.delayedCall(SECRET_BAZAAR_BLACK_HOLD_MS, () =>
+      this.scene.cameras.main.fadeIn(SECRET_BAZAAR_FADE_IN_MS)
+    )
   }
 
   playVillagerEmote(villager: Pkm) {

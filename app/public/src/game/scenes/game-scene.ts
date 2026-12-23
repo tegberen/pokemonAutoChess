@@ -536,8 +536,9 @@ export default class GameScene extends Scene {
 
   // the portal carousel follows the bazaar without any change of phase
   leaveSecretBazaar() {
+    if (this.isDestroyed()) return
+    this.minigameManager?.fadeInAfterSecretBazaar()
     if (
-      this.isDestroyed() ||
       this.room?.state.phase !== GamePhaseState.TOWN ||
       this.board?.mode === BoardMode.VICTORY
     ) {

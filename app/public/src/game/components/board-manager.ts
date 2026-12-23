@@ -179,6 +179,8 @@ const TIDE_GUARDIAN_SIGN_POPUP_MIN_TOP = 160
 const REDUCED_MOTION =
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
+const SECRET_BAZAAR_MUSIC_FADE_OUT_MS = 400
+const SECRET_BAZAAR_MUSIC_FADE_IN_MS = 900
 const GUIDE_MESSAGE_AREA = {
   left: 540,
   right: 1740,
@@ -2142,7 +2144,17 @@ export default class BoardManager {
     } else if (this.state.stageLevel === PortalCarouselStages[1]) {
       playMusic(this.scene, getMusicAlt(DungeonMusic.TREASURE_TOWN_STAGE_10))
     } else if (this.state.stageLevel === PortalCarouselStages[2]) {
-      playMusic(this.scene, getMusicAlt(DungeonMusic.TREASURE_TOWN_STAGE_20))
+      const portalMusic = getMusicAlt(DungeonMusic.TREASURE_TOWN_STAGE_20)
+      if (this.scene.music?.key === "music_" + DungeonMusic.SPINDA_CAFE) {
+        fadeToMusic(
+          this.scene,
+          portalMusic,
+          SECRET_BAZAAR_MUSIC_FADE_OUT_MS,
+          SECRET_BAZAAR_MUSIC_FADE_IN_MS
+        )
+      } else {
+        playMusic(this.scene, portalMusic)
+      }
     }
     this.hideLightCell()
     this.hideTreasureTrailHighlight()
