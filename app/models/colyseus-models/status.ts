@@ -9,6 +9,7 @@ import {
 } from "../../types/enum/Blessing"
 import { PrismaticQuest } from "../../types/enum/PrismaticQuest"
 import type { Board } from "../../core/board"
+import { summonSharkOnFirstWound } from "../../core/blood-in-the-water"
 import { transformToIceFace } from "../../core/effects/passives"
 import { onPoisonStackInflicted } from "../../core/kelp-forest"
 import type { PokemonEntity } from "../../core/pokemon-entity"
@@ -1070,6 +1071,9 @@ export default class Status extends Schema implements IStatus {
         if (origin) {
           this.woundOrigin = origin
         }
+      }
+      if (origin?.heroBlessings.has(Blessing.BLOOD_IN_THE_WATER)) {
+        summonSharkOnFirstWound(origin, pkm)
       }
     }
   }

@@ -516,6 +516,7 @@ export class OnBuyPokemonCommand extends Command<
     const x = getFirstAvailablePositionInBench(player.board, getBenchSize(player.blessings))
     pokemon.positionX = x !== null ? x : -1
     pokemon.positionY = 0
+    player.addWishSynergies([pokemon])
     player.board.set(pokemon.id, pokemon)
     pokemon.onAcquired(player)
 

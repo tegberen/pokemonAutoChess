@@ -967,16 +967,7 @@ export default class Player extends Schema implements IPlayer {
     lugia.onAcquired(this)
   }
 
-  updateSynergies() {
-    const pokemons: Pokemon[] = schemaValues(this.board).filter(
-      (pokemon) => !pokemon.truffleCottagePet
-    )
-    if (this.blessings?.includes(Blessing.THE_KNIGHT_AND_THE_PRINCESS)) {
-      const { hasGardevoir, hasGallade } = getKnightAndPrincessPair(pokemons)
-      if (hasGardevoir && hasGallade) {
-        this.advanceMegaQuest(Blessing.THE_KNIGHT_AND_THE_PRINCESS)
-      }
-    }
+  addWishSynergies(pokemons: Pokemon[]) {
     WISH_GRANTED_FAMILY_SYNERGIES.forEach(({ blessing, family, synergy }) => {
       if (!this.blessings?.includes(blessing)) return
       pokemons.forEach((pokemon) => {
@@ -996,6 +987,19 @@ export default class Player extends Schema implements IPlayer {
         if (isProdigyPokemon(pokemon)) pokemon.types.add(Synergy.PRODIGY)
       })
     }
+  }
+
+  updateSynergies() {
+    const pokemons: Pokemon[] = schemaValues(this.board).filter(
+      (pokemon) => !pokemon.truffleCottagePet
+    )
+    if (this.blessings?.includes(Blessing.THE_KNIGHT_AND_THE_PRINCESS)) {
+      const { hasGardevoir, hasGallade } = getKnightAndPrincessPair(pokemons)
+      if (hasGardevoir && hasGallade) {
+        this.advanceMegaQuest(Blessing.THE_KNIGHT_AND_THE_PRINCESS)
+      }
+    }
+    this.addWishSynergies(pokemons)
     pokemons.forEach((pokemon) => {
       if (pokemon.honeyExplorationFriend) pokemon.types.add(Synergy.WILD)
       pokemon.keptSynergies.forEach((synergy) => pokemon.types.add(synergy))

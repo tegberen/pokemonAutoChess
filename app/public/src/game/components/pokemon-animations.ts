@@ -4392,6 +4392,15 @@ export const PokemonAnimations: {
     emote: AnimationType.Shoot,
     attackSprite: AttackSprite.NORMAL_MELEE
   },
+  [Pkm.MEGA_SHARPEDO]: {
+    attack: AnimationType.Attack,
+    ability: AnimationType.Attack,
+    emote: AnimationType.Rotate,
+    hop: AnimationType.Idle,
+    hurt: AnimationType.Idle,
+    sleep: AnimationType.Idle,
+    attackSprite: AttackSprite.NORMAL_MELEE
+  },
   [Pkm.PINECO]: {
     attack: AnimationType.Ricochet,
     ability: AnimationType.Charge,

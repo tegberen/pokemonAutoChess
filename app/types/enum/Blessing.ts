@@ -222,6 +222,7 @@ export enum Blessing {
   SUCKER_CRUNCH = "SUCKER_CRUNCH",
   FROZEN_MAW = "FROZEN_MAW",
   LUMBERJACK = "LUMBERJACK",
+  BLOOD_IN_THE_WATER = "BLOOD_IN_THE_WATER",
   THE_KNIGHT_AND_THE_PRINCESS = "THE_KNIGHT_AND_THE_PRINCESS",
   ENDLESS_NIGHTMARE = "ENDLESS_NIGHTMARE",
   EL_LUCHADOR = "EL_LUCHADOR",
@@ -1503,6 +1504,9 @@ export const FROZEN_MAW_FROZEN_KOS_REQUIRED = 10
 export const MEGA_GLALIE_FREEZE_DURATION = 2000
 export const LUMBERJACK_CRIT_POWER_PER_TREE = 10
 export const LUMBERJACK_TREES_REQUIRED = 12
+export const BLOOD_IN_THE_WATER_SHARPEDO_CHANCE = 0.25
+export const BLOOD_IN_THE_WATER_WOUNDED_KOS_REQUIRED = 20
+export const MEGA_SHARPEDO_HEAL_RATIO = 0.2
 export const LIGHT_OF_OLIVINE_POKEMON_LIT_UP_REQUIRED = 30
 export const THIRD_EYE_ATTACK_REQUIRED = 150
 export const KNIGHT_AND_PRINCESS_SYNERGY_MEMBERS = 2
@@ -1764,6 +1768,17 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
       { progressKey: Blessing.LUMBERJACK, target: LUMBERJACK_TREES_REQUIRED }
     ]
   },
+  [Blessing.BLOOD_IN_THE_WATER]: {
+    base: Pkm.SHARPEDO,
+    mega: Pkm.MEGA_SHARPEDO,
+    stone: Item.SHARPEDONITE,
+    questGoals: [
+      {
+        progressKey: Blessing.BLOOD_IN_THE_WATER,
+        target: BLOOD_IN_THE_WATER_WOUNDED_KOS_REQUIRED
+      }
+    ]
+  },
   [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: {
     base: Pkm.GARDEVOIR,
     mega: Pkm.MEGA_GARDEVOIR,
@@ -2020,6 +2035,7 @@ export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
   [Blessing.FROZEN_MAW]: Pkm.SNORUNT,
   [Blessing.LUMBERJACK]: Pkm.TREECKO,
   [Blessing.VANISHING_ACT]: Pkm.GASTLY,
+  [Blessing.BLOOD_IN_THE_WATER]: Pkm.CARVANHA,
   [Blessing.REGROWING_FANGS]: Pkm.TOTODILE,
   [Blessing.SCRAPPY]: Pkm.BUNEARY,
   [Blessing.KELP_FOREST]: Pkm.SKRELP,
@@ -2080,7 +2096,8 @@ export const HERO_BLESSING_EXTRA_SYNERGIES: {
   [Blessing.JUNGLE_CACOPHONY]: [Synergy.FLORA],
   [Blessing.INFINITE_CONVERSION]: [Synergy.AMORPHOUS],
   [Blessing.ROLLOUT_RALLY]: [Synergy.AMORPHOUS],
-  [Blessing.ENDLESS_NIGHTMARE]: [Synergy.DARK]
+  [Blessing.ENDLESS_NIGHTMARE]: [Synergy.DARK],
+  [Blessing.BLOOD_IN_THE_WATER]: [Synergy.WILD]
 }
 
 export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
@@ -2090,6 +2107,7 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.FROZEN_MAW]: Pkm.SNORUNT,
   [Blessing.LUMBERJACK]: Pkm.TREECKO,
   [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: Pkm.RALTS,
+  [Blessing.BLOOD_IN_THE_WATER]: Pkm.CARVANHA,
   [Blessing.ENDLESS_NIGHTMARE]: Pkm.DARKRAI,
   [Blessing.EL_LUCHADOR]: Pkm.HAWLUCHA,
   [Blessing.COVER_ME_IN_DIAMONDS]: Pkm.CARBINK,
@@ -2297,6 +2315,11 @@ export const WISH_GRANTED_FAMILY_SYNERGIES: {
     blessing: Blessing.ENDLESS_NIGHTMARE,
     family: Pkm.MUNNA,
     synergy: Synergy.DARK
+  },
+  {
+    blessing: Blessing.BLOOD_IN_THE_WATER,
+    family: Pkm.CARVANHA,
+    synergy: Synergy.WILD
   }
 ]
 
@@ -2351,7 +2374,8 @@ export const HERO_BLESSING_ADDS_TO_POOL: Blessing[] = [
   Blessing.AURA_READER,
   Blessing.LIGHTNING_ROD,
   Blessing.KELP_FOREST,
-  Blessing.SCRAPPY
+  Blessing.SCRAPPY,
+  Blessing.BLOOD_IN_THE_WATER
 ]
 
 // Item blessings all follow the same shape: picking one hands the player the

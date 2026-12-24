@@ -13292,6 +13292,22 @@ export class Sharpedo extends Pokemon {
   additional = true
 }
 
+export class MegaSharpedo extends Pokemon {
+  types = new SetSchema<Synergy>([Synergy.WILD, Synergy.WATER, Synergy.DARK])
+  rarity = Rarity.RARE
+  stars = 3
+  hp = 300
+  atk = 40
+  speed = 65
+  def = 11
+  speDef = 10
+  maxPP = 80
+  range = 1
+  skill = Ability.BITE
+  passive = Passive.MEGA_SHARPEDO
+  additional = true
+}
+
 export class Froakie extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.WATER, Synergy.AQUATIC, Synergy.DARK])
   rarity = Rarity.UNCOMMON
@@ -23399,6 +23415,7 @@ export const PokemonClasses: Record<
   [Pkm.ALOLAN_GRIMER]: AlolanGrimer,
   [Pkm.ALOLAN_MUK]: AlolanMuk,
   [Pkm.SHARPEDO]: Sharpedo,
+  [Pkm.MEGA_SHARPEDO]: MegaSharpedo,
   [Pkm.PINECO]: Pineco,
   [Pkm.FORRETRESS]: Forretress,
   [Pkm.SEEL]: Seel,

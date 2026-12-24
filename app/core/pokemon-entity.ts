@@ -107,6 +107,7 @@ import {
   onFossilUnlockSpeedChanged
 } from "../services/fossil-unlocks"
 import AttackingState from "./attacking-state"
+import { healFromWoundedPrey } from "./blood-in-the-water"
 import type { Board } from "./board"
 import {
   type Effect,
@@ -293,6 +294,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   // items handed over by a blessing at spawn: part of the effect, not loot to steal
   unremovableItems: Set<Item> = new Set()
   heroBlessings = new Set<Blessing>()
+  enemiesWoundedInTheWater = new Set<string>()
   hasAuraLink: boolean = false
   pursuitMarkedTargetId: string | null = null
   leapsAfterKnockOut: boolean = false
@@ -1625,6 +1627,8 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
         this.handleHeal(Math.ceil(0.2 * nbBloodStones * damage), this, 0, false)
       }
     }
+
+    healFromWoundedPrey(this, target, damage)
   }
 
   onDamageReceived({
@@ -1696,6 +1700,9 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
       }
       if (target.status.freeze) {
         this.player?.advanceMegaQuest(Blessing.FROZEN_MAW)
+      }
+      if (target.status.wound) {
+        this.player?.advanceMegaQuest(Blessing.BLOOD_IN_THE_WATER)
       }
     }
     this.getEffects(OnKillEffect).forEach((effect) => {

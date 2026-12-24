@@ -2687,6 +2687,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
         } else if (freeCellX !== null) {
           pokemon.positionX = freeCellX
           pokemon.positionY = 0
+          player.addWishSynergies([pokemon])
           player.board.set(pokemon.id, pokemon)
           pokemon.onAcquired(player)
         } else {

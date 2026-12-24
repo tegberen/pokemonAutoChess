@@ -638,6 +638,7 @@
 		"ALOLAN_MUK": "Alolan Muk",
 		"CARVANHA": "Carvanha",
 		"SHARPEDO": "Sharpedo",
+		"MEGA_SHARPEDO": "Mega Sharpedo",
 		"PINECO": "Pineco",
 		"FORRETRESS": "Forretress",
 		"SEEL": "Seel",
@@ -3119,6 +3120,7 @@
 		"MAWILITE": "Mawilite",
 		"GLALITITE": "Glalitite",
 		"SCEPTILITE": "Sceptilite",
+		"SHARPEDONITE": "Sharpedonite",
 		"GARDEVOIRITE": "Gardevoirite",
 		"GALLADITE": "Galladite",
 		"DARKRANITE": "Darkranite",
@@ -3590,6 +3592,7 @@
 		"MAWILITE": "Drop it on Mawile to Mega Evolve it.",
 		"GLALITITE": "Drop it on Glalie to Mega Evolve it.",
 		"SCEPTILITE": "Drop it on Sceptile to Mega Evolve it.",
+		"SHARPEDONITE": "Drop it on Sharpedo to Mega Evolve it.",
 		"GARDEVOIRITE": "Drop it on Gardevoir to Mega Evolve it.",
 		"GALLADITE": "Drop it on Gallade to Mega Evolve it.",
 		"DARKRANITE": "Drop it on Darkrai to Mega Evolve it.",
@@ -3970,6 +3973,7 @@
 		"MEGA_MAWILE": "Attacks and abilities hit up to 2 enemies within RANGE.",
 		"MEGA_GLALIE": "Crunch inflicts FREEZE for 2 seconds and executes enemies already under FREEZE.",
 		"MEGA_SCEPTILE": "Every 3rd Leaf Blade instead launches its tail at the largest group of enemies for a guaranteed critical hit of [100,SP]% ATK as TRUE.",
+		"MEGA_SHARPEDO": "Allies heal for 20% of the damage they deal to enemies with WOUND.",
 		"SUPER_LUCK": "Increase allies CRIT_CHANCE by +10.",
 		"PALKIA": "Palkia switches between its Altered Form and Origin Form through the use of the LUSTROUS_GLOBE.",
 		"DIALGA": "Dialga switches between its Altered Form and Origin Form through the use of the ADAMANT_CRYSTAL.",
@@ -4577,6 +4581,7 @@
 			"MAWILE": "KO 20 enemies under CHARM to gain MAWILITE.",
 			"GLALIE": "KO 10 enemies under FREEZE to gain GLALITITE.",
 			"SCEPTILE": "Chop 12 berry trees to gain SCEPTILITE.",
+			"SHARPEDO": "KO 20 enemies with WOUND to gain SHARPEDONITE.",
 			"GARDEVOIR": "Have both Gardevoir and Gallade to gain GARDEVOIRITE and GALLADITE.",
 			"DARKRAI": "Put enemies to SLEEP 13 times with Darkrai to gain DARKRANITE.",
 			"DRAGONITE": "Gain 50 permanent AP with Dratini to gain DRAGONINITE.",
@@ -6743,6 +6748,10 @@
 		"SUCKER_CRUNCH": {
 			"name": "Sucker Crunch",
 			"description": "Your Unique options always include Mawile. Your STRONGEST Mawile's Play Rough casts at 1 STAR, then it immediately casts Crunch. Unlock the MEGA Mawile Quest."
+		},
+		"BLOOD_IN_THE_WATER": {
+			"name": "Blood in the Water",
+			"description": "Your Carvanha gains WILD synergy. When your STRONGEST Carvanha inflicts WOUND on a new enemy, summon a Carvanha, with a [25,LK]% chance to summon a Sharpedo instead. Unlock the MEGA Sharpedo Quest. Gain a Carvanha."
 		},
 		"LUMBERJACK": {
 			"name": "Lumberjack",

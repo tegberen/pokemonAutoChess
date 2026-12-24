@@ -2427,6 +2427,15 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "lumberjack",
     grantsPokemonImmediately: true
   },
+  [Blessing.BLOOD_IN_THE_WATER]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4, 12],
+    icon: "blood_in_the_water",
+    grantsPokemonImmediately: true,
+    isAvailable: (player, stage) =>
+      stage < BLESSING_SYNERGY_GATED_STAGE ||
+      hasUniqueOfSynergy(player, [Synergy.WILD])
+  },
   [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [4],
