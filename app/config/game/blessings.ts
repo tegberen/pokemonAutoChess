@@ -2370,7 +2370,7 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
   },
   [Blessing.MOUNTAIN_EATER]: {
     tier: BlessingTier.SILVER,
-    availableAtStages: [4],
+    availableAtStages: [4, 12],
     icon: "mountain_eater",
     grantsPokemonImmediately: true
   },
@@ -2382,7 +2382,7 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
   },
   [Blessing.REGROWING_FANGS]: {
     tier: BlessingTier.SILVER,
-    availableAtStages: [4],
+    availableAtStages: [4, 12],
     icon: "regrowing_fangs",
     grantsPokemonImmediately: true,
     isAvailable: (player: Player) =>
@@ -2524,9 +2524,10 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
   },
   [Blessing.OCEAN_KING]: {
     tier: BlessingTier.GOLD,
-    availableAtStages: [4],
+    availableAtStages: [4, 12],
     icon: "ocean_king",
-    grantsPokemonImmediately: true
+    grantsPokemonImmediately: true,
+    isAvailable: needsUniqueOnceGated(Synergy.NORMAL)
   },
   [Blessing.ANCIENT_POWER]: {
     tier: BlessingTier.GOLD,

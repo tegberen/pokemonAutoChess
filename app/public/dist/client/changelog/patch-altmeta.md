@@ -491,17 +491,18 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
-### 24 December 2026
+### 25 December 2026
 
 **Wishes**
+- Mega Evolutions | design decision: quests always start counting from the earliest evolution your Wish gives
 - Lightning Rod {{new}} | {{wish:LIGHTNING_ROD}} {{mega_quest:MANECTRIC}}
 - Lumberjack {{new}} | {{wish:LUMBERJACK}} {{mega_quest:SCEPTILE}}
 - Blood in the Water {{new}} | {{wish:BLOOD_IN_THE_WATER}} {{mega_quest:SHARPEDO}}
 - Never Stop Digging | renamed from Mole Maze, now also offered at stage 12 with a GROUND unique
 - Aura Bond | now also offered at stage 12 with a FIGHTING or STEEL unique
-- Golden Canopy | 1 SHIELD per 2 → 1 GOLD
-- Charging Up | reverted to the old version with small tweaks since the damage change
 - Frozen Maw | attacks now have 15% chance to FREEZE for 2 seconds, Glalie now swaps GHOST for MONSTER instead of ROCK
+- Oceanking | now also offered at stage 12 with a NORMAL unique
+- Easy Prey, Tooth and Nail | now also offered at stage 12
 
 **Pokémon**
 - Mega Sceptile {{new}} | every 3rd Leaf Blade instead launches its tail at the largest group of enemies for a guaranteed critical hit of 100% ATK as TRUE
@@ -513,6 +514,12 @@ Every balance change on this server, newest first.
 
 **Abilities**
 - Rising Voltage | no longer deals double damage to targets with ELECTRIC_FIELD. It now pulls a charge from each other ally with ELECTRIC_FIELD and deals 20% more damage per charge
+
+### 24 December 2026
+
+**Wishes**
+- Golden Canopy | 1 SHIELD per 2 → 1 GOLD
+- Charging Up | reverted to the old version with small tweaks since the damage change
 
 **Items**
 - ROCKY_HELMET, LUCKY_RIBBON, BLACK_AUGURITE | no longer reduce the critical bonus of TRUE. Same for ROCK and King's Crown
@@ -527,7 +534,6 @@ Every balance change on this server, newest first.
 **Wishes**
 - Hazard Stacking | increased SPIKES spread per cast or fly away 3 → 5, reduced the MEGA Skarmory Quest 2000 → 1000
 - El Luchador | Victory Dance now casts at the STAR level of the defeated enemy, changed the MEGA Hawlucha Quest {{mega_quest:HAWLUCHA}} *Beating a Pidgey (1 STAR) shouldn't hype him up as much as beating a Unique (3 STAR)*
-- Unstable Volcano | reduced the MEGA Camerupt Quest casts above and below 50% HP 4 → 3
 - Mole Maze | changed the MEGA Excadrill Quest {{mega_quest:EXCADRILL}}
 - Charging Up | player damage per CELL_BATTERY 15 → 12 (8 → 6 in Double Up)
 

@@ -1180,7 +1180,10 @@ export default class Simulation extends Schema implements ISimulation {
         }
       }
 
-      if (struck.name === Pkm.MANECTRIC && !struck.isGhostOpponent) {
+      if (
+        PkmFamily[struck.name] === Pkm.ELECTRIKE &&
+        !struck.isGhostOpponent
+      ) {
         struck.player?.advanceMegaQuest(Blessing.LIGHTNING_ROD)
       }
       const alliedMegaManectric = this.board.cells.find(
@@ -5022,7 +5025,7 @@ export default class Simulation extends Schema implements ISimulation {
       )
       unstableVolcanoChampion.effectsSet.add(
         new OnAbilityCastEffect((caster) => {
-          if (caster.name !== Pkm.CAMERUPT || caster.isGhostOpponent) return
+          if (caster.isGhostOpponent) return
           const goalIndex = isAboveThreshold(caster) ? 0 : 1
           player.advanceMegaQuest(Blessing.UNSTABLE_VOLCANO, 1, goalIndex)
         })
@@ -5495,7 +5498,7 @@ export default class Simulation extends Schema implements ISimulation {
 
     if (blessings.includes(Blessing.THIRD_EYE)) {
       ownUnits
-        .filter(({ name }) => name === Pkm.MEDICHAM)
+        .filter(({ name }) => PkmFamily[name] === Pkm.MEDITITE)
         .forEach((medicham) => {
           medicham.effectsSet.add(
             new PeriodicEffect(recordMedichamQuest, Passive.NONE, 1000)

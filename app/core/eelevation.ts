@@ -2,7 +2,6 @@ import { ItemStats } from "../config/game/items"
 import { Blessing, EELEVATION_STEAL_BY_STAR } from "../types/enum/Blessing"
 import { Stat } from "../types/enum/Game"
 import { Item } from "../types/enum/Item"
-import { Pkm } from "../types/enum/Pokemon"
 import { sum } from "../utils/array"
 import { schemaValues } from "../utils/schemas"
 import type { PokemonEntity } from "./pokemon-entity"
@@ -66,7 +65,7 @@ export function stealWithEelevation(
 }
 
 export function recordEelektrossQuest(champion: PokemonEntity) {
-  if (champion.name !== Pkm.EELEKTROSS || champion.isGhostOpponent) return
+  if (champion.isGhostOpponent) return
   champion.player?.recordMegaQuestBest(
     Blessing.EELEVATION,
     Math.floor(Math.max(champion.ap, champion.speed))

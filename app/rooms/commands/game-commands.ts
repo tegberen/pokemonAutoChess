@@ -3617,9 +3617,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
             const crystalRock = pokemon.awakeningRock as Awakening
             if (isCrystalGuardian(pokemon, player)) {
               pokemon.applyStat(Stat.HP, CRYSTAL_GUARDIAN_MAX_HP_PER_CRYSTAL)
-              if (pokemon.name === Pkm.STEELIX) {
-                player.advanceMegaQuest(Blessing.CRYSTAL_GUARDIAN)
-              }
+              player.advanceMegaQuest(Blessing.CRYSTAL_GUARDIAN)
             }
             // Crystal Guardian: only the first crystal awakens; later ones just
             // add their synergy, so the unit keeps a single awakening effect
