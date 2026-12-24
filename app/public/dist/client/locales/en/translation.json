@@ -2275,7 +2275,7 @@
 		"FIRE_FANG": "Deal [60,120,240,480,SP] SPECIAL to the target and apply BURN for 5 seconds.",
 		"ICE_FANG": "Deal [30,60,120,240,SP] SPECIAL and apply FREEZE for [1,1.5,2,2.5,ND=1] seconds.",
 		"THUNDER_FANG": "Deal [30,60,120,240,SP] SPECIAL and inflict PARALYSIS for 3 seconds.",
-		"RISING_VOLTAGE": "The user gathers electric voltage and deals [30,60,120,240,SP] SPECIAL to the target. Double the damage, if the opponent has ELECTRIC_FIELD.",
+		"RISING_VOLTAGE": "Pull a charge from each other ally with ELECTRIC_FIELD, then deal [30,60,120,240,SP] SPECIAL to the target, increased by 20% per charge.",
 		"TAIL_WHIP": "Reduce the target's DEF by [20,30,40,50,SP]%.",
 		"PSYSHIELD_BASH": "Dash to the farthest reachable enemy Pokémon, dealing [30,40,50,60,120,SP] SPECIAL to all enemy Pokémon in the path and PROTECT the user for 1 second.",
 		"QUIVER_DANCE": "Gain [3,4,5,10,SP] ATK, [3,4,5,10,SP] SPE_DEF, [10,10,10,15,SP] SPEED and 20 AP.",
@@ -3954,7 +3954,7 @@
 		"WALL_OF_STONE": "At the start of the fight, Stakataka and all ROCK allies on the same row get 50 SHIELD and are LOCKED until their SHIELD is depleted.",
 		"COMATOSE": "Always under SLEEP. Immune to BURN, POISONNED, FREEZE and PARALYSIS. When a SOUND try to wake this Pokémon up, it sinks deeper into its dream, gaining 5 AP.",
 		"MEGA_LUCARIO": "Allies with SHIELD gain [10,LK] % chance to dodge attacks.",
-		"MEGA_MANECTRIC": "At the start of the fight, allies and enemies gain ELECTRIC_FIELD.",
+		"MEGA_MANECTRIC": "Allies struck by STORM lightning gain 40 AP. After getting hit, Mega Manectric redirects it to a random enemy or ELECTRIC ally.",
 		"MEGA_TYRANITAR": "The first time its HP falls below 30%, cast Roar on its target.",
 		"MEGA_GENGAR": "Enemies hit by Phantom Force are LOCKED for 2 seconds.",
 		"MEGA_CAMERUPT": "Allies above 50% HP gain 3 AP per second. Allies below 50% HP gain 3 PP per second.",
@@ -4555,7 +4555,7 @@
 			"DELPHOX": "Reduce enemies' AP by a total of 2000 to gain DELPHOXITE.",
 			"CAMERUPT": "Cast 3 times above 50% HP and 3 times below 50% HP to gain CAMERUPTITE.",
 			"LUCARIO": "Give a total of 1000 SHIELD with Aura Sphere to gain LUCARIONITE.",
-			"MANECTRIC": "Use 5 CELL_BATTERY on Manectric to gain MANECTITE.",
+			"MANECTRIC": "Have Manectric struck by STORM lightning 10 times to gain MANECTITE.",
 			"TYRANITAR": "KO 5 enemies in one fight to gain TYRANITARITE.",
 			"GENGAR": "Hit 6 enemies with one Phantom Force cast to gain GENGARITE.",
 			"FERALIGATR": "Rip out 50 teeth with Bite to gain FERALIGATRITE.",
@@ -6769,7 +6769,11 @@
 		},
 		"CHARGING_UP": {
 			"name": "Charging Up",
-			"description": "For every 12 player damage you deal (6 in Double Up), gain a CELL_BATTERY. Unlock the MEGA Manectric Quest. Gain an Electrike."
+			"description": "For every 12 player damage you deal (6 in Double Up), gain a CELL_BATTERY. Gain a Mareep and a CELL_BATTERY."
+		},
+		"LIGHTNING_ROD": {
+			"name": "Lightning Rod",
+			"description": "Your STRONGEST Electrike counts as 3 for STORM and always attracts THUNDER_STRUCK_DAMAGE. Unlock the MEGA Manectric Quest. Gain an Electrike."
 		},
 		"AURA_READER": {
 			"name": "Aura Bond",

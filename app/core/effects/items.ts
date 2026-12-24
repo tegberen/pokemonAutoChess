@@ -2129,9 +2129,6 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
       if (pokemon.types.has(Synergy.ELECTRIC) && !pokemon.supercharged) {
         pokemon.supercharged = true
         removeInArray(player.items, item)
-        if (pokemon.name === Pkm.MANECTRIC) {
-          player.advanceMegaQuest(Blessing.CHARGING_UP)
-        }
       }
 
       return false // prevent item from being equipped

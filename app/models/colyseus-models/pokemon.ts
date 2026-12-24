@@ -800,7 +800,7 @@ export class Electrike extends Pokemon {
   evolution = Pkm.MANECTRIC
   hp = 80
   atk = 6
-  speed = 74
+  speed = 70
   def = 6
   speDef = 6
   maxPP = 100
@@ -815,11 +815,11 @@ export class Manectric extends Pokemon {
   stars = 2
   evolution = Pkm.MEGA_MANECTRIC
   evolutionRule = { type: EvolutionRuleType.STACK } as const
-  hp = 190
-  atk = 17
-  speed = 74
-  def = 9
-  speDef = 9
+  hp = 160
+  atk = 14
+  speed = 70
+  def = 8
+  speDef = 8
   maxPP = 100
   range = 1
   skill = Ability.RISING_VOLTAGE

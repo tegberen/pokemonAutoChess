@@ -48,6 +48,7 @@ import { applyReflectionLook, isReflectionTeam } from "./mirror-world-scene"
 import PokemonSprite, { removeKiAuraCloakTextures } from "./pokemon"
 import { Portal } from "./portal"
 import { Surfboard } from "./surfboard"
+import { strikeWeatherBolt } from "./thunder-storm"
 import {
   DEFAULT_POKEMON_ANIMATION_CONFIG,
   PokemonAnimations
@@ -1407,18 +1408,7 @@ export default class BattleManager {
     const index = event.y * BOARD_WIDTH + event.x
 
     if (event.effect === EffectEnum.LIGHTNING_STRIKE) {
-      const thunderSprite = this.scene.add.sprite(
-        coordinates[0],
-        coordinates[1],
-        "abilities",
-        `${Ability.THUNDER}/000.png`
-      )
-      thunderSprite.setDepth(DEPTH.WEATHER_FX)
-      thunderSprite.setScale(2, 2)
-      thunderSprite.anims.play(Ability.THUNDER)
-      thunderSprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
-        thunderSprite.destroy()
-      })
+      strikeWeatherBolt(this.scene, coordinates)
     }
 
     if (event.effect === EffectEnum.SMOKE) {

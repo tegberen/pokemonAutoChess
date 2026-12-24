@@ -1,5 +1,6 @@
 import type { MapSchema } from "@colyseus/schema"
 import { WeatherThreshold } from "../config"
+import { getStrongestUnitOfFamily } from "../core/unit-score"
 import type Player from "../models/colyseus-models/player"
 import type { Pokemon } from "../models/colyseus-models/pokemon"
 import { Blessing } from "../types/enum/Blessing"
@@ -66,13 +67,24 @@ export const WeatherSupportPassives: Partial<Record<Passive, Weather>> = {
 
 function getWeatherSupportedByWish(
   pkm: Pokemon,
-  blessings: Blessing[] | undefined
+  blessings: Blessing[] | undefined,
+  board: MapSchema<Pokemon, string>
 ): Weather | null {
   if (
     blessings?.includes(Blessing.THIRD_EYE) &&
     PkmFamily[pkm.name] === Pkm.MEDITITE
   ) {
     return Weather.ZEN_ZONE
+  }
+  if (
+    blessings?.includes(Blessing.LIGHTNING_ROD) &&
+    PkmFamily[pkm.name] === Pkm.ELECTRIKE
+  ) {
+    const fieldedUnits = schemaValues(board).filter((p) => p.positionY !== 0)
+    const lightningRod =
+      fieldedUnits.find((p) => p.name === Pkm.MEGA_MANECTRIC) ??
+      getStrongestUnitOfFamily(fieldedUnits, Pkm.ELECTRIKE)
+    if (lightningRod === pkm) return Weather.STORM
   }
   return null
 }
@@ -114,7 +126,11 @@ export function getPlayerWeatherScores(
       const supportedWeather = WeatherSupportPassives[p]
       if (supportedWeather) add(supportedWeather, 2)
     }
-    const weatherSupportedByWish = getWeatherSupportedByWish(pkm, blessings)
+    const weatherSupportedByWish = getWeatherSupportedByWish(
+      pkm,
+      blessings,
+      board
+    )
     if (weatherSupportedByWish) add(weatherSupportedByWish, 2)
   })
 
@@ -251,7 +267,8 @@ export function getWeather(
         }
         const weatherSupportedByWish = getWeatherSupportedByWish(
           pkm,
-          (isBlueBoard ? bluePlayer : redPlayer)?.blessings
+          (isBlueBoard ? bluePlayer : redPlayer)?.blessings,
+          board
         )
         if (weatherSupportedByWish) {
           boardWeatherScore.set(

@@ -2350,6 +2350,13 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     tier: BlessingTier.SILVER,
     availableAtStages: [4],
     icon: "charging_up",
+    grantsPokemonImmediately: true,
+    synergy: Synergy.ELECTRIC
+  },
+  [Blessing.LIGHTNING_ROD]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: [4],
+    icon: "lightning_rod",
     grantsPokemonImmediately: true
   },
   [Blessing.MOUNTAIN_EATER]: {

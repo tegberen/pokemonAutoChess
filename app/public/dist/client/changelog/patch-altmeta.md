@@ -491,6 +491,20 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 24 December 2026
+
+**Wishes**
+- Lightning Rod {{new}} | {{wish:LIGHTNING_ROD}} {{mega_quest:MANECTRIC}}
+- Charging Up | reverted to the old version with small tweaks since the damage change
+
+**Pokémon**
+- Electrike | SPEED 74 → 70
+- Manectric | HP 190 → 160, ATK 17 → 14, SPEED 74 → 70, DEF and SPE_DEF 9 → 8
+- Mega Manectric | new passive: allies struck by STORM lightning gain 40 AP. After getting hit Mega Manectric redirects it to a random enemy or ELECTRIC ally
+
+**Abilities**
+- Rising Voltage | no longer deals double damage to targets with ELECTRIC_FIELD. It now pulls a charge from each other ally with ELECTRIC_FIELD and deals 20% more damage per charge
+
 ### 23 December 2026
 
 **Game Mode**

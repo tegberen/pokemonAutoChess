@@ -3066,6 +3066,12 @@ export const blessingEffectService: {
   [Blessing.BIRTHDAY_PRESENT]: () => true,
   [Blessing.UP_IS_UP]: () => true,
 
+  [Blessing.CHARGING_UP]: (player) => {
+    if (giftPokemonIfBenchHasRoom(player, Pkm.MAREEP) === false) return false
+    player.items.push(Item.CELL_BATTERY)
+    return true
+  },
+
   [Blessing.BURNING_SHARDS]: (player) => {
     if (giftPokemonIfBenchHasRoom(player, Pkm.SCORBUNNY) === false) return false
     player.items.push(Item.FIRE_SHARD)
@@ -3872,8 +3878,8 @@ export const blessingEffectService: {
     heroBlessingEffect(Blessing.UNSTABLE_VOLCANO, player, state, room),
   [Blessing.AURA_READER]: (player, state, room) =>
     heroBlessingEffect(Blessing.AURA_READER, player, state, room),
-  [Blessing.CHARGING_UP]: (player, state, room) =>
-    heroBlessingEffect(Blessing.CHARGING_UP, player, state, room),
+  [Blessing.LIGHTNING_ROD]: (player, state, room) =>
+    heroBlessingEffect(Blessing.LIGHTNING_ROD, player, state, room),
   [Blessing.MOUNTAIN_EATER]: (player, state, room) =>
     heroBlessingEffect(Blessing.MOUNTAIN_EATER, player, state, room),
   [Blessing.VANISHING_ACT]: (player, state, room) => {

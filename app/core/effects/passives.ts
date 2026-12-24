@@ -1996,13 +1996,6 @@ export const PassiveEffects: Partial<
       )
     }, Passive.MEGA_DELPHOX)
   ],
-  [Passive.MEGA_MANECTRIC]: [
-    new OnSimulationStartEffect(({ simulation }) => {
-      simulation.board.forEach((x, y, unit) => {
-        if (unit) unit.status.addElectricField(unit)
-      })
-    })
-  ],
   [Passive.MEGA_AMPHAROS]: [
     new OnSimulationStartEffect(({ simulation, entity }) => {
       simulation.board.forEach((x, y, unit) => {

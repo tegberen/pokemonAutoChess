@@ -87,6 +87,7 @@ const BOLT_STAGES: { frame: string; start: number; end: number }[] = [
   { frame: "BOLT_THIN", start: 160, end: 240 }
 ]
 const CORE_FADE_MS = 320
+const WEATHER_BOLT_SCALE = 2
 
 const BURST_SCALES = [3, 3, 4]
 const BURST_FRAME_STARTS = [0, 120, 190]
@@ -432,4 +433,35 @@ export function strikeFromThunderStorm(
   strength: number
 ) {
   stormOver(scene).strike(target, strength)
+}
+
+// the STORM weather's own lightning: one bolt with its cloud, no dark sky
+export function strikeWeatherBolt(scene: StormScene, [x, y]: number[]) {
+  const tipY = y + BOLT_FEET_OFFSET
+  const showFor = (
+    start: number,
+    end: number,
+    frame: string,
+    [originX, originY]: [number, number]
+  ) =>
+    scene.time.delayedCall(start, () => {
+      const image = scene.add
+        .image(x, tipY, "abilities", frame)
+        .setOrigin(originX, originY)
+        .setScale(WEATHER_BOLT_SCALE)
+        .setDepth(DEPTH.WEATHER_FX)
+      scene.time.delayedCall(end - start, () => image.destroy())
+    })
+  BOLT_STAGES.forEach(({ frame, start, end }) =>
+    showFor(start, end, stormFrame(frame), [BOLT_TIP / BOLT_WIDTH, 1])
+  )
+  const impactAt = BOLT_STAGES[1].start
+  BURST_FRAME_STARTS.forEach((start, index) =>
+    showFor(
+      impactAt + start,
+      impactAt + (BURST_FRAME_STARTS[index + 1] ?? BURST_END),
+      `${Ability.SHOCKWAVE}/00${index}.png`,
+      BURST_ORIGIN
+    )
+  )
 }

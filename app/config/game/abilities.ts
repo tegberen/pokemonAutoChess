@@ -112,3 +112,9 @@ export const InimitableAbilities: Ability[] = [
   Ability.SKILL_SWAP,
   Ability.SWARM
 ]
+
+export const RISING_VOLTAGE_CHARGE_MS = 300
+export const RISING_VOLTAGE_ORB_HOLD_MS = 200
+export const RISING_VOLTAGE_ORB_ARRIVAL_MS = 450
+export const RISING_VOLTAGE_GATHERED_STRIKE_MS = 660
+export const RISING_VOLTAGE_DAMAGE_PER_CHARGE = 0.2

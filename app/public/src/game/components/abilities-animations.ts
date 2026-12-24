@@ -34,11 +34,10 @@ import {
   AIR_CUTTER_WINDUP_MS,
   ANCIENT_POWER_CHARGE_MS,
   ANCIENT_POWER_LAUNCH_STAGGER_MS,
-  ANCIENT_POWER_ROCK_FLIGHT_MS,
   ANCIENT_POWER_ROCKS_BY_STAR,
+  ANCIENT_POWER_ROCK_FLIGHT_MS,
   DRAGON_DARTS_DART_FLIGHT_MS,
   INCINERATE_FLIGHT_MS,
-  PHANTOM_ARM_FLIGHT_MS,
   INCINERATE_RELEASE_MS,
   LEAF_STORM_GROWTH_MS,
   LEAF_STORM_START_RADIUS,
@@ -48,8 +47,13 @@ import {
   MYSTICAL_FIRE_CIRCLE_MS,
   MYSTICAL_FIRE_FLAMES,
   MYSTICAL_FIRE_STRIKE_STAGGER_MS,
+  PHANTOM_ARM_FLIGHT_MS,
   POWER_GEM_BEAM_STAGGER_MS,
   POWER_GEM_FIRST_BEAM_MS,
+  RISING_VOLTAGE_CHARGE_MS,
+  RISING_VOLTAGE_GATHERED_STRIKE_MS,
+  RISING_VOLTAGE_ORB_ARRIVAL_MS,
+  RISING_VOLTAGE_ORB_HOLD_MS,
   SHADOW_PUNCH_FLIGHT_MS,
   SHADOW_PUNCH_LAUNCH_MS,
   SHADOW_PUNCH_WINDUP_MS,
@@ -11309,7 +11313,12 @@ const RISING_VOLTAGE_BURST_START_FRAME = 2
 // the crackles are the sheet's frames 5 to 12, counted from 0
 const RISING_VOLTAGE_CRACKLE_START_FRAME = 5
 const RISING_VOLTAGE_CRACKLE_FRAME_RATE = 24
-const RISING_VOLTAGE_CHARGE_MS = 300
+const RISING_VOLTAGE_ORB_FRAME_MS = 50
+const RISING_VOLTAGE_ORB_FRAMES = 4
+const RISING_VOLTAGE_ORB_SCALE = 2
+const RISING_VOLTAGE_GATHER_FRAME_RATE = 16
+const RISING_VOLTAGE_SCALE_PER_CHARGE = 0.15
+const RISING_VOLTAGE_MAX_SCALED_CHARGES = 4
 const RISING_VOLTAGE_CRACKLE_SCALE = 0.8
 // where the crackle frames gather in the sheet, put on the caster's body
 const RISING_VOLTAGE_CRACKLE_ORIGIN: [number, number] = [0.48, 0.7]
@@ -11371,46 +11380,134 @@ function playRisingVoltageWithGlow(
   })
 }
 
+function playRisingVoltageOrb(
+  scene: AbilityAnimationArgs["scene"],
+  position: () => Point,
+  durationMs: number,
+  scaleAt: (elapsedMs: number) => number
+) {
+  const { x, y } = position()
+  const orb = scene.add
+    .image(x, y, "abilities", "RISING_VOLTAGE_CHARGE/000.png")
+    .setScale(scaleAt(0))
+    .setDepth(DEPTH.ABILITY_BELOW_POKEMON)
+  scene.abilitiesVfxGroup?.add(orb)
+  followEveryFrame(scene, orb, position)
+  let step = 0
+  const steps = Math.ceil(durationMs / RISING_VOLTAGE_ORB_FRAME_MS)
+  scene.time.addEvent({
+    delay: RISING_VOLTAGE_ORB_FRAME_MS,
+    repeat: steps - 1,
+    callback: () => {
+      if (!orb.active) return
+      step++
+      if (step === steps) return orb.destroy()
+      orb
+        .setFrame(
+          `RISING_VOLTAGE_CHARGE/00${step % RISING_VOLTAGE_ORB_FRAMES}.png`
+        )
+        .setScale(scaleAt(step * RISING_VOLTAGE_ORB_FRAME_MS))
+    }
+  })
+}
+
+const risingVoltageChargeAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  const ally = unitPosition(args, args.positionX, args.positionY)
+  const caster = unitPosition(args, args.targetX, args.targetY)
+  const startedAt = scene.time.now
+  const flightMs = RISING_VOLTAGE_ORB_ARRIVAL_MS - RISING_VOLTAGE_ORB_HOLD_MS
+  const position = () => {
+    const elapsed = scene.time.now - startedAt - RISING_VOLTAGE_ORB_HOLD_MS
+    const progress = REDUCED_MOTION
+      ? 0
+      : Phaser.Math.Clamp(elapsed / flightMs, 0, 1) ** 2
+    const from = ally()
+    const to = caster()
+    return {
+      x: Phaser.Math.Linear(from.x, to.x, progress),
+      y: Phaser.Math.Linear(from.y, to.y, progress)
+    }
+  }
+  playRisingVoltageOrb(
+    scene,
+    position,
+    RISING_VOLTAGE_ORB_ARRIVAL_MS,
+    () => RISING_VOLTAGE_ORB_SCALE
+  )
+}
+
+const risingVoltageGatherAnimation: AbilityAnimation = (args) => {
+  const { scene } = args
+  const caster = unitPosition(args, args.positionX, args.positionY)
+  scene.time.delayedCall(RISING_VOLTAGE_ORB_ARRIVAL_MS, () => {
+    playRisingVoltageOrb(
+      scene,
+      caster,
+      RISING_VOLTAGE_GATHERED_STRIKE_MS - RISING_VOLTAGE_ORB_ARRIVAL_MS,
+      (elapsedMs) =>
+        elapsedMs < RISING_VOLTAGE_ORB_FRAME_MS
+          ? RISING_VOLTAGE_ORB_SCALE + 1
+          : RISING_VOLTAGE_ORB_SCALE + 2
+    )
+    const { x, y } = caster()
+    const burst = addAbilitySprite(scene, "RISING_VOLTAGE_GATHER", 0, [x, y], {
+      scale: 2,
+      depth: DEPTH.ABILITY_BELOW_POKEMON,
+      animOptions: { frameRate: RISING_VOLTAGE_GATHER_FRAME_RATE }
+    })
+    if (burst) followEveryFrame(scene, burst, caster)
+  })
+}
+
 const risingVoltageAnimation: AbilityAnimation = (args) => {
   const { scene } = args
+  const charges = Math.min(
+    args.data?.charges ?? 0,
+    RISING_VOLTAGE_MAX_SCALED_CHARGES
+  )
+  const strikeScale = 1 + RISING_VOLTAGE_SCALE_PER_CHARGE * charges
   const boltFoot = unitPosition(
     args,
     args.targetX,
     args.targetY,
     -RISING_VOLTAGE_GROUND_DROP
   )
-  const casterBody = unitPosition(
-    args,
-    args.positionX,
-    args.positionY,
-    RISING_VOLTAGE_CRACKLE_LIFT
-  )
-  const { x, y } = casterBody()
-  const crackles = addAbilitySprite(
-    scene,
-    Ability.RISING_VOLTAGE,
-    0,
-    [x, y],
-    {
-      scale: RISING_VOLTAGE_CRACKLE_SCALE,
-      origin: RISING_VOLTAGE_CRACKLE_ORIGIN,
-      animOptions: {
-        startFrame: RISING_VOLTAGE_CRACKLE_START_FRAME,
-        frameRate: RISING_VOLTAGE_CRACKLE_FRAME_RATE
+  const chargeMs = charges > 0 ? 0 : RISING_VOLTAGE_CHARGE_MS
+  if (charges === 0) {
+    const casterBody = unitPosition(
+      args,
+      args.positionX,
+      args.positionY,
+      RISING_VOLTAGE_CRACKLE_LIFT
+    )
+    const { x, y } = casterBody()
+    const crackles = addAbilitySprite(
+      scene,
+      Ability.RISING_VOLTAGE,
+      0,
+      [x, y],
+      {
+        scale: RISING_VOLTAGE_CRACKLE_SCALE,
+        origin: RISING_VOLTAGE_CRACKLE_ORIGIN,
+        animOptions: {
+          startFrame: RISING_VOLTAGE_CRACKLE_START_FRAME,
+          frameRate: RISING_VOLTAGE_CRACKLE_FRAME_RATE
+        }
       }
-    }
-  )
-  if (crackles) followEveryFrame(scene, crackles, casterBody)
-  scene.time.delayedCall(RISING_VOLTAGE_CHARGE_MS, () => {
+    )
+    if (crackles) followEveryFrame(scene, crackles, casterBody)
+  }
+  scene.time.delayedCall(chargeMs, () => {
     playRisingVoltageWithGlow(scene, boltFoot, {
-      scale: 1,
+      scale: strikeScale,
       holdMs: REDUCED_MOTION ? 0 : RISING_VOLTAGE_HOLD_MS
     })
   })
-  const burstAtMs = RISING_VOLTAGE_CHARGE_MS + RISING_VOLTAGE_IMPACT_MS
+  const burstAtMs = chargeMs + RISING_VOLTAGE_IMPACT_MS
   scene.time.delayedCall(burstAtMs, () =>
     playRisingVoltageWithGlow(scene, boltFoot, {
-      scale: RISING_VOLTAGE_BURST_SCALE,
+      scale: RISING_VOLTAGE_BURST_SCALE * strikeScale,
       holdMs: 0,
       startFrame: RISING_VOLTAGE_BURST_START_FRAME,
       depth: DEPTH.ABILITY_BELOW_POKEMON
@@ -14799,6 +14896,8 @@ export const AbilitiesAnimations: {
     })
   ],
   [Ability.RISING_VOLTAGE]: risingVoltageAnimation,
+  ["RISING_VOLTAGE_CHARGE"]: risingVoltageChargeAnimation,
+  ["RISING_VOLTAGE_GATHER"]: risingVoltageGatherAnimation,
   ["SUPERCHARGE"]: ({ scene, pokemonsOnBoard, positionX, positionY }) => {
     const pokemon = pokemonsOnBoard.find(
       (p) => p.positionX === positionX && p.positionY === positionY

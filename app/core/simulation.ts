@@ -161,6 +161,8 @@ import {
   INFILTRATOR_PP_STOLEN_BY_STAR,
   JOLLY_ROGER_ATTACK_KO_GOLD,
   MAX_LODGED_FANGS,
+  MEGA_MANECTRIC_AP_PER_STRIKE,
+  MEGA_MANECTRIC_REDIRECT_DELAY_MS,
   BUBBLE_RESCUE_DELAY,
   BUBBLE_RESCUE_HP_RATIO_BY_STAR,
   ANCIENT_POWER_MAX_PP,
@@ -1138,6 +1140,93 @@ export default class Simulation extends Schema implements ISimulation {
     const owner =
       ownerTeam === Team.BLUE_TEAM ? this.bluePlayer : this.redPlayer
     owner?.advanceMegaQuest(Blessing.HAZARD_STACKING, Math.round(spikesDamage))
+  }
+
+  strikeLightning(x: number, y: number, redirectedBy?: PokemonEntity) {
+    const struck = this.board.getEntityOnCell(x, y)
+    if (struck) {
+      const nbElectricQuartz = struck.player
+        ? count(struck.player.items, Item.ELECTRIC_QUARTZ)
+        : 0
+      if (nbElectricQuartz > 0) {
+        struck.addShield(50 * nbElectricQuartz, struck, 0, false)
+      }
+      // ELECTRIC_QUARTZ awakening: charge up when THUNDER_STRUCK
+      if (struck.awakening === Awakening.ELECTRIC_QUARTZ) {
+        struck.addSpeed(5, struck, 0, false)
+        struck.addShield(10, struck, 0, false)
+      }
+      if (struck.types.has(Synergy.ELECTRIC)) {
+        struck.status.addElectricField(struck)
+        struck.addSpeed(20, struck, 0, false)
+        struck.addShield(30, struck, 0, false)
+      } else {
+        const { takenDamage } = struck.handleDamage({
+          damage: 100,
+          board: this.board,
+          attackType: AttackType.SPECIAL,
+          attacker: redirectedBy ?? null,
+          shouldTargetGainMana: false
+        })
+        // Storm lightning is board-wide weather with no caster; credit its
+        // strike to the enemy team's Storm row (see creditSyntheticDamage).
+        if (!redirectedBy) {
+          this.creditSyntheticDamage(
+            struck,
+            DPS_STORM_ID,
+            AttackType.SPECIAL,
+            takenDamage
+          )
+        }
+      }
+
+      if (struck.name === Pkm.MANECTRIC && !struck.isGhostOpponent) {
+        struck.player?.advanceMegaQuest(Blessing.LIGHTNING_ROD)
+      }
+      const alliedMegaManectric = this.board.cells.find(
+        (unit) =>
+          unit != null &&
+          unit.hp > 0 &&
+          unit.team === struck.team &&
+          unit.passive === Passive.MEGA_MANECTRIC
+      )
+      if (alliedMegaManectric && struck.hp > 0) {
+        struck.addAbilityPower(
+          MEGA_MANECTRIC_AP_PER_STRIKE,
+          alliedMegaManectric,
+          0,
+          false
+        )
+      }
+      if (!redirectedBy && struck.passive === Passive.MEGA_MANECTRIC) {
+        struck.commands.push(
+          new DelayedCommand(
+            () => this.redirectLightning(struck),
+            MEGA_MANECTRIC_REDIRECT_DELAY_MS
+          )
+        )
+      }
+    }
+    this.room.broadcast(Transfer.BOARD_EVENT, {
+      simulationId: this.id,
+      effect: EffectEnum.LIGHTNING_STRIKE,
+      x,
+      y
+    })
+  }
+
+  redirectLightning(megaManectric: PokemonEntity) {
+    if (this.finished) return
+    const candidates = this.board.cells.filter(
+      (unit): unit is PokemonEntity =>
+        unit != null &&
+        unit.hp > 0 &&
+        unit !== megaManectric &&
+        (unit.team !== megaManectric.team || unit.types.has(Synergy.ELECTRIC))
+    )
+    if (candidates.length === 0) return
+    const { positionX, positionY } = pickRandomIn(candidates)
+    this.strikeLightning(positionX, positionY, megaManectric)
   }
 
   // Credit damage that has no attacker (board effects, weather, curse…) to the
@@ -6693,56 +6782,21 @@ export default class Simulation extends Schema implements ISimulation {
       this.stormLightningTimer -= dt
       if (this.stormLightningTimer <= 0 && !this.finished) {
         this.stormLightningTimer = randomBetween(2000, 6000)
-        // trigger lightning
-        const x = randomBetween(0, this.board.columns - 1)
-        const y = randomBetween(0, this.board.rows - 1)
-        //logger.debug('lightning at ' + x + ' ' + y)
-        const pokemonOnCell = this.board.getEntityOnCell(x, y)
-        if (pokemonOnCell) {
-          const nbElectricQuartz = pokemonOnCell.player
-            ? count(pokemonOnCell.player.items, Item.ELECTRIC_QUARTZ)
-            : 0
-          if (nbElectricQuartz > 0) {
-            pokemonOnCell.addShield(
-              50 * nbElectricQuartz,
-              pokemonOnCell,
-              0,
-              false
-            )
-          }
-          // ELECTRIC_QUARTZ awakening: charge up when THUNDER_STRUCK
-          if (pokemonOnCell.awakening === Awakening.ELECTRIC_QUARTZ) {
-            pokemonOnCell.addSpeed(5, pokemonOnCell, 0, false)
-            pokemonOnCell.addShield(10, pokemonOnCell, 0, false)
-          }
-          if (pokemonOnCell.types.has(Synergy.ELECTRIC)) {
-            pokemonOnCell.status.addElectricField(pokemonOnCell)
-            pokemonOnCell.addSpeed(20, pokemonOnCell, 0, false)
-            pokemonOnCell.addShield(30, pokemonOnCell, 0, false)
-          } else {
-            const { takenDamage } = pokemonOnCell.handleDamage({
-              damage: 100,
-              board: this.board,
-              attackType: AttackType.SPECIAL,
-              attacker: null,
-              shouldTargetGainMana: false
-            })
-            // Storm lightning is board-wide weather with no caster; credit its
-            // strike to the enemy team's Storm row (see creditSyntheticDamage).
-            this.creditSyntheticDamage(
-              pokemonOnCell,
-              DPS_STORM_ID,
-              AttackType.SPECIAL,
-              takenDamage
-            )
-          }
+        const lightningRods = this.board.cells.filter(
+          (unit): unit is PokemonEntity =>
+            unit != null &&
+            unit.hp > 0 &&
+            unit.heroBlessings.has(Blessing.LIGHTNING_ROD)
+        )
+        if (lightningRods.length > 0) {
+          const { positionX, positionY } = pickRandomIn(lightningRods)
+          this.strikeLightning(positionX, positionY)
+        } else {
+          this.strikeLightning(
+            randomBetween(0, this.board.columns - 1),
+            randomBetween(0, this.board.rows - 1)
+          )
         }
-        this.room.broadcast(Transfer.BOARD_EVENT, {
-          simulationId: this.id,
-          effect: EffectEnum.LIGHTNING_STRIKE,
-          x,
-          y
-        })
       }
     }
 
