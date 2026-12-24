@@ -497,6 +497,8 @@ Every balance change on this server, newest first.
 - Lightning Rod {{new}} | {{wish:LIGHTNING_ROD}} {{mega_quest:MANECTRIC}}
 - Lumberjack {{new}} | {{wish:LUMBERJACK}} {{mega_quest:SCEPTILE}}
 - Blood in the Water {{new}} | {{wish:BLOOD_IN_THE_WATER}} {{mega_quest:SHARPEDO}}
+- Never Stop Digging | renamed from Mole Maze, now also offered at stage 12 with a GROUND unique
+- Aura Bond | now also offered at stage 12 with a FIGHTING or STEEL unique
 - Charging Up | reverted to the old version with small tweaks since the damage change
 - Frozen Maw | attacks now have 15% chance to FREEZE for 2 seconds, Glalie now swaps GHOST for MONSTER instead of ROCK
 

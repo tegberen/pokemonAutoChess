@@ -187,6 +187,13 @@ const areBlessingVariantsAvailable =
   (player: Player) =>
     variants.every((variant) => !player.blessings?.includes(variant))
 
+// no player has a unique yet at the first selection, so only later ones ask
+const needsUniqueOnceGated =
+  (...synergies: Synergy[]) =>
+  (player: Player, stage: number) =>
+    stage < BLESSING_SYNERGY_GATED_STAGE ||
+    hasUniqueOfSynergy(player, synergies)
+
 // CRYSTAL_MUTATION awakens a rock unique, so it is pointless without one
 const hasRockUnique = (player: Player) =>
   [...player.board.values()].some(
@@ -2209,9 +2216,10 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
   },
   [Blessing.MOLE_MAZE]: {
     tier: BlessingTier.GOLD,
-    availableAtStages: [4],
+    availableAtStages: [4, 12],
     icon: "mole",
-    grantsPokemonImmediately: true
+    grantsPokemonImmediately: true,
+    isAvailable: needsUniqueOnceGated(Synergy.GROUND)
   },
   [Blessing.GALVANIC_RAIN]: {
     tier: BlessingTier.GOLD,
@@ -2342,9 +2350,10 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
   },
   [Blessing.AURA_READER]: {
     tier: BlessingTier.GOLD,
-    availableAtStages: [4],
+    availableAtStages: [4, 12],
     icon: "aura_reader",
-    grantsPokemonImmediately: true
+    grantsPokemonImmediately: true,
+    isAvailable: needsUniqueOnceGated(Synergy.FIGHTING, Synergy.STEEL)
   },
   [Blessing.CHARGING_UP]: {
     tier: BlessingTier.SILVER,
@@ -2432,9 +2441,7 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     availableAtStages: [4, 12],
     icon: "blood_in_the_water",
     grantsPokemonImmediately: true,
-    isAvailable: (player, stage) =>
-      stage < BLESSING_SYNERGY_GATED_STAGE ||
-      hasUniqueOfSynergy(player, [Synergy.WILD])
+    isAvailable: needsUniqueOnceGated(Synergy.WILD)
   },
   [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: {
     tier: BlessingTier.GOLD,
