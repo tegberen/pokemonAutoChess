@@ -1,8 +1,25 @@
 diff --git a/node_modules/@assetpack/core/dist/cjs/index.js b/node_modules/@assetpack/core/dist/cjs/index.js
-index 11a1037..4b9750b 100644
+index 11a1037..5a492b4 100644
 --- a/node_modules/@assetpack/core/dist/cjs/index.js
 +++ b/node_modules/@assetpack/core/dist/cjs/index.js
-@@ -733,8 +733,8 @@ class AssetPack {
+@@ -385,7 +385,7 @@ class Processor {
+         this._onStart.add(plugin);
+         this._onFinish.add(plugin);
+     }
+-    async run(tree) {
++    async run(tree, onProcessed) {
+         this._modifiedTime = Date.now();
+         tree.state = 'modified';
+         Logger.report({
+@@ -436,6 +436,7 @@ class Processor {
+             type: 'buildProgress',
+             phase: 'finish',
+         });
++        onProcessed();
+         // now everything is done, we let all processes know that is the case.
+         this._onFinish.emit(tree, this);
+         Logger.report({
+@@ -733,8 +734,8 @@ class AssetPack {
          // create .assetpack folder if it doesn't exist
          fs.ensureDirSync('.assetpack/');
          // creates a file name that is valid for windows and mac
@@ -13,11 +30,65 @@ index 11a1037..4b9750b 100644
          // eslint-disable-next-line @typescript-eslint/no-unused-vars
          const { plugins, ...configWithoutPlugins } = this.config;
          this._signature = hash(configWithoutPlugins);
+@@ -753,7 +754,12 @@ class AssetPack {
+         this._loadTree();
+         this._walk(this.config.entry, this._tree);
+         this._compareChanges(this._cachedTree, this._tree);
+-        await this._processor.run(this._tree);
++        // saved before the finish hooks, so a crash in one of them (a locked
++        // file) never costs the whole build
++        await this._processor.run(this._tree, () => this._saveCache());
++        this._cachedTree = this._tree;
++    }
++    _saveCache() {
+         this._removeDeletesFromTree(this._tree);
+         if (this.config.cache) {
+             const cacheData = {
+@@ -761,9 +767,10 @@ class AssetPack {
+                 time: new Date().getTime() + 5000,
+                 tree: this._tree
+             };
+-            fs.outputFileSync(this._cacheTreePath, JSON.stringify(cacheData, null, 4));
++            const unfinishedCachePath = `${this._cacheTreePath}.tmp`;
++            fs.outputFileSync(unfinishedCachePath, JSON.stringify(cacheData, null, 4));
++            fs.moveSync(unfinishedCachePath, this._cacheTreePath, { overwrite: true });
+         }
+-        this._cachedTree = this._tree;
+     }
+     /**
+      * Watches for changes in the input directory. Reprocesses the tree on change.
+@@ -913,7 +920,8 @@ class AssetPack {
+             fs.removeSync(this.config.output);
+             fs.ensureDirSync(this.config.output);
+         }
+-        fs.removeSync(this._cacheTreePath);
++        // the previous cache stays until this run is done, so an interrupted
++        // run never forces a full rebuild
+         this._tree = {
+             fileTags: {},
+             files: {},
 diff --git a/node_modules/@assetpack/core/dist/es/index.js b/node_modules/@assetpack/core/dist/es/index.js
-index 85df7da..8e9b4e6 100644
+index 85df7da..1f15859 100644
 --- a/node_modules/@assetpack/core/dist/es/index.js
 +++ b/node_modules/@assetpack/core/dist/es/index.js
-@@ -731,8 +731,8 @@ class AssetPack {
+@@ -383,7 +383,7 @@ class Processor {
+         this._onStart.add(plugin);
+         this._onFinish.add(plugin);
+     }
+-    async run(tree) {
++    async run(tree, onProcessed) {
+         this._modifiedTime = Date.now();
+         tree.state = 'modified';
+         Logger.report({
+@@ -434,6 +434,7 @@ class Processor {
+             type: 'buildProgress',
+             phase: 'finish',
+         });
++        onProcessed();
+         // now everything is done, we let all processes know that is the case.
+         this._onFinish.emit(tree, this);
+         Logger.report({
+@@ -731,8 +732,8 @@ class AssetPack {
          // create .assetpack folder if it doesn't exist
          fs.ensureDirSync('.assetpack/');
          // creates a file name that is valid for windows and mac
@@ -28,3 +99,40 @@ index 85df7da..8e9b4e6 100644
          // eslint-disable-next-line @typescript-eslint/no-unused-vars
          const { plugins, ...configWithoutPlugins } = this.config;
          this._signature = hash(configWithoutPlugins);
+@@ -751,7 +752,12 @@ class AssetPack {
+         this._loadTree();
+         this._walk(this.config.entry, this._tree);
+         this._compareChanges(this._cachedTree, this._tree);
+-        await this._processor.run(this._tree);
++        // saved before the finish hooks, so a crash in one of them (a locked
++        // file) never costs the whole build
++        await this._processor.run(this._tree, () => this._saveCache());
++        this._cachedTree = this._tree;
++    }
++    _saveCache() {
+         this._removeDeletesFromTree(this._tree);
+         if (this.config.cache) {
+             const cacheData = {
+@@ -759,9 +765,10 @@ class AssetPack {
+                 time: new Date().getTime() + 5000,
+                 tree: this._tree
+             };
+-            fs.outputFileSync(this._cacheTreePath, JSON.stringify(cacheData, null, 4));
++            const unfinishedCachePath = `${this._cacheTreePath}.tmp`;
++            fs.outputFileSync(unfinishedCachePath, JSON.stringify(cacheData, null, 4));
++            fs.moveSync(unfinishedCachePath, this._cacheTreePath, { overwrite: true });
+         }
+-        this._cachedTree = this._tree;
+     }
+     /**
+      * Watches for changes in the input directory. Reprocesses the tree on change.
+@@ -911,7 +918,8 @@ class AssetPack {
+             fs.removeSync(this.config.output);
+             fs.ensureDirSync(this.config.output);
+         }
+-        fs.removeSync(this._cacheTreePath);
++        // the previous cache stays until this run is done, so an interrupted
++        // run never forces a full rebuild
+         this._tree = {
+             fileTags: {},
+             files: {},

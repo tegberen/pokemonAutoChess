@@ -4803,6 +4803,25 @@ export class Sceptile extends Pokemon {
   skill = Ability.LEAF_BLADE
 }
 
+export class MegaSceptile extends Pokemon {
+  types = new SetSchema<Synergy>([
+    Synergy.DRAGON,
+    Synergy.GRASS,
+    Synergy.MONSTER
+  ])
+  rarity = Rarity.UNCOMMON
+  stars = 4
+  hp = 340
+  atk = 36
+  speed = 76
+  def = 8
+  speDef = 8
+  maxPP = 100
+  range = 2
+  skill = Ability.LEAF_BLADE
+  passive = Passive.MEGA_SCEPTILE
+}
+
 export class Cyndaquil extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.FIRE, Synergy.FIELD])
   rarity = Rarity.EPIC
@@ -22824,6 +22843,7 @@ export const PokemonClasses: Record<
   [Pkm.TREECKO]: Treecko,
   [Pkm.GROVYLE]: Grovyle,
   [Pkm.SCEPTILE]: Sceptile,
+  [Pkm.MEGA_SCEPTILE]: MegaSceptile,
   [Pkm.TORCHIC]: Torchic,
   [Pkm.COMBUSKEN]: Combusken,
   [Pkm.BLAZIKEN]: Blaziken,

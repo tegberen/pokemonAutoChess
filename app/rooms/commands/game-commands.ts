@@ -143,7 +143,10 @@ import {
 import { canSell, PokemonEntity } from "../../core/pokemon-entity"
 import { rollExplorerBonusReward } from "../../core/seeds"
 import Simulation from "../../core/simulation"
-import { getUnitScore } from "../../core/unit-score"
+import {
+  getStrongestUnitOfFamily,
+  getUnitScore
+} from "../../core/unit-score"
 import { getLevelUpCost } from "../../models/colyseus-models/experience-manager"
 import type Player from "../../models/colyseus-models/player"
 import {
@@ -195,6 +198,7 @@ import {
   getMegaFormOfStone,
   getTeamSlots,
   isWishMega,
+  LUMBERJACK_CRIT_POWER_PER_TREE,
   isBlessingSelectionStage,
   JIRACHI_WISH_SELECTION_STAGE,
   PRISMATIC_REROLL_CHANCE,
@@ -2186,6 +2190,32 @@ export class OnPickBerryCommand extends Command<
       player.addExperience(GRASS_BERRY_HARVEST_EXPERIENCE)
       onFossilUnlockHarvest(player)
     }
+  }
+}
+
+export class OnChopBerryTreeCommand extends Command<
+  GameRoom,
+  {
+    playerId: string
+    berryIndex: number
+  }
+> {
+  execute({ playerId, berryIndex }) {
+    const player = this.state.players.get(playerId)
+    if (!player || !player.alive) return
+    if (!player.blessings?.includes(Blessing.LUMBERJACK)) return
+    if (getGuideLesson(this.state)) return
+    if (!(player.berryTreesStages[berryIndex] >= 3)) return
+    const lumberjack = getStrongestUnitOfFamily(
+      schemaValues(player.board),
+      Pkm.TREECKO
+    )
+    if (!lumberjack) return
+    player.berryTreesStages[berryIndex] = 0
+    // kept on the board unit, so evolving, dojo and Prison Bottle carry it over
+    lumberjack.addCritPower(LUMBERJACK_CRIT_POWER_PER_TREE)
+    player.addExperience(GRASS_BERRY_HARVEST_EXPERIENCE)
+    player.advanceMegaQuest(Blessing.LUMBERJACK)
   }
 }
 

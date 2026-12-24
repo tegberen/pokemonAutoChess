@@ -637,7 +637,20 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
       ) {
         specialDamage *= 1.2
       }
+      const becomesTrueDamage =
+        attackType === AttackType.SPECIAL &&
+        this.status.blinded &&
+        attacker !== null &&
+        crit &&
+        attacker.player?.blessings?.includes(Blessing.ABSOLUTE_DARKNESS)
       if (
+        crit &&
+        attacker &&
+        (attackType === AttackType.TRUE || becomesTrueDamage)
+      ) {
+        // nothing reduces the critical bonus of true damage
+        specialDamage *= min(1)(attacker.critPower)
+      } else if (
         crit &&
         attacker &&
         this.items.has(Item.ROCKY_HELMET) === false &&
@@ -662,13 +675,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
         attacker.addAbilityPower(5, attacker, 0, false, false)
       }
 
-      if (
-        attackType === AttackType.SPECIAL &&
-        this.status.blinded &&
-        attacker &&
-        crit &&
-        attacker.player?.blessings?.includes(Blessing.ABSOLUTE_DARKNESS)
-      ) {
+      if (becomesTrueDamage) {
         const convertedDamage = specialDamage
         specialDamage = 0
         this.state.handleDamage({

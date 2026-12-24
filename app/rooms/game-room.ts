@@ -213,6 +213,7 @@ import {
   OnLockCommand,
   OnOverwriteBoardCommand,
   OnPickBerryCommand,
+  OnChopBerryTreeCommand,
   OnRemoveFlowerPotItemsCommand,
   OnPokemonCatchCommand,
   OnRemoveFromShopCommand,
@@ -989,6 +990,19 @@ export default class GameRoom extends Room<{ state: GameState }> {
           })
         } catch (error) {
           logger.error("error picking berry", error)
+        }
+      }
+    })
+
+    this.onMessage(Transfer.CHOP_BERRY_TREE, async (client, index) => {
+      if (!this.state.gameFinished && client.auth) {
+        try {
+          this.dispatcher.dispatch(new OnChopBerryTreeCommand(), {
+            playerId: client.auth.uid,
+            berryIndex: index
+          })
+        } catch (error) {
+          logger.error("error chopping berry tree", error)
         }
       }
     })

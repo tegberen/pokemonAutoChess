@@ -206,7 +206,10 @@ export class DebugScene extends Phaser.Scene {
       this.addAttackAnim()
     }
     if (animationType === "Ability") {
-      animationName = anims.ability
+      animationName =
+        this.effectOverride === "TERMINATING_TAIL"
+          ? AnimationType.Idle
+          : anims.ability
       this.showTarget()
       this.addAbilityAnim()
     }
@@ -653,6 +656,12 @@ export class DebugScene extends Phaser.Scene {
       const ability = this.effectOverride || this.pokemonSprite!.pokemon.skill
       if (this.pokemonSprite!.pokemon.name === Pkm.MEGA_AMPHAROS) {
         return this.showThunderStorm()
+      }
+      if (ability === "TERMINATING_TAIL") {
+        this.animationManager?.play(this.pokemonSprite!, AnimationType.Shoot, {
+          lock: true,
+          repeat: 0
+        })
       }
       // a level-3 wave rising toward the dummy, with the picked properties
       const isTidalWave = ability === "TIDAL_WAVE"

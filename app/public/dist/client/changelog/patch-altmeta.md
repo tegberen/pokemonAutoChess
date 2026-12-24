@@ -495,10 +495,12 @@ Every balance change on this server, newest first.
 
 **Wishes**
 - Lightning Rod {{new}} | {{wish:LIGHTNING_ROD}} {{mega_quest:MANECTRIC}}
+- Lumberjack {{new}} | {{wish:LUMBERJACK}} {{mega_quest:SCEPTILE}}
 - Charging Up | reverted to the old version with small tweaks since the damage change
 - Frozen Maw | attacks now have 15% chance to FREEZE for 2 seconds, Glalie now swaps GHOST for MONSTER instead of ROCK
 
 **Pokémon**
+- Mega Sceptile {{new}} | every 3rd Leaf Blade instead launches its tail at the largest group of enemies for a guaranteed critical hit of 100% ATK as TRUE
 - Electrike | SPEED 74 → 70
 - Manectric | HP 190 → 160, ATK 17 → 14, SPEED 74 → 70, DEF and SPE_DEF 9 → 8
 - Mega Glalie | swapped GHOST for ROCK
@@ -506,6 +508,9 @@ Every balance change on this server, newest first.
 
 **Abilities**
 - Rising Voltage | no longer deals double damage to targets with ELECTRIC_FIELD. It now pulls a charge from each other ally with ELECTRIC_FIELD and deals 20% more damage per charge
+
+**Items**
+- ROCKY_HELMET, LUCKY_RIBBON, BLACK_AUGURITE | no longer reduce the critical bonus of TRUE. Same for ROCK and King's Crown
 
 ### 23 December 2026
 

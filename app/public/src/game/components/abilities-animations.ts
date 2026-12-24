@@ -59,6 +59,9 @@ import {
   SHADOW_PUNCH_WINDUP_MS,
   TAR_SHOT_FLIGHT_MS,
   TAR_SHOT_WINDUP_MS,
+  TERMINATING_TAIL_FLIGHT_MS,
+  TERMINATING_TAIL_FUSE_MS,
+  TERMINATING_TAIL_LAUNCH_MS,
   TRICK_ROOM_TILES_MS,
   WATER_SHURIKEN_FLIGHT_MS,
   WATER_SHURIKEN_GIANT_MS_PER_CELL,
@@ -98,7 +101,7 @@ import { Synergy } from "../../../../types/enum/Synergy"
 import { range } from "../../../../utils/array"
 import { distanceE, distanceM } from "../../../../utils/distance"
 import { logger } from "../../../../utils/logger"
-import { angleBetween, max, min } from "../../../../utils/number"
+import { angleBetween, clamp, max, min } from "../../../../utils/number"
 import {
   getOrientation,
   OrientationAngle,
@@ -1590,6 +1593,210 @@ function leafStormDive(
         if (index === 0) playLeafStormHit(scene, destination(), target)
       }
     })
+  })
+}
+
+const TERMINATING_TAIL_MAX_SCALE = 3
+const TERMINATING_TAIL_REACH = 12
+const TERMINATING_TAIL_BLAST_SCALE = 4.05
+const TERMINATING_TAIL_BLAST_GLOW_SCALE = 5.4
+const TERMINATING_TAIL_BLAST_FRAME_RATE = 22
+const TERMINATING_TAIL_SEED_SCALE = 1.35
+const TERMINATING_TAIL_SEED_FRAME_RATE = 26
+const TERMINATING_TAIL_SEED_START_MS = 160
+const TERMINATING_TAIL_SEED_STAGGER_MS = 35
+const TERMINATING_TAIL_LEAVES = 20
+const TERMINATING_TAIL_KNOCK_MS = 150
+const TERMINATING_TAIL_RING = [
+  [0, 1],
+  [1, 1],
+  [1, 0],
+  [1, -1],
+  [0, -1],
+  [-1, -1],
+  [-1, 0],
+  [-1, 1]
+]
+
+function terminatingTailLeaf(
+  scene: AbilityAnimationArgs["scene"],
+  x: number,
+  y: number,
+  index: number
+) {
+  const sprite = addLeafStormPiece(scene, { x, y }, 0)
+  if (!sprite) return
+  const angle =
+    ((index + randomBetween(-40, 40) / 100) / TERMINATING_TAIL_LEAVES) *
+    Math.PI *
+    2
+  const reach = randomBetween(81, 158)
+  sprite.setScale(index % 3 === 0 ? 2.7 : 1.8)
+  scene.tweens.addCounter({
+    from: 0,
+    to: 1,
+    duration: randomBetween(620, 950),
+    onUpdate: (tween) => {
+      if (!sprite.active) return
+      const progress = tween.getValue() ?? 0
+      const flung = 1 - (1 - progress) ** 3.4
+      const distance = 26 + reach * flung
+      const size = progress < 0.6 ? 0 : progress < 0.82 ? 1 : 2
+      sprite.setPosition(
+        Math.round(x + Math.cos(angle) * distance),
+        Math.round(
+          y + Math.sin(angle) * distance * 0.72 + 26 * progress * progress
+        )
+      )
+      tumbleLeaf(sprite, size, Math.floor(progress * 14) + index)
+    },
+    onComplete: () => sprite.destroy()
+  })
+}
+
+function knockUnitBack(
+  scene: AbilityAnimationArgs["scene"],
+  unit: PokemonSprite,
+  x: number,
+  y: number
+) {
+  const body = unit.sprite
+  if (scene.tweens.isTweening(body)) return
+  const distance = Math.hypot(unit.x - x, unit.y - y) || 1
+  const { x: restX, y: restY } = body
+  scene.tweens.add({
+    targets: body,
+    x: restX + ((unit.x - x) / distance) * 14,
+    y: restY + ((unit.y - y) / distance) * 8 - 16,
+    duration: TERMINATING_TAIL_KNOCK_MS,
+    ease: "Quad.easeOut",
+    yoyo: true,
+    onComplete: () => {
+      if (body.active) body.setPosition(restX, restY)
+    }
+  })
+}
+
+function terminatingTailBlast(args: AbilityAnimationArgs) {
+  const { scene, pokemonsOnBoard, targetX, targetY, flip } = args
+  const [x, y] = transformEntityCoordinates(targetX, targetY, flip)
+  const blast = (scale: number) =>
+    addAbilitySprite(scene, Ability.POPULATION_BOMB, 0, [x, y], {
+      scale,
+      animOptions: { frameRate: TERMINATING_TAIL_BLAST_FRAME_RATE }
+    })
+  blast(TERMINATING_TAIL_BLAST_GLOW_SCALE)
+    ?.setBlendMode(Phaser.BlendModes.ADD)
+    .setAlpha(0.3)
+  blast(TERMINATING_TAIL_BLAST_SCALE)
+
+  TERMINATING_TAIL_RING.forEach(([dx, dy], index) => {
+    const tileX = targetX + dx
+    const tileY = targetY + dy
+    if (tileX < 0 || tileX >= BOARD_WIDTH) return
+    if (tileY < 0 || tileY >= BOARD_HEIGHT) return
+    scene.time.delayedCall(
+      TERMINATING_TAIL_SEED_START_MS + index * TERMINATING_TAIL_SEED_STAGGER_MS,
+      () =>
+        addAbilitySprite(
+          scene,
+          Ability.POPULATION_BOMB,
+          0,
+          transformEntityCoordinates(tileX, tileY, flip),
+          {
+            scale: TERMINATING_TAIL_SEED_SCALE,
+            animOptions: { frameRate: TERMINATING_TAIL_SEED_FRAME_RATE }
+          }
+        )
+    )
+  })
+  range(0, TERMINATING_TAIL_LEAVES - 1).forEach((index) =>
+    terminatingTailLeaf(scene, x, y, index)
+  )
+
+  if (REDUCED_MOTION) return
+  const caster = args.casterId
+    ? pokemonsOnBoard.find((unit) => unit.id === args.casterId)
+    : undefined
+  const casterTeam =
+    caster && "team" in caster.pokemon ? caster.pokemon.team : undefined
+  pokemonsOnBoard
+    .filter(
+      (unit) =>
+        unit.active &&
+        unit !== caster &&
+        (casterTeam === undefined ||
+          !("team" in unit.pokemon) ||
+          unit.pokemon.team !== casterTeam) &&
+        Math.abs(unit.positionX - targetX) <= 1 &&
+        Math.abs(unit.positionY - targetY) <= 1
+    )
+    .forEach((unit) => knockUnitBack(scene, unit, x, y))
+}
+
+function terminatingTailAnimation(args: AbilityAnimationArgs) {
+  const { scene, positionX, positionY, targetX, targetY, flip } = args
+  const caster = spriteAt(args.pokemonsOnBoard, positionX, positionY)
+  const [cellX, cellY] = transformEntityCoordinates(positionX, positionY, flip)
+  const [toX, toY] = transformEntityCoordinates(targetX, targetY, flip)
+
+  scene.time.delayedCall(TERMINATING_TAIL_LAUNCH_MS, () => {
+    const casterScale = caster?.active ? caster.sprite.scaleX : 2
+    const body = caster?.active ? caster : { x: cellX, y: cellY }
+    const aim = Math.atan2(toY - body.y, toX - body.x)
+    // its back is turned, so the tail points at the target
+    const from = {
+      x: body.x + Math.cos(aim) * TERMINATING_TAIL_REACH * casterScale,
+      y: body.y + Math.sin(aim) * TERMINATING_TAIL_REACH * casterScale
+    }
+    const tail = addAbilitySprite(
+      scene,
+      "TERMINATING_TAIL",
+      0,
+      [from.x, from.y],
+      {
+        // a unit's sprite grows with its max HP, so its tail does too
+        scale: max(TERMINATING_TAIL_MAX_SCALE)(casterScale),
+        rotation: Math.atan2(toY - from.y, toX - from.x),
+        destroyOnComplete: false
+      }
+    )
+    if (!tail) return
+    scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: TERMINATING_TAIL_FLIGHT_MS,
+      onUpdate: (tween) => {
+        if (!tail.active) return
+        const progress = (tween.getValue() ?? 0) ** 2.1
+        tail.setPosition(
+          Math.round(from.x + (toX - from.x) * progress),
+          Math.round(
+            from.y + (toY - from.y) * progress - 84 * progress * (1 - progress)
+          )
+        )
+      },
+      onComplete: () => {
+        if (!tail.active) return
+        tail.setPosition(toX, toY)
+        if (REDUCED_MOTION) return
+        scene.tweens.add({
+          targets: tail,
+          x: { from: toX - 3, to: toX + 3 },
+          duration: 40,
+          yoyo: true,
+          repeat: -1
+        })
+      }
+    })
+    scene.time.delayedCall(
+      TERMINATING_TAIL_FLIGHT_MS + TERMINATING_TAIL_FUSE_MS,
+      () => {
+        scene.tweens.killTweensOf(tail)
+        tail.destroy()
+        terminatingTailBlast(args)
+      }
+    )
   })
 }
 
@@ -12132,6 +12339,7 @@ export const AbilitiesAnimations: {
   ["GRAND_IGNITION_BLAZE"]: grandIgnitionBlazeAnimation,
   ["GRAND_IGNITION_SEQUENCE"]: grandIgnitionSequenceViewerAnimation,
   ["HIGH_BREACHING_CRASH"]: highBreachingCrashAnimation,
+  ["TERMINATING_TAIL"]: terminatingTailAnimation,
   ["UNISON_BEAM"]: unisonBeamAnimation(),
   ["UNISON_NOVA"]: unisonNovaAnimation(),
   ["UNISON_STARFALL"]: unisonStarfallAnimation(),
@@ -14536,7 +14744,7 @@ export const AbilitiesAnimations: {
     Sweets.forEach((sweet) => {
       const sweetSprite = scene.add
         .sprite(0, 0, "item", `${sweet}.png`)
-        ?.setScale(0.3 * (1 + max(1000)(ap) / 200))
+        ?.setScale(0.3 * (1 + ap / 200))
       decorateGroup.add(sweetSprite)
     })
 
@@ -14980,9 +15188,15 @@ export const AbilitiesAnimations: {
     })(args)
 }
 
+// effects grow by 1% per 2 AP, so they stop at 2.25 times their normal size
+const LARGEST_AP_FOR_ABILITY_SIZE = 250
+
 // a crit multiplies the AP sent, so a drained caster can send far below -100
 export function displayAbility(unclampedArgs: AbilityAnimationArgs) {
-  const args = { ...unclampedArgs, ap: min(-100)(unclampedArgs.ap) }
+  const args = {
+    ...unclampedArgs,
+    ap: clamp(unclampedArgs.ap, -100, LARGEST_AP_FOR_ABILITY_SIZE)
+  }
   const anims = AbilitiesAnimations[args.ability]
   if (Array.isArray(anims)) {
     anims.forEach((anim) => anim(args))

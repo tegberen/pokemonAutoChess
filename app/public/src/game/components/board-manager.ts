@@ -2751,6 +2751,7 @@ export default class BoardManager {
     })
     for (const tree of this.berryTrees.values()) {
       tree.closeDetail()
+      tree.closeMenu()
     }
     this.flowerPokemonsInPots.forEach((pokemon) => {
       if (pokemon.detail) {

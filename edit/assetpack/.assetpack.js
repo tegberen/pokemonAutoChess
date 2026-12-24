@@ -7,6 +7,28 @@ import { texturePacker } from "./plugin-texture-packer-fork/dist/es/index.js"
 
 const pkg = fs.readJSONSync("../../package.json")
 
+const LOCKED_FILE_RETRY_MS = 250
+const LOCKED_FILE_MAX_RETRIES = 40
+
+// LazyGit, an editor or the dev server can lock a file for a moment on Windows
+function retryWhileLocked(write) {
+  for (let retry = 0; ; retry++) {
+    try {
+      return write()
+    } catch (error) {
+      const isLocked = ["UNKNOWN", "EBUSY", "EPERM"].includes(error.code)
+      if (!isLocked || retry >= LOCKED_FILE_MAX_RETRIES) throw error
+      if (retry === 0) console.log(`Waiting for a locked file: ${error.path}`)
+      Atomics.wait(
+        new Int32Array(new SharedArrayBuffer(4)),
+        0,
+        0,
+        LOCKED_FILE_RETRY_MS
+      )
+    }
+  }
+}
+
 export default {
   entry: "../../app/public/src/assets",
   output: "../../app/public/dist/client/assets",
@@ -129,23 +151,29 @@ function texturePackAtlas() {
       walk(tree)
 
       //fs.writeJSONSync("tree.json", tree)
-      fs.writeJSONSync(atlasPath, atlas)
+      retryWhileLocked(() => fs.writeJSONSync(atlasPath, atlas))
 
       const sw = fs.readFileSync("../../app/public/dist/client/sw.js", "utf8")
-      fs.writeFileSync(
-        "../../app/public/dist/client/sw.js",
-        sw.replace(/CACHE v[\d\.\-]+/, `CACHE v${newVersion}`)
+      retryWhileLocked(() =>
+        fs.writeFileSync(
+          "../../app/public/dist/client/sw.js",
+          sw.replace(/CACHE v[\d\.\-]+/, `CACHE v${newVersion}`)
+        )
       )
 
       // Copy items individual sprites as we need them unpacked as well
-      fs.cpSync(
-        "../../app/public/src/assets/item{tps}",
-        "../../app/public/dist/client/assets/item",
-        { recursive: true }
+      retryWhileLocked(() =>
+        fs.cpSync(
+          "../../app/public/src/assets/item{tps}",
+          "../../app/public/dist/client/assets/item",
+          { recursive: true }
+        )
       )
 
       // save changes to package.json
-      fs.writeJSONSync("../../package.json", pkg, { spaces: 2 })
+      retryWhileLocked(() =>
+        fs.writeJSONSync("../../package.json", pkg, { spaces: 2 })
+      )
     }
   }
 }
@@ -192,7 +220,12 @@ function compressedAtlas({ path, include, outputPath }) {
           ]
         }
 
-        fs.writeJSONSync(upath.joinSafe(outputPath, jsonFile), compressedJson)
+        retryWhileLocked(() =>
+          fs.writeJSONSync(
+            upath.joinSafe(outputPath, jsonFile),
+            compressedJson
+          )
+        )
         if (process.stdout.isTTY) {
           process.stdout.clearLine(0)
           process.stdout.cursorTo(0)

@@ -12,6 +12,7 @@ import {
   getRegionTint,
   ItemStats
 } from "../../../../config"
+import { TERMINATING_TAIL_CAST_EVERY } from "../../../../config/game/abilities"
 import type { GuildBounty } from "../../../../config/game/guild"
 import {
   FLOWER_POTS_POSITIONS_BLUE,
@@ -2339,6 +2340,15 @@ export default class PokemonSprite extends DraggableObject {
     }
     if (pokemon.skill === Ability.COAL_ENGINE) {
       anim = COAL_ENGINE_BODY_ANIMATIONS[pokemon.count.ult % 3]
+    }
+    if (
+      pokemon.skill === Ability.LEAF_BLADE &&
+      pokemon.passive === Passive.MEGA_SCEPTILE &&
+      pokemon.count.ult % TERMINATING_TAIL_CAST_EVERY === 0
+    ) {
+      anim = AnimationType.Shoot
+      this.orientation = pokemon.orientation
+      this.animationLocked = false
     }
     if (pokemon.skill === Ability.GROWTH) {
       this.sprite.setScale(2 + 0.5 * pokemon.count.ult)

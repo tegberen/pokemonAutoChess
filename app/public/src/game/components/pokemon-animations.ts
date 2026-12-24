@@ -587,6 +587,14 @@ export const PokemonAnimations: {
     attackSprite: AttackSprite.GRASS_RANGE,
     hitSprite: HitSprite.GRASS_HIT
   },
+  [Pkm.MEGA_SCEPTILE]: {
+    attack: AnimationType.Attack,
+    ability: AnimationType.Strike,
+    emote: AnimationType.Shoot,
+    attackSprite: AttackSprite.GRASS_RANGE,
+    hitSprite: HitSprite.GRASS_HIT,
+    shinyUnavailable: true
+  },
   [Pkm.TORCHIC]: {
     attack: AnimationType.Attack,
     ability: AnimationType.Hop,

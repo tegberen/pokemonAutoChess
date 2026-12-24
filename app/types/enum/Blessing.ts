@@ -221,6 +221,7 @@ export enum Blessing {
   HAZARD_STACKING = "HAZARD_STACKING",
   SUCKER_CRUNCH = "SUCKER_CRUNCH",
   FROZEN_MAW = "FROZEN_MAW",
+  LUMBERJACK = "LUMBERJACK",
   THE_KNIGHT_AND_THE_PRINCESS = "THE_KNIGHT_AND_THE_PRINCESS",
   ENDLESS_NIGHTMARE = "ENDLESS_NIGHTMARE",
   EL_LUCHADOR = "EL_LUCHADOR",
@@ -1500,6 +1501,8 @@ export const FROZEN_MAW_FREEZE_CHANCE = 0.15
 export const FROZEN_MAW_FREEZE_DURATION = 2000
 export const FROZEN_MAW_FROZEN_KOS_REQUIRED = 10
 export const MEGA_GLALIE_FREEZE_DURATION = 2000
+export const LUMBERJACK_CRIT_POWER_PER_TREE = 10
+export const LUMBERJACK_TREES_REQUIRED = 12
 export const LIGHT_OF_OLIVINE_POKEMON_LIT_UP_REQUIRED = 30
 export const THIRD_EYE_ATTACK_REQUIRED = 150
 export const KNIGHT_AND_PRINCESS_SYNERGY_MEMBERS = 2
@@ -1751,6 +1754,14 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
         progressKey: Blessing.FROZEN_MAW,
         target: FROZEN_MAW_FROZEN_KOS_REQUIRED
       }
+    ]
+  },
+  [Blessing.LUMBERJACK]: {
+    base: Pkm.SCEPTILE,
+    mega: Pkm.MEGA_SCEPTILE,
+    stone: Item.SCEPTILITE,
+    questGoals: [
+      { progressKey: Blessing.LUMBERJACK, target: LUMBERJACK_TREES_REQUIRED }
     ]
   },
   [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: {
@@ -2007,6 +2018,7 @@ export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
   [Blessing.LIGHTNING_ROD]: Pkm.ELECTRIKE,
   [Blessing.MOUNTAIN_EATER]: Pkm.LARVITAR,
   [Blessing.FROZEN_MAW]: Pkm.SNORUNT,
+  [Blessing.LUMBERJACK]: Pkm.TREECKO,
   [Blessing.VANISHING_ACT]: Pkm.GASTLY,
   [Blessing.REGROWING_FANGS]: Pkm.TOTODILE,
   [Blessing.SCRAPPY]: Pkm.BUNEARY,
@@ -2076,6 +2088,7 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.HAZARD_STACKING]: Pkm.SKARMORY,
   [Blessing.SUCKER_CRUNCH]: Pkm.MAWILE,
   [Blessing.FROZEN_MAW]: Pkm.SNORUNT,
+  [Blessing.LUMBERJACK]: Pkm.TREECKO,
   [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: Pkm.RALTS,
   [Blessing.ENDLESS_NIGHTMARE]: Pkm.DARKRAI,
   [Blessing.EL_LUCHADOR]: Pkm.HAWLUCHA,
@@ -2210,7 +2223,8 @@ export function applyHeroBlessingRange(hero: {
 // the gift and region move, but no unit is marked as their hero in combat
 export const HERO_BLESSINGS_WITHOUT_CHAMPION: Blessing[] = [
   Blessing.THUNDER_AND_LIGHTNING,
-  Blessing.THE_KNIGHT_AND_THE_PRINCESS
+  Blessing.THE_KNIGHT_AND_THE_PRINCESS,
+  Blessing.LUMBERJACK
 ]
 
 // a regional hero: for its owner, the family can be found in every region, so

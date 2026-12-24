@@ -2421,6 +2421,12 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "frozen_maw",
     grantsPokemonImmediately: true
   },
+  [Blessing.LUMBERJACK]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4],
+    icon: "lumberjack",
+    grantsPokemonImmediately: true
+  },
   [Blessing.THE_KNIGHT_AND_THE_PRINCESS]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [4],

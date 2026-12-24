@@ -25,6 +25,12 @@ import {
 const FPS_EFFECTS = 20
 const FPS_POKEMON_ANIMS = 36
 
+// in ticks of FPS_POKEMON_ANIMS: Mega Sceptile turns its back, takes aim, fires
+// its tail (TERMINATING_TAIL_LAUNCH_MS) and turns around while it still flies
+const DURATIONS_OVERRIDES: { [animation: string]: number[] } = {
+  "0254-0001/Normal/Shoot": [2, 2, 5, 2, 4, 3, 2]
+}
+
 export const isAnimationOriented = (action: AnimationType, index: string) => {
   const defaultsOverrides =
     PokemonAnimations[PkmByIndex[index]]?.animationsOriented
@@ -101,6 +107,7 @@ export default class AnimationManager {
           : [Orientation.DOWN]
         directionArray.forEach((direction) => {
           const durationArray: number[] =
+            DURATIONS_OVERRIDES[`${index}/${shiny}/${action}`] ??
             durations[`${index}/${shiny}/${action}/${mode}`]
           if (!durationArray && action === AnimationType.Eat) {
             // Very few pokemons have eat animations, so we use sleep animations instead as a fallback

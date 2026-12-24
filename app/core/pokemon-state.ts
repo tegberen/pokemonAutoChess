@@ -220,7 +220,10 @@ export default abstract class PokemonState {
         ? count(target.player.items, Item.BLACK_AUGURITE)
         : 0
 
+      // gives the true damage part back the critical bonus the target reduced
+      let trueDamageCritFactor = 1
       if (crit) {
+        trueDamageCritFactor = min(1)(pokemon.critPower)
         const negatesCritBonus =
           target.items.has(Item.KINGS_ROCK) &&
           target.player?.blessings?.includes(Blessing.KINGS_ROCK_BLESSING)
@@ -237,6 +240,11 @@ export default abstract class PokemonState {
           const damageWithoutCrit = damage
           const damageAfterCrit = damage * pokemon.critPower
           const critPartOfTheDamage = damageAfterCrit - damageWithoutCrit
+          const reducedCritFactor =
+            1 + (pokemon.critPower - 1) * reductionFactor
+          trueDamageCritFactor = min(1)(
+            pokemon.critPower / reducedCritFactor
+          )
 
           damage = min(0)(
             Math.round(
@@ -422,7 +430,7 @@ export default abstract class PokemonState {
 
       if (trueDamagePart > 0) {
         // Apply true damage part
-        trueDamage = Math.ceil(damage * trueDamagePart)
+        trueDamage = Math.ceil(damage * trueDamagePart * trueDamageCritFactor)
         damage = min(0)(damage * (1 - trueDamagePart))
       }
 
