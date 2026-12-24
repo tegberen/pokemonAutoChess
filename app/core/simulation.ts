@@ -5790,14 +5790,7 @@ export default class Simulation extends Schema implements ISimulation {
     }
 
     const frozenMawChampion = championOf.get(Blessing.FROZEN_MAW)
-    if (frozenMawChampion) {
-      applyFrozenMaw(frozenMawChampion, (glalie) => {
-        const monsterEffect = SynergyTiers[Synergy.MONSTER].find((effect) =>
-          teamEffects.has(effect)
-        )
-        if (monsterEffect) this.applyEffect(glalie, monsterEffect)
-      })
-    }
+    if (frozenMawChampion) applyFrozenMaw(frozenMawChampion)
 
     const suckerCrunchChampion = championOf.get(Blessing.SUCKER_CRUNCH)
     if (suckerCrunchChampion) {

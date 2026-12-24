@@ -213,6 +213,7 @@ import {
   isGrudgeSubstitute,
   SIMULATION_SCOPED_HERO_BLESSINGS,
   WISH_GRANTED_FAMILY_SYNERGIES,
+  WISH_SWAPPED_FORM_SYNERGIES,
   WonderMailAction
 } from "../../types/enum/Blessing"
 import {
@@ -649,6 +650,11 @@ function stripWishGrantedTypes(pokemon: Pokemon) {
     if (PkmFamily[pokemon.name] !== family) return
     if (nativeTypes.includes(synergy)) return
     pokemon.types.delete(synergy)
+  })
+  WISH_SWAPPED_FORM_SYNERGIES.forEach(({ form, lost, gained }) => {
+    if (pokemon.name !== form) return
+    pokemon.types.delete(gained)
+    pokemon.types.add(lost)
   })
   pokemon.types.delete(Synergy.PRODIGY)
 }

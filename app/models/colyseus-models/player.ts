@@ -66,6 +66,7 @@ import {
   getSynergiesGivenByItem,
   HERO_BLESSING_FAMILY_FOUND_EVERYWHERE,
   WISH_GRANTED_FAMILY_SYNERGIES,
+  WISH_SWAPPED_FORM_SYNERGIES,
   CONVERGENT_PARADOX_GENESECT_TIER,
   GOLD_PYRAMID_LEVELS,
   GOLD_PYRAMID_GOLD_TAKEN_BY_LEVEL
@@ -980,6 +981,14 @@ export default class Player extends Schema implements IPlayer {
       if (!this.blessings?.includes(blessing)) return
       pokemons.forEach((pokemon) => {
         if (PkmFamily[pokemon.name] === family) pokemon.types.add(synergy)
+      })
+    })
+    WISH_SWAPPED_FORM_SYNERGIES.forEach(({ blessing, form, lost, gained }) => {
+      if (!this.blessings?.includes(blessing)) return
+      pokemons.forEach((pokemon) => {
+        if (pokemon.name !== form) return
+        pokemon.types.delete(lost)
+        pokemon.types.add(gained)
       })
     })
     if (this.blessings?.includes(Blessing.HATCHERY)) {

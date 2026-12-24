@@ -3707,7 +3707,7 @@ export class Froslass extends Pokemon {
 
 export class MegaGlalie extends Pokemon {
   types = new SetSchema<Synergy>([
-    Synergy.GHOST,
+    Synergy.ROCK,
     Synergy.ICE,
     Synergy.MONSTER
   ])

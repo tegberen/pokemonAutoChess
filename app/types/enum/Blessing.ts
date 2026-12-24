@@ -1496,6 +1496,8 @@ export const SUCKER_CRUNCH_CRUNCH_DELAY_MS = 400
 export const MEGA_MAWILE_TARGETS = 2
 export const FROZEN_MAW_HP = 50
 export const FROZEN_MAW_PP_ON_ATTACK = 5
+export const FROZEN_MAW_FREEZE_CHANCE = 0.15
+export const FROZEN_MAW_FREEZE_DURATION = 2000
 export const FROZEN_MAW_FROZEN_KOS_REQUIRED = 10
 export const MEGA_GLALIE_FREEZE_DURATION = 2000
 export const LIGHT_OF_OLIVINE_POKEMON_LIT_UP_REQUIRED = 30
@@ -2281,6 +2283,21 @@ export const WISH_GRANTED_FAMILY_SYNERGIES: {
     blessing: Blessing.ENDLESS_NIGHTMARE,
     family: Pkm.MUNNA,
     synergy: Synergy.DARK
+  }
+]
+
+// the owner's units of this form trade one of their synergies for another
+export const WISH_SWAPPED_FORM_SYNERGIES: {
+  blessing: Blessing
+  form: Pkm
+  lost: Synergy
+  gained: Synergy
+}[] = [
+  {
+    blessing: Blessing.FROZEN_MAW,
+    form: Pkm.GLALIE,
+    lost: Synergy.GHOST,
+    gained: Synergy.MONSTER
   }
 ]
 

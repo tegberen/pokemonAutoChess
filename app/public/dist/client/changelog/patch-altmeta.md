@@ -496,10 +496,12 @@ Every balance change on this server, newest first.
 **Wishes**
 - Lightning Rod {{new}} | {{wish:LIGHTNING_ROD}} {{mega_quest:MANECTRIC}}
 - Charging Up | reverted to the old version with small tweaks since the damage change
+- Frozen Maw | attacks now have 15% chance to FREEZE for 2 seconds, Glalie now swaps GHOST for MONSTER instead of ROCK
 
 **Pokémon**
 - Electrike | SPEED 74 → 70
 - Manectric | HP 190 → 160, ATK 17 → 14, SPEED 74 → 70, DEF and SPE_DEF 9 → 8
+- Mega Glalie | swapped GHOST for ROCK
 - Mega Manectric | new passive: allies struck by STORM lightning gain 40 AP. After getting hit Mega Manectric redirects it to a random enemy or ELECTRIC ally
 
 **Abilities**

@@ -6741,7 +6741,7 @@
 		},
 		"FROZEN_MAW": {
 			"name": "Frozen Maw",
-			"description": "Your STRONGEST Glalie's RANGE is set to 1. It gains 50 HP and 5 PP on attack, swaps ROCK for MONSTER, and its ability is replaced with Crunch. Unlock the MEGA Glalie Quest. Gain a Snorunt."
+			"description": "Your Glalie turns corporeal, swapping GHOST for MONSTER. Your STRONGEST Glalie's RANGE is set to 1 and its ability is replaced with Crunch. It gains 50 HP, 5 PP on attack, and its attacks have [15,LK]% chance to FREEZE for 2 seconds. Unlock the MEGA Glalie Quest. Gain a Snorunt."
 		},
 		"THE_KNIGHT_AND_THE_PRINCESS": {
 			"name": "The Knight and the Princess",

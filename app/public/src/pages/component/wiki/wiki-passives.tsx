@@ -21,6 +21,7 @@ import { addIconsToDescription } from "../../utils/descriptions"
 import jsxTextContent, { cc } from "../../utils/jsx"
 import { GamePokemonDetailTooltip } from "../game/game-pokemon-detail"
 import SynergyIcon from "../icons/synergy-icon"
+import { BlessingHistoryTooltip } from "../profile/game-history"
 import { SearchInput } from "../search-input/search-input"
 
 type PassiveEntry = {
@@ -243,7 +244,11 @@ export default function WikiPassives() {
     return (
       <>
         {addIconsToDescription(description.replace(/\.$/, ""))} {beforeWish}
-        <span className="description-icon">
+        <span
+          className="description-icon"
+          data-tooltip-id="wiki-passives-wish-tooltip"
+          data-tooltip-content={requiredWish}
+        >
           <img
             src={`/assets/blessings/${Blessings[requiredWish].icon}.svg`}
             alt=""
@@ -328,6 +333,7 @@ export default function WikiPassives() {
         <TabPanel key="all">{renderShownSections()}</TabPanel>
       </Tabs>
       <GamePokemonDetailTooltip origin="wiki" />
+      <BlessingHistoryTooltip id="wiki-passives-wish-tooltip" />
     </div>
   )
 }
