@@ -7183,7 +7183,7 @@
 		},
 		"GOLDEN_CANOPY": {
 			"name": "Golden Canopy",
-			"description": "At the start of combat, allies gain 1 SHIELD per 2 GOLD you have. After each PvE round, gain 1 GOLD."
+			"description": "At the start of combat, allies gain 1 SHIELD per GOLD you have. After each PvE round, gain 1 GOLD."
 		},
 		"SWORD_SUPPLY": {
 			"name": "Sword Supply",

@@ -2364,7 +2364,7 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
   },
   [Blessing.LIGHTNING_ROD]: {
     tier: BlessingTier.SILVER,
-    availableAtStages: [4],
+    availableAtStages: [4, 12],
     icon: "lightning_rod",
     grantsPokemonImmediately: true
   },
