@@ -540,7 +540,7 @@ Every balance change on this server, newest first.
 - Charging Up | reverted to the old version with small tweaks since the damage change
 
 **Items**
-- ROCKY_HELMET, LUCKY_RIBBON, BLACK_AUGURITE | no longer reduce the critical bonus of TRUE. Same for ROCK and King's Crown
+- ROCKY_HELMET, LUCKY_RIBBON, BLACK_AUGURITE | no longer reduce the critical bonus of TRUE. Same for ROCK and <img class="description-icon" src="/assets/blessings/kings_rock_blessing.svg" alt="" /> King's Crown
 
 ### 23 December 2026
 
