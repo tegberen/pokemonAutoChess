@@ -74,7 +74,6 @@ import {
   GamePhaseState,
   Orientation,
   PokemonActionState,
-  PokemonTint,
   Stat,
   Team
 } from "../../../../types/enum/Game"
@@ -123,7 +122,10 @@ import { playSound, SOUNDS } from "../../pages/utils/audio"
 import { preference } from "../../preferences"
 import store from "../../stores"
 import { refreshShopUI } from "../../stores/GameStore"
-import type AnimationManager from "../animation-manager"
+import {
+  type default as AnimationManager,
+  getSpriteTint
+} from "../animation-manager"
 import { PokemonAnimations } from "../components/pokemon-animations"
 import { DEPTH } from "../depths"
 import type GameScene from "../scenes/game-scene"
@@ -2674,9 +2676,10 @@ export default class BoardManager {
             pokemonSprite.unloadAnimations(
               this.scene,
               previousValue as IPokemonEntity["index"],
-              pokemonSprite.pokemon.shiny
-                ? PokemonTint.SHINY
-                : PokemonTint.NORMAL // previous tint is still used here, this is the one we need to unload
+              getSpriteTint(
+                previousValue as string,
+                pokemonSprite.pokemon.shiny
+              ) // previous tint is still used here, this is the one we need to unload
             )
             pokemonSprite.attackSprite =
               PokemonAnimations[PkmByIndex[value as string]]?.attackSprite ??

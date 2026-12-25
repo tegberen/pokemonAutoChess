@@ -25,7 +25,6 @@ import {
   HealType,
   type Orientation,
   PokemonActionState,
-  PokemonTint,
   Stat,
   Team
 } from "../../../../types/enum/Game"
@@ -40,7 +39,10 @@ import { OrientationVector } from "../../../../utils/orientation"
 import { pickRandomIn } from "../../../../utils/random"
 import { GamePokemonDetailDOMWrapper } from "../../pages/component/game/game-pokemon-detail"
 import { transformEntityCoordinates } from "../../pages/utils/utils"
-import type AnimationManager from "../animation-manager"
+import {
+  type default as AnimationManager,
+  getSpriteTint
+} from "../animation-manager"
 import { DEPTH } from "../depths"
 import type GameScene from "../scenes/game-scene"
 import { displayAbility, displayHit } from "./abilities-animations"
@@ -1101,7 +1103,7 @@ export default class BattleManager {
             pkmSprite.unloadAnimations(
               this.scene,
               previousValue as IPokemonEntity["index"],
-              pkmSprite.pokemon.shiny ? PokemonTint.SHINY : PokemonTint.NORMAL // previous tint is still used here, this is the one we need to unload
+              getSpriteTint(previousValue as string, pkmSprite.pokemon.shiny) // previous tint is still used here, this is the one we need to unload
             )
             pkmSprite.attackSprite =
               PokemonAnimations[PkmByIndex[value as string]]?.attackSprite ??

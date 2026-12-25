@@ -41,6 +41,16 @@ export const isAnimationOriented = (action: AnimationType, index: string) => {
   }
 }
 
+// many Pokemon have a shiny portrait but no shiny sheet: they keep their
+// regular sprite
+export const getSpriteTint = (index: string, shiny: boolean): PokemonTint =>
+  shiny &&
+  !PokemonAnimations[PkmByIndex[index]]?.shinyUnavailable &&
+  `${index}/${PokemonTint.SHINY}/${AnimationType.Idle}/${SpriteType.ANIM}` in
+    durations
+    ? PokemonTint.SHINY
+    : PokemonTint.NORMAL
+
 export default class AnimationManager {
   game: Phaser.Scene
 
@@ -378,7 +388,7 @@ export default class AnimationManager {
     if (
       action === PokemonActionState.EAT &&
       this.game.anims.exists(
-        `${pokemonSprite.pokemon.index}/${pokemonSprite.pokemon.shiny ? PokemonTint.SHINY : PokemonTint.NORMAL}/${animation}/${SpriteType.ANIM}/${Orientation.DOWN}`
+        `${pokemonSprite.pokemon.index}/${getSpriteTint(pokemonSprite.pokemon.index, pokemonSprite.pokemon.shiny)}/${animation}/${SpriteType.ANIM}/${Orientation.DOWN}`
       ) === false
     ) {
       // fallback to sleep animation if eat animation doesn't exist
@@ -440,11 +450,7 @@ export default class AnimationManager {
       pkmSprite.scene.textures.exists(pkmSprite.pokemon.index)
         ? pkmSprite.pokemon.index
         : "0000"
-    const tint =
-      pkmSprite.pokemon.shiny &&
-      !PokemonAnimations[PkmByIndex[pkmSprite.pokemon.index]].shinyUnavailable
-        ? PokemonTint.SHINY
-        : PokemonTint.NORMAL
+    const tint = getSpriteTint(pkmSprite.pokemon.index, pkmSprite.pokemon.shiny)
     /* not every pokemon has all eight directions drawn for every animation, and
        asking for one that is missing fails quietly and leaves the sprite on
        whatever it was already playing */

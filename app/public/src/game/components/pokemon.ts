@@ -59,6 +59,7 @@ import {
   transformEntityCoordinates
 } from "../../pages/utils/utils"
 import { preference } from "../../preferences"
+import { getSpriteTint } from "../animation-manager"
 import { DEPTH } from "../depths"
 import { Blessing } from "../../../../types/enum/Blessing"
 import type { DebugScene } from "../scenes/debug-scene"
@@ -562,7 +563,7 @@ export default class PokemonSprite extends DraggableObject {
 
   lazyLoadAnimations(scene: GameScene | DebugScene): Promise<void> {
     return new Promise((resolve) => {
-      const tint = this.pokemon.shiny ? PokemonTint.SHINY : PokemonTint.NORMAL
+      const tint = getSpriteTint(this.pokemon.index, this.pokemon.shiny)
       const pokemonSpriteKey = `${this.pokemon.index}/${tint}`
       const loadAnimations = () => {
         scene.animationManager?.createPokemonAnimations(
@@ -659,7 +660,7 @@ export default class PokemonSprite extends DraggableObject {
     this.unloadAnimations(
       g,
       this.pokemon.index,
-      this.pokemon.shiny ? PokemonTint.SHINY : PokemonTint.NORMAL
+      getSpriteTint(this.pokemon.index, this.pokemon.shiny)
     )
   }
 
@@ -1069,7 +1070,7 @@ export default class PokemonSprite extends DraggableObject {
     this.orientation = Orientation.DOWNLEFT
     const flap = () => {
       if (this.sprite.texture.key === "loading_pokeball") return
-      const tint = this.pokemon.shiny ? PokemonTint.SHINY : PokemonTint.NORMAL
+      const tint = getSpriteTint(this.pokemon.index, this.pokemon.shiny)
       playFlightLoop(
         this.sprite,
         this.pokemon.index,
