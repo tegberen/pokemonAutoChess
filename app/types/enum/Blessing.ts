@@ -1531,9 +1531,9 @@ export const MEGA_DRAMPA_PARALYSIS_CHANCE = 0.05
 export const MEGA_DRAMPA_PARALYSIS_DURATION = 3000
 export const MEGA_DRAMPA_PARALYSIS_FACTOR = 1.2
 export const FATED_FLAME_ATTACK_PER_KO = 1
-export const FATED_FLAME_ABILITY_POWER_PER_KO = 10
+export const FATED_FLAME_ABILITY_POWER_PER_KO = 3
 export const FATED_FLAME_ATTACK_REQUIRED = 15
-export const FATED_FLAME_ABILITY_POWER_REQUIRED = 150
+export const FATED_FLAME_ABILITY_POWER_REQUIRED = 45
 export const COVER_ME_IN_DIAMONDS_CRYSTALLISATIONS_REQUIRED = 2
 export const MEGA_DIANCIE_BASE_ATK_RATIO_PER_WEATHER_ROCK = 0.1
 export const MEGA_GALLADE_HEAL_RATIO = 0.3
@@ -2034,7 +2034,7 @@ export const SYNERGY_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
 /* the Pokemon each hero blessing gifts on pick, and the family whose strongest
    fielded member the blessing then empowers every combat */
 export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
-  [Blessing.FATED_FLAME]: Pkm.CHARMELEON,
+  [Blessing.FATED_FLAME]: Pkm.CHARMANDER,
   [Blessing.OLIVE_GARDEN]: Pkm.SMOLIV,
   [Blessing.ORBITAL_STRIKE]: Pkm.DOTTLER,
   [Blessing.ROOSTING_FLOCK]: Pkm.TRANQUILL,

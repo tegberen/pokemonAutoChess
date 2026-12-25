@@ -516,16 +516,16 @@ Every balance change on this server, newest first.
 - Charmander | ATK 4 → 5, SPE_DEF 4 → 5
 - Charmeleon | ATK 8 → 9, SPE_DEF 6 → 7
 - Charizard | ATK 18 → 19, SPE_DEF 8 → 9
-- Mega Charizard X | HP 390 → 380, ATK 33 → 34, DEF 8 → 13, SPE_DEF 8 → 9, new passive: its flames mutate FIRE_SHARD into FIRE_SHARD_X
-- Mega Charizard Y {{new}} | its flames mutate FIRE_SHARD into FIRE_SHARD_Y
+- Mega Charizard X | HP 390 → 380, ATK 33 → 34, DEF 8 → 13, SPE_DEF 8 → 9, new passive: turns your FIRE_SHARD into FIRE_SHARD_X
+- Mega Charizard Y {{new}} | turns your FIRE_SHARD into FIRE_SHARD_Y
 - Electrike | SPEED 74 → 70
 - Manectric | HP 190 → 160, ATK 17 → 14, SPEED 74 → 70, DEF and SPE_DEF 9 → 8
 - Mega Glalie | swapped GHOST for ROCK
 - Mega Manectric | new passive: allies struck by STORM lightning gain 40 AP. After getting hit Mega Manectric redirects it to a random enemy or ELECTRIC ally
 
 **Items**
-- FIRE_SHARD_X {{new}} | mutated by Mega Charizard X: 3 ATK and 3 SPEED
-- FIRE_SHARD_Y {{new}} | mutated by Mega Charizard Y: 30 AP and 3 SPEED
+- FIRE_SHARD_X {{new}} | from a fielded Mega Charizard X: 3 ATK and 3 SPEED
+- FIRE_SHARD_Y {{new}} | from a fielded Mega Charizard Y: 30 AP and 3 SPEED
 
 **Abilities**
 - Explosion Y {{new}} | {{ability:EXPLOSION_Y}}

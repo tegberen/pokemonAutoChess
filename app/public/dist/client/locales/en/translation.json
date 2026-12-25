@@ -4008,8 +4008,8 @@
 		"MEGA_DARKRAI": "Enemy SLEEP duration is no longer reduced by taking damage.",
 		"MEGA_DRAGONITE": "After Hyper Beam, allies with both DRAGON and FLYING, including the user, cast Twister at their own STAR level.",
 		"MEGA_HAWLUCHA": "Attract a catchable FIGHTING fan with each Victory Dance. Its rarity follows the cast's STAR level: COMMON, UNCOMMON, RARE, EPIC.",
-		"MEGA_CHARIZARD_X": "Its flames mutate FIRE_SHARD into FIRE_SHARD_X.",
-		"MEGA_CHARIZARD_Y": "Its flames mutate FIRE_SHARD into FIRE_SHARD_Y.",
+		"MEGA_CHARIZARD_X": "Turn your FIRE_SHARD into FIRE_SHARD_X.",
+		"MEGA_CHARIZARD_Y": "Turn your FIRE_SHARD into FIRE_SHARD_Y.",
 		"MEGA_DRAMPA": "Dragon Pulse treats enemies with one free tile between them as ADJACENT. Each hit has a [5,LK]% chance to inflict PARALYSIS for 3 seconds and deals 20% more damage to enemies with PARALYSIS.",
 		"VESPIQUEN": "Vespiquen's RANGE and ability differs based on the row it starts in.\nBUG synergy effect does not spawn a copy of Vespiquen but 2 Combee instead.",
 		"PELIPPER": "Allied FLYING Pokémon, deliver their LETTER faster.",
@@ -4602,7 +4602,7 @@
 			"DRAGONITE": "Gain 50 permanent AP with Dratini to gain DRAGONINITE.",
 			"HAWLUCHA": "Cast Victory Dance 3 times at 3 STAR or higher with Hawlucha to gain HAWLUCHANITE.",
 			"MEGA_CHARIZARD_X": "Gain 15 ATK from attack KOs with Charmander to gain CHARIZARDITE_X.",
-			"MEGA_CHARIZARD_Y": "Gain 150 AP from ability KOs with Charmander to gain CHARIZARDITE_Y.",
+			"MEGA_CHARIZARD_Y": "Gain 45 AP from ability KOs with Charmander to gain CHARIZARDITE_Y.",
 			"DRAMPA": "Reach 300 AP in one fight with Drampa to gain DRAMPANITE.",
 			"DIANCIE": "Crystallize 2 Pokémon to gain DIANCITE."
 		},
@@ -6797,7 +6797,7 @@
 		},
 		"FATED_FLAME": {
 			"name": "Fated Flames",
-			"description": "When your STRONGEST Charmander KOs an enemy with an attack, it permanently gains 1 ATK. When it KOs with its ability, it permanently gains 10 AP. Unlock the MEGA Charizard Quest. Gain a Charmeleon."
+			"description": "When your STRONGEST Charmander KOs an enemy with an attack, it permanently gains 1 ATK. When it KOs with its ability, it permanently gains 3 AP. Unlock the MEGA Charizard Quest. Gain a Charmander."
 		},
 		"COVER_ME_IN_DIAMONDS": {
 			"name": "Cover Me in Diamonds",
