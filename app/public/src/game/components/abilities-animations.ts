@@ -37,6 +37,8 @@ import {
   ANCIENT_POWER_ROCKS_BY_STAR,
   ANCIENT_POWER_ROCK_FLIGHT_MS,
   DRAGON_DARTS_DART_FLIGHT_MS,
+  DRAGON_PULSE_CAST_FLIGHT_MS,
+  DRAGON_PULSE_WAVE_FLIGHT_MS,
   INCINERATE_FLIGHT_MS,
   INCINERATE_RELEASE_MS,
   LEAF_STORM_GROWTH_MS,
@@ -5058,6 +5060,63 @@ function voltSwitchBolt(args: AbilityAnimationArgs) {
       stopTrailing()
       fadeOut()
     })
+  })
+}
+
+const DRAGON_PULSE_SCALE_BY_WAVE = [
+  { launch: 2, landing: 3.6 },
+  { launch: 1.2, landing: 2.6 },
+  { launch: 0.8, landing: 2 }
+]
+
+// the sprite animation outlasts the flight: its last frames play on the enemy,
+// for one pulse only when several land on the same one
+function flyDragonPulse(
+  scene: AbilityAnimationArgs["scene"],
+  start: number[],
+  end: number[],
+  wave: number,
+  { flightMs, endsOnEnemy }: { flightMs: number; endsOnEnemy: boolean }
+) {
+  const { launch, landing } =
+    DRAGON_PULSE_SCALE_BY_WAVE[wave] ?? DRAGON_PULSE_SCALE_BY_WAVE[0]
+  const pulse = addAbilitySprite(scene, Ability.DRAGON_PULSE, 0, start, {
+    scale: launch,
+    depth: DEPTH.ABILITY_BELOW_POKEMON,
+    animOptions: { repeat: 0 }
+  })
+  if (!pulse) return
+  scene.tweens.add({
+    targets: pulse,
+    x: end[0],
+    y: end[1],
+    scale: landing,
+    duration: flightMs,
+    onComplete: () => {
+      if (!endsOnEnemy) pulse.destroy()
+    }
+  })
+}
+
+function castDragonPulse(args: AbilityAnimationArgs) {
+  const { scene, flip } = args
+  const start =
+    args.casterWorldPosition ??
+    transformEntityCoordinates(args.positionX, args.positionY, flip)
+  const end = transformEntityCoordinates(args.targetX, args.targetY, flip)
+  flyDragonPulse(scene, start, end, 0, {
+    flightMs: DRAGON_PULSE_CAST_FLIGHT_MS,
+    endsOnEnemy: true
+  })
+}
+
+function spreadDragonPulse(args: AbilityAnimationArgs) {
+  const { scene, flip, data } = args
+  const start = transformEntityCoordinates(args.positionX, args.positionY, flip)
+  const end = transformEntityCoordinates(args.targetX, args.targetY, flip)
+  flyDragonPulse(scene, start, end, data?.wave ?? 1, {
+    flightMs: DRAGON_PULSE_WAVE_FLIGHT_MS,
+    endsOnEnemy: data?.endsOnEnemy === 1
   })
 }
 
@@ -14168,10 +14227,8 @@ export const AbilitiesAnimations: {
     startPositionOffset: [0, -150],
     ease: Phaser.Math.Easing.Quadratic.In
   }),
-  [Ability.DRAGON_PULSE]: projectile({
-    depth: DEPTH.ABILITY_BELOW_POKEMON,
-    tweenProps: { scale: 4 }
-  }),
+  [Ability.DRAGON_PULSE]: castDragonPulse,
+  ["DRAGON_PULSE_SPREAD"]: spreadDragonPulse,
   [Ability.FREEZE_DRY]: projectile({
     duration: 250,
     depth: DEPTH.ABILITY_BELOW_POKEMON,

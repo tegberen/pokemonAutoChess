@@ -38,6 +38,9 @@ export const MYSTICAL_FIRE_FLAMES = 3
 export const MYSTICAL_FIRE_CIRCLE_MS = 400
 export const MYSTICAL_FIRE_STRIKE_STAGGER_MS = 200
 
+export const DRAGON_PULSE_CAST_FLIGHT_MS = 400
+export const DRAGON_PULSE_WAVE_FLIGHT_MS = 300
+
 // Shadow Punch fires its fist once the user lies down into its cannon pose,
 // and hits on arrival
 export const SHADOW_PUNCH_WINDUP_MS = 330

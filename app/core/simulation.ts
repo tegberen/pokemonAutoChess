@@ -430,6 +430,10 @@ import { Board, effectInLine } from "./board"
 import { getWeatherRockStorage, isMegaSteelixFielded } from "./crystallisation"
 import Dps from "./dps"
 import { recordEelektrossQuest, startEelevation } from "./eelevation"
+import {
+  castDragonPulseOnFirstShieldBreak,
+  recordDrampaQuest
+} from "./reverberating-thunderclap"
 import { DishEffects } from "./effects/dishes"
 import {
   OnAttackEffect,
@@ -3058,6 +3062,10 @@ export default class Simulation extends Schema implements ISimulation {
           ).length
           if (kin > 0) ally.addMaxHP(maxHpPerAlly * kin, ally, 0, false)
         })
+      }
+
+      if (blessings.includes(Blessing.REVERBERATING_THUNDERCLAP)) {
+        ownUnits.forEach(castDragonPulseOnFirstShieldBreak)
       }
 
       const gearShieldTier = blessings.includes(Blessing.GEAR_SHIELD_II)
@@ -5792,6 +5800,9 @@ export default class Simulation extends Schema implements ISimulation {
       )
     }
 
+    const strongestDrampa = championOf.get(Blessing.REVERBERATING_THUNDERCLAP)
+    if (strongestDrampa) recordDrampaQuest(strongestDrampa)
+
     const frozenMawChampion = championOf.get(Blessing.FROZEN_MAW)
     if (frozenMawChampion) applyFrozenMaw(frozenMawChampion)
 
@@ -7687,6 +7698,9 @@ export default class Simulation extends Schema implements ISimulation {
     }
     if (blessings.includes(Blessing.SILVER_SPOON)) {
       this.teleportOnAttackAfterCast(guardian)
+    }
+    if (blessings.includes(Blessing.REVERBERATING_THUNDERCLAP)) {
+      castDragonPulseOnFirstShieldBreak(guardian)
     }
     if (wishesWithoutHero.includes(Blessing.STAR_CROSSED_SEAS)) {
       this.applyStarCrossedSeas(ownUnits)

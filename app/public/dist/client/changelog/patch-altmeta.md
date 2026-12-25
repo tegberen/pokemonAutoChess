@@ -498,21 +498,24 @@ Every balance change on this server, newest first.
 - Lightning Rod {{new}} | {{wish:LIGHTNING_ROD}} {{mega_quest:MANECTRIC}}
 - Lumberjack {{new}} | {{wish:LUMBERJACK}} {{mega_quest:SCEPTILE}}
 - Blood in the Water {{new}} | {{wish:BLOOD_IN_THE_WATER}} {{mega_quest:SHARPEDO}}
-- Never Stop Digging | renamed from Mole Maze, now also offered at stage 12 with a GROUND unique
-- Aura Bond | now also offered at stage 12 with a FIGHTING or STEEL unique
+- Reverberating Thunderclap {{new}} | {{wish:REVERBERATING_THUNDERCLAP}} {{mega_quest:DRAMPA}}
+- Never Stop Digging | renamed from Mole Maze, now also offered at stage 12 with a GROUND UNIQUE
+- Aura Bond | now also offered at stage 12 with a FIGHTING or STEEL UNIQUE
 - Frozen Maw | attacks now have 15% chance to FREEZE for 2 seconds, Glalie now swaps GHOST for MONSTER instead of ROCK
-- Oceanking | now also offered at stage 12 with a NORMAL unique
+- Oceanking | now also offered at stage 12 with a NORMAL UNIQUE
 - Easy Prey, Tooth and Nail | now also offered at stage 12
 
 **Pokémon**
 - Mega Sceptile {{new}} | every 3rd Leaf Blade instead launches its tail at the largest group of enemies for a guaranteed critical hit of 100% ATK as TRUE
 - Mega Sharpedo {{new}} | allies heal for 20% of the damage they deal to enemies with WOUND
+- Mega Drampa | ATK 27 → 24, DEF and SPE_DEF 6 → 12, removed STORM, now gains 5 AP per Dragon Pulse hit instead of 10, new passive: Dragon Pulse treats enemies with one free tile between them as ADJACENT. Each hit has a 5% chance to inflict PARALYSIS for 3 seconds and deals 20% more damage to enemies with PARALYSIS
 - Electrike | SPEED 74 → 70
 - Manectric | HP 190 → 160, ATK 17 → 14, SPEED 74 → 70, DEF and SPE_DEF 9 → 8
 - Mega Glalie | swapped GHOST for ROCK
 - Mega Manectric | new passive: allies struck by STORM lightning gain 40 AP. After getting hit Mega Manectric redirects it to a random enemy or ELECTRIC ally
 
 **Abilities**
+- Dragon Pulse | damage now lands when each pulse hits
 - Rising Voltage | no longer deals double damage to targets with ELECTRIC_FIELD. It now pulls a charge from each other ally with ELECTRIC_FIELD and deals 20% more damage per charge
 
 ### 24 December 2026
@@ -533,7 +536,7 @@ Every balance change on this server, newest first.
 
 **Wishes**
 - Hazard Stacking | increased SPIKES spread per cast or fly away 3 → 5, reduced the MEGA Skarmory Quest 2000 → 1000
-- El Luchador | Victory Dance now casts at the STAR level of the defeated enemy, changed the MEGA Hawlucha Quest {{mega_quest:HAWLUCHA}} *Beating a Pidgey (1 STAR) shouldn't hype him up as much as beating a Unique (3 STAR)*
+- El Luchador | Victory Dance now casts at the STAR level of the defeated enemy, changed the MEGA Hawlucha Quest {{mega_quest:HAWLUCHA}} *Beating a Pidgey (1 STAR) shouldn't hype him up as much as beating a UNIQUE (3 STAR)*
 - Mole Maze | changed the MEGA Excadrill Quest {{mega_quest:EXCADRILL}}
 - Charging Up | player damage per CELL_BATTERY 15 → 12 (8 → 6 in Double Up)
 
@@ -579,8 +582,8 @@ Every balance change on this server, newest first.
 ### 19 December 2026
 
 **Game Mode**
-- Secret Bazaar {{new}} | added the Secret Bazaar offering various shops. *The goal is to soften the jump from main PAC to JAC, since version 7 plays very differently: slamming items knowing you can take them off, or not being able to miss your Legendary picks*
-- Shedinja | offers a LAPRAS_PASSPORT. You can reroll your Legendary choices!
+- Secret Bazaar {{new}} | added the Secret Bazaar offering various shops. *The goal is to soften the jump from main PAC to JAC, since version 7 plays very differently: slamming items knowing you can take them off, or not being able to miss your LEGENDARY picks*
+- Shedinja | offers a LAPRAS_PASSPORT. You can reroll your LEGENDARY choices!
 - Lickilicky | offers 2 RECYCLE_TICKET and 1 EXCHANGE_TICKET!
 - Mime Jr. | heals you for 10 HP (5 in Double Up)!
 - Swalot | offers a wonderful grab bag! What's inside?
@@ -661,9 +664,9 @@ Every balance change on this server, newest first.
 
 **Economy**
 - Sell price | 2 STAR: 2/4/6/8/10 → 3/5/7/9/12, 3 STAR: 3/6/9/12/15 → 7/14/21/27/34, Megas and Annihilape same as before evolving
-- STRONGEST | ties on items and STAR now go by rarity: Legendary, Unique, Hatch, Ultra, Epic, Rare, Uncommon, Common
+- STRONGEST | ties on items and STAR now go by rarity: LEGENDARY, UNIQUE, HATCH, ULTRA, EPIC, RARE, UNCOMMON, COMMON
 - Ditto | shop chance 0.5%, +0.01% per reroll until you find one
-- Level 7 shop odds | Common 16% → 15%, Uncommon 33% → 35%, Ultra 1% → 0%
+- Level 7 shop odds | COMMON 16% → 15%, UNCOMMON 33% → 35%, ULTRA 1% → 0%
 - FOSSIL_STONE | chance to show up in component carousels 40% → 80%
 - Red Gyarados | also drops a component
 
@@ -680,7 +683,7 @@ Every balance change on this server, newest first.
 
 **Wishes**
 - Tooth and Nail | Gold → Silver
-- Epic Revenge | your Legendary options are now 2 STAR EPIC Pokémon with a random completed item instead
+- Epic Revenge | your LEGENDARY options are now 2 STAR EPIC Pokémon with a random completed item instead
 - Mother Yarn | stages to weave at 1/2/3 STAR 3/2/1 → 2/2/1
 
 **Game Mode**
@@ -691,7 +694,7 @@ Every balance change on this server, newest first.
 - Gyarados | DEF 10 → 6, SPE_DEF 2 → 5, Hydro Pump → Dragon Rage. {{ability:DRAGON_RAGE}}
 - Falinks | No Retreat now also gives 1 ATK and 5 SPEED per Falinks
 - Unown-D | only appears from stage 20
-- Metronome | no longer adds Hatch Pokémon to the Special pool
+- Metronome | no longer adds HATCH Pokémon to the SPECIAL_RARITY pool
 - Urshifu (Single Strike) | trained Pokémon now keep their CRIT_POWER when they evolve
 - Tandemaus Line | evolution stage 14 → 15
 - Swinub Line | Icicle Crash 20/40/80/160 → 15/30/60/120
@@ -818,7 +821,7 @@ things without feeling the pressure to deliver new cool content.*
 - Exeggcute, Exeggutor, Alolan Exeggutor | max PP 130 → 125
 - Unfezant ♀ | Tranquill now evolves into the female Unfezant. Moving her to the bench swaps her for the male, and benching him swaps her back
 - Unfezant ♂ | new form with Air Cutter: flies away, then deals 20/40/80/160 SPECIAL to all enemies in a line toward the target
-- Rolycoly, Carkol, Coalossal | new regional Uncommon ROCK FIRE tank with Coal Engine
+- Rolycoly, Carkol, Coalossal | new regional UNCOMMON ROCK FIRE tank with Coal Engine
 - Sizzlipede, Centiskorch | now additional instead of regional
 - Goodra, Hisuian Goodra | new passive: as a Tide Guardian, all of its synergies add to the Tidal Wave
 - Surskit, Masquerain | new passive: spawns a clone as the Tide Guardian
@@ -871,7 +874,7 @@ things without feeling the pressure to deliver new cool content.*
 - Waiting Game | removed: Window Shopping and Dividends cover it
 - Tidal Guardian → Abyssal Legend | adjusted
 - Mission: Destroy | player damage needed in Double Up 100 → 80
-- Crystal Guardian | needs a ROCK Unique Pokémon
+- Crystal Guardian | needs a ROCK UNIQUE Pokémon
 - Mix and Match I, Mix and Match II | not offered after taking a duo, and never give a duo Pokémon
 - Badges, Crests, Crowns | gain 5 GOLD if you have no Pokémon of their synergy. At most 1 offered at stage 4
 - Ice Spear | PP refund 20 → 30

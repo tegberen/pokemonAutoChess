@@ -149,6 +149,7 @@ import type Simulation from "./simulation"
 import { DelayedCommand, type SimulationCommand } from "./simulation-command"
 import { isProtectedFromRetaliation } from "./retaliation"
 import { isSleepKeptDespiteDamage } from "./endless-nightmare"
+import { recordDrampaQuest } from "./reverberating-thunderclap"
 
 /* the share of damage STEEL turns into TRUE damage, one step per STEEL tier */
 export function steelTrueDamageRatio(pokemon: PokemonEntity): number {
@@ -673,9 +674,6 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
         this.addSpecialDefense(-1, attacker, 0, false)
       }
       specialDamage *= this.scorchingTomeMultiplier(attacker)
-      if (attacker?.passive === Passive.BERSERK_2) {
-        attacker.addAbilityPower(5, attacker, 0, false, false)
-      }
 
       if (becomesTrueDamage) {
         const convertedDamage = specialDamage
@@ -936,6 +934,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
 
     const previousAP = this.ap
     update(this)
+    recordDrampaQuest(this)
     if (
       caster instanceof PokemonEntity &&
       caster.team !== this.team &&

@@ -2371,7 +2371,7 @@
 		"BOLT_BEAK": "Deal [20,40,80,160,SP] SPECIAL to the target. Double damage if the target has more than 40 PP.",
 		"FREEZE_DRY": "Deals [30,50,70,140,SP] + 100% of the user's SPE_DEF as SPECIAL to the target. If target is KO, it explodes, and throws sharp ice at ADJACENT enemies dealing [10,20,30,60,SP] + 50% of the user's SPE_DEF as SPECIAL.",
 		"DRAGON_RAGE": "Gain [15,30,45,60,SP] SHIELD. Each second for 6 seconds, gain [5,10,15,20,SP] more SHIELD and deal [5,10,15,20,SP] SPECIAL to ADJACENT enemies. When it ends or on recast, turn the remaining SHIELD into HEALING for 40% of its value.",
-		"DRAGON_PULSE": "A shockwave from the user's gaping mouth deals [10,15,20,40,80,SP] SPECIAL to the target and ADJACENT enemies. The shockwave then reverberates through the enemies.",
+		"DRAGON_PULSE": "A shockwave from the user's gaping mouth deals [10,15,20,40,80,SP] SPECIAL to the target and ADJACENT enemies. The shockwave then reverberates through the enemies. Gain 5 AP for each enemy hit.",
 		"FROST_BREATH": "Blows a cold breath, dealing [35,70,140,280,SP] SPECIAL to enemies in a 2-tiles range CONE, with [50,LK]% chance to FREEZE for 2 seconds. Can crit by default.",
 		"SALT_CURE": "Within a 2-tiles radius, allies gain [15,30,60,120,SP] SHIELD and have their status afflictions cured. Enemies suffer from BURN for 5 seconds, doubled if they are WATER, STEEL or GHOST.",
 		"SPICY_EXTRACT": "Make the [1,2,3,6] closest allies RAGE for [2,SP] seconds",
@@ -3126,6 +3126,7 @@
 		"DARKRANITE": "Darkranite",
 		"DRAGONINITE": "Dragoninite",
 		"HAWLUCHANITE": "Hawluchanite",
+		"DRAMPANITE": "Drampanite",
 		"DIANCITE": "Diancite",
 		"MEMORY_DISCS": "Memory Discs",
 		"FIRE_MEMORY": "Fire Memory",
@@ -3598,6 +3599,7 @@
 		"DARKRANITE": "Drop it on Darkrai to Mega Evolve it.",
 		"DRAGONINITE": "Drop it on Dragonite to Mega Evolve it.",
 		"HAWLUCHANITE": "Drop it on Hawlucha to Mega Evolve it.",
+		"DRAMPANITE": "Drop it on Drampa to Mega Evolve it.",
 		"DIANCITE": "Drop it on Diancie to Mega Evolve it.",
 		"MEMORY_DISCS": "Can be equipped on $t(pkm.SILVALLY) to get a previously used type.",
 		"FIRE_MEMORY": "Can be equipped on $t(pkm.SILVALLY) to get FIRE type.",
@@ -3888,8 +3890,6 @@
 		"GLIMMORA": "BOARD_EFFECT: Once below 50% max HP, throws TOXIC_SPIKES in a 2x3 rectangle in front of itself, dealing 20 SPECIAL.",
 		"PILLAR": "Builds [1,1,2] movable pillars that block the path of enemies, with increased HP, DEF and SPE_DEF based on unit STAR.",
 		"INANIMATE": "Inanimate objects cannot be copied, benched or sold. They cannot move or attack, and are immune to status effects.",
-		"BERSERK": "Gains 5 AP each time a Pokémon is affected by its ability.",
-		"BERSERK_2": "Gains 5 AP each time a Pokémon is affected by its ability.",
 		"APPLIN": "Applin will evolve when given an apple:\nTART_APPLE: $t(pkm.FLAPPLE)\nSWEET_APPLE: $t(pkm.APPLETUN)\nSIRUPY_APPLE: $t(pkm.DIPPLIN)",
 		"DIPPLIN": "Dipplin is looking for a SIRUPY_APPLE.",
 		"WELL_BAKED": "The Pokémon doesn't suffer from BURN damage. Instead, it gains 20 DEF when burning.",
@@ -3997,6 +3997,7 @@
 		"MEGA_DARKRAI": "Enemy SLEEP duration is no longer reduced by taking damage.",
 		"MEGA_DRAGONITE": "After Hyper Beam, allies with both DRAGON and FLYING, including the user, cast Twister at their own STAR level.",
 		"MEGA_HAWLUCHA": "Attract a catchable FIGHTING fan with each Victory Dance. Its rarity follows the cast's STAR level: COMMON, UNCOMMON, RARE, EPIC.",
+		"MEGA_DRAMPA": "Dragon Pulse treats enemies with one free tile between them as ADJACENT. Each hit has a [5,LK]% chance to inflict PARALYSIS for 3 seconds and deals 20% more damage to enemies with PARALYSIS.",
 		"VESPIQUEN": "Vespiquen's RANGE and ability differs based on the row it starts in.\nBUG synergy effect does not spawn a copy of Vespiquen but 2 Combee instead.",
 		"PELIPPER": "Allied FLYING Pokémon, deliver their LETTER faster.",
 		"ILLUSION": "Copy the apperance of the ally on its left (if it is not on the bench).",
@@ -4586,6 +4587,7 @@
 			"DARKRAI": "Put enemies to SLEEP 13 times with Darkrai to gain DARKRANITE.",
 			"DRAGONITE": "Gain 50 permanent AP with Dratini to gain DRAGONINITE.",
 			"HAWLUCHA": "Cast Victory Dance 3 times at 3 STAR or higher with Hawlucha to gain HAWLUCHANITE.",
+			"DRAMPA": "Reach 300 AP in one fight with Drampa to gain DRAMPANITE.",
 			"DIANCIE": "Crystallize 2 Pokémon to gain DIANCITE."
 		},
 		"goal": {
@@ -6772,6 +6774,10 @@
 		"EL_LUCHADOR": {
 			"name": "El Luchador",
 			"description": "Your Unique options always include Hawlucha. When Hawlucha KOs with Flying Press, it casts Victory Dance at the STAR level of the defeated enemy. Unlock the MEGA Hawlucha Quest."
+		},
+		"REVERBERATING_THUNDERCLAP": {
+			"name": "Reverberating Thunderclap",
+			"description": "Your Unique options always include Drampa. The first time each NORMAL or DRAGON ally's SHIELD breaks, it casts Dragon Pulse at 1 STAR. Your STRONGEST Drampa gains the AP from enemies hit by allies' Dragon Pulse instead. Unlock the MEGA Drampa Quest."
 		},
 		"COVER_ME_IN_DIAMONDS": {
 			"name": "Cover Me in Diamonds",

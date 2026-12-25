@@ -34,16 +34,18 @@ const Stats = keys(Stat)
 const Weathers = keys(Weather)
 const Synergies = keys(Synergy)
 const Items = keys(Item)
-// SPECIAL is left out: the token already means special damage
-const RarityTokens = [
-  Rarity.COMMON,
-  Rarity.UNCOMMON,
-  Rarity.RARE,
-  Rarity.EPIC,
-  Rarity.ULTRA,
-  Rarity.UNIQUE,
-  Rarity.LEGENDARY
-] as const
+// the bare SPECIAL token already means special damage
+const RarityByToken = {
+  COMMON: Rarity.COMMON,
+  UNCOMMON: Rarity.UNCOMMON,
+  RARE: Rarity.RARE,
+  EPIC: Rarity.EPIC,
+  ULTRA: Rarity.ULTRA,
+  UNIQUE: Rarity.UNIQUE,
+  LEGENDARY: Rarity.LEGENDARY,
+  HATCH: Rarity.HATCH,
+  SPECIAL_RARITY: Rarity.SPECIAL
+} as const
 // colored words that tell a GHOST hexing debuff apart from a ritual buff
 const DebuffWords = ["DEBUFF", "LOSE", "LOSES", "INCREASED"] as const
 const BuffWords = [
@@ -132,7 +134,7 @@ export const iconRegExp = new RegExp(
     ...Weathers,
     ...Synergies,
     ...Items,
-    ...RarityTokens,
+    ...Object.keys(RarityByToken),
     ...TechnicalTerms,
     ...DebuffWords,
     ...BuffWords,
@@ -302,13 +304,14 @@ export function addIconsToDescription(
             <span className="item-label">{t(`item.${token}`)}</span>
           </span>
         )
-      } else if (isIn(RarityTokens, token)) {
+      } else if (token in RarityByToken) {
+        const rarity = RarityByToken[token as keyof typeof RarityByToken]
         icon = (
           <span
             className="rarity-label"
-            style={{ color: RarityColor[token] }}
+            style={{ color: RarityColor[rarity] }}
           >
-            {t(`rarity.${token}`)}
+            {t(`rarity.${rarity}`)}
           </span>
         )
       } else if (isIn(Synergies, token)) {
@@ -554,8 +557,9 @@ export function addIconsToHtml(
             <img src="assets/item/${token}.png" />
             <span class="item-label">${t(`item.${token}`)}</span>
           </span>`
-        } else if (isIn(RarityTokens, token)) {
-          iconHTML = `<span class="rarity-label" style="color: ${RarityColor[token]}">${t(`rarity.${token}`)}</span>`
+        } else if (token in RarityByToken) {
+          const rarity = RarityByToken[token as keyof typeof RarityByToken]
+          iconHTML = `<span class="rarity-label" style="color: ${RarityColor[rarity]}">${t(`rarity.${rarity}`)}</span>`
         } else if (isIn(Synergies, token)) {
           iconHTML = `<span class="description-icon synergy">
             <img src="assets/types/${token}.svg" style="width: 1.5em; height: 1.5em;" />

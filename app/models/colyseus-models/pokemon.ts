@@ -8635,8 +8635,6 @@ export class Drampa extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.DRAGON, Synergy.NORMAL])
   rarity = Rarity.UNIQUE
   stars = 3
-  evolution = Pkm.MEGA_DRAMPA
-  evolutionRule = { type: EvolutionRuleType.STACK } as const
   hp = 250
   atk = 12
   speed = 37
@@ -8645,7 +8643,6 @@ export class Drampa extends Pokemon {
   maxPP = 80
   range = 3
   skill = Ability.DRAGON_PULSE
-  passive = Passive.BERSERK
 }
 
 export class MegaDrampa extends Pokemon {
@@ -8657,15 +8654,14 @@ export class MegaDrampa extends Pokemon {
   rarity = Rarity.UNIQUE
   stars = 4
   hp = 400
-  atk = 27
+  atk = 24
   speed = 37
-  def =  6
-  speDef = 6
+  def = 12
+  speDef = 12
   maxPP = 80
   range = 3
   skill = Ability.DRAGON_PULSE
-  passive = Passive.BERSERK_2
-  passive2 = Passive.STORM
+  passive = Passive.MEGA_DRAMPA
 }
 
 export class PrimalGroudon extends Pokemon {

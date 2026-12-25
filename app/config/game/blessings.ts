@@ -2462,6 +2462,12 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "el_luchador",
     grantsPokemonImmediately: false
   },
+  [Blessing.REVERBERATING_THUNDERCLAP]: {
+    tier: BlessingTier.PRISMATIC,
+    availableAtStages: [4],
+    icon: "reverberating_thunderclap",
+    grantsPokemonImmediately: false
+  },
   [Blessing.COVER_ME_IN_DIAMONDS]: {
     tier: BlessingTier.SILVER,
     availableAtStages: [4],
