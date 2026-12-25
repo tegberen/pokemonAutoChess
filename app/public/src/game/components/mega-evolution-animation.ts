@@ -693,6 +693,60 @@ const MEGA_CHARIZARD_X_PALETTE: MegaAnimationPalette = {
   thickFilaments: ["#1c2648"]
 }
 
+const MEGA_CHARIZARD_Y_PALETTE: MegaAnimationPalette = {
+  swirlArcs: [
+    ["#ffc860", "#e07028"],
+    ["#ff8a38", "#8c3418"],
+    ["#fff0c8", "#3a90a8"],
+    ["#e07028", "#5a2414"],
+    ["#ffc860", "#c84820"]
+  ],
+  swirlFilaments: ["#fff0c8", "#5a2414", "#ffb050", "#3a90a8"],
+  revealRibbons: [
+    ["#e07028", "#5a2414"],
+    ["#ffc860", "#c84820"],
+    ["#fff0c8", "#3a90a8"]
+  ],
+  bands: ["#8c3418", "#e07028", "#ffc860", "#5a2414", "#3a90a8", "#fff0c8"],
+  bandRim: "#ffc860",
+  orbit: [
+    ["#fff0c8", "#e07028"],
+    ["#ffc860", "#c84820"],
+    ["#fff0c8", "#3a90a8"]
+  ],
+  shatterSparks: [0xfff0c8, 0xffc860, 0xff8a38, 0xe07028, 0x3a90a8],
+  lightRays: ["#fff0c8", "#ffc860", "#ffb050", "#ff8a38", "#e07028"],
+  aura: [
+    [224, 112, 40],
+    [200, 72, 32],
+    [255, 200, 96],
+    [90, 36, 20]
+  ],
+  seams: [
+    [255, 200, 96],
+    [255, 138, 56],
+    [224, 112, 40]
+  ],
+  crack: [255, 240, 200],
+  shells: [
+    [90, 36, 20],
+    [72, 30, 18]
+  ],
+  halo: [255, 138, 56],
+  rim: [200, 72, 32],
+  coreCenter: "#fff0c8",
+  coreEdge: [
+    [255, 200, 96],
+    [224, 112, 40]
+  ],
+  boltCore: [255, 240, 200],
+  boltEdges: [
+    [255, 176, 80],
+    [224, 112, 40]
+  ],
+  thickFilaments: ["#5a2414"]
+}
+
 const MEGA_DARKRAI_PALETTE: MegaAnimationPalette = {
   swirlArcs: [
     ["#d080ff", "#4a1080"],
@@ -2511,6 +2565,7 @@ const PALETTE_BY_MEGA: Partial<Record<Pkm, MegaAnimationPalette>> = {
   [Pkm.MEGA_BANETTE]: MEGA_BANETTE_PALETTE,
   [Pkm.MEGA_CAMERUPT]: MEGA_CAMERUPT_PALETTE,
   [Pkm.MEGA_CHARIZARD_X]: MEGA_CHARIZARD_X_PALETTE,
+  [Pkm.MEGA_CHARIZARD_Y]: MEGA_CHARIZARD_Y_PALETTE,
   [Pkm.MEGA_DARKRAI]: MEGA_DARKRAI_PALETTE,
   [Pkm.MEGA_DELPHOX]: MEGA_DELPHOX_PALETTE,
   [Pkm.MEGA_DIANCIE]: MEGA_DIANCIE_PALETTE,

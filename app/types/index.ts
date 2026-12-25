@@ -429,6 +429,7 @@ export interface IPokemon {
   supercharged: boolean
   aura: boolean
   ignited: boolean
+  ignitionShard: Item | ""
   ignitionCooldown: number
   awakening: Awakening
   awakeningRock: string
@@ -689,6 +690,7 @@ export interface IPokemonEntity {
   stacks: number
   stacksRequired: number
   ignited: boolean
+  ignitionShard: Item | ""
   icyReflectionCharge: number
   centerStageSpotlight: boolean
   combatBlessingTimer: number

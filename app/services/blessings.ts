@@ -2430,7 +2430,11 @@ export function checkBlessingQuests(player: Player, state: GameState) {
         player.blessingQuestThresholdsReached.get(blessing) ?? 0
       if (earned > alreadyGranted) {
         for (let i = alreadyGranted; i < earned; i++) {
-          player.items.push(shardReward.item)
+          player.items.push(
+            shardReward.item === Item.FIRE_SHARD
+              ? player.fireShardVersion
+              : shardReward.item
+          )
         }
         player.blessingQuestThresholdsReached.set(blessing, earned)
       }
@@ -3074,7 +3078,7 @@ export const blessingEffectService: {
 
   [Blessing.BURNING_SHARDS]: (player) => {
     if (giftPokemonIfBenchHasRoom(player, Pkm.SCORBUNNY) === false) return false
-    player.items.push(Item.FIRE_SHARD)
+    player.items.push(player.fireShardVersion)
     return true
   },
 
@@ -3373,7 +3377,7 @@ export const blessingEffectService: {
 
   [Blessing.SOUL_BLAZE]: (player) => {
     for (let i = 0; i < SOUL_BLAZE_FIRE_SHARDS; i++) {
-      player.items.push(Item.FIRE_SHARD)
+      player.items.push(player.fireShardVersion)
     }
     return true
   },
@@ -3908,6 +3912,8 @@ export const blessingEffectService: {
     heroBlessingEffect(Blessing.EL_LUCHADOR, player, state, room),
   [Blessing.REVERBERATING_THUNDERCLAP]: (player, state, room) =>
     heroBlessingEffect(Blessing.REVERBERATING_THUNDERCLAP, player, state, room),
+  [Blessing.FATED_FLAME]: (player, state, room) =>
+    heroBlessingEffect(Blessing.FATED_FLAME, player, state, room),
   [Blessing.COVER_ME_IN_DIAMONDS]: (player, state, room) =>
     heroBlessingEffect(Blessing.COVER_ME_IN_DIAMONDS, player, state, room),
   [Blessing.FROZEN_MAW]: (player, state, room) =>

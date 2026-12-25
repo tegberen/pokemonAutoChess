@@ -147,6 +147,24 @@ const IGNITE_FLAME_SIZE = 5
 const IGNITE_FLAME_GROUND_Y = 10 + IGNITE_FLAME_SIZE * 8
 const IGNITE_FLAME_X_OFFSET = 3
 const IGNITE_SPARKS_SCALE = 2.2
+type IgnitionAnimations = { flame: string; sparks: string; burst: string }
+const DEFAULT_IGNITION_ANIMATIONS: IgnitionAnimations = {
+  flame: "EMBER",
+  sparks: "IGNITION_SPARKS",
+  burst: Ability.SEARING_SHOT
+}
+const IGNITION_ANIMATIONS_BY_SHARD: { [shard in Item]?: IgnitionAnimations } = {
+  [Item.FIRE_SHARD_X]: {
+    flame: "BLUE_EMBER",
+    sparks: "BLUE_IGNITION_SPARKS",
+    burst: "BLUE_IGNITION_BURST"
+  },
+  [Item.FIRE_SHARD_Y]: {
+    flame: "PURPLE_EMBER",
+    sparks: "PURPLE_IGNITION_SPARKS",
+    burst: "PURPLE_IGNITION_BURST"
+  }
+}
 type IgniteFlameLayer = {
   x: number
   w: number
@@ -1393,7 +1411,7 @@ export default class PokemonSprite extends DraggableObject {
   ) {
     this.addIgniteFlame()
     if (!alreadyActive) {
-      this.displayAnimation(Ability.SEARING_SHOT, {
+      this.displayAnimation(this.ignitionAnimations().burst, {
         targetX: this.positionX,
         targetY: onEntity ? this.positionY : this.positionY - 1
       })
@@ -1405,6 +1423,7 @@ export default class PokemonSprite extends DraggableObject {
      sides, with a couple of faint flames drawn in front so it stands inside it */
   addIgniteFlame() {
     if (this.igniteFlames.length > 0) return
+    const { flame: flameAnimation } = this.ignitionAnimations()
     const size = IGNITE_FLAME_SIZE
     const layers: IgniteFlameLayer[] = [
       { x: 0, w: 0.8, h: 2.1, delay: 0, alpha: 0.9 },
@@ -1418,7 +1437,7 @@ export default class PokemonSprite extends DraggableObject {
           x * size + IGNITE_FLAME_X_OFFSET,
           IGNITE_FLAME_GROUND_Y,
           "abilities",
-          "EMBER/000.png"
+          `${flameAnimation}/000.png`
         )
         .setOrigin(0.5, 1)
         .setDepth(DEPTH.BOARD_EFFECT_GROUND_LEVEL)
@@ -1426,7 +1445,7 @@ export default class PokemonSprite extends DraggableObject {
         .setAlpha(alpha)
       if (add) flame.setBlendMode(Phaser.BlendModes.ADD)
       flame.anims.play({
-        key: "EMBER",
+        key: flameAnimation,
         repeat: -1,
         delay,
         frameRate: randomBetween(11, 18)
@@ -1439,21 +1458,30 @@ export default class PokemonSprite extends DraggableObject {
     this.addIgniteSparks()
   }
 
+  ignitionAnimations(): IgnitionAnimations {
+    const { ignitionShard } = this.pokemon
+    return (
+      (ignitionShard && IGNITION_ANIMATIONS_BY_SHARD[ignitionShard]) ||
+      DEFAULT_IGNITION_ANIMATIONS
+    )
+  }
+
   addIgniteSparks() {
+    const { sparks: sparksAnimation } = this.ignitionAnimations()
     IGNITE_SPARKS_PHASES.forEach((delay) => {
       const sparks = this.scene.add
         .sprite(
           IGNITE_FLAME_X_OFFSET + IGNITE_SPARKS_X_OFFSET,
           IGNITE_FLAME_GROUND_Y - IGNITE_SPARKS_Y_OFFSET,
           "abilities",
-          "IGNITION_SPARKS/000.png"
+          `${sparksAnimation}/000.png`
         )
         .setOrigin(0.5, 1)
         .setDepth(DEPTH.BOARD_EFFECT_GROUND_LEVEL)
         .setScale(IGNITE_SPARKS_SCALE)
         .setAlpha(0)
       sparks.anims.play({
-        key: "IGNITION_SPARKS",
+        key: sparksAnimation,
         repeat: -1,
         delay,
         frameRate: IGNITE_SPARKS_FRAME_RATE

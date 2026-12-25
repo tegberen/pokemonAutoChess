@@ -108,15 +108,14 @@ function KindHeading({
   )
 }
 
-function WikiNotes({
-  t,
-  notes,
+export function WikiNotes({
+  notes = [],
   children
 }: {
-  t: Translate
-  notes: string[]
+  notes?: string[]
   children?: ReactNode
 }) {
+  const { t } = useTranslation()
   return (
     <details className="wiki-ghost-notes">
       <summary>
@@ -302,7 +301,7 @@ export function WikiGhostIncantations() {
             {addIconsToDescription(t("wiki.ghost.negative_luck"))}
           </p>
         </section>
-        <WikiNotes t={t} notes={[t("wiki.ghost.negative_luck_example")]} />
+        <WikiNotes notes={[t("wiki.ghost.negative_luck_example")]} />
       </div>
 
       <div className="my-box wiki-ghost-card hexing">
@@ -321,7 +320,6 @@ export function WikiGhostIncantations() {
           onSelectionChange={setHexingSelection}
         />
         <WikiNotes
-          t={t}
           notes={[
             t("wiki.ghost.hexing.timing_note"),
             t("wiki.ghost.hexing.crit_chance_note")
@@ -363,10 +361,7 @@ export function WikiGhostIncantations() {
           writtenIncantations={fatedWrittenIncantations}
           context={ritualSelection[0] ?? ""}
         />
-        <WikiNotes
-          t={t}
-          notes={[t("wiki.ghost.fated.spirit_calling_note")]}
-        >
+        <WikiNotes notes={[t("wiki.ghost.fated.spirit_calling_note")]}>
           <SpiritCallingOddsTable t={t} />
         </WikiNotes>
       </div>

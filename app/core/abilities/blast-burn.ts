@@ -1,5 +1,6 @@
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
+import { gainAbilityPowerOnFatedFlameKO } from "../fated-flame"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
 
@@ -15,13 +16,15 @@ export class BlastBurnStrategy extends AbilityStrategy {
     const cells = board.getAdjacentCells(pokemon.positionX, pokemon.positionY)
     cells.forEach((cell) => {
       if (cell.value && pokemon.team != cell.value.team) {
-        cell.value.handleSpecialDamage(
+        const enemy = cell.value
+        const result = enemy.handleSpecialDamage(
           damage,
           board,
           AttackType.SPECIAL,
           pokemon,
           crit
         )
+        gainAbilityPowerOnFatedFlameKO(pokemon, enemy, result)
       }
     })
   }

@@ -311,7 +311,7 @@ export default function SynergyDetailComponent(props: {
             <h4 style={{ fontSize: "1.2em", marginBottom: 0 }}>
               ({SynergyTiersThresholds[props.type][i]}) {t(`effect.${tier}`)}
             </h4>
-            <SynergyTierDescription tier={tier} />
+            <SynergyTierDescription tier={tier} showMegaFireShards />
             {tier === EffectEnum.WUNDERKIND && prodigiesInCombat > 0 && (
               <p style={{ margin: 0 }}>
                 {t("synergy_description.PRODIGY_WUNDERKIND_CHANCE", {

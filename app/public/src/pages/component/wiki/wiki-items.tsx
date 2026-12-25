@@ -5,6 +5,7 @@ import {
   ArtificialItems,
   Berries,
   Dishes,
+  FireShards,
   FishingRods,
   Item,
   ItemComponentsNoScarf,
@@ -40,6 +41,7 @@ import {
   FreeOptions,
   PaidOptions
 } from "../../../../../types/enum/ArmoryOptions"
+import { WikiNotes } from "./wiki-ghost-incantations"
 
 const megaStones = ALL_MEGA_FORMS.map(({ stone }) => stone)
 
@@ -88,7 +90,7 @@ export default function WikiItems() {
       ...Mulches,
       ...megaStones,
       Item.CHEF_HAT,
-      Item.FIRE_SHARD,
+      ...FireShards,
       Item.CELL_BATTERY
     ]
     return SpecialItems.filter((i) => !specialItemsToExclude.includes(i))
@@ -446,6 +448,11 @@ export default function WikiItems() {
         <ul>
           <ItemList items={[Item.FIRE_SHARD]} />
         </ul>
+        <WikiNotes>
+          <ul>
+            <ItemList items={[Item.FIRE_SHARD_X, Item.FIRE_SHARD_Y]} />
+          </ul>
+        </WikiNotes>
 
       </article>
 

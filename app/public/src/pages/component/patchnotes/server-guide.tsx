@@ -12,8 +12,11 @@ import { Ability } from "../../../../../types/enum/Ability"
 import {
   Blessing,
   BlessingTier,
+  getMegaForms,
+  getMegaQuestTextKey,
   MEGA_WISHES
 } from "../../../../../types/enum/Blessing"
+import { EffectEnum } from "../../../../../types/enum/Effect"
 import { Item } from "../../../../../types/enum/Item"
 import { Weather } from "../../../../../types/enum/Weather"
 import { Synergy } from "../../../../../types/enum/Synergy"
@@ -26,6 +29,7 @@ import { getNextOpponentStripesPath } from "../game/game-player"
 import { GamePokemonDetailTooltip } from "../game/game-pokemon-detail"
 import { ItemDetailTooltip } from "../../../game/components/item-detail"
 import { Modal } from "../modal/modal"
+import { FIRE_SHARD_IGNITION } from "../synergy/synergy-tier-description"
 import Wiki from "../wiki/wiki"
 import "../icons/synergy-icon.css"
 import {
@@ -93,9 +97,16 @@ function resolveGuideTokens(markdown: string) {
       const megaWish = Object.values(MEGA_WISHES).find(
         ({ base }) => base === name
       )
-      return megaWish
-        ? `<hr class="guide-patchlog-quest-divider">Quest: ${(t as any)(`mega.how_to.${megaWish.base}`)}`
-        : token
+      if (!megaWish) return token
+      const questTextKeys = new Set(
+        getMegaForms(megaWish).map((megaForm) =>
+          getMegaQuestTextKey(megaWish, megaForm)
+        )
+      )
+      const questText = [...questTextKeys]
+        .map((questTextKey) => (t as any)(questTextKey))
+        .join(" ")
+      return `<hr class="guide-patchlog-quest-divider">Quest: ${questText}`
     })
     .replace(/\{\{synergy:([A-Z_]+)\}\}/g, (token, name) => {
       const synergy = Object.values(Synergy).find((value) => value === name)
@@ -106,7 +117,11 @@ function resolveGuideTokens(markdown: string) {
       })
       const tiers = SynergyTiers[synergy].map(
         (tier: SynergyTier, index: number) =>
-          `- **(${SynergyTiersThresholds[synergy][index]}) ${t(`effect.${tier}`)}:** ${t(`effect_description.${tier}`)}`
+          `- **(${SynergyTiersThresholds[synergy][index]}) ${t(`effect.${tier}`)}:** ${t(`effect_description.${tier}`)}${
+            tier === EffectEnum.DESOLATE_LAND
+              ? `\n  - ${t("synergy_description.FIRE_IGNITE_THROUGH")} ${FIRE_SHARD_IGNITION.shard}: ${FIRE_SHARD_IGNITION.stats}`
+              : ""
+          }`
       )
       return [description, "", ...tiers].join("\n")
     })

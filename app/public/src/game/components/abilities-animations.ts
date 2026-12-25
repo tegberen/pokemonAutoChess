@@ -13008,7 +13008,8 @@ export const AbilitiesAnimations: {
   [Ability.CHATTER]: onCasterScale2,
   [Ability.BOOMBURST]: onCaster({ ability: Ability.CHATTER, scale: 3 }),
   [Ability.BLAST_BURN]: onCasterScale3,
-  [Ability.FLARE_BLITZ]: onCasterScale3,
+  [Ability.INFERNO_X]: onCasterScale3,
+  ["FLARE_BLITZ"]: onCasterScale3,
   [Ability.CHARGE]: onCaster({
     scale: 4,
     depth: DEPTH.ABILITY_BELOW_POKEMON,
@@ -13097,6 +13098,14 @@ export const AbilitiesAnimations: {
   [Ability.FAIRY_LOCK]: onTargetScale1,
   [Ability.STEAM_ERUPTION]: onTargetScale2,
   [Ability.SEARING_SHOT]: onCaster({
+    depth: DEPTH.ABILITY_BELOW_POKEMON,
+    scale: 3
+  }),
+  ["BLUE_IGNITION_BURST"]: onCaster({
+    depth: DEPTH.ABILITY_BELOW_POKEMON,
+    scale: 3
+  }),
+  ["PURPLE_IGNITION_BURST"]: onCaster({
     depth: DEPTH.ABILITY_BELOW_POKEMON,
     scale: 3
   }),
@@ -13853,6 +13862,14 @@ export const AbilitiesAnimations: {
     onTarget({ ability: Ability.HEAVY_SLAM, scale: 1, delay: 300 })
   ],
   [Ability.SUNSTEEL_STRIKE]: skyfall({ hitAnim: shakeCamera({}), scale: 1 }),
+  [Ability.EXPLOSION_Y]: skyfall({
+    ability: Ability.SUNSTEEL_STRIKE,
+    scale: 0.75,
+    hitAnim: (args) => {
+      onCaster({ ability: Ability.SEARING_SHOT, scale: 2 })(args)
+      shakeCamera({ duration: 200, intensity: 0.003 })(args)
+    }
+  }),
   ["COMET_CRASH"]: skyfall({
     ability: Ability.SUNSTEEL_STRIKE,
     scale: 0.5,

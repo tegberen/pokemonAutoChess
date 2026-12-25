@@ -218,6 +218,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   @type("boolean") ridesSurfboard = false
   @type("uint8") lodgedFangs = 0
   @type("string") guildBountyAura: GuildBounty | "" = ""
+  @type("string") ignitionShard: Item | "" = ""
   cooldown = 500
   oneSecondCooldown = 1000
   state: PokemonState

@@ -201,6 +201,14 @@ export const PokemonAnimations: {
     attackSprite: AttackSprite.FIRE_MELEE,
     hitSprite: HitSprite.FIRE_HIT
   },
+  [Pkm.MEGA_CHARIZARD_Y]: {
+    attack: AnimationType.Attack,
+    ability: AnimationType.Shoot,
+    emote: AnimationType.Shoot,
+    attackSprite: AttackSprite.FIRE_MELEE,
+    hitSprite: HitSprite.FIRE_HIT,
+    shinyUnavailable: true
+  },
   [Pkm.SQUIRTLE]: {
     attack: AnimationType.Shoot,
     ability: AnimationType.Withdraw,

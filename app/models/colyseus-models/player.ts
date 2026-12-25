@@ -30,6 +30,7 @@ import {
   getRemainingFlowerEvolutions,
   getWishItemOnPot
 } from "../../core/flower-pots"
+import { updateFireShardVersion } from "../../core/fated-flame"
 import { recordSableyeQuest } from "../../core/gem-feast"
 import type { PokemonEntity } from "../../core/pokemon-entity"
 import type GameState from "../../rooms/states/game-state"
@@ -406,6 +407,9 @@ export default class Player extends Schema implements IPlayer {
   infiniteConversionOpponents = new Set<string>()
   // server-only: GALE_WINGS shards held, which the FIRE synergy's one-shard limit ignores
   galeWingsFireShards: number = 0
+  // server-only: a fielded Mega Charizard turns every FIRE_SHARD into its own
+  fireShardVersion: Item = Item.FIRE_SHARD
+  hasMegaCharizardEvolved = false
   // server-only: RIVALRY gains are capped over the whole game
   rivalryAttackGained: number = 0
   rivalryMaxHpGained: number = 0
@@ -558,10 +562,15 @@ export default class Player extends Schema implements IPlayer {
     const megaWish = MEGA_WISHES[blessing]
     const progress = this.blessingsRef?.questProgress
     if (!megaWish || !progress || !this.blessings?.includes(blessing)) return
-    const { progressKey, target } = megaWish.questGoals[goalIndex]
+    const { progressKey, target, stone: goalStone } =
+      megaWish.questGoals[goalIndex]
     const previous = progress.get(progressKey) ?? 0
     if (previous >= target || amount <= 0) return
     progress.set(progressKey, Math.min(target, previous + amount))
+    if (goalStone) {
+      if (previous + amount >= target) this.items.push(goalStone)
+      return
+    }
     const isQuestComplete = megaWish.questGoals.every(
       (goal) => (progress.get(goal.progressKey) ?? 0) >= goal.target
     )
@@ -1156,6 +1165,8 @@ export default class Player extends Schema implements IPlayer {
     ) {
       this.updateFishingRods()
     }
+
+    updateFireShardVersion(this)
 
     const holdsRocksWithMegaSteelix = isMegaSteelixFielded(this)
     if (

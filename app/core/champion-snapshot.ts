@@ -103,6 +103,7 @@ function snapshotUnit(pokemon: Pokemon): IChampionRunUnit {
     mountainEggDishes: [...pokemon.mountainEggDishes],
     keptSynergies: [...pokemon.keptSynergies],
     ...pickFields(pokemon, UNIT_STATS),
+    ignitionShard: pokemon.ignitionShard,
     ...pickFields(pokemon, UNIT_STATE)
   }
 }
@@ -126,6 +127,7 @@ function restoreUnit(unit: IChampionRunUnit): Pokemon {
   pokemon.mountainEggDishes = [...(unit.mountainEggDishes ?? [])]
   pokemon.keptSynergies = [...(unit.keptSynergies ?? [])]
   Object.assign(pokemon, pickFields(unit, UNIT_STATE))
+  pokemon.ignitionShard = unit.ignitionShard ?? ""
   return pokemon
 }
 

@@ -95,6 +95,8 @@ import {
   MONSTER_KING_BEAM_INTERVAL,
   IGNITION_SHIELD,
   IGNITION_SPEED,
+  FIRE_SHARD_X_IGNITION_SPEED,
+  FIRE_SHARD_Y_IGNITION_PP,
   IGNITION_LIFE_HEAL_ON_KO,
   FERTILE_SOIL_HOLE_MAX_HP_RATIO,
   TIDAL_SURGE_ITEMS_REQUIRED,
@@ -274,6 +276,7 @@ import {
   GRAND_IGNITION_MAX_HP_BURNED_RATIO,
   GRAND_IGNITION_TORCH_TRAVEL_DELAY,
   MEGA_DELPHOX_IGNITION_SPEED,
+  getMegaForms,
   MEGA_WISHES,
   HERO_BLESSING_CHAMPION_FORM,
   UNSTABLE_VOLCANO_AP_PER_SECOND,
@@ -435,6 +438,7 @@ import {
   recordDrampaQuest
 } from "./reverberating-thunderclap"
 import { DishEffects } from "./effects/dishes"
+import { applyFatedFlame } from "./fated-flame"
 import {
   OnAttackEffect,
   OnAttackReceivedEffect,
@@ -556,6 +560,14 @@ type FloodWaveSweep = {
   orientation: Orientation
   line: number
   struckIds: Set<string>
+}
+
+function getFieldedWishMega(blessing: Blessing, units: PokemonEntity[]) {
+  const megaWish = MEGA_WISHES[blessing]
+  if (!megaWish) return undefined
+  const megas = getMegaForms(megaWish).map(({ mega }) => mega)
+  const fieldedMegas = units.filter(({ name }) => megas.includes(name))
+  return fieldedMegas.length > 0 ? getStrongestUnit(fieldedMegas) : undefined
 }
 
 function recordMedichamQuest(medicham: PokemonEntity) {
@@ -2542,9 +2554,21 @@ export default class Simulation extends Schema implements ISimulation {
           player.ignitedPokemonIds.includes(entity.refToBoardPokemon.id)
       )
       ignitedUnits.forEach((ignitedUnit) => {
+        ignitedUnit.ignitionShard = ignitedUnit.refToBoardPokemon.ignitionShard
         ignitedUnit.ignited = true
         ignitedUnit.addShield(IGNITION_SHIELD, ignitedUnit, 0, false)
-        ignitedUnit.addSpeed(IGNITION_SPEED, ignitedUnit, 0, false)
+        const { ignitionShard } = ignitedUnit
+        ignitedUnit.addSpeed(
+          ignitionShard === Item.FIRE_SHARD_X
+            ? FIRE_SHARD_X_IGNITION_SPEED
+            : IGNITION_SPEED,
+          ignitedUnit,
+          0,
+          false
+        )
+        if (ignitionShard === Item.FIRE_SHARD_Y) {
+          ignitedUnit.addPP(FIRE_SHARD_Y_IGNITION_PP, ignitedUnit, 0, false)
+        }
         ignitedUnit.effectsSet.add(
           new OnKillEffect(({ attacker }) => {
             if (attacker.player) {
@@ -4788,9 +4812,7 @@ export default class Simulation extends Schema implements ISimulation {
         ? unitsOfChampionForm.length > 0
           ? getStrongestUnit(unitsOfChampionForm)
           : undefined
-        : (heroCandidates.find(
-            ({ name }) => name === MEGA_WISHES[blessing]?.mega
-          ) ??
+        : (getFieldedWishMega(blessing, heroCandidates) ??
           getStrongestUnitOfFamily(
             heroCandidates,
             getAltFormForPlayer(family, player)
@@ -5799,6 +5821,9 @@ export default class Simulation extends Schema implements ISimulation {
         })
       )
     }
+
+    const fatedCharizard = championOf.get(Blessing.FATED_FLAME)
+    if (fatedCharizard) applyFatedFlame(fatedCharizard)
 
     const strongestDrampa = championOf.get(Blessing.REVERBERATING_THUNDERCLAP)
     if (strongestDrampa) recordDrampaQuest(strongestDrampa)
@@ -7330,7 +7355,7 @@ export default class Simulation extends Schema implements ISimulation {
         })
     }
     if (embers >= GALE_WINGS_EMBERS_FOR_FIRE_SHARD) {
-      player.items.push(Item.FIRE_SHARD)
+      player.items.push(player.fireShardVersion)
       player.galeWingsFireShards += 1
     }
   }

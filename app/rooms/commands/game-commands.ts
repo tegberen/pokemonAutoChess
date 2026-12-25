@@ -2569,6 +2569,7 @@ export class OnUpdateCommand extends Command<
       reinforcement.index = entity.index
       reinforcement.maxPP = entity.maxPP
       reinforcement.axeBlastExecuteChance = entity.axeBlastExecuteChance
+      reinforcement.ignitionShard = entity.ignitionShard
       reinforcement.ignited = entity.ignited
     }
     // only Rituals come along: the Hexings and rewards were already used up in

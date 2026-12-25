@@ -499,24 +499,39 @@ Every balance change on this server, newest first.
 - Lumberjack {{new}} | {{wish:LUMBERJACK}} {{mega_quest:SCEPTILE}}
 - Blood in the Water {{new}} | {{wish:BLOOD_IN_THE_WATER}} {{mega_quest:SHARPEDO}}
 - Reverberating Thunderclap {{new}} | {{wish:REVERBERATING_THUNDERCLAP}} {{mega_quest:DRAMPA}}
+- Fated Flames {{new}} | {{wish:FATED_FLAME}} {{mega_quest:CHARIZARD}} *You can unlock both stones, the unused one disappears once Charizard Mega Evolves*
 - Never Stop Digging | renamed from Mole Maze, now also offered at stage 12 with a GROUND UNIQUE
 - Aura Bond | now also offered at stage 12 with a FIGHTING or STEEL UNIQUE
 - Frozen Maw | attacks now have 15% chance to FREEZE for 2 seconds, Glalie now swaps GHOST for MONSTER instead of ROCK
 - Oceanking | now also offered at stage 12 with a NORMAL UNIQUE
 - Easy Prey, Tooth and Nail | now also offered at stage 12
 
+**Synergies**
+- FIRE (8) | IGNITE with FIRE_SHARD_X gives 40 SPEED instead of 20, IGNITE with FIRE_SHARD_Y also gives 40 PP
+
 **Pokémon**
 - Mega Sceptile {{new}} | every 3rd Leaf Blade instead launches its tail at the largest group of enemies for a guaranteed critical hit of 100% ATK as TRUE
 - Mega Sharpedo {{new}} | allies heal for 20% of the damage they deal to enemies with WOUND
 - Mega Drampa | ATK 27 → 24, DEF and SPE_DEF 6 → 12, removed STORM, now gains 5 AP per Dragon Pulse hit instead of 10, new passive: Dragon Pulse treats enemies with one free tile between them as ADJACENT. Each hit has a 5% chance to inflict PARALYSIS for 3 seconds and deals 20% more damage to enemies with PARALYSIS
+- Charmander | ATK 4 → 5, SPE_DEF 4 → 5
+- Charmeleon | ATK 8 → 9, SPE_DEF 6 → 7
+- Charizard | ATK 18 → 19, SPE_DEF 8 → 9
+- Mega Charizard X | HP 390 → 380, ATK 33 → 34, DEF 8 → 13, SPE_DEF 8 → 9, new passive: its flames mutate FIRE_SHARD into FIRE_SHARD_X
+- Mega Charizard Y {{new}} | its flames mutate FIRE_SHARD into FIRE_SHARD_Y
 - Electrike | SPEED 74 → 70
 - Manectric | HP 190 → 160, ATK 17 → 14, SPEED 74 → 70, DEF and SPE_DEF 9 → 8
 - Mega Glalie | swapped GHOST for ROCK
 - Mega Manectric | new passive: allies struck by STORM lightning gain 40 AP. After getting hit Mega Manectric redirects it to a random enemy or ELECTRIC ally
 
+**Items**
+- FIRE_SHARD_X {{new}} | mutated by Mega Charizard X: 3 ATK and 3 SPEED
+- FIRE_SHARD_Y {{new}} | mutated by Mega Charizard Y: 30 AP and 3 SPEED
+
 **Abilities**
+- Explosion Y {{new}} | {{ability:EXPLOSION_Y}}
+- Inferno X | renamed from Flare Blitz, 400% → 300% ATK, 5 STAR 500% → 600% ATK, BURN on the user 3 → 5 seconds, damage now lands with the animation
 - Dragon Pulse | damage now lands when each pulse hits
-- Rising Voltage | no longer deals double damage to targets with ELECTRIC_FIELD. It now pulls a charge from each other ally with ELECTRIC_FIELD and deals 20% more damage per charge
+- Rising Voltage | no longer deals double damage to targets with ELECTRIC_FIELD, pulls a charge from each other ally with ELECTRIC_FIELD and deals 20% more damage per charge
 
 ### 24 December 2026
 

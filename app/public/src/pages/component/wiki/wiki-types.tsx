@@ -31,6 +31,8 @@ import {
 } from "../pokemon-filters/pokemon-filters"
 import {
   FossilRestorationList,
+  IgnitionList,
+  MEGA_FIRE_SHARD_IGNITIONS,
   SynergyTierDescription
 } from "../synergy/synergy-tier-description"
 import { SynergyOverlaps } from "../synergy-overlaps/synergy-overlaps"
@@ -40,7 +42,7 @@ import {
   WikiFossilRestorations,
   WikiFossilUnlocks
 } from "./wiki-fossil-unlocks"
-import { WikiGhostIncantations } from "./wiki-ghost-incantations"
+import { WikiGhostIncantations, WikiNotes } from "./wiki-ghost-incantations"
 import { WikiLetterDelivery } from "./wiki-letter-delivery"
 import { WikiTideGuardian } from "./wiki-tide-guardian"
 
@@ -163,6 +165,11 @@ export function WikiType(props: { type: Synergy; onGoToWeather?: () => void }) {
               <SynergyTierDescription tier={tier} />
             </div>
             {tier === EffectEnum.PRIMORDIAL_POWER && <FossilRestorationList />}
+            {tier === EffectEnum.DESOLATE_LAND && (
+              <WikiNotes>
+                <IgnitionList ignitions={MEGA_FIRE_SHARD_IGNITIONS} />
+              </WikiNotes>
+            )}
           </Fragment>
         )
       })}

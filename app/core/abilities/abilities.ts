@@ -180,7 +180,8 @@ import { FishiousRendStrategy } from "./fishious-rend"
 import { FissureStrategy } from "./fissure"
 import { FlameChargeStrategy } from "./flame-charge"
 import { FlameThrowerStrategy } from "./flame-thrower"
-import { FlareBlitzStrategy } from "./flare-blitz"
+import { ExplosionYStrategy } from "./explosion-y"
+import { InfernoXStrategy } from "./inferno-x"
 import { FlashStrategy } from "./flash"
 import { FleurCannonStrategy } from "./fleur-cannon"
 import { FlingStrategy } from "./fling"
@@ -1423,7 +1424,8 @@ export const AbilityStrategies: { [key in Ability]: AbilityStrategy } = {
   [Ability.ANACHRONISM_REPULSOR]: new AnachronismRepulsorStrategy(),
   [Ability.SMASHING_WING]: new SmashingWingStrategy(),
   [Ability.WITHDRAW]: new WithdrawStrategy(),
-  [Ability.FLARE_BLITZ]: new FlareBlitzStrategy(),
+  [Ability.INFERNO_X]: new InfernoXStrategy(),
+  [Ability.EXPLOSION_Y]: new ExplosionYStrategy(),
   [Ability.TRICK_ROOM]: new TrickRoomStrategy(),
   [Ability.TRIPLE_ARROWS]: new TripleArrowsStrategy(),
   [Ability.MAGNETIC_FLUX]: new MagneticFluxStrategy(),

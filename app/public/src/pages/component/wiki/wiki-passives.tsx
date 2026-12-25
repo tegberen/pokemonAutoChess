@@ -7,6 +7,7 @@ import type { Pokemon } from "../../../../../models/colyseus-models/pokemon"
 import {
   type Blessing,
   getMegaForms,
+  getMegaQuestTextKey,
   MEGA_WISHES
 } from "../../../../../types/enum/Blessing"
 import { Passive } from "../../../../../types/enum/Passive"
@@ -136,12 +137,13 @@ export default function WikiPassives() {
     })
     keys(MEGA_WISHES).forEach((blessing) => {
       const megaWish = MEGA_WISHES[blessing]!
-      getMegaForms(megaWish).forEach(({ base, mega }) => {
+      getMegaForms(megaWish).forEach((megaForm) => {
+        const { base, mega } = megaForm
         const basePokemons = precomputedPokemonsImplemented.filter(
           (pokemon) => pokemon.name === base
         )
         const entry = createEntry(
-          `mega.how_to.${megaWish.base}`,
+          getMegaQuestTextKey(megaWish, megaForm),
           basePokemons,
           blessing
         )

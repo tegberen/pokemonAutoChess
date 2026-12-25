@@ -617,9 +617,9 @@ export function addIconsToHtml(
           }
 
           let valuesHTML = ""
-          array.slice(0, stats?.stages).forEach((v, j) => {
-            const separator =
-              j < Math.min(stats?.stages ?? 4, array.length) - 1 ? "/" : ""
+          const tierValues = array.slice(0, stats?.stages)
+          tierValues.forEach((v, j) => {
+            const separator = j < tierValues.length - 1 ? "/" : ""
             let value: number | string = roundToNDigits(Number(v), nbDigits)
 
             if (Number.isNaN(value)) {

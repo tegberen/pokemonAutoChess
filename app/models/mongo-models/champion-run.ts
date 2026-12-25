@@ -53,6 +53,7 @@ export interface IChampionRunUnit {
   supportiveSoul: boolean
   chosenOne: boolean
   ignited: boolean
+  ignitionShard?: Item | ""
   ignitionCooldown: number
   wildCardLeader: boolean
   manifestationLocked: boolean

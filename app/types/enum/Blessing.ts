@@ -227,6 +227,7 @@ export enum Blessing {
   ENDLESS_NIGHTMARE = "ENDLESS_NIGHTMARE",
   EL_LUCHADOR = "EL_LUCHADOR",
   REVERBERATING_THUNDERCLAP = "REVERBERATING_THUNDERCLAP",
+  FATED_FLAME = "FATED_FLAME",
   COVER_ME_IN_DIAMONDS = "COVER_ME_IN_DIAMONDS",
   BONEMERANG_RANGER = "BONEMERANG_RANGER",
   SPOOKY_SCARECROW = "SPOOKY_SCARECROW",
@@ -837,8 +838,14 @@ export const FIRE_IGNITION_TIER = 4
 export const FIRE_SHARD_ATTACK = 2
 export const FIRE_SHARD_SPEED = 2
 export const FIRE_SHARD_LIFE_COST = 2
+export const FIRE_SHARD_X_ATTACK = 3
+export const FIRE_SHARD_X_SPEED = 3
+export const FIRE_SHARD_Y_ABILITY_POWER = 30
+export const FIRE_SHARD_Y_SPEED = 3
 export const IGNITION_SHIELD = 30
 export const IGNITION_SPEED = 20
+export const FIRE_SHARD_X_IGNITION_SPEED = 40
+export const FIRE_SHARD_Y_IGNITION_PP = 40
 export const IGNITION_LIFE_HEAL_ON_KO = 1
 // rounds of waiting after an ignition: ignite on round 1, wait rounds 2 to 4,
 // ignite again on round 5. Soul Blaze skips the wait
@@ -1523,6 +1530,10 @@ export const REVERBERATING_THUNDERCLAP_AP_REQUIRED = 300
 export const MEGA_DRAMPA_PARALYSIS_CHANCE = 0.05
 export const MEGA_DRAMPA_PARALYSIS_DURATION = 3000
 export const MEGA_DRAMPA_PARALYSIS_FACTOR = 1.2
+export const FATED_FLAME_ATTACK_PER_KO = 1
+export const FATED_FLAME_ABILITY_POWER_PER_KO = 10
+export const FATED_FLAME_ATTACK_REQUIRED = 15
+export const FATED_FLAME_ABILITY_POWER_REQUIRED = 150
 export const COVER_ME_IN_DIAMONDS_CRYSTALLISATIONS_REQUIRED = 2
 export const MEGA_DIANCIE_BASE_ATK_RATIO_PER_WEATHER_ROCK = 0.1
 export const MEGA_GALLADE_HEAL_RATIO = 0.3
@@ -1535,13 +1546,30 @@ export type MegaForm = {
 }
 
 // partner: a second Mega unlocked by the same quest, whose stone comes with it
+// unless a goal names its own stone
 export type MegaWish = MegaForm & {
   partner?: MegaForm
-  questGoals: { progressKey: string; target: number; tracksBest?: boolean }[]
+  questGoals: {
+    progressKey: string
+    target: number
+    tracksBest?: boolean
+    stone?: Item
+  }[]
 }
 
 export function getMegaForms(megaWish: MegaWish): MegaForm[] {
   return megaWish.partner ? [megaWish, megaWish.partner] : [megaWish]
+}
+
+export function hasOneStonePerGoal({ questGoals }: MegaWish): boolean {
+  return questGoals.some(({ stone }) => stone !== undefined)
+}
+
+export function getMegaQuestTextKey(
+  megaWish: MegaWish,
+  { mega }: MegaForm
+): string {
+  return `mega.how_to.${hasOneStonePerGoal(megaWish) ? mega : megaWish.base}`
 }
 
 export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
@@ -1832,6 +1860,28 @@ export const MEGA_WISHES: { [blessing in Blessing]?: MegaWish } = {
       }
     ]
   },
+  [Blessing.FATED_FLAME]: {
+    base: Pkm.CHARIZARD,
+    mega: Pkm.MEGA_CHARIZARD_X,
+    stone: Item.CHARIZARDITE_X,
+    partner: {
+      base: Pkm.CHARIZARD,
+      mega: Pkm.MEGA_CHARIZARD_Y,
+      stone: Item.CHARIZARDITE_Y
+    },
+    questGoals: [
+      {
+        progressKey: "FATED_FLAME_ATTACK",
+        target: FATED_FLAME_ATTACK_REQUIRED,
+        stone: Item.CHARIZARDITE_X
+      },
+      {
+        progressKey: "FATED_FLAME_ABILITY_POWER",
+        target: FATED_FLAME_ABILITY_POWER_REQUIRED,
+        stone: Item.CHARIZARDITE_Y
+      }
+    ]
+  },
   [Blessing.COVER_ME_IN_DIAMONDS]: {
     base: Pkm.DIANCIE,
     mega: Pkm.MEGA_DIANCIE,
@@ -1984,6 +2034,7 @@ export const SYNERGY_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
 /* the Pokemon each hero blessing gifts on pick, and the family whose strongest
    fielded member the blessing then empowers every combat */
 export const HERO_BLESSING_GIFT: { [blessing in Blessing]?: Pkm } = {
+  [Blessing.FATED_FLAME]: Pkm.CHARMELEON,
   [Blessing.OLIVE_GARDEN]: Pkm.SMOLIV,
   [Blessing.ORBITAL_STRIKE]: Pkm.DOTTLER,
   [Blessing.ROOSTING_FLOCK]: Pkm.TRANQUILL,
@@ -2130,6 +2181,7 @@ export const HERO_BLESSING_FAMILY: { [blessing in Blessing]?: Pkm } = {
   [Blessing.ENDLESS_NIGHTMARE]: Pkm.DARKRAI,
   [Blessing.EL_LUCHADOR]: Pkm.HAWLUCHA,
   [Blessing.REVERBERATING_THUNDERCLAP]: Pkm.DRAMPA,
+  [Blessing.FATED_FLAME]: Pkm.CHARMANDER,
   [Blessing.COVER_ME_IN_DIAMONDS]: Pkm.CARBINK,
   [Blessing.OLIVE_GARDEN]: Pkm.SMOLIV,
   [Blessing.ORBITAL_STRIKE]: Pkm.BLIPBUG,

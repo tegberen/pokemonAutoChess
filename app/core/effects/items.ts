@@ -76,6 +76,10 @@ import {
   FIRE_SHARD_ATTACK,
   FIRE_SHARD_LIFE_COST,
   FIRE_SHARD_SPEED,
+  FIRE_SHARD_X_ATTACK,
+  FIRE_SHARD_X_SPEED,
+  FIRE_SHARD_Y_ABILITY_POWER,
+  FIRE_SHARD_Y_SPEED,
   CHAMPIONS_MASK_CRIT_PER_FIGHTING_TIER,
   CHAMPIONS_MASK_SHIELD_PER_FIGHTING_TIER,
   GRACIDEA_FLOWER_BACK_ROW_SPEED,
@@ -686,6 +690,36 @@ const createNectarEffect = (style: Pkm) =>
     }
     return false // prevent item from being equipped
   })
+
+function fireShardEffect({
+  attack = 0,
+  speed = 0,
+  abilityPower = 0
+}: {
+  attack?: number
+  speed?: number
+  abilityPower?: number
+}) {
+  return new OnItemDroppedEffect(({ pokemon, player, item, room }) => {
+    if (pokemon.types.has(Synergy.FIRE) && player.life > FIRE_SHARD_LIFE_COST) {
+      pokemon.atk += attack
+      pokemon.speed += speed
+      pokemon.ap += abilityPower
+      sacrificePlayerLife(player, FIRE_SHARD_LIFE_COST, room.state)
+      removeInArray(player.items, item)
+      if (
+        isIgnitionActive(player) &&
+        player.ignitedPokemonIds.includes(pokemon.id) === false &&
+        (pokemon.ignitionCooldown === 0 || canIgniteEveryRound(player))
+      ) {
+        player.ignitedPokemonIds.push(pokemon.id)
+        pokemon.setIgnited(true, item)
+      }
+    }
+
+    return false // prevent item from being equipped
+  })
+}
 
 const ogerponMaskEffect = new OnItemDroppedEffect(
   ({ pokemon, player, item }) => {
@@ -1745,7 +1779,7 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
         if (attacksSinceEruption < RUBY_ORB_ERUPTION_INTERVAL) return
         attacksSinceEruption = 0
         pokemon.broadcastAbility({
-          skill: Ability.FLARE_BLITZ,
+          skill: "FLARE_BLITZ",
           ap: 0,
           positionX: target.positionX,
           positionY: target.positionY
@@ -2101,26 +2135,15 @@ export const ItemEffects: { [i in Item]?: (Effect | (() => Effect))[] } = {
   [Item.HEARTHFLAME_MASK]: [ogerponMaskEffect],
 
   [Item.FIRE_SHARD]: [
-    new OnItemDroppedEffect(({ pokemon, player, item, room }) => {
-      if (
-        pokemon.types.has(Synergy.FIRE) &&
-        player.life > FIRE_SHARD_LIFE_COST
-      ) {
-        pokemon.atk += FIRE_SHARD_ATTACK
-        pokemon.speed += FIRE_SHARD_SPEED
-        sacrificePlayerLife(player, FIRE_SHARD_LIFE_COST, room.state)
-        removeInArray(player.items, item)
-        if (
-          isIgnitionActive(player) &&
-          player.ignitedPokemonIds.includes(pokemon.id) === false &&
-          (pokemon.ignitionCooldown === 0 || canIgniteEveryRound(player))
-        ) {
-          player.ignitedPokemonIds.push(pokemon.id)
-          pokemon.setIgnited(true)
-        }
-      }
-
-      return false // prevent item from being equipped
+    fireShardEffect({ attack: FIRE_SHARD_ATTACK, speed: FIRE_SHARD_SPEED })
+  ],
+  [Item.FIRE_SHARD_X]: [
+    fireShardEffect({ attack: FIRE_SHARD_X_ATTACK, speed: FIRE_SHARD_X_SPEED })
+  ],
+  [Item.FIRE_SHARD_Y]: [
+    fireShardEffect({
+      abilityPower: FIRE_SHARD_Y_ABILITY_POWER,
+      speed: FIRE_SHARD_Y_SPEED
     })
   ],
 

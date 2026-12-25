@@ -76,6 +76,7 @@ import { Awakening } from "../../types/enum/Awakening"
 import { EffectEnum } from "../../types/enum/Effect"
 import { AttackType, PokemonActionState, Team } from "../../types/enum/Game"
 import {
+  FireShards,
   Item,
   ItemComponents,
   Scarves,
@@ -1614,7 +1615,7 @@ export function endIgnitionRound(player: Player) {
 
 const giveFireShardEffect = new OnStageStartEffect(({ player }) => {
   const fireShardsHeld = player.items.filter(
-    (item) => item === Item.FIRE_SHARD
+    (item) => FireShards.includes(item)
   ).length
   // a spent shard is counted as the synergy's own, so the next one comes back
   player.galeWingsFireShards = Math.min(
@@ -1626,7 +1627,7 @@ const giveFireShardEffect = new OnStageStartEffect(({ player }) => {
     fireShardsHeld === player.galeWingsFireShards &&
     player.life > FIRE_SHARD_LIFE_COST
   ) {
-    player.items.push(Item.FIRE_SHARD)
+    player.items.push(player.fireShardVersion)
   }
 })
 

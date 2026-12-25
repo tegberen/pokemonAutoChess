@@ -207,6 +207,8 @@ export enum Item {
   AMORPHOUS_GEM = "AMORPHOUS_GEM",
   GOURMET_GEM = "GOURMET_GEM",
   FIRE_SHARD = "FIRE_SHARD",
+  FIRE_SHARD_X = "FIRE_SHARD_X",
+  FIRE_SHARD_Y = "FIRE_SHARD_Y",
   TEAL_MASK = "TEAL_MASK",
   WELLSPRING_MASK = "WELLSPRING_MASK",
   CORNERSTONE_MASK = "CORNERSTONE_MASK",
@@ -417,6 +419,8 @@ export enum Item {
   DARKRANITE = "DARKRANITE",
   HAWLUCHANITE = "HAWLUCHANITE",
   DRAMPANITE = "DRAMPANITE",
+  CHARIZARDITE_X = "CHARIZARDITE_X",
+  CHARIZARDITE_Y = "CHARIZARDITE_Y",
   DIANCITE = "DIANCITE",
   COCONUT_MILK = "COCONUT_MILK",
   COCONUT_MALASADA = "COCONUT_MALASADA",
@@ -595,6 +599,8 @@ export const SpecialItems: Item[] = [
   Item.POTION,
   Item.TRASH,
   Item.FIRE_SHARD,
+  Item.FIRE_SHARD_X,
+  Item.FIRE_SHARD_Y,
   Item.CELL_BATTERY,
   Item.CHAMPIONS_MASK,
   Item.OLD_ROD,
@@ -657,6 +663,8 @@ export const SpecialItems: Item[] = [
   Item.DARKRANITE,
   Item.HAWLUCHANITE,
   Item.DRAMPANITE,
+  Item.CHARIZARDITE_X,
+  Item.CHARIZARDITE_Y,
   Item.DIANCITE,
   Item.MEMORY_DISCS,
   ...MemoryDiscs,
@@ -1451,6 +1459,8 @@ export const UnholdableItems = [
   Item.AUSPICIOUS_ARMOR,
   Item.MALICIOUS_ARMOR,
   Item.FIRE_SHARD,
+  Item.FIRE_SHARD_X,
+  Item.FIRE_SHARD_Y,
   Item.CELL_BATTERY,
   Item.GIMMIGHOUL_COIN,
   Item.EGG_FOR_SELL,
@@ -1492,6 +1502,8 @@ export const UnholdableItems = [
   Item.DARKRANITE,
   Item.HAWLUCHANITE,
   Item.DRAMPANITE,
+  Item.CHARIZARDITE_X,
+  Item.CHARIZARDITE_Y,
   Item.DIANCITE,
   ...SevenTreasures,
   Item.LETTER,
@@ -1501,6 +1513,12 @@ export const UnholdableItems = [
 ] satisfies Item[]
 
 export type UnholdableItem = (typeof UnholdableItems)[number]
+
+export const FireShards: Item[] = [
+  Item.FIRE_SHARD,
+  Item.FIRE_SHARD_X,
+  Item.FIRE_SHARD_Y
+]
 
 export const ConsumableItems = [
   ...TMs,
@@ -1514,6 +1532,8 @@ export const ConsumableItems = [
   Item.RECYCLE_TICKET,
   Item.PICNIC_SET,
   Item.FIRE_SHARD,
+  Item.FIRE_SHARD_X,
+  Item.FIRE_SHARD_Y,
   Item.CELL_BATTERY,
   Item.SCROLL_OF_DARKNESS,
   Item.SCROLL_OF_WATERS,

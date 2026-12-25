@@ -2468,6 +2468,12 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "reverberating_thunderclap",
     grantsPokemonImmediately: false
   },
+  [Blessing.FATED_FLAME]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4],
+    icon: "fated_flame",
+    grantsPokemonImmediately: true
+  },
   [Blessing.COVER_ME_IN_DIAMONDS]: {
     tier: BlessingTier.SILVER,
     availableAtStages: [4],

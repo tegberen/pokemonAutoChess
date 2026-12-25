@@ -148,6 +148,7 @@ export class Pokemon extends Schema implements IPokemon {
   @type("boolean") sellsForFree: boolean = false
   @type("boolean") wildCardLeader: boolean = false
   @type("boolean") truffleCottagePet: boolean = false
+  @type("string") ignitionShard: Item | "" = ""
   // ODD_REMEDY: rolled once per unit, kept for every fight
   oddRemedySize: "HUGE" | "TINY" | null = null
   dodge: number = 0
@@ -522,7 +523,8 @@ export class Pokemon extends Schema implements IPokemon {
     this.maxHP = this.hp
   }
 
-  setIgnited(ignited: boolean) {
+  setIgnited(ignited: boolean, ignitionShard: Item | "" = "") {
+    this.ignitionShard = ignitionShard
     this.ignited = ignited
   }
 }
@@ -5923,10 +5925,10 @@ export class Charmander extends Pokemon {
   stars = 1
   evolution = Pkm.CHARMELEON
   hp = 80
-  atk = 4
+  atk = 5
   speed = 57
   def = 4
-  speDef = 4
+  speDef = 5
   maxPP = 100
   range = 1
   skill = Ability.BLAST_BURN
@@ -5938,10 +5940,10 @@ export class Charmeleon extends Pokemon {
   stars = 2
   evolution = Pkm.CHARIZARD
   hp = 140
-  atk = 8
+  atk = 9
   speed = 57
   def = 6
-  speDef = 6
+  speDef = 7
   maxPP = 100
   range = 1
   skill = Ability.BLAST_BURN
@@ -5951,13 +5953,11 @@ export class Charizard extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.DRAGON, Synergy.FIRE, Synergy.FLYING])
   rarity = Rarity.UNCOMMON
   stars = 3
-  evolutionRule = { type: EvolutionRuleType.STACK } as const
-  evolution = Pkm.MEGA_CHARIZARD_X
   hp = 240
-  atk = 18
+  atk = 19
   speed = 57
   def = 8
-  speDef = 8
+  speDef = 9
   maxPP = 100
   range = 1
   skill = Ability.BLAST_BURN
@@ -5967,14 +5967,30 @@ export class MegaCharizardX extends Pokemon {
   types = new SetSchema<Synergy>([Synergy.DRAGON, Synergy.FIRE, Synergy.FLYING])
   rarity = Rarity.UNCOMMON
   stars = 4
-  hp = 390
-  atk = 33
+  hp = 380
+  atk = 34
   speed = 57
-  def = 8
-  speDef = 8
+  def = 13
+  speDef = 9
   maxPP = 100
   range = 1
-  skill = Ability.FLARE_BLITZ
+  skill = Ability.INFERNO_X
+  passive = Passive.MEGA_CHARIZARD_X
+}
+
+export class MegaCharizardY extends Pokemon {
+  types = new SetSchema<Synergy>([Synergy.DRAGON, Synergy.FIRE, Synergy.FLYING])
+  rarity = Rarity.UNCOMMON
+  stars = 4
+  hp = 380
+  atk = 26
+  speed = 57
+  def = 11
+  speDef = 17
+  maxPP = 100
+  range = 1
+  skill = Ability.EXPLOSION_Y
+  passive = Passive.MEGA_CHARIZARD_Y
 }
 
 export class Magikarp extends Pokemon {
@@ -22796,6 +22812,7 @@ export const PokemonClasses: Record<
   [Pkm.CHARMELEON]: Charmeleon,
   [Pkm.CHARIZARD]: Charizard,
   [Pkm.MEGA_CHARIZARD_X]: MegaCharizardX,
+  [Pkm.MEGA_CHARIZARD_Y]: MegaCharizardY,
   [Pkm.SQUIRTLE]: Squirtle,
   [Pkm.WARTORTLE]: Wartortle,
   [Pkm.BLASTOISE]: Blastoise,
