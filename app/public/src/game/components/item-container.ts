@@ -17,6 +17,7 @@ import {
   WeatherRocks
 } from "../../../../types/enum/Item"
 import { PkmIndex } from "../../../../types/enum/Pokemon"
+import { TEST_LAB_OPPONENT_ID } from "../../../../types/test-lab"
 import { isIn } from "../../../../utils/array"
 import { getGameScene } from "../../pages/game"
 import { preference } from "../../preferences"
@@ -50,8 +51,10 @@ export default class ItemContainer extends DraggableObject {
     playerId: string
   ) {
     const currentPlayerUid = getGameScene()?.uid
+    const isMovable =
+      playerId === currentPlayerUid || playerId === TEST_LAB_OPPONENT_ID
     const itemSize = pokemonId === null ? 60 : 25
-    super(scene, x, y, itemSize, itemSize, playerId !== currentPlayerUid)
+    super(scene, x, y, itemSize, itemSize, !isMovable)
     this.name = item
     this.scene = scene
     this.pokemonId = pokemonId
@@ -59,7 +62,7 @@ export default class ItemContainer extends DraggableObject {
     this.circle = scene.add.image(0, 0, "cell", this.cellIndex * 3)
     this.draggable =
       this.pokemonId === null &&
-      playerId === currentPlayerUid &&
+      isMovable &&
       (scene as GameScene).spectate === false
     if (pokemonId) {
       this.circle.setFrame(this.cellIndex * 3 + 2).setScale(0.45)
@@ -176,7 +179,13 @@ export default class ItemContainer extends DraggableObject {
     super.onPointerDown(pointer, event)
     this.parentContainer.bringToTop(this)
     event.stopPropagation()
-    if (pointer.rightButtonDown() && !preference("showDetailsOnHover")) {
+    if (
+      pointer.rightButtonDown() &&
+      this.pokemonId === null &&
+      this.scene.removeLooseItem
+    ) {
+      this.scene.removeLooseItem(this)
+    } else if (pointer.rightButtonDown() && !preference("showDetailsOnHover")) {
       if (!this.detail?.visible) {
         this.openDetail()
         this.updateDropZone(false)

@@ -1,0 +1,452 @@
+.test-lab-page {
+  --test-lab-panel-width: 27em;
+}
+
+#root .test-lab-page #game {
+  width: calc(100vw - var(--sidebar-width) - var(--test-lab-panel-width));
+}
+
+.test-lab-page .game-choice {
+  left: calc((100% - var(--test-lab-panel-width)) / 2);
+}
+
+/* a unit's card opens over its neighbours, which still have to be clickable */
+.test-lab-page #game .game-pokemon-detail-tooltip,
+.test-lab-page #game .game-pokemon-detail-tooltip * {
+  pointer-events: none !important;
+}
+
+.test-lab-synergies {
+  position: absolute;
+  left: 0.75em;
+  top: 0.75em;
+  box-sizing: border-box;
+  width: 5.75em;
+  max-height: calc(100% - 7.5em);
+  padding: 0.25em;
+  overflow-y: auto;
+  /* a bar would cut off the right edge of every row */
+  scrollbar-width: none;
+  z-index: 62;
+}
+
+/* icon and count only, hovering shows the rest */
+.test-lab-synergies .synergy-row {
+  grid-template-columns: 28px 1fr;
+  margin: 2px;
+  padding: 2px 3px;
+}
+
+.test-lab-synergies .synergy-icon {
+  height: 28px;
+}
+
+.test-lab-synergies .synergy-row-count {
+  font-size: 1.3em;
+}
+
+.test-lab-synergies .synergy-row-info {
+  display: none;
+}
+
+.test-lab-synergies:not(:has(.synergy-row, .blessing-panel-icon)) {
+  visibility: hidden;
+}
+
+.test-lab-wishes {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  gap: 4px;
+  margin: 4px 2px 6px;
+}
+
+.test-lab-wishes:empty {
+  display: none;
+}
+
+.test-lab-wishes > div {
+  display: flex;
+}
+
+.test-lab-wishes .blessing-panel-icon {
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+}
+
+.test-lab-dragged-portrait {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.test-lab-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  box-sizing: border-box;
+  width: var(--test-lab-panel-width);
+  height: 100vh;
+  padding: 1em;
+  border-radius: 0;
+  z-index: 65;
+}
+
+.test-lab-panel .bubbly,
+.test-lab-bar .bubbly {
+  font-size: 1em;
+  white-space: nowrap;
+}
+
+.test-lab-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+}
+
+.test-lab-row > input,
+.test-lab-row > .test-lab-choice {
+  flex: 1;
+  min-width: 0;
+}
+
+.test-lab-sides > button {
+  flex: 1;
+  padding-block: 0.4em;
+}
+
+.test-lab-panel select,
+.test-lab-bar select,
+.test-lab-field > input {
+  box-sizing: border-box;
+  height: 2.25em;
+  padding: 0 0.6em;
+  border: var(--border-thin);
+  border-radius: 12px;
+  background: var(--color-bg-input);
+  color: var(--color-fg-primary);
+}
+
+.test-lab-field {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.test-lab-field > input {
+  width: 3.4em;
+  font: inherit;
+  text-align: center;
+  appearance: textfield;
+}
+
+.test-lab-field > input::-webkit-inner-spin-button {
+  display: none;
+}
+
+.test-lab-notice {
+  flex: none;
+  height: 1.4em;
+  margin: 0;
+  line-height: 1.4em;
+}
+
+.test-lab-notice > kbd:not(:first-child) {
+  margin-left: 1em;
+}
+
+.test-lab-region {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.test-lab-tabs-frame {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.test-lab-tabs-frame[hidden] {
+  display: none;
+}
+
+.test-lab-tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.test-lab-tabs > .react-tabs__tab-list {
+  display: flex;
+  flex: none;
+}
+
+.test-lab-tabs > .react-tabs__tab-list > .react-tabs__tab {
+  flex: 1;
+  padding-inline: 0.3em;
+  text-align: center;
+  font-size: 1.2em;
+  font-weight: 600;
+}
+
+.test-lab-tabs > .test-lab-tab-shown {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  min-height: 0;
+  padding: 0.75em 0 0;
+}
+
+.test-lab-stats {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.test-lab-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: 0 0.5em 0.5em 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.test-lab-choice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  box-sizing: border-box;
+  min-height: 3em;
+  font: inherit;
+  text-align: left;
+  box-shadow: var(--shadow-clickable);
+  cursor: var(--cursor-hover);
+}
+
+.test-lab-choice.active,
+.test-lab-slots > .active {
+  background: var(--color-bg-primary);
+}
+
+.test-lab-choice > img {
+  width: 2.25em;
+  height: 2.25em;
+  object-fit: contain;
+}
+
+.test-lab-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.test-lab-preset-units {
+  display: flex;
+  gap: 0.25em;
+}
+
+.test-lab-preset-units > .pokemon-portrait {
+  width: 1.9em;
+  height: 1.9em;
+}
+
+.test-lab-panel .test-lab-delete {
+  display: grid;
+  place-content: center;
+  width: 2.6em;
+  height: 2.6em;
+  padding: 0 3px 3px 0;
+}
+
+.test-lab-panel .test-lab-delete > img {
+  height: 1.3em;
+  margin: 0;
+}
+
+/* the end of the list can still be scrolled out from under the card */
+.test-lab-panel:has(> .test-lab-unit)
+  :is(.test-lab-list, #item-picker, #pokemon-picker > .react-tabs__tab-panel) {
+  padding-bottom: 12em;
+}
+
+.test-lab-tabs #pokemon-picker,
+.test-lab-tabs #item-picker {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.test-lab-slots > button {
+  flex: none;
+  display: grid;
+  place-content: center;
+  box-sizing: border-box;
+  width: 2.75em;
+  height: 2.75em;
+  padding: 0;
+  font: inherit;
+  box-shadow: var(--shadow-clickable);
+  cursor: var(--cursor-hover);
+}
+
+.test-lab-slots img {
+  width: 2.1em;
+  height: 2.1em;
+  object-fit: contain;
+}
+
+.test-lab-choice:not([disabled]):hover,
+.test-lab-slots > button:not([disabled]):hover {
+  background: var(--color-bg-accent);
+}
+
+.test-lab-choice[disabled],
+.test-lab-slots > button[disabled] {
+  box-shadow: none;
+  cursor: default;
+}
+
+/* over the end of the list, so that nothing moves when it opens */
+.test-lab-unit {
+  position: absolute;
+  left: 1em;
+  right: 1em;
+  bottom: 0.75em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  box-sizing: border-box;
+  height: 11.5em;
+  padding: 0.75em;
+}
+
+.test-lab-keys {
+  display: grid;
+  gap: 0.6em;
+  margin: 0;
+  padding: 0.5em;
+}
+
+.test-lab-keys > div {
+  display: grid;
+  grid-template-columns: 10em 1fr;
+  align-items: center;
+  gap: 1em;
+}
+
+.test-lab-keys dt {
+  display: flex;
+  justify-content: end;
+  gap: 0.3em;
+}
+
+.test-lab-keys dd {
+  margin: 0;
+}
+
+.test-lab-unit .test-lab-row > .pokemon-portrait {
+  width: 2.5em;
+  height: 2.5em;
+}
+
+.test-lab-tabs #pokemon-picker#pokemon-picker > .react-tabs__tab-list {
+  grid-template-columns: repeat(9, 1fr);
+}
+
+/* long families scroll sideways, the box keeps its height */
+.test-lab-slots {
+  display: flex;
+  gap: 0.5em;
+  height: 3em;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.test-lab-bar {
+  position: absolute;
+  bottom: 0.75em;
+  left: 0.75em;
+  right: calc(var(--test-lab-panel-width) + 0.75em);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5em;
+  padding: 1.3em 1em 0.9em;
+  z-index: 65;
+}
+
+.test-lab-bar select {
+  width: 12em;
+}
+
+.test-lab-bar .test-lab-main-button {
+  min-width: 5.5em;
+  padding-block: 0.4em;
+}
+
+/* Pause and Play share one width */
+.test-lab-bar .test-lab-pause {
+  min-width: 4.75em;
+}
+
+.test-lab-timer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0.4em;
+  border-bottom: var(--border-thin);
+  border-radius: 8px 8px 0 0;
+  background: var(--color-bg-secondary);
+  overflow: hidden;
+}
+
+.test-lab-timer > div {
+  height: 100%;
+  background: #f7d51d;
+  transform-origin: left;
+}
+
+/* small laptops: the bar has to fit beside the panel */
+@media (width < 1480px) {
+  .test-lab-page {
+    --test-lab-panel-width: 25em;
+  }
+
+  .test-lab-bar {
+    gap: 0.75em;
+  }
+
+  .test-lab-panel .test-lab-row {
+    gap: 0.5em;
+  }
+
+  .test-lab-panel .test-lab-region {
+    padding-right: 0.2em;
+  }
+
+  .test-lab-bar select {
+    width: 10.5em;
+  }
+}

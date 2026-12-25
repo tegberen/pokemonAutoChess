@@ -2258,6 +2258,7 @@ export class OnJoinCommand extends Command<GameRoom, { client: Client }> {
           `${client.auth.displayName} (${client.id}) joined game room ${this.room.roomId}`
         )*/
         client.view.add(connectedPlayer)
+        if (this.room.testLab) players.forEach((p) => client.view.add(p))
         if (this.state.players.size >= MAX_PLAYERS_PER_GAME) {
           const humanPlayers = players.filter((p) => !p.isBot)
           if (humanPlayers.length === 1) {
@@ -3085,7 +3086,10 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
           })
         )
       })
-    } else if (AdditionalPicksStages.includes(this.state.stageLevel)) {
+    } else if (
+      AdditionalPicksStages.includes(this.state.stageLevel) &&
+      !this.room.testLab
+    ) {
       const pool =
         this.state.stageLevel === AdditionalPicksStages[0]
           ? this.room.additionalUncommonPool
@@ -3192,6 +3196,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
 
     if (
       this.state.blessingsEnabled &&
+      !this.room.testLab &&
       (this.state.blessingsUnderTest.length > 0 ||
         isBlessingSelectionStage(
           this.state.stageLevel,
@@ -3292,7 +3297,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
 
     this.state.players.forEach((p) => this.updatePlayerBetweenStages(p))
 
-    this.spawnWanderingPokemons()
+    if (!this.room.testLab) this.spawnWanderingPokemons()
 
     // PvE stage initialization
     const pveStageBase = getPveStage(this.state, this.state.stageLevel)
@@ -4196,7 +4201,8 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
     this.state.phase = GamePhaseState.FIGHT
     this.state.time = FIGHTING_PHASE_DURATION
     this.state.roundTime = Math.round(this.state.time / 1000)
-    updateLobby(this.room)
+    const { testLab } = this.room
+    if (!testLab) updateLobby(this.room)
     if (this.state.gameMode === GameMode.DOUBLE_UP) {
       this.state.players.forEach((player: Player) => {
         if (player.doubleUpTradeOffer) {
@@ -4413,20 +4419,23 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       })
     } else {
       const matchups =
-        this.state.gameMode === GameMode.DOUBLE_UP
+        testLab?.matchup ??
+        (this.state.gameMode === GameMode.DOUBLE_UP
           ? selectDoubleUpMatchups(this.state)
-          : selectMatchups(this.state)
-      this.state.simulationPaused = true // 2 seconds pause for portal transition animation
+          : selectMatchups(this.state))
+      this.state.simulationPaused = !testLab // 2 seconds pause for portal transition animation
 
       matchups.forEach((matchup) => {
         const { bluePlayer, redPlayer, ghost } = matchup
-        const weather = getWeather(
-          bluePlayer,
-          redPlayer,
-          redPlayer.board,
-          ghost,
-          this.state.townEncounters.has(Pkm.CASTFORM)
-        )
+        const weather =
+          testLab?.settings.weather ??
+          getWeather(
+            bluePlayer,
+            redPlayer,
+            redPlayer.board,
+            ghost,
+            this.state.townEncounters.has(Pkm.CASTFORM)
+          )
         const simulationId = crypto.randomUUID()
 
         bluePlayer.simulationId = simulationId
@@ -4458,6 +4467,10 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         )
 
         this.state.simulations.set(simulation.id, simulation)
+        if (testLab) {
+          simulation.start()
+          return
+        }
         setTimeout(() => {
           this.state.simulationPaused = false
           simulation.start()

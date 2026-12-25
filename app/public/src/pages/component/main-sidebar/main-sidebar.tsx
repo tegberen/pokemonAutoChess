@@ -40,6 +40,7 @@ import SeasonCollection from "../season/season-collection"
 import ServersList from "../servers/servers-list"
 import SpriteTrackerModal from "../sprite-tracker/sprite-tracker-modal"
 import SynergyWheelModal from "../synergy-wheel/synergy-wheel"
+import { onEditInTeamPlanner } from "../test-lab/test-lab-connection"
 import TierListMakerModal from "../tier-list/tier-list-maker-modal"
 import Wiki from "../wiki/wiki"
 
@@ -97,6 +98,8 @@ export function MainSidebar(props: MainSidebarProps) {
       }
     }
   }, [])
+
+  useEffect(() => onEditInTeamPlanner(() => setModal("team-builder")), [])
 
   useEffect(() => {
     const handleKeydown = (e: KeyboardEvent) => {
@@ -253,6 +256,14 @@ export function MainSidebar(props: MainSidebarProps) {
             {t("team_builder")}
           </NavLink>
         )}
+
+        {process.env.MODE === "dev" &&
+          page !== "game" &&
+          profileRole === Role.ADMIN && (
+            <NavLink svg="tooling" onClick={() => navigate("/test-lab")}>
+              Test Lab
+            </NavLink>
+          )}
 
         {page !== "game" &&
           ((!GADGETS.pokeguesser.disabled &&

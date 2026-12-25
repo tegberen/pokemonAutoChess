@@ -78,6 +78,11 @@ class GameContainer {
   simulation: Simulation | undefined
   uid: string
   spectate: boolean
+  // the Test Lab frames the board itself: css px per world px, and the world x
+  // of the left edge
+  getLabFrame:
+    | ((width: number, height: number) => { scale: number; left: number })
+    | null = null
   // the guardian chair stays hidden until a player first reaches Aquatic (8)
   playersWhoReachedTideGuardian = new Set<string>()
   constructor(div: HTMLDivElement, uid: string, room: Room<GameState>) {
@@ -368,7 +373,23 @@ class GameContainer {
     this.game.events.on("destroy", unsubscribeToPreferences)
   }
 
+  private applyLabFrame() {
+    const { clientWidth, clientHeight } = this.div
+    if (!this.getLabFrame || clientWidth < 100 || clientHeight < 100) return
+    const { scale, left } = this.getLabFrame(clientWidth, clientHeight)
+    const width = Math.floor(clientWidth / scale)
+    const height = Math.floor(clientHeight / scale)
+    if (
+      this.game &&
+      (this.game.scale.height !== height || this.game.scale.width !== width)
+    ) {
+      this.game.scale.setGameSize(width, height)
+    }
+    this.gameScene?.cameras?.main?.setScroll(left, 0)
+  }
+
   resize() {
+    if (this.getLabFrame) return this.applyLabFrame()
     const screenWidth = window.innerWidth - 60
     const screenHeight = window.innerHeight
     // setGameSize re-fires resize: a squeezed or minimised window gives a size
@@ -654,8 +675,8 @@ class GameContainer {
       store.dispatch(
         changePlayer({ id: player.id, field: "items", value: player.items })
       )
-      if (player.id === this.playerIdSpectated) {
-        this.gameScene?.itemsContainer?.render(player.items)
+      if (player.id === this.gameScene?.itemsContainer?.playerId) {
+        this.gameScene.itemsContainer.render(player.items)
       }
     }
     $player.items.onAdd(refreshItems)
@@ -932,8 +953,10 @@ class GameContainer {
       tg.y = coordinates[1]
     }
 
-    if (message.updateItems && gameScene && this.player) {
-      gameScene.itemsContainer?.render(this.player.items)
+    if (message.updateItems && gameScene?.itemsContainer) {
+      const { itemsContainer } = gameScene
+      const player = this.room.state.players.get(itemsContainer.playerId)
+      if (player) itemsContainer.render(player.items)
     }
 
     if (message.text && message.pokemonId) {

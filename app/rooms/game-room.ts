@@ -70,6 +70,7 @@ import {
   createSmearglePackPropositions,
   getScribbleStarterPowerScore
 } from "../core/scribbles"
+import { TestLab } from "../core/test-lab/test-lab"
 import { makeWildCardLeader, pickWildCardCandidates } from "../core/wild-card"
 import {
   clearPendingGame,
@@ -186,6 +187,7 @@ import { type Synergy, SynergyArray } from "../types/enum/Synergy"
 import { GameEvent } from "../types/events"
 import type { IPokemonCollectionItemMongo } from "../types/interfaces/UserMetadata"
 import type { IDetailledPokemon } from "../types/models/bot-v2"
+import { TEST_LAB_OPPONENT_ID, type TestLabMessage } from "../types/test-lab"
 import { isIn, removeInArray } from "../utils/array"
 import { getAvatarString } from "../utils/avatar"
 import {
@@ -276,6 +278,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
   finalePlayed = false
   finaleLifeByPlayerId = new Map<string, number>()
   finaleRevivedIds = new Set<string>()
+  testLab: TestLab | null = null
   constructor() {
     super()
     this.dispatcher = new Dispatcher(this)
@@ -302,7 +305,8 @@ export default class GameRoom extends Room<{ state: GameState }> {
     guideSynergy,
     dailyDuel,
     rainbowFinale,
-    tournamentFinal
+    tournamentFinal,
+    isTestLab
   }: {
     users: Record<string, IGameUser>
     preparationId: string
@@ -320,6 +324,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
     dailyDuel?: boolean
     rainbowFinale?: boolean
     tournamentFinal?: boolean
+    isTestLab?: boolean
   }) {
     logger.info("Create Game ", this.roomId)
     this.dailyDuel = dailyDuel ?? false
@@ -506,6 +511,10 @@ export default class GameRoom extends Room<{ state: GameState }> {
       schemaValues(this.state.players).filter((player) => !player.isBot)
         .length === MAX_PLAYERS_PER_GAME
 
+    if (isTestLab && process.env.MODE === "dev") {
+      await this.openTestLab()
+    }
+
     this.clock.setTimeout(() => {
       if (this.state.gameLoaded) return // already started
       this.broadcast(Transfer.LOADING_COMPLETE)
@@ -547,6 +556,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
       (client, message: { choiceId: string; choiceIndex: number }) => {
         if (!this.state.gameFinished && client.auth) {
           try {
+            this.testLab?.rememberForUndo()
             this.pickChoice(
               client.auth.uid,
               message.choiceId,
@@ -622,6 +632,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
     this.onMessage(Transfer.DRAG_DROP, (client, message: IDragDropMessage) => {
       if (!this.state.gameFinished) {
         try {
+          this.testLab?.rememberForUndo()
           this.dispatcher.dispatch(new OnDragDropPokemonCommand(), {
             client: client,
             detail: message
@@ -643,6 +654,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
       (client, message: IDragDropItemMessage) => {
         if (!this.state.gameFinished) {
           try {
+            this.testLab?.rememberForUndo()
             this.dispatcher.dispatch(new OnDragDropItemCommand(), {
               client: client,
               detail: message
@@ -664,6 +676,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
       (client, message: IDragDropCombineMessage) => {
         if (!this.state.gameFinished) {
           try {
+            this.testLab?.rememberForUndo()
             this.dispatcher.dispatch(new OnDragDropCombineCommand(), {
               client: client,
               detail: message
@@ -1109,6 +1122,32 @@ export default class GameRoom extends Room<{ state: GameState }> {
     })
   }
 
+  private async openTestLab() {
+    const you = schemaValues(this.state.players)[0]
+    if (!you) throw new Error("Test Lab opened without a player")
+    await this.setPrivate(true)
+    const opponent = new Player(
+      TEST_LAB_OPPONENT_ID,
+      "Opponent",
+      1,
+      getAvatarString(PkmIndex[Pkm.SUBSTITUTE], false),
+      false,
+      2,
+      new Map<string, IPokemonCollectionItemMongo>(),
+      "",
+      Role.BASIC,
+      this.state
+    )
+    opponent.loadingProgress = 100
+    this.state.players.set(opponent.id, opponent)
+    initFossilUnlocks(opponent, this.state)
+    this.state.shop.assignShop(opponent, false, this.state)
+    this.testLab = new TestLab(this, you, opponent)
+    this.onMessage(Transfer.TEST_LAB, (client, message: TestLabMessage) => {
+      if (client.auth?.uid === you.id) this.testLab?.handle(message)
+    })
+  }
+
   scheduleGameEndDisposal() {
     this.gameEndDisposal?.clear()
     this.gameEndDisposal = this.clock.setTimeout(() => {
@@ -1129,6 +1168,14 @@ export default class GameRoom extends Room<{ state: GameState }> {
       /* in case of lag spikes, the game should feel slower, 
       but this max simulation dt helps preserving the correctness of simulation result */
       deltaTime = Math.min(MAX_SIMULATION_DELTA_TIME, deltaTime)
+      if (this.testLab) {
+        try {
+          this.testLab.update(deltaTime)
+        } catch (error) {
+          logger.error("test lab update error", error)
+        }
+        return
+      }
       this.emoteGhostSwadloons()
       if (!this.state.gameFinished && !this.state.simulationPaused) {
         try {
@@ -1138,8 +1185,10 @@ export default class GameRoom extends Room<{ state: GameState }> {
         }
       }
     })
-    this.state.botManager.updateBots()
-    this.miniGame.initialize(this.state, this)
+    if (!this.testLab) {
+      this.state.botManager.updateBots()
+      this.miniGame.initialize(this.state, this)
+    }
     /* one avatar per human player for the whole game: bots have no one driving
        them, and a per-phase lifecycle is what made this feel like two features */
     this.state.players.forEach((player) => {
@@ -1214,6 +1263,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
   }
 
   async onDrop(client: Client, code: number) {
+    if (this.testLab) return // the page opens a new lab with its saved setup
     /*if (client && client.auth && client.auth.displayName) {
       logger.info(`${client.auth.displayName} has been disconnected`)
     }*/
@@ -1246,6 +1296,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
   }
 
   async onLeave(client: Client, code: number) {
+    if (this.testLab) return
     const consented = code === CloseCode.CONSENTED
 
     if (
@@ -1339,6 +1390,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
     players.forEach((player) => {
       clearPendingGamesOnRoomDispose(this.presence, player.id, this.roomId)
     })
+    if (this.testLab) return
     const playersAlive = players.filter((p) => p.alive)
     const humansAlive = playersAlive.filter((p) => !p.isBot)
 
@@ -2109,6 +2161,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
     pokemonEntering: Pokemon,
     pokemonLeaving?: Pokemon
   ): boolean {
+    if (this.testLab) return true
     if (isWishMega(pokemonEntering.name, player.blessings)) return true
     const teamSize = this.getTeamSize(player.board, player.blessings)
     const newTeamSize =

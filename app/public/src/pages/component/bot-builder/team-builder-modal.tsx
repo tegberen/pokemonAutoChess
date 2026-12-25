@@ -3,6 +3,7 @@ import { type Dispatch, type SetStateAction, useEffect, useState } from "react"
 import type { IDetailledPokemon } from "../../../models/bot-v2"
 import { LocalStoreKeys, localStore } from "../../utils/store"
 import { Modal } from "../modal/modal"
+import { onEditInTeamPlanner } from "../test-lab/test-lab-connection"
 import TeamBuilder from "./team-builder"
 
 export default function TeamBuilderModal(props: {
@@ -16,6 +17,8 @@ export default function TeamBuilderModal(props: {
     localStore.set(LocalStoreKeys.TEAM_PLANNER, board)
   }, [board])
 
+  useEffect(() => onEditInTeamPlanner(updateBoard), [])
+
   // Modal renders nothing while hidden, but React builds its children first
   if (!props.show) return null
 
@@ -26,7 +29,11 @@ export default function TeamBuilderModal(props: {
       header={t("team_builder")}
       className="team-builder-modal"
     >
-      <TeamBuilder board={board} updateBoard={updateBoard} />
+      <TeamBuilder
+        board={board}
+        updateBoard={updateBoard}
+        close={props.handleClose}
+      />
     </Modal>
   )
 }

@@ -50,6 +50,9 @@ i18n.on("initialized", () => {
               <Route path="/map-viewer" element={<MapViewer />} />
               <Route path="/gameboy" element={<Gameboy />} />
               <Route path="/translations" element={<TranslationsPage />} />
+              {process.env.MODE === "dev" && (
+                <Route path="/test-lab" element={<Game isTestLab />} />
+              )}
             </Routes>
           </BrowserRouter>
         </Suspense>

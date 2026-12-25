@@ -1,4 +1,4 @@
-import { getStateCallbacks, type Room } from "@colyseus/sdk"
+import { CloseCode, getStateCallbacks, type Room } from "@colyseus/sdk"
 import firebase from "firebase/compat/app"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -156,6 +156,12 @@ import GameVictoryGazette, {
   type VictoryResult
 } from "./component/game/game-victory-gazette"
 import GameToasts from "./component/game/game-toasts"
+import {
+  canReloadTestLab,
+  openTestLab,
+  reloadOnceServerIsBack
+} from "./component/test-lab/test-lab-connection"
+import TestLab from "./component/test-lab/test-lab"
 import { MainSidebar } from "./component/main-sidebar/main-sidebar"
 import { ConnectionStatusNotification } from "./component/system/connection-status-notification"
 import { playBlessingSong, playMusic, preloadMusic } from "./utils/audio"
@@ -274,7 +280,7 @@ function getNewWishes(state: GameState): Blessing[] {
 
 const VICTORY_SCENE_DURATION_MS = 10000
 
-export default function Game() {
+export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
   const dispatch = useAppDispatch()
   const { t: tBase } = useTranslation(); const t = tBase as any
   const navigate = useNavigate()
@@ -356,6 +362,19 @@ export default function Game() {
 
   const connectToGame = useCallback(
     async (attempts = 1) => {
+      if (isTestLab) {
+        try {
+          await openTestLab()
+          connected.current = true
+          connecting.current = false
+          dispatch(setConnectionStatus(ConnectionStatus.CONNECTED))
+        } catch (error) {
+          logger.error("test lab error", error)
+          setConnectError(error instanceof Error ? error.message : `${error}`)
+          dispatch(setConnectionStatus(ConnectionStatus.CONNECTION_FAILED))
+        }
+        return
+      }
       logger.debug(
         `connectToGame attempt ${attempts} / ${MAX_ATTEMPS_RECONNECT}`
       )
@@ -396,6 +415,12 @@ export default function Game() {
   )
 
   const leave = useCallback(async () => {
+    if (isTestLab) {
+      gameContainer?.game?.destroy(true)
+      dispatch(leaveGame(0))
+      navigate("/lobby")
+      return
+    }
     const afterPlayers = new Array<IAfterGamePlayer>()
 
     const token = await firebase.auth().currentUser?.getIdToken()
@@ -1155,6 +1180,15 @@ export default function Game() {
       })
 
       room.onLeave((code) => {
+        if (isTestLab) {
+          if (code === CloseCode.CONSENTED) return
+          if (canReloadTestLab()) reloadOnceServerIsBack()
+          else {
+            setConnectError(`The lab closed (${code}), see the server log`)
+            dispatch(setConnectionStatus(ConnectionStatus.CONNECTION_FAILED))
+          }
+          return
+        }
         const shouldGoToLobby = [
           CloseCodes.ROOM_DELETED,
           CloseCodes.USER_BANNED
@@ -1205,6 +1239,7 @@ export default function Game() {
           room.state.phase === GamePhaseState.PICK &&
           isPveStage(room.state, stageLevel) === false &&
           value < 5 &&
+          !isTestLab &&
           gameContainer.gameScene?.board &&
           !gameContainer.gameScene.board.portal
         ) {
@@ -1799,9 +1834,26 @@ export default function Game() {
   ])
 
   return (
-    <main id="game-wrapper" onContextMenu={(e) => e.preventDefault()}>
+    <main
+      id="game-wrapper"
+      className={isTestLab ? "test-lab-page" : undefined}
+      onContextMenu={(e) => e.preventDefault()}
+    >
       <div id="game" ref={container}></div>
-      {loaded ? (
+      {loaded && isTestLab && room ? (
+        <>
+          <MainSidebar
+            page="game"
+            leave={leave}
+            leaveLabel={t("leave_game")}
+          />
+          <GameChoice />
+          <GameGoldenFlip />
+          <GameSpindaCasino />
+          <GameEpicCommitmentFlip />
+          <TestLab room={room} />
+        </>
+      ) : loaded ? (
         <>
           <MainSidebar
             page="game"

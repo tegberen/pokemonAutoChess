@@ -1430,9 +1430,9 @@ export default class WeatherManager {
         1000,
         3000,
         2000,
-        0x201024,
-        0
+        0x201024
       )
+        .setAlpha(0)
         .setBlendMode(Phaser.BlendModes.MULTIPLY)
         .setDepth(DEPTH.WEATHER_FX)
     )

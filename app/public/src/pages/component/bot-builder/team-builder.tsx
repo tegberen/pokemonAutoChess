@@ -1,5 +1,5 @@
 import type React from "react"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useLocation } from "react-router"
 import { computeSynergies } from "../../../../../models/colyseus-models/synergies"
@@ -10,15 +10,22 @@ import {
   Role,
   Transfer
 } from "../../../../../types"
+import { GamePhaseState } from "../../../../../types/enum/Game"
 import { Item } from "../../../../../types/enum/Item"
 import { Pkm } from "../../../../../types/enum/Pokemon"
 import type { Synergy } from "../../../../../types/enum/Synergy"
+import {
+  TEST_LAB_OPPONENT_ID,
+  type TestLabSide
+} from "../../../../../types/test-lab"
 import { isOnBench } from "../../../../../utils/board"
 import { schemaValues } from "../../../../../utils/schemas"
 import { selectSpectatedPlayer, useAppSelector } from "../../../hooks"
 import type { IBot, IDetailledPokemon } from "../../../models/bot-v2"
 import { rooms } from "../../../network"
+import { cc } from "../../utils/jsx"
 import Synergies from "../synergy/synergies"
+import { getShownSide, sendToTestLab } from "../test-lab/test-lab-connection"
 import BotAvatar from "./bot-avatar"
 import ItemPicker from "./item-picker"
 import { useMarkedSynergies } from "./marked-synergies"
@@ -32,6 +39,7 @@ export default function TeamBuilder(props: {
   onChangeAvatar?: (pkm: PkmWithCustom) => void
   board: IDetailledPokemon[]
   updateBoard: (board: IDetailledPokemon[]) => void
+  close?: () => void
   error?: string
 }) {
   const { t } = useTranslation()
@@ -43,6 +51,7 @@ export default function TeamBuilder(props: {
   })
 
   const ingame = useLocation().pathname === "/game"
+  const inTestLab = useLocation().pathname === "/test-lab"
   const inBotBuilder = useLocation().pathname.startsWith("/bot-builder")
   const spectatedPlayer = useAppSelector(selectSpectatedPlayer)
   const [board, setBoard] = useState<IDetailledPokemon[]>(props.board ?? [])
@@ -211,12 +220,17 @@ export default function TeamBuilder(props: {
 
   function snapshot() {
     try {
-      if (!spectatedPlayer) return
+      const player =
+        inTestLab && getShownSide() === "opponent"
+          ? rooms.game?.state.players.get(TEST_LAB_OPPONENT_ID)
+          : spectatedPlayer
+      if (!player) return
       updateBoard(
-        schemaValues(spectatedPlayer.board)
+        schemaValues(player.board)
           .filter((pokemon) => !isOnBench(pokemon))
           .map((p) => {
             return {
+              ...(inTestLab && { unitId: p.id }),
               name: p.name,
               emotion: p.emotion,
               shiny: p.shiny,
@@ -230,6 +244,39 @@ export default function TeamBuilder(props: {
       console.error("Failed to snapshot board:", e)
     }
   }
+
+  const canSetTestLabBoard =
+    inTestLab &&
+    board.length > 0 &&
+    rooms.game?.state.phase === GamePhaseState.PICK
+
+  function setTestLabBoard(side: TestLabSide) {
+    if (!canSetTestLabBoard) return
+    sendToTestLab({ action: "editBoard", side, board })
+    props.close?.()
+  }
+  const latestTestLabKeys = useRef({ setTestLabBoard, snapshot })
+  latestTestLabKeys.current = { setTestLabBoard, snapshot }
+
+  useEffect(() => {
+    if (!inTestLab) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      const isSnapshot =
+        event.key.toLowerCase() === "s" &&
+        !(event.ctrlKey || event.metaKey || event.altKey)
+      if (!(isSnapshot || event.key === "Enter") || event.repeat) return
+      const target = event.target as HTMLElement
+      if (target.closest?.("input:not([type=checkbox]), select, textarea"))
+        return
+      // or it would press the button that was clicked last
+      event.preventDefault()
+      event.stopPropagation()
+      if (isSnapshot) latestTestLabKeys.current.snapshot()
+      else latestTestLabKeys.current.setTestLabBoard(getShownSide())
+    }
+    window.addEventListener("keydown", onKeyDown, true)
+    return () => window.removeEventListener("keydown", onKeyDown, true)
+  }, [inTestLab])
 
   function reset() {
     updateBoard([])
@@ -283,6 +330,21 @@ export default function TeamBuilder(props: {
         <Synergies synergies={synergies} tooltipPortal={false} />
       </div>
       <div className="actions">
+        {inTestLab &&
+          (["you", "opponent"] as const).map((side) => (
+            <button
+              key={side}
+              className={cc(
+                "bubbly",
+                side === getShownSide() ? "blue" : "dark"
+              )}
+              title={side === getShownSide() ? "Enter" : undefined}
+              disabled={!canSetTestLabBoard}
+              onClick={() => setTestLabBoard(side)}
+            >
+              {side === "you" ? "Set My Board" : "Set Opponent"}
+            </button>
+          ))}
         {ingame && isAdmin && (
           <details>
             <summary>Admin</summary>
@@ -291,8 +353,12 @@ export default function TeamBuilder(props: {
             </button>
           </details>
         )}
-        {ingame && (
-          <button className="bubbly blue" onClick={snapshot}>
+        {(ingame || inTestLab) && (
+          <button
+            className="bubbly blue"
+            title={inTestLab ? "S" : undefined}
+            onClick={snapshot}
+          >
             <img src="assets/ui/photo.svg" /> {t("snapshot")}
           </button>
         )}

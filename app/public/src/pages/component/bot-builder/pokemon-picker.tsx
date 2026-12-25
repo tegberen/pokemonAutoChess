@@ -2,14 +2,12 @@ import React, { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useLocation } from "react-router"
 import { Tab, TabList, TabPanel, Tabs } from "react-tabs"
-import { Tooltip } from "../tooltip/tooltip"
 import { RarityColor } from "../../../../../config"
-import { Blessings } from "../../../../../config/game/blessings"
 import { getPokemonData } from "../../../../../models/precomputed/precomputed-pokemon-data"
+import BlessingPicker from "./blessing-picker"
 import { useMarkedSynergies } from "./marked-synergies"
 import { PRECOMPUTED_POKEMONS_PER_TYPE } from "../../../../../models/precomputed/precomputed-types"
 import { Emotion, type PkmWithCustom } from "../../../../../types"
-import { Blessing } from "../../../../../types/enum/Blessing"
 import { Rarity } from "../../../../../types/enum/Game"
 import { Item } from "../../../../../types/enum/Item"
 import {
@@ -41,18 +39,7 @@ import {
   filterPokemonsAccordingToPreferences,
   PokemonFilters
 } from "../pokemon-filters/pokemon-filters"
-import {
-  BlessingStages,
-  BlessingTooltipCard,
-  blessingTierClass
-} from "../synergy/blessing-tooltip-card"
 import { SynergyOverlaps } from "../synergy-overlaps/synergy-overlaps"
-import {
-  BLESSING_TIER_ORDER,
-  compareBlessingsBySynergy,
-  getBlessingShortLabel
-} from "../tier-list/blessing-short-label"
-import { BlessingSynergyBadges } from "../tier-list/blessing-synergy-badges"
 
 export default function PokemonPicker(props: {
   selected?: PkmWithCustom | Item
@@ -60,6 +47,7 @@ export default function PokemonPicker(props: {
   addEntity?: (e: PkmWithCustom) => void
   showBlessings?: boolean
   hideHoverDetail?: boolean
+  onDragStart?: (e: React.DragEvent, name: Pkm) => void
   canMarkSynergies?: boolean
 }) {
   const { markedSynergies, toggleMarkedSynergy } = useMarkedSynergies()
@@ -146,6 +134,7 @@ export default function PokemonPicker(props: {
               selected={props.selected}
               selectEntity={props.selectEntity}
               addEntity={props.addEntity}
+              onDragStart={props.onDragStart}
               hideHoverDetail={props.hideHoverDetail}
               isMarked={
                 props.canMarkSynergies
@@ -161,54 +150,7 @@ export default function PokemonPicker(props: {
       })}
       {props.showBlessings && (
         <TabPanel>
-          <div className="tier-list-blessings">
-            {BLESSING_TIER_ORDER.map((tier) => (
-              <section key={tier} className="tier-list-blessing-tier">
-                <h3>{tier}</h3>
-                <div>
-                  {(Object.values(Blessing) as Blessing[])
-                    .filter((blessing) => Blessings[blessing].tier === tier)
-                    .sort(compareBlessingsBySynergy)
-                    .map((blessing) => {
-                      const tooltipId = `tier-list-blessing-${blessing}`
-                      const shortLabel = getBlessingShortLabel(blessing)
-                      return (
-                        <React.Fragment key={blessing}>
-                          <div
-                            className={`tier-list-blessing-choice ${blessingTierClass(blessing)}`}
-                            data-tooltip-id={tooltipId}
-                            draggable
-                            onDragStart={(e) => {
-                              e.stopPropagation()
-                              e.dataTransfer.setData(
-                                "text/plain",
-                                `blessing,${blessing}`
-                              )
-                            }}
-                          >
-                            <img
-                              src={`/assets/blessings/${Blessings[blessing].icon}.svg`}
-                              alt={blessing}
-                            />
-                            <BlessingSynergyBadges blessing={blessing} />
-                            {shortLabel && <span>{shortLabel}</span>}
-                          </div>
-                          <Tooltip
-                            id={tooltipId}
-                            className="custom-theme-tooltip blessing-panel-tooltip"
-                            globalCloseEvents={{ scroll: true }}
-                          >
-                            <BlessingTooltipCard blessing={blessing}>
-                              <BlessingStages blessing={blessing} />
-                            </BlessingTooltipCard>
-                          </Tooltip>
-                        </React.Fragment>
-                      )
-                    })}
-                </div>
-              </section>
-            ))}
-          </div>
+          <BlessingPicker />
         </TabPanel>
       )}
     </Tabs>
@@ -221,6 +163,7 @@ function PokemonPickerTab(props: {
   selectEntity?: React.Dispatch<React.SetStateAction<PkmWithCustom | Item>>
   addEntity?: (e: PkmWithCustom) => void
   hideHoverDetail?: boolean
+  onDragStart?: (e: React.DragEvent, name: Pkm) => void
   isMarked?: boolean
   onToggleMark?: () => void
   type: Synergy | "none"
@@ -232,6 +175,7 @@ function PokemonPickerTab(props: {
   function handleOnDragStart(e: React.DragEvent, name: Pkm) {
     e.stopPropagation()
     e.dataTransfer.setData("text/plain", `pokemon,${name}`)
+    props.onDragStart?.(e, name)
     setIsDragging(true)
   }
 

@@ -85,6 +85,7 @@ import { SpecialGameRule } from "../../../../types/enum/SpecialGameRule"
 import { Synergy } from "../../../../types/enum/Synergy"
 import { TownEncounters } from "../../../../types/enum/TownEncounter"
 import { Weather } from "../../../../types/enum/Weather"
+import { isTestLab } from "../../../../types/test-lab"
 import type { MirrorUnit } from "../../../../types/mirror-world"
 import type { NonFunctionPropNames } from "../../../../types/HelperTypes"
 import {
@@ -2107,7 +2108,7 @@ export default class BoardManager {
       if (spectatedPlayer) {
         const isPVERound = spectatedPlayer.opponentId === "pve"
         const isRedPlayer = gameState.teamSpectated === Team.RED_TEAM
-        if (!isPVERound && phaseJustChanged) {
+        if (!isPVERound && phaseJustChanged && !isTestLab(this.state)) {
           /* the portal animation shrinks the corner avatar away by itself, so
              hiding it here would cancel the very thing that removes it */
           this.portalTransition(isRedPlayer)

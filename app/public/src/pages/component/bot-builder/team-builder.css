@@ -257,26 +257,30 @@
 }
 
 #pokemon-picker .tier-list-blessings,
-.tier-list-rapid-sorter .tier-list-blessings {
+.tier-list-rapid-sorter .tier-list-blessings,
+.test-lab-tabs .tier-list-blessings {
   display: grid;
   gap: 0.65rem;
 }
 
 #pokemon-picker .tier-list-blessing-tier h3,
-.tier-list-rapid-sorter .tier-list-blessing-tier h3 {
+.tier-list-rapid-sorter .tier-list-blessing-tier h3,
+.test-lab-tabs .tier-list-blessing-tier h3 {
   margin: 0 0 0.25rem;
   font-size: 0.8rem;
 }
 
 #pokemon-picker .tier-list-blessing-tier > div,
-.tier-list-rapid-sorter .tier-list-blessing-tier > div {
+.tier-list-rapid-sorter .tier-list-blessing-tier > div,
+.test-lab-tabs .tier-list-blessing-tier > div {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
 
 #pokemon-picker .tier-list-blessing-choice,
-.tier-list-rapid-sorter .tier-list-blessing-choice {
+.tier-list-rapid-sorter .tier-list-blessing-choice,
+.test-lab-tabs .tier-list-blessing-choice {
   position: relative;
   box-sizing: border-box;
   width: 48px;
@@ -302,7 +306,8 @@
 }
 
 #pokemon-picker .tier-list-blessing-choice > img,
-.tier-list-rapid-sorter .tier-list-blessing-choice > img {
+.tier-list-rapid-sorter .tier-list-blessing-choice > img,
+.test-lab-tabs .tier-list-blessing-choice > img {
   display: block;
   width: 100%;
   height: 100%;
@@ -310,7 +315,8 @@
 }
 
 #pokemon-picker .tier-list-blessing-choice.blessing-tier-prismatic,
-.tier-list-rapid-sorter .tier-list-blessing-choice.blessing-tier-prismatic {
+.tier-list-rapid-sorter .tier-list-blessing-choice.blessing-tier-prismatic,
+.test-lab-tabs .tier-list-blessing-choice.blessing-tier-prismatic {
   background-image: repeating-linear-gradient(
     135deg,
     color-mix(in srgb, var(--color-rarity-ultra) 22%, transparent) 0 4px,
@@ -383,14 +389,14 @@
   padding: 5px;
 }
 
-#team-builder #pokemon-picker {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   row-gap: 6px;
   overflow: hidden;
 }
 
-#team-builder #pokemon-picker > .react-tabs__tab-list {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker > .react-tabs__tab-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
   gap: 4px;
@@ -412,19 +418,19 @@
   margin: 0;
 }
 
-#team-builder #pokemon-picker .filters {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .filters {
   flex-wrap: wrap;
   align-items: center;
   row-gap: 0.3em;
 }
 
-#team-builder #pokemon-picker .react-tabs__tab.marked {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .react-tabs__tab.marked {
   border: var(--border-thin);
   background: #e76e55;
   box-shadow: inset -6px -6px 0 0 #bf3d41;
 }
 
-#team-builder #pokemon-picker .mark-synergy-button {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .mark-synergy-button {
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
@@ -439,15 +445,15 @@
   height: 1.2em;
 }
 
-#team-builder #pokemon-picker .mark-synergy-button > .mark-synergy-pawn {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .mark-synergy-button > .mark-synergy-pawn {
   width: 1.2em;
   height: 1.2em;
   margin: 0;
 }
 
 
-#team-builder #pokemon-picker .filters > .checkbox-container,
-#team-builder #pokemon-picker .filters summary {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .filters > .checkbox-container,
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .filters summary {
   display: flex;
   align-items: center;
   gap: 0.4em;
@@ -464,40 +470,40 @@
   cursor: var(--cursor-hover);
 }
 
-#team-builder #pokemon-picker .filters > .checkbox-container {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .filters > .checkbox-container {
   float: none;
 }
 
-#team-builder #pokemon-picker .filters summary::before {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .filters summary::before {
   content: "▸";
 }
 
-#team-builder #pokemon-picker .filters details[open] > summary::before {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .filters details[open] > summary::before {
   content: "▾";
 }
 
-#team-builder #pokemon-picker .filters summary::-webkit-details-marker {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .filters summary::-webkit-details-marker {
   display: none;
 }
 
-#team-builder #pokemon-picker .filters summary {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .filters summary {
   list-style: none;
 }
 
-#team-builder #pokemon-picker .synergy-overlaps > div {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .synergy-overlaps > div {
   right: 0;
 }
 
 /* the picker is a third of the planner, narrower than the default 640px */
-#team-builder #pokemon-picker .synergy-overlaps ul {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .synergy-overlaps ul {
   max-width: 27vw;
 }
 
-#team-builder #pokemon-picker dt:first-child {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker dt:first-child {
   margin-top: 0;
 }
 
-#team-builder #pokemon-picker > .react-tabs__tab-panel {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker > .react-tabs__tab-panel {
   grid-row: 2;
   min-height: 0;
   overflow-y: auto;
@@ -532,7 +538,7 @@
   display: block;
 }
 
-#team-builder #pokemon-picker .react-tabs__tab {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .react-tabs__tab {
   min-width: 0;
   height: 42px;
   line-height: 42px;
@@ -541,13 +547,13 @@
   font-size: 0.9rem;
 }
 
-#team-builder #pokemon-picker .react-tabs__tab img {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .react-tabs__tab img {
   width: 36px;
   height: 36px;
   margin: 3px auto;
 }
 
-#team-builder #pokemon-picker .react-tabs__tab .blessings-tab-icon {
+:is(#team-builder, .test-lab-tabs) #pokemon-picker .react-tabs__tab .blessings-tab-icon {
   padding: 4px;
 }
 

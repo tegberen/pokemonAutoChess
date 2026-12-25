@@ -234,7 +234,12 @@ export class BerryTree extends GameObjects.Container {
           this.openMenu()
         } else this.harvest()
       } else {
-        this.manager.displayText(pointer.x, pointer.y, t("berry_unripe"), true)
+        this.manager.displayText(
+          pointer.worldX,
+          pointer.worldY,
+          t("berry_unripe"),
+          true
+        )
       }
     }
   }

@@ -902,6 +902,7 @@ export default class BattleManager {
             } else if (!pokemon.status.skydiving) {
               const walkingSpeed =
                 2 *
+                Math.max(1, this.scene.fightSpeed) *
                 getMoveSpeed(pokemon) *
                 Math.max(
                   Math.abs(pkmSprite.x - coordinates[0]),

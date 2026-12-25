@@ -300,6 +300,8 @@ export const server = defineServer({
      No-context-takeover drops the retained sliding window per connection, which
      is the memory cost that makes `ws` default this off */
   transport: new WebSocketTransport({
+    // a saved Test Lab setup is far over the default 4 KB per message
+    maxPayload: process.env.MODE === "dev" ? 1024 * 1024 : undefined,
     perMessageDeflate: {
       threshold: 1024,
       concurrencyLimit: 10,
@@ -429,6 +431,12 @@ export const server = defineServer({
     app.get("/translations", (req, res) => {
       res.sendFile(viewsSrc)
     })
+
+    if (process.env.MODE === "dev") {
+      app.get("/test-lab", (req, res) => {
+        res.sendFile(viewsSrc)
+      })
+    }
 
     app.get("/privacy-policy", async (req, res) => {
       await renderLegalPage(

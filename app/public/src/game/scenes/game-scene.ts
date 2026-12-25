@@ -47,6 +47,7 @@ import { GameMode, GamePhaseState } from "../../../../types/enum/Game"
 import { type Item, ItemRecipe, Mulches } from "../../../../types/enum/Item"
 import { type Pkm, PkmFamily } from "../../../../types/enum/Pokemon"
 import { SpecialGameRule } from "../../../../types/enum/SpecialGameRule"
+import { isTestLab } from "../../../../types/test-lab"
 import { isIn } from "../../../../utils/array"
 import { throttle } from "../../../../utils/function"
 import {
@@ -113,6 +114,9 @@ export default class GameScene extends Scene {
   playerAvatars: PlayerAvatarsManager | null = null
   started: boolean = false
   spectate: boolean = false
+  // both only change in the Test Lab
+  fightSpeed = 1
+  removeLooseItem: ((item: ItemContainer) => void) | null = null
 
   constructor() {
     super({
@@ -269,6 +273,8 @@ export default class GameScene extends Scene {
       (this.map?.widthInPixels ?? 1200) * 2,
       (this.map?.heightInPixels ?? 768) * 2
     )
+    // the Test Lab keeps one fixed view
+    if (this.room && isTestLab(this.room.state)) return
 
     this.input.on("wheel", (pointer, gameObjects, deltaX, deltaY, deltaZ) => {
       if (preference("cameraLocked")) return
@@ -298,6 +304,8 @@ export default class GameScene extends Scene {
     const keybindings = preference("keybindings")
 
     this.input.keyboard!.removeAllListeners()
+    // the Test Lab has its own keys
+    if (this.room && isTestLab(this.room.state)) return
 
     // Emotes remain available while visiting or spectating.
     this.input.keyboard!.on(
@@ -451,6 +459,8 @@ export default class GameScene extends Scene {
   canSellPokemon(pkm: Pkm): boolean {
     if (!canSell(pkm)) return false
     const state = this.room?.state
+    // the Test Lab has its own zone, which removes a unit without paying gold
+    if (state && isTestLab(state)) return false
     if (!state || state.gameMode !== GameMode.GUIDE || !state.guideSynergy) {
       return true
     }
@@ -1013,6 +1023,8 @@ export default class GameScene extends Scene {
           gameObject instanceof ItemContainer &&
           this.itemDragged != null
         ) {
+          // the Test Lab moves the opponent's items itself
+          if (gameObject.playerId !== this.uid) return
           // Item -> Item = COMBINE
           if (dropZone instanceof ItemContainer) {
             this.dispatchEvent<IDragDropCombineMessage>(
