@@ -31,6 +31,9 @@ interface IUserMetadata {
   maxEventPoints: number
   // the Duo ranking of Victory Road, apart from the Solo eventPoints
   duoEventPoints?: number
+  // the Elo of Duo Wishes, undefined before the first match that counts
+  duoElo?: number
+  highestDuoElo?: number
   booster: number
   titles: Title[]
   guideLessonsCompleted?: Synergy[]

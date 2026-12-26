@@ -38,7 +38,8 @@ export function BotSelectModal(props: {
   const startsOnReplays = getReplaySource(props.initialDifficulty) !== null
   const [difficultyFilter, setDifficultyFilter] =
     useState<BotDifficulty | null>(props.initialDifficulty)
-  // replayed winners have no visible Elo: they sort by win date, newest first
+  // replayed winners have no visible strength: they sort by win date, newest
+  // first
   const [sortBotsOrder, setSortBotsOrder] = useState<boolean>(startsOnReplays)
   const [sortBotsCriteria, setSortBotsCriteria] = useState<string>(
     startsOnReplays ? "wonAt" : "name"
@@ -141,7 +142,7 @@ export function BotSelectModal(props: {
             }}
             className="bubbly pink"
           >
-            {t(isReplayFilter ? "sort_by_date" : "sort_by_elo")}
+            {t(isReplayFilter ? "sort_by_date" : "sort_by_strength")}
           </button>
           <button
             onClick={() => {

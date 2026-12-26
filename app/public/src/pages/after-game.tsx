@@ -11,6 +11,8 @@ import {
   addNewWish,
   addPlayer,
   leaveAfter,
+  setDuoElo,
+  setDuoEloChange,
   setElligibilityToXP,
   setGameMode,
   setGuideSynergy,
@@ -103,6 +105,12 @@ export default function AfterGame() {
       })
       $state.listen("victoryRoadPointsChange", (value) => {
         dispatch(setVictoryRoadPointsChange(value))
+      })
+      $state.listen("duoElo", (value) => {
+        dispatch(setDuoElo(value))
+      })
+      $state.listen("duoEloChange", (value) => {
+        dispatch(setDuoEloChange(value))
       })
       $state.newWishes.onAdd((wish) => {
         dispatch(addNewWish(wish))

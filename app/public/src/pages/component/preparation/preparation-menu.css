@@ -104,6 +104,21 @@
   text-shadow: none;
 }
 
+/* both texts share one cell, so the chip keeps its size when they swap */
+.preparation-menu header p.elo-eligibility {
+  display: grid;
+  margin: -0.5em auto 0.75em;
+}
+
+.elo-eligibility > span {
+  grid-area: 1 / 1;
+}
+
+.preparation-menu .elo-eligibility > .hidden {
+  display: block;
+  visibility: hidden;
+}
+
 .preparation-menu header p .description-icon > img,
 .preparation-menu header p img.description-icon,
 .preparation-menu header p .synergy-icon {
@@ -115,7 +130,6 @@
   height: 2em;
   margin-right: 0.5em;
 
-  &.noelo,
   &.scribble,
   &.classic {
     border-radius: 50%;

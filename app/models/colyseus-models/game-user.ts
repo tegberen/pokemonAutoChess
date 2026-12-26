@@ -20,6 +20,8 @@ export interface IGameUser {
   eventPoints: number
   // 0 while the player has no Victory Road points
   eventRank: number
+  // the badge without its Elo number, empty for bots
+  eloBadge: string
 }
 export class GameUser extends Schema implements IGameUser {
   @type("string") uid: string
@@ -38,6 +40,7 @@ export class GameUser extends Schema implements IGameUser {
   @type("uint16") elo = 0
   @type("uint16") eventPoints = 0
   @type("uint32") eventRank = 0
+  @type("string") eloBadge = ""
 
   constructor(
     uid: string,

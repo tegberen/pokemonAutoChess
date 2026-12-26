@@ -93,6 +93,13 @@ const userMetadataSchema = new Schema({
     type: Number,
     default: 0
   },
+  // no default: undefined means no Elo match played yet
+  duoElo: {
+    type: Number
+  },
+  highestDuoElo: {
+    type: Number
+  },
   booster: {
     type: Number,
     default: 0
@@ -285,6 +292,7 @@ userMetadataSchema.index(
 userMetadataSchema.index({ titles: 1 })
 userMetadataSchema.index({ eventPoints: -1 })
 userMetadataSchema.index({ duoEventPoints: -1 })
+userMetadataSchema.index({ duoElo: -1 })
 userMetadataSchema.index({ twitchUserId: 1 }, { unique: true, sparse: true })
 userMetadataSchema.index({ twitchLogin: 1 }, { unique: true, sparse: true })
 

@@ -2878,6 +2878,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
     // Pass 2: rank all dead together
     if (newlyDead.length > 0 && this.state.gameMode === GameMode.DOUBLE_UP) {
       this.room.rankPlayers()
+      this.room.settleDuoElo()
     }
 
     // Pass 3: send correct rank to each

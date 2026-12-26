@@ -79,7 +79,7 @@ export function fetchChampionBots(): Promise<ChampionBot[]> {
   return championBotsRequest
 }
 
-// testing bots are picked by hand, not by Elo
+// testing bots are picked by hand, not by strength
 export function botsForDifficulty<T extends ApprovedBot>(
   difficulty: BotDifficulty,
   approvedBots: T[],

@@ -322,7 +322,7 @@ export default function BotBuilder() {
           <ScoreIndicator value={powerEvaluation} />
         </div>
         <label style={{ display: "flex", alignItems: "center", gap: "0.5em" }}>
-          Elo:
+          {t("strength")}:
           <input
             type="number"
             style={{ width: "80px" }}

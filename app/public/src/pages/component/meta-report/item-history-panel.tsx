@@ -9,8 +9,8 @@ import {
   XAxis,
   YAxis
 } from "recharts"
-import type { EloRank } from "../../../../../types/enum/EloRank"
 import type { Item } from "../../../../../types/enum/Item"
+import { ALL_GAMES_META_TIER } from "../../../../../types/meta"
 import type { IItemsStatisticV2 } from "../../../models/items-statistic-v2"
 import { formatDateShort } from "./history-utils"
 import "./item-history-panel.css"
@@ -54,7 +54,6 @@ const ImageEndDot = React.memo(function ImageEndDot(props: {
 
 interface ItemHistoryPanelProps {
   metaItems: IItemsStatisticV2[]
-  eloThreshold: EloRank
   loading: boolean
   metric: "count" | "rank"
   itemFilter?: readonly Item[]
@@ -108,13 +107,12 @@ function CustomTooltip({ active, payload, label, metric }: CustomTooltipProps) {
 
 export function ItemHistoryPanel({
   metaItems,
-  eloThreshold,
   loading,
   metric,
   itemFilter
 }: ItemHistoryPanelProps) {
   const { data, itemNames, colorMap } = useMemo(() => {
-    const tierData = metaItems.find((i) => i.tier === eloThreshold)
+    const tierData = metaItems.find((i) => i.tier === ALL_GAMES_META_TIER)
     if (!tierData) return { data: [], itemNames: [], colorMap: {} }
 
     let items = Object.values(tierData.items).filter((item) => item.count > 0)
@@ -175,7 +173,7 @@ export function ItemHistoryPanel({
     })
 
     return { data: chartData, itemNames: names, colorMap: cMap }
-  }, [metaItems, eloThreshold, metric, itemFilter])
+  }, [metaItems, metric, itemFilter])
 
   const yDomain = useMemo(() => {
     if (data.length === 0) return [0, 8]

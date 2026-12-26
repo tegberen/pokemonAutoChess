@@ -16,6 +16,9 @@ export default class AfterGameState extends Schema {
   @type("int8") victoryRoadPointsChange = 0
   // the Wishes this player had never played before
   @type(["string"]) newWishes = new ArraySchema<Blessing>()
+  // -1 when the game did not count for Elo
+  @type("int32") duoElo = -1
+  @type("int8") duoEloChange = 0
 
   constructor({
     eligibleToXP,
@@ -23,7 +26,9 @@ export default class AfterGameState extends Schema {
     guideSynergy,
     victoryRoadPoints,
     victoryRoadPointsChange,
-    newWishes
+    newWishes,
+    duoElo,
+    duoEloChange
   }: {
     eligibleToXP: boolean
     gameMode: GameMode
@@ -31,6 +36,8 @@ export default class AfterGameState extends Schema {
     victoryRoadPoints?: number
     victoryRoadPointsChange?: number
     newWishes?: Blessing[]
+    duoElo?: number
+    duoEloChange?: number
   }) {
     super()
     this.eligibleToXP = eligibleToXP
@@ -39,5 +46,7 @@ export default class AfterGameState extends Schema {
     this.victoryRoadPoints = victoryRoadPoints ?? -1
     this.victoryRoadPointsChange = victoryRoadPointsChange ?? 0
     this.newWishes.push(...getCollectionTiles(newWishes ?? []))
+    this.duoElo = duoElo ?? -1
+    this.duoEloChange = duoEloChange ?? 0
   }
 }

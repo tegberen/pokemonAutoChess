@@ -12,11 +12,11 @@ import {
 import { getPokemonData } from "../../../../../models/precomputed/precomputed-pokemon-data"
 import { PRECOMPUTED_POKEMONS_PER_RARITY } from "../../../../../models/precomputed/precomputed-rarity"
 import { PRECOMPUTED_POKEMONS_PER_TYPE } from "../../../../../models/precomputed/precomputed-types"
-import type { EloRank } from "../../../../../types/enum/EloRank"
 import { Rarity } from "../../../../../types/enum/Game"
 import { type Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
 import type { Synergy } from "../../../../../types/enum/Synergy"
 import { getPortraitSrc } from "../../../../../utils/avatar"
+import { ALL_GAMES_META_TIER } from "../../../../../types/meta"
 import type { IPokemonsStatisticV2 } from "../../../models/pokemons-statistic-v2"
 import { formatDateShort } from "./history-utils"
 import "./pokemon-history-panel.css"
@@ -126,7 +126,6 @@ const PortraitEndDot = React.memo(function PortraitEndDot(props: {
 
 interface PokemonHistoryPanelProps {
   metaPokemons: IPokemonsStatisticV2[]
-  eloThreshold: EloRank
   loading: boolean
   metric: "count" | "rank"
   synergy?: Synergy | "all"
@@ -178,7 +177,6 @@ function CustomTooltip({
 
 export function PokemonHistoryPanel({
   metaPokemons,
-  eloThreshold,
   loading,
   metric,
   synergy = "all",
@@ -191,7 +189,7 @@ export function PokemonHistoryPanel({
   const [hoveredLine, setHoveredLine] = useState<string | null>(null)
 
   const { data, pokemonNames, colorMap } = useMemo(() => {
-    const tierData = metaPokemons.find((i) => i.tier === eloThreshold)
+    const tierData = metaPokemons.find((i) => i.tier === ALL_GAMES_META_TIER)
     if (!tierData) return { data: [], pokemonNames: [], colorMap: {} }
 
     const pokemons = Object.values(tierData.pokemons)
@@ -257,7 +255,6 @@ export function PokemonHistoryPanel({
     return { data: chartData, pokemonNames: names, colorMap: cMap }
   }, [
     metaPokemons,
-    eloThreshold,
     metric,
     synergy,
     rarity,

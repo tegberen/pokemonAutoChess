@@ -4,8 +4,6 @@ import { useEffect, useMemo, useState } from "react"
 import { Tab, TabList, TabPanel, Tabs } from "react-tabs"
 import { AutoSizer } from "react-virtualized-auto-sizer"
 import { List, useDynamicRowHeight } from "react-window"
-import { EloRankThreshold } from "../../../../../config"
-import { EloRank } from "../../../../../types/enum/EloRank"
 import {
   CraftableItems,
   type Item,
@@ -14,8 +12,8 @@ import {
   UnholdableItems,
   UnholdableItemsToSaveForStats
 } from "../../../../../types/enum/Item"
+import { ALL_GAMES_META_TIER } from "../../../../../types/meta"
 import { isIn } from "../../../../../utils/array"
-import { keys } from "../../../../../utils/object"
 import {
   fetchMetaItems,
   type IItemsStatisticV2,
@@ -33,7 +31,6 @@ export function ItemReport() {
   const [loading, setLoading] = useState<boolean>(true)
   const [metaItems, setMetaItems] = useState<IItemsStatisticV2[]>([])
   const [itemRankingBy, setItemRanking] = useState<string>("count")
-  const [eloThreshold, setEloTreshold] = useState<EloRank>(EloRank.LEVEL_BALL)
   const [viewMode, setViewMode] = useState<ViewMode>("distribution")
 
   useEffect(() => {
@@ -85,16 +82,6 @@ export function ItemReport() {
             {t("rank")} {t("by_average_place")}
           </option>
         </select>
-        <select
-          value={eloThreshold}
-          onChange={(e) => setEloTreshold(e.target.value as EloRank)}
-        >
-          {keys(EloRank).map((r) => (
-            <option value={r} key={r}>
-              {t(`elorank.${r}`)} ({t("elo")} {">"} {EloRankThreshold[r]})
-            </option>
-          ))}
-        </select>
       </header>
 
       <Tabs>
@@ -112,7 +99,7 @@ export function ItemReport() {
               <VirtualizedItemList
                 items={
                   sortedMetaItems
-                    ?.find((i) => i.tier === eloThreshold)
+                    ?.find((i) => i.tier === ALL_GAMES_META_TIER)
                     ?.items.filter(
                       (item) => tab.items && tab.items.includes(item.name)
                     ) ?? []
@@ -158,7 +145,6 @@ export function ItemReport() {
               {viewMode === "distribution" && (
                 <ItemDistribution
                   metaItems={metaItems}
-                  eloThreshold={eloThreshold}
                   loading={loading}
                   itemFilter={tab.items}
                 />
@@ -166,7 +152,6 @@ export function ItemReport() {
               {viewMode === "count-history" && (
                 <ItemHistoryPanel
                   metaItems={metaItems}
-                  eloThreshold={eloThreshold}
                   loading={loading}
                   metric="count"
                   itemFilter={tab.items}
@@ -175,7 +160,6 @@ export function ItemReport() {
               {viewMode === "rank-history" && (
                 <ItemHistoryPanel
                   metaItems={metaItems}
-                  eloThreshold={eloThreshold}
                   loading={loading}
                   metric="rank"
                   itemFilter={tab.items}

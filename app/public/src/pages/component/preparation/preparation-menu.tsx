@@ -99,6 +99,14 @@ export default function PreparationMenu() {
     specialGameRule
   )
 
+  const isDuoWishesLobby =
+    gameMode === GameMode.DOUBLE_UP &&
+    modification === GameModification.WISHES &&
+    specialGameRule == null &&
+    !isTournamentLobby
+  const isEligibleForElo =
+    users.length === MAX_PLAYERS_PER_GAME && users.every((user) => !user.isBot)
+
   const isReady = users.find((user) => user.uid === uid)?.ready
   const nbUsersReady = users.filter((user) => user.ready).length
   const allUsersReady = users.every((user) => user.ready) && nbUsersReady > 1
@@ -237,6 +245,17 @@ export default function PreparationMenu() {
           modification={modification}
           specialGameRule={specialGameRule}
         />
+      )}
+
+      {isDuoWishesLobby && (
+        <p className="elo-eligibility">
+          <span className={cc({ hidden: isEligibleForElo })}>
+            {t("not_yet_eligible_elo_hint", { players: MAX_PLAYERS_PER_GAME })}
+          </span>
+          <span className={cc({ hidden: !isEligibleForElo })}>
+            {t("eligible_elo_hint")}
+          </span>
+        </p>
       )}
 
       {gameMode === GameMode.CLASSIC && (

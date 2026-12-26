@@ -262,6 +262,11 @@ function getVictoryRoadResult(state: GameState) {
   }
 }
 
+function getDuoEloResult(state: GameState) {
+  const result = state.duoEloResultByPlayerId.get(store.getState().network.uid)
+  return result && { duoElo: result.elo, duoEloChange: result.change }
+}
+
 function getNewWishes(state: GameState): Blessing[] {
   const { uid, profile } = store.getState().network
   // without counts the older Wishes are not filled in yet: all would look new
@@ -489,7 +494,8 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
       gameMode,
       guideSynergy: room?.state.guideSynergy,
       newWishes: room ? getNewWishes(room.state) : [],
-      ...(room && getVictoryRoadResult(room.state))
+      ...(room && getVictoryRoadResult(room.state)),
+      ...(room && getDuoEloResult(room.state))
     })
     localStore.set(
       LocalStoreKeys.RECONNECTION_AFTER_GAME,

@@ -1,19 +1,15 @@
 import { t } from "i18next"
-import { type DragEvent, type ReactNode, useEffect, useState } from "react"
+import { type ReactNode, useEffect, useState } from "react"
 import { Tab, TabList, TabPanel, Tabs } from "react-tabs"
 import { getCurrentGameEvent } from "../../../../../config"
 import type { TournamentSchema } from "../../../../../models/colyseus-models/tournament"
 import { GameEvent } from "../../../../../types/events"
 import { useAppSelector } from "../../../hooks"
 import { usePreference } from "../../../preferences"
-import { cc } from "../../utils/jsx"
+import { completeTabOrder, useDraggableTabs } from "../../utils/draggable-tabs"
 import { Announcements } from "./announcements"
 import { Calendar } from "./calendar"
-import {
-  completeEventTabOrder,
-  type EventTab,
-  moveEventTab
-} from "./event-tabs"
+import { EVENT_TABS, type EventTab } from "./event-tabs"
 import { Expeditions } from "./expeditions"
 import { TournamentsList } from "./tournaments-list"
 import { TwitchStreams } from "./twitch-streams"
@@ -27,8 +23,6 @@ export function EventsMenu() {
   const [showTwitchTab, setShowTwitchTab] = useState(false)
   const [savedTabOrder, saveTabOrder] = usePreference("eventTabOrder")
   const [openedTab, setOpenedTab] = usePreference("openedEventTab")
-  const [draggedTab, setDraggedTab] = useState<EventTab | null>(null)
-  const [dropTargetTab, setDropTargetTab] = useState<EventTab | null>(null)
   const currentGameEvent = getCurrentGameEvent()
 
   const tabs: Record<
@@ -66,7 +60,7 @@ export function EventsMenu() {
       panel: <Expeditions />
     }
   }
-  const tabOrder = completeEventTabOrder(savedTabOrder)
+  const tabOrder = completeTabOrder(EVENT_TABS, savedTabOrder)
   const visibleTabs = tabOrder.filter((tab) => tabs[tab].isVisible)
   // the front tab opens until the player has clicked another one
   const selectedIndex = Math.max(
@@ -74,22 +68,10 @@ export function EventsMenu() {
     visibleTabs.findIndex((tab) => tab === openedTab)
   )
 
-  const stopDragging = () => {
-    setDraggedTab(null)
-    setDropTargetTab(null)
-  }
-  const hoverTab = (e: DragEvent, tab: EventTab) => {
-    if (!draggedTab) return
-    e.preventDefault()
-    setDropTargetTab(tab)
-  }
-  const dropOnTab = (targetTab: EventTab) => {
-    if (draggedTab && draggedTab !== targetTab) {
-      setOpenedTab(visibleTabs[selectedIndex])
-      saveTabOrder(moveEventTab(tabOrder, draggedTab, targetTab))
-    }
-    stopDragging()
-  }
+  const getDraggableTabProps = useDraggableTabs(tabOrder, (newOrder) => {
+    setOpenedTab(visibleTabs[selectedIndex])
+    saveTabOrder(newOrder)
+  })
 
   useEffect(() => {
     let isMounted = true
@@ -128,32 +110,7 @@ export function EventsMenu() {
       <h2>{t("events")}</h2>
       <TabList>
         {visibleTabs.map((tab) => (
-          <Tab
-            key={tab}
-            className={cc("react-tabs__tab", {
-              "is-dragged": tab === draggedTab,
-              "is-drop-target": tab === dropTargetTab && tab !== draggedTab
-            })}
-            title={t("drag_to_reorder")}
-            draggable
-            onDragStart={(e) => {
-              e.dataTransfer.effectAllowed = "move"
-              // Firefox only starts a drag that carries data
-              e.dataTransfer.setData("application/x-event-tab", tab)
-              setDraggedTab(tab)
-            }}
-            onDragEnter={(e) => hoverTab(e, tab)}
-            onDragOver={(e) => hoverTab(e, tab)}
-            onDragLeave={(e) => {
-              if (e.currentTarget.contains(e.relatedTarget as Node)) return
-              setDropTargetTab((target) => (target === tab ? null : target))
-            }}
-            onDrop={(e) => {
-              e.preventDefault()
-              dropOnTab(tab)
-            }}
-            onDragEnd={stopDragging}
-          >
+          <Tab key={tab} {...getDraggableTabProps(tab)}>
             <span>{tabs[tab].label}</span>
           </Tab>
         ))}

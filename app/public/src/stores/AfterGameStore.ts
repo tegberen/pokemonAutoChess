@@ -12,6 +12,8 @@ export interface IUserAfterState {
   victoryRoadPoints: number
   victoryRoadPointsChange: number
   newWishes: Blessing[]
+  duoElo: number
+  duoEloChange: number
 }
 
 const initialState: IUserAfterState = {
@@ -21,7 +23,9 @@ const initialState: IUserAfterState = {
   guideSynergy: null,
   victoryRoadPoints: -1,
   victoryRoadPointsChange: 0,
-  newWishes: []
+  newWishes: [],
+  duoElo: -1,
+  duoEloChange: 0
 }
 
 const afterSlice = createSlice({
@@ -47,6 +51,12 @@ const afterSlice = createSlice({
     setVictoryRoadPointsChange: (state, action: PayloadAction<number>) => {
       state.victoryRoadPointsChange = action.payload
     },
+    setDuoElo: (state, action: PayloadAction<number>) => {
+      state.duoElo = action.payload
+    },
+    setDuoEloChange: (state, action: PayloadAction<number>) => {
+      state.duoEloChange = action.payload
+    },
     addNewWish: (state, action: PayloadAction<Blessing>) => {
       state.newWishes.push(action.payload)
     }
@@ -57,6 +67,8 @@ export const {
   addNewWish,
   addPlayer,
   leaveAfter,
+  setDuoElo,
+  setDuoEloChange,
   setElligibilityToXP,
   setGameMode,
   setGuideSynergy,

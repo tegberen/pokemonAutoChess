@@ -7,6 +7,7 @@ import WikiAbility from "./wiki-ability"
 import WikiBlessings from "./wiki-blessings"
 import WikiData from "./wiki-data"
 import WikiDoubleUp from "./wiki-double-up"
+import WikiElo from "./wiki-elo"
 import WikiPassives from "./wiki-passives"
 import WikiFaq from "./wiki-faq"
 import WikiGameStructure from "./wiki-game-structure"
@@ -80,7 +81,8 @@ export default function Wiki({
         { key: "town", label: t("wiki.nav.town_label") },
         { key: "dungeon", label: t("wiki.nav.dungeon_label") },
         { key: "stages", label: t("stages") },
-        { key: "statistic", label: t("wiki.nav.statistics_label") }
+        { key: "statistic", label: t("wiki.nav.statistics_label") },
+        { key: "elo", label: t("elo") }
       ]
     },
     ...(!inGame
@@ -211,6 +213,9 @@ export default function Wiki({
         </TabPanel>
         <TabPanel key="statistic">
           <WikiStatistic />
+        </TabPanel>
+        <TabPanel key="elo">
+          <WikiElo />
         </TabPanel>
         {!inGame && (
           <>

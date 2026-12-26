@@ -46,7 +46,9 @@ export default function BotAvatar(props: {
       <p>
         {props.bot.name} {props.bot.author && "by " + props.bot.author}
       </p>
-      <p>ELO: {props.bot.elo}</p>
+      <p>
+        {t("strength")}: {props.bot.elo}
+      </p>
       <p>
         {errors.length > 0 ? (
           <span

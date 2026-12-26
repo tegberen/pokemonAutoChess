@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next"
 import { Item } from "../../../../../types/enum/Item"
 import { ItemDetailTooltip } from "../../../game/components/item-detail"
 
-
 export default function WikiDoubleUp() {
   const { t } = useTranslation()
   return (

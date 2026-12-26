@@ -26,6 +26,8 @@ export default class AfterGameRoom extends Room<{ state: AfterGameState }> {
     victoryRoadPoints?: number
     victoryRoadPointsChange?: number
     newWishes?: Blessing[]
+    duoElo?: number
+    duoEloChange?: number
   }) {
     logger.info("Create AfterGame ", this.roomId)
 

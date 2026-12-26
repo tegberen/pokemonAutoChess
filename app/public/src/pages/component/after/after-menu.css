@@ -60,7 +60,8 @@
 }
 
 .after-menu .player-exp,
-.after-menu .player-victory-road-points {
+.after-menu .player-victory-road-points,
+.after-menu .player-duo-elo {
   color: var(--color-fg-primary);
   text-shadow: 2px 2px 0 black;
 }
@@ -70,6 +71,18 @@
   height: 1.1em;
   margin-right: 0.35em;
   vertical-align: -0.15em;
+}
+
+.after-menu .player-duo-elo {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.after-menu .player-duo-elo .duo-elo-badge {
+  width: 2.5em;
+  height: 2.5em;
+  margin: -0.5em 0;
 }
 
 .after-menu .player-rank img {

@@ -1,17 +1,16 @@
 import { t } from "i18next"
 import { useEffect, useMemo, useState } from "react"
-import { EloRankThreshold } from "../../../../../config"
-import { EloRank } from "../../../../../types/enum/EloRank"
 import type { Synergy } from "../../../../../types/enum/Synergy"
-import type { ITypeStatistics } from "../../../../../types/meta"
+import {
+  ALL_GAMES_META_TIER,
+  type ITypeStatistics
+} from "../../../../../types/meta"
 import { fetchMetaTypes } from "../../../models/pokemons-statistic-v2"
 import SynergyStatistic from "./synergy-statistic"
 import "./synergy-report.css"
-import { keys } from "../../../../../utils/object"
 
 export function SynergyReport() {
   const [loading, setLoading] = useState<boolean>(true)
-  const [eloThreshold, setEloTreshold] = useState<EloRank>(EloRank.LEVEL_BALL)
   const [synergyRankingBy, setSynergyRanking] = useState<string>("count")
 
   const [metaTypes, setMetaTypes] = useState<ITypeStatistics>()
@@ -23,11 +22,11 @@ export function SynergyReport() {
   }, [])
 
   const sortedSynergies = useMemo(() => {
-    if (!metaTypes || !metaTypes[eloThreshold]) {
+    if (!metaTypes || !metaTypes[ALL_GAMES_META_TIER]) {
       return []
     }
 
-    const synergyData = Object.entries(metaTypes[eloThreshold]).map(
+    const synergyData = Object.entries(metaTypes[ALL_GAMES_META_TIER]).map(
       ([synergyName, data]) => ({
         name: synergyName as Synergy,
         count: data.count,
@@ -39,7 +38,7 @@ export function SynergyReport() {
       const order = synergyRankingBy === "count" ? -1 : 1
       return (a[synergyRankingBy] - b[synergyRankingBy]) * order
     })
-  }, [metaTypes, eloThreshold, synergyRankingBy])
+  }, [metaTypes, synergyRankingBy])
 
   return (
     <div id="synergy-report">
@@ -56,16 +55,6 @@ export function SynergyReport() {
             <option value="average_rank">
               {t("rank")} {t("by_average_place")}
             </option>
-          </select>
-          <select
-            value={eloThreshold}
-            onChange={(e) => setEloTreshold(e.target.value as EloRank)}
-          >
-            {keys(EloRank).map((r) => (
-              <option value={r} key={r}>
-                {t(`elorank.${r}`)} ({t("elo")} {">"} {EloRankThreshold[r]})
-              </option>
-            ))}
           </select>
         </div>
       </header>

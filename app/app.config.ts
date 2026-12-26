@@ -1429,7 +1429,9 @@ export const server = defineServer({
 
       const elo = Number(req.body.elo)
       if (!Number.isInteger(elo) || elo < 0 || elo > 5000) {
-        res.status(400).send("Elo must be a whole number between 0 and 5000")
+        res
+          .status(400)
+          .send("Strength must be a whole number between 0 and 5000")
         return
       }
 
@@ -1442,7 +1444,7 @@ export const server = defineServer({
         res.status(200).send()
       } catch (error) {
         logger.error("Error setting bot elo", error)
-        res.status(500).send("Error setting bot elo")
+        res.status(500).send("Error setting bot strength")
       }
     })
 

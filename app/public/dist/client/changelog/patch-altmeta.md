@@ -470,7 +470,6 @@ Smeargle Scribbles do not change your Elo.
 ## Misc
 
 - Pokémon emotes are unlocked by opening boosters from Wigglytuff's Guild.
-- There is no Elo decay.
 - Sunny Shores is the December theme.
 - Shop-upgrade outlines and Walking Avatar are under [Options > Interface](#options/interface).
 
@@ -485,11 +484,18 @@ Smeargle Scribbles do not change your Elo.
 - Tooth and Nail Wish icon based on the Mega Feraligatr icon by Hyperagua.
 - Peekaboo Wish icon based on the minimalist Mega Gengar wallpaper by ItsRamos.
 - Scrappy Wish icon based on the Lopunny icon by Ferra-Leah.
+- Elo badges by Nicey Olo.
+- Dragonite art in the wiki by Calyx.
 - Power Gem gems from the Marvel Super Heroes in War of the Gems sprites ripped by FrederickCrescent on The Spriters Resource.
 
 ## Patch Log
 
 Every balance change on this server, newest first.
+
+### 26 December 2026
+
+**Interface**
+- Elo {{new}} | introduced Elo for the game format Duo Wishes
 
 ### 25 December 2026
 

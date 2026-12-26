@@ -7,7 +7,7 @@ import { hasModeratorRights } from "../../../../../utils/roles"
 import { useAppSelector } from "../../../hooks"
 import { kick, removeBot } from "../../../network"
 import { RemoveButton } from "../buttons/remove-button"
-import { EloBadge } from "../profile/elo-badge"
+import { DuoEloBadgeImage } from "../profile/duo-elo-badge"
 import { type ChampionBot, fetchChampionBots } from "./bot-adder"
 import { InlineAvatar } from "../profile/inline-avatar"
 import "./preparation-menu-user.css"
@@ -85,7 +85,13 @@ return (
       }`}
       title={replayTooltip}
     >
-      {props.user.isBot && !isReplayBot && <EloBadge elo={props.user.elo} />}
+      {props.user.isBot && !isReplayBot && (
+        <span className="bot-strength">
+          <small>{t("strength")}</small>
+          {props.user.elo}
+        </span>
+      )}
+      {props.user.eloBadge && <DuoEloBadgeImage badge={props.user.eloBadge} />}
       <InlineAvatar
         avatar={props.user?.avatar}
         name={props.user?.name}

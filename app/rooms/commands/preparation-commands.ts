@@ -9,6 +9,7 @@ import {
   MIN_HUMAN_PLAYERS
 } from "../../config"
 import { Blessings } from "../../config/game/blessings"
+import { getEloBadge, STARTING_ELO } from "../../config/game/elo"
 import { GADGETS } from "../../config/game/gadgets"
 import type { Blessing } from "../../types/enum/Blessing"
 import {
@@ -32,6 +33,7 @@ import {
   TESTING_BOTS_ENABLED
 } from "../../config/game/bots"
 import UserMetadata from "../../models/mongo-models/user-metadata"
+import { getEloRank } from "../../services/leaderboard"
 import { Role, Title } from "../../types"
 import { CloseCodes } from "../../types/enum/CloseCodes"
 import {
@@ -125,6 +127,13 @@ async function setVictoryRoadStanding(
   user.eventRank = playersAhead + 1
 }
 
+function getUserEloBadge(userData: { uid: string; duoElo?: number }): string {
+  return getEloBadge(
+    userData.duoElo ?? STARTING_ELO,
+    getEloRank(userData.uid)
+  )
+}
+
 export class OnJoinCommand extends Command<
   PreparationRoom,
   {
@@ -167,6 +176,7 @@ export class OnJoinCommand extends Command<
 
       if (this.state.users.has(auth.uid)) {
         const user = this.state.users.get(auth.uid)!
+        user.eloBadge = getUserEloBadge(u)
         await setVictoryRoadStanding(user, u, this.room)
         this.state.addMessage({
           authorId: "server",
@@ -204,6 +214,7 @@ export class OnJoinCommand extends Command<
           u.twitchLogin ?? "",
           u.twitchDisplayName ?? ""
         )
+        joiningUser.eloBadge = getUserEloBadge(u)
         await setVictoryRoadStanding(joiningUser, u, this.room)
         this.state.users.set(client.auth.uid, joiningUser)
         this.room.updatePlayersInfo()
@@ -1091,7 +1102,7 @@ function toRomanNumeral(value: number) {
   return numeral
 }
 
-// players never see their Elo, so a Duelist carries a neutral one
+// players have no strength, so a Duelist carries a neutral one
 const DUELIST_BOT_ELO = 1000
 
 type SeatedBot = Pick<IBot, "id" | "avatar" | "elo"> & {
@@ -1100,7 +1111,7 @@ type SeatedBot = Pick<IBot, "id" | "avatar" | "elo"> & {
 }
 
 // an emptied range falls back to the bots closest to it, so a Beginner pick
-// never brings a 1500 Elo bot
+// never brings a 1500 strength bot
 const CLOSEST_BOTS_FALLBACK = 3
 
 export class OnAddBotCommand extends Command<PreparationRoom, OnAddBotPayload> {

@@ -1,0 +1,55 @@
+#wiki-page .wiki-elo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 19em);
+  align-items: center;
+  gap: 1.5em;
+}
+
+#wiki-page .wiki-elo ol {
+  margin: 0.25em 0 0;
+  padding-left: 1.4em;
+}
+
+#wiki-page .wiki-elo ol > li {
+  margin: 0.45em 0;
+  list-style: decimal;
+  font-weight: normal;
+}
+
+#wiki-page .wiki-elo-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 0.5em;
+  margin: 1em 0 0;
+  padding: 0;
+}
+
+#wiki-page .wiki-elo-badges > li {
+  display: grid;
+  justify-items: center;
+  list-style: none;
+}
+
+#wiki-page .wiki-elo-badges .duo-elo-badge {
+  width: 4.75em;
+  height: 4.75em;
+}
+
+#wiki-page .wiki-elo-art {
+  width: 100%;
+  height: auto;
+  border: var(--border-thin);
+  border-radius: 12px;
+}
+
+@media (width <= 800px) {
+  #wiki-page .wiki-elo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #wiki-page .wiki-elo-art {
+    max-width: 19em;
+    margin: 0 auto;
+  }
+}

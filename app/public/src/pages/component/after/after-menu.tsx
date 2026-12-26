@@ -15,6 +15,7 @@ import { GuideNotes } from "../guide/guide-notes"
 import { GameModeIcon } from "../icons/game-mode-icon"
 import SynergyIcon from "../icons/synergy-icon"
 import { Avatar } from "../profile/avatar"
+import { DuoEloBadge } from "../profile/duo-elo-badge"
 import { VICTORY_ROAD_ICON } from "../room-menu/daily-events"
 import { WishCardTooltip } from "../season/wish-tile"
 import { NewWishes } from "./new-wishes"
@@ -37,6 +38,8 @@ export default function AfterMenu() {
   const victoryRoadPointsChange = useAppSelector(
     (state) => state.after.victoryRoadPointsChange
   )
+  const duoElo = useAppSelector((state) => state.after.duoElo)
+  const duoEloChange = useAppSelector((state) => state.after.duoEloChange)
   const newWishes = useAppSelector((state) => state.after.newWishes)
   const currentPlayerId: string = useAppSelector((state) => state.network.uid)
   const currentPlayer = players.find((p) => p.id === currentPlayerId)
@@ -81,6 +84,13 @@ export default function AfterMenu() {
                   {t("victory_road.points", { points: victoryRoadPoints })} (
                   {victoryRoadPointsChange > 0 && "+"}
                   {victoryRoadPointsChange})
+                </p>
+              )}
+              {duoElo >= 0 && (
+                <p className="player-duo-elo">
+                  <DuoEloBadge elo={duoElo} />
+                  {duoElo} {t("elo")} ({duoEloChange > 0 && "+"}
+                  {duoEloChange})
                 </p>
               )}
             </div>

@@ -1,0 +1,164 @@
+/* The cards of the three best Elo players. The long selectors outrank the
+   themes, which repaint every .player.my-box. */
+.player-box-frame.elo-rank-1 {
+  --elo-card-background: #363d5e;
+  --elo-card-text-shadow: #363d5e;
+  --elo-card-pattern-opacity: 0.34;
+  --elo-card-pattern: linear-gradient(
+    115deg,
+    #ee94f2,
+    #9fb0ff 22%,
+    #a5f0dc 42%,
+    #f8f8ff 56%,
+    #ffb7c4 70%,
+    #a9b4ff 85%,
+    #ffd76a
+  );
+  --elo-card-glow: linear-gradient(
+    115deg,
+    #ee94f2,
+    #9484fb 22%,
+    #a5f0dc 42%,
+    #f8f8ff 55%,
+    #ffb7c4 68%,
+    #8f86ff 84%,
+    #ffd76a
+  );
+}
+
+.player-box-frame.elo-rank-2 {
+  --elo-card-background: #8a6310;
+  --elo-card-text-shadow: #6b4b08;
+  --elo-card-pattern-opacity: 0.32;
+  --elo-card-pattern: #ffdc4a;
+  --elo-card-glow: linear-gradient(
+    115deg,
+    #c98a12,
+    #ffdc4a 30%,
+    #fff6b8 50%,
+    #f0b921 70%,
+    #c98a12
+  );
+}
+
+.player-box-frame.elo-rank-3 {
+  --elo-card-background: #5f6b79;
+  --elo-card-text-shadow: #4a5561;
+  --elo-card-pattern-opacity: 0.28;
+  --elo-card-pattern: #ffffff;
+  --elo-card-glow: linear-gradient(
+    115deg,
+    #8794a6,
+    #d8e0e9 30%,
+    #ffffff 50%,
+    #b3bfcd 70%,
+    #8794a6
+  );
+}
+
+.player-box-frame:is(.elo-rank-1, .elo-rank-2, .elo-rank-3) {
+  --elo-card-foil: url("assets/elo/foil.png") center / 60px 60px;
+
+  position: relative;
+  isolation: isolate;
+  margin: 20px 20px 12px;
+}
+
+.player-box-frame:is(.elo-rank-1, .elo-rank-2, .elo-rank-3)::before {
+  position: absolute;
+  z-index: -1;
+  inset: -9px;
+  border-radius: 20px;
+  background: var(--elo-card-glow);
+  content: "";
+  filter: blur(11px);
+  opacity: 0.85;
+}
+
+.profile-modal
+  .profile-box
+  .player-box-frame:is(.elo-rank-1, .elo-rank-2, .elo-rank-3)
+  > .player.my-box,
+.profile-modal
+  .profile-box
+  .player-box-frame:is(.elo-rank-1, .elo-rank-2, .elo-rank-3)
+  > .player.my-box:hover {
+  position: relative;
+  background: var(--elo-card-background);
+  text-shadow:
+    0 0 3px var(--elo-card-text-shadow),
+    0 0 3px var(--elo-card-text-shadow),
+    0 0 5px var(--elo-card-text-shadow);
+}
+
+.player-box-frame:is(.elo-rank-1, .elo-rank-2, .elo-rank-3)
+  > .my-box::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  background: var(--elo-card-pattern);
+  content: "";
+  mask: var(--elo-card-foil);
+  opacity: var(--elo-card-pattern-opacity);
+}
+
+.player-box-frame > .my-box > div {
+  position: relative;
+}
+
+/* the mask stands still and only the light moves, so nothing is repainted */
+.elo-card-sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9px;
+  mask: var(--elo-card-foil);
+  pointer-events: none;
+}
+
+.elo-card-sweep > i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    #ffffff8c 50%,
+    transparent 70%
+  );
+  transform: translateX(-110%);
+  animation: elo-card-sweep 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.player-box-frame .duo-elo-badge {
+  width: 4.5em;
+  height: 4.5em;
+  margin: -0.6em 0;
+}
+
+/* these cards are 40px narrower for their glow, so the ten favorites are 4px
+   smaller and stay on one line like on every other card */
+.player-box-frame:is(.elo-rank-1, .elo-rank-2, .elo-rank-3)
+  > .my-box
+  > div:last-of-type
+  :is(.synergy-icon, .pokemon-portrait) {
+  width: 36px;
+  height: 36px;
+}
+
+@keyframes elo-card-sweep {
+  0%,
+  55% {
+    transform: translateX(-110%);
+  }
+
+  100% {
+    transform: translateX(110%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elo-card-sweep > i {
+    animation: none;
+  }
+}

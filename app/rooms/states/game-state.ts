@@ -17,6 +17,7 @@ import type { GuildBounty } from "../../config/game/guild"
 import type { SecretBazaarVisitor } from "../../config/game/secret-bazaar"
 import BotManager from "../../core/bot-manager"
 import Simulation from "../../core/simulation"
+import { DuoEloResult } from "../../models/colyseus-models/duo-elo-result"
 import { FloatingItem } from "../../models/colyseus-models/floating-item"
 import Player from "../../models/colyseus-models/player"
 import { PlayerBlessings } from "../../models/colyseus-models/player-blessings"
@@ -121,6 +122,9 @@ export default class GameState extends Schema {
   @type("boolean") hasMirrorWorld = false
   // MirrorUnit[] as JSON, the reflection each player meets
   @type({ map: "string" }) shownReflectionByPlayerId = new MapSchema<string>()
+  // only set once a player's team is out of a match that counts for Elo
+  @type({ map: DuoEloResult }) duoEloResultByPlayerId =
+    new MapSchema<DuoEloResult>()
   // server-only: the same reflections with every stat, for the fight
   reflectionByPlayerId = new Map<string, IChampionRunStage>()
   // server-only cursor recording which step already handed out its grants

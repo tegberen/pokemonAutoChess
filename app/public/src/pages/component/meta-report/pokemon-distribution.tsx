@@ -12,11 +12,11 @@ import {
 import { getPokemonData } from "../../../../../models/precomputed/precomputed-pokemon-data"
 import { PRECOMPUTED_POKEMONS_PER_RARITY } from "../../../../../models/precomputed/precomputed-rarity"
 import { PRECOMPUTED_POKEMONS_PER_TYPE } from "../../../../../models/precomputed/precomputed-types"
-import type { EloRank } from "../../../../../types/enum/EloRank"
 import { Rarity } from "../../../../../types/enum/Game"
 import { type Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
 import type { Synergy } from "../../../../../types/enum/Synergy"
 import { getPortraitSrc } from "../../../../../utils/avatar"
+import { ALL_GAMES_META_TIER } from "../../../../../types/meta"
 import type { IPokemonsStatisticV2 } from "../../../models/pokemons-statistic-v2"
 import "./pokemon-distribution.css"
 import type { PoolType } from "../../../../../types/enum/PoolType"
@@ -92,7 +92,6 @@ function PokemonScatterPoint({
 
 interface PokemonDistributionProps {
   metaPokemons: IPokemonsStatisticV2[]
-  eloThreshold: EloRank
   loading: boolean
   synergy?: Synergy | "all"
   rarity?: Rarity | "all"
@@ -131,7 +130,6 @@ function isCorrectTier(pokemonName: Pkm, tier: string): boolean {
 
 export function PokemonDistribution({
   metaPokemons,
-  eloThreshold,
   loading,
   synergy = "all",
   rarity = "all",
@@ -140,7 +138,7 @@ export function PokemonDistribution({
   selectedPkm = ""
 }: PokemonDistributionProps) {
   const scatterData = useMemo(() => {
-    const tierData = metaPokemons.find((i) => i.tier === eloThreshold)
+    const tierData = metaPokemons.find((i) => i.tier === ALL_GAMES_META_TIER)
     if (!tierData) return []
 
     // Map every pokemon to scatter plot coordinates
@@ -166,7 +164,7 @@ export function PokemonDistribution({
       .slice(0, 400)
 
     return pokemons
-  }, [metaPokemons, eloThreshold, synergy, rarity, pool, tier, selectedPkm])
+  }, [metaPokemons, synergy, rarity, pool, tier, selectedPkm])
 
   const xAxisDomain = useMemo(() => {
     if (scatterData.length === 0) return [0, 8]

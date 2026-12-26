@@ -251,7 +251,8 @@ export default function Preparation() {
           "doubleUpPartnerId",
           "doubleUpTeamId",
           "eventPoints",
-          "eventRank"
+          "eventRank",
+          "eloBadge"
         ] satisfies NonFunctionPropNames<GameUser>[]
 
         fields.forEach((field) => {

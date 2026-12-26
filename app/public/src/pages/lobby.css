@@ -80,11 +80,11 @@
   font-size: 1rem;
 }
 
-.lobby .events-menu .react-tabs__tab.is-dragged {
+.lobby .main-lobby .react-tabs__tab.is-dragged {
   opacity: 0.6;
 }
 
-.lobby .events-menu .react-tabs__tab.is-drop-target {
+.lobby .main-lobby .react-tabs__tab.is-drop-target {
   background-color: var(--color-bg-accent);
 }
 

@@ -10,7 +10,6 @@ import ReportMetadata from "../models/mongo-models/report-metadata"
 import { getPokemonData } from "../models/precomputed/precomputed-pokemon-data"
 import type { ArmoryOptions } from "../types/enum/ArmoryOptions"
 import type { Blessing, BlessingTier } from "../types/enum/Blessing"
-import type { EloRank } from "../types/enum/EloRank"
 import { GameMode } from "../types/enum/Game"
 import {
   CraftableItems,
@@ -702,8 +701,8 @@ export function getDendrogram() {
 }
 
 export function computeSynergyAverages() {
-  const rankPerTierAndSynergy: Map<EloRank, Map<Synergy, number>> = new Map()
-  const countPerTierAndSynergy: Map<EloRank, Map<Synergy, number>> = new Map()
+  const rankPerTierAndSynergy: Map<string, Map<Synergy, number>> = new Map()
+  const countPerTierAndSynergy: Map<string, Map<Synergy, number>> = new Map()
   metaPokemons.forEach((pokemonStat) => {
     Object.values(pokemonStat.pokemons).forEach((pkm) => {
       const tier = pokemonStat.tier
@@ -733,7 +732,7 @@ export function computeSynergyAverages() {
   })
 
   const synergyAveragesPerTier: Map<
-    EloRank,
+    string,
     { [type in Synergy]: { average_rank: number; count: number } }
   > = new Map()
   rankPerTierAndSynergy.forEach((ranksPerSynergy, tier) => {

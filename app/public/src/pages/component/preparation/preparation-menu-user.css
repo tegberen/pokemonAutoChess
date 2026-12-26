@@ -13,6 +13,18 @@
   flex-wrap: wrap;
 }
 
+.preparation-menu-user .bot-strength {
+  display: grid;
+  flex: 0 0 5em;
+  justify-items: center;
+  line-height: 1.1;
+}
+
+/* as tall as the portrait, so the row keeps its height */
+.preparation-menu-user .duo-elo-badge {
+  height: 40px;
+}
+
 .preparation-menu-user .ready-check-mark {
   color: #76c442;
   font-size: 1.2em;

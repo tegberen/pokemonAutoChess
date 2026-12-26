@@ -6,6 +6,7 @@ import { isHalloweenGhostSeason } from "../../config/game/town-encounters"
 import { removeInArray } from "../../utils/array"
 import type { AvatarCosmeticId } from "./cosmetics/avatar-cosmetics"
 import type { EventTab } from "./pages/component/events-menu/event-tabs"
+import type { CommunityTab } from "./pages/component/leaderboard/community-tabs"
 import { LocalStoreKeys, localStore } from "./pages/utils/store"
 
 export type Keybindings = {
@@ -68,6 +69,8 @@ export interface IPreferencesState {
   lastForcedTheme: string
   eventTabOrder: EventTab[]
   openedEventTab: EventTab | null
+  communityTabOrder: CommunityTab[]
+  openedCommunityTab: CommunityTab | null
   victoryRoadShowsDuo: boolean
 }
 
@@ -106,6 +109,8 @@ const defaultPreferences: IPreferencesState = {
   lastForcedTheme: FORCED_THEME,
   eventTabOrder: [],
   openedEventTab: null,
+  communityTabOrder: [],
+  openedCommunityTab: null,
   victoryRoadShowsDuo: false,
   keybindings: {
     sell: "E",

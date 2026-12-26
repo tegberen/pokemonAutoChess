@@ -303,7 +303,7 @@ function BotsList(props: {
               onClick={() => handleSort("elo")}
               style={{ cursor: "pointer" }}
             >
-              Elo{" "}
+              {t("strength")}{" "}
               {sortColumn === "elo"
                 ? sortDirection === "asc"
                   ? "▲"

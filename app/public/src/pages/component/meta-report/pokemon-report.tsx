@@ -1,10 +1,10 @@
 import { t } from "i18next"
 import { useEffect, useMemo, useState } from "react"
-import { EloRankThreshold, RarityColor } from "../../../../../config"
-import { EloRank } from "../../../../../types/enum/EloRank"
+import { RarityColor } from "../../../../../config"
 import { Rarity } from "../../../../../types/enum/Game"
 import type { Pkm } from "../../../../../types/enum/Pokemon"
 import { Synergy } from "../../../../../types/enum/Synergy"
+import { ALL_GAMES_META_TIER } from "../../../../../types/meta"
 import {
   fetchMetaPokemons,
   type IPokemonStatV2,
@@ -28,7 +28,6 @@ export function PokemonReport() {
   const [pool, setPool] = useState<PoolType | "all">("all")
   const [tier, setTier] = useState<string>("all")
   const [loading, setLoading] = useState<boolean>(true)
-  const [eloThreshold, setEloTreshold] = useState<EloRank>(EloRank.LEVEL_BALL)
   const [selectedPkm, setSelectedPkm] = useState<Pkm | "">("")
   const [viewMode, setViewMode] = useState<ViewMode>("distribution")
 
@@ -132,16 +131,6 @@ export function PokemonReport() {
               </option>
             ))}
           </select>
-          <select
-            value={eloThreshold}
-            onChange={(e) => setEloTreshold(e.target.value as EloRank)}
-          >
-            {keys(EloRank).map((r) => (
-              <option value={r} key={r}>
-                {t(`elorank.${r}`)} ({t("elo")} {">"} {EloRankThreshold[r]})
-              </option>
-            ))}
-          </select>
         </div>
         <PokemonTypeahead
           value={selectedPkm ?? ""}
@@ -154,7 +143,7 @@ export function PokemonReport() {
           <div className="pokemon-statistics-list">
             <PokemonStatistic
               pokemons={
-                sortedMetaPokemons?.find((p) => p.tier === eloThreshold)
+                sortedMetaPokemons?.find((p) => p.tier === ALL_GAMES_META_TIER)
                   ?.pokemons || new Array<IPokemonStatV2>()
               }
               rankingBy={pokemonRankingBy}
@@ -204,7 +193,6 @@ export function PokemonReport() {
             {viewMode === "distribution" && (
               <PokemonDistribution
                 metaPokemons={metaPokemons}
-                eloThreshold={eloThreshold}
                 loading={loading}
                 synergy={synergy}
                 rarity={rarity}
@@ -216,7 +204,6 @@ export function PokemonReport() {
             {viewMode === "count-history" && (
               <PokemonHistoryPanel
                 metaPokemons={metaPokemons}
-                eloThreshold={eloThreshold}
                 loading={loading}
                 metric="count"
                 synergy={synergy}
@@ -229,7 +216,6 @@ export function PokemonReport() {
             {viewMode === "rank-history" && (
               <PokemonHistoryPanel
                 metaPokemons={metaPokemons}
-                eloThreshold={eloThreshold}
                 loading={loading}
                 metric="rank"
                 synergy={synergy}

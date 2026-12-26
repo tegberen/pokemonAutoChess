@@ -10,6 +10,7 @@ import { logger } from "../utils/logger"
 import { fetchBotsList } from "./bots"
 
 let levelLeaderboard = new Array<ILeaderboardInfo>()
+let eloLeaderboard = new Array<ILeaderboardInfo>()
 let botLeaderboard = new Array<ILeaderboardBotInfo>()
 let eventLeaderboard = new Array<ILeaderboardInfo>()
 let duoEventLeaderboard = new Array<ILeaderboardInfo>()
@@ -22,6 +23,7 @@ export function fetchLeaderboards() {
   return Promise.all([
     fetchBotsLeaderboard(),
     fetchLevelLeaderboard(),
+    fetchEloLeaderboard(),
     fetchEventLeaderboard(),
     fetchDuoEventLeaderboard(),
     fetchDoubleUpChampions(),
@@ -76,6 +78,31 @@ export async function fetchLevelLeaderboard() {
   }
 
   return levelLeaderboard
+}
+
+export async function fetchEloLeaderboard() {
+  const users = await UserMetadata.find(
+    { duoElo: { $gte: 0 } },
+    "displayName avatar duoElo uid twitchLogin twitchDisplayName",
+    { limit: 100, sort: { duoElo: -1 } }
+  ).lean()
+
+  eloLeaderboard = users.map((user) => ({
+    name: user.displayName,
+    // partners and other tied players share a rank
+    rank: users.findIndex((other) => other.duoElo === user.duoElo) + 1,
+    avatar: user.avatar,
+    value: user.duoElo ?? 0,
+    id: user.uid,
+    twitchLogin: user.twitchLogin,
+    twitchDisplayName: user.twitchDisplayName
+  }))
+
+  return eloLeaderboard
+}
+
+export function getEloRank(uid: string): number | undefined {
+  return eloLeaderboard.find(({ id }) => id === uid)?.rank
 }
 
 export async function fetchBotsLeaderboard() {
@@ -196,6 +223,7 @@ export function getLeaderboard() {
   return {
     botLeaderboard,
     levelLeaderboard,
+    eloLeaderboard,
     eventLeaderboard,
     duoEventLeaderboard,
     doubleUpChampions,

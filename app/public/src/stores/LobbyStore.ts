@@ -40,13 +40,13 @@ export interface IEventNpcState {
 export interface IUserLobbyState {
   messages: IChatV2[]
   levelLeaderboard: ILeaderboardInfo[]
+  eloLeaderboard: ILeaderboardInfo[]
   eventLeaderboard: ILeaderboardInfo[]
   duoEventLeaderboard: ILeaderboardInfo[]
   recentVictories: IRecentVictory[]
   recentVictoriesLoaded: boolean
   user: IUserMetadataClient | undefined
   searchedUser: IUserMetadataClient | undefined
-  tabIndex: number
   preparationRooms: RoomAvailable[]
   gameRooms: RoomAvailable[]
   language: Language
@@ -59,12 +59,12 @@ const initialState: IUserLobbyState = {
   language: Language.en,
   messages: [],
   levelLeaderboard: [],
+  eloLeaderboard: [],
   eventLeaderboard: [],
   duoEventLeaderboard: [],
   recentVictories: [],
   recentVictoriesLoaded: false,
   user: undefined,
-  tabIndex: 0,
   preparationRooms: [],
   gameRooms: [],
   searchedUser: undefined,
@@ -110,6 +110,9 @@ const lobbySlice = createSlice({
     setLevelLeaderboard: (state, action: PayloadAction<ILeaderboardInfo[]>) => {
       state.levelLeaderboard = action.payload
     },
+    setEloLeaderboard: (state, action: PayloadAction<ILeaderboardInfo[]>) => {
+      state.eloLeaderboard = action.payload
+    },
     setEventLeaderboard: (
       state,
       action: PayloadAction<ILeaderboardInfo[]>
@@ -125,9 +128,6 @@ const lobbySlice = createSlice({
     setRecentVictories: (state, action: PayloadAction<IRecentVictory[]>) => {
       state.recentVictories = action.payload
       state.recentVictoriesLoaded = true
-    },
-    setTabIndex: (state, action: PayloadAction<number>) => {
-      state.tabIndex = action.payload
     },
     setCcu: (state, action: PayloadAction<number>) => {
       state.ccu = action.payload
@@ -296,10 +296,10 @@ export const {
   removeMessage,
   pushMessage,
   setLevelLeaderboard,
+  setEloLeaderboard,
   setEventLeaderboard,
   setDuoEventLeaderboard,
   setRecentVictories,
-  setTabIndex,
   addRoom,
   setRooms,
   removeRoom,

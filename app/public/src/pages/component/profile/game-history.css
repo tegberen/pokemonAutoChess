@@ -136,8 +136,6 @@
   max-width: 100%;
 }
 
-/* the Elo sits beside the result, so the row keeps one layout whether it
-   is shown or hidden */
 .game-history .result {
   display: flex;
   align-items: center;

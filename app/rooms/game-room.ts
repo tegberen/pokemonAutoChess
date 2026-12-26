@@ -32,6 +32,7 @@ import {
   PARTNER_MESSAGE_MAX_LENGTH,
   SCHOLAR_FINISHES_PER_SYNERGY,
   SCHOLAR_HUMANS_REQUIRED,
+  STARTING_ELO,
   THEME_BY_TITLE,
   TITLES_UNLOCKING_THEMES
 } from "../config"
@@ -62,6 +63,7 @@ import {
 import { EvolutionManager } from "../core/evolution-logic/evolution-manager"
 import type { ChampionRunSource } from "../config/game/bots"
 import ChampionRunRecorder from "../core/champion-run-recorder"
+import { DuoEloMatch } from "../core/duo-elo"
 import { inviteGuildRewardVisitor } from "../core/guild"
 import { MiniGame } from "../core/mini-game"
 import {
@@ -79,6 +81,7 @@ import {
   givePlayerTimeout,
   setPendingGame
 } from "../core/pending-game-manager"
+import { DuoEloResult } from "../models/colyseus-models/duo-elo-result"
 import type { IGameUser } from "../models/colyseus-models/game-user"
 import Player from "../models/colyseus-models/player"
 import { PlayerBlessings } from "../models/colyseus-models/player-blessings"
@@ -106,7 +109,11 @@ import {
 import { PRECOMPUTED_POKEMONS_PER_RARITY } from "../models/precomputed/precomputed-rarity"
 import { getSellPrice } from "../models/shop"
 import { updatePlayerTitlesAfterGame } from "../models/titles"
-import { fetchEventLeaderboard } from "../services/leaderboard"
+import { applyDuoEloChange } from "../services/duo-elo"
+import {
+  fetchEloLeaderboard,
+  fetchEventLeaderboard
+} from "../services/leaderboard"
 import { syncLevelRewards } from "../services/level-rewards"
 import { grantRainbowHoursRewards } from "../services/rainbow-hours"
 import { notificationsService } from "../services/notifications"
@@ -279,6 +286,8 @@ export default class GameRoom extends Room<{ state: GameState }> {
   finaleLifeByPlayerId = new Map<string, number>()
   finaleRevivedIds = new Set<string>()
   testLab: TestLab | null = null
+  // null when the match does not count for Elo
+  private duoEloMatch: DuoEloMatch | null = null
   constructor() {
     super()
     this.dispatcher = new Dispatcher(this)
@@ -431,6 +440,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
       )
     }
 
+    const startingEloByPlayerId = new Map<string, number>()
     await Promise.all(
       Object.keys(users).map(async (id) => {
         const user = users[id]
@@ -481,6 +491,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
             }
 
             this.state.players.set(user.uid, player)
+            startingEloByPlayerId.set(player.id, user.duoElo ?? STARTING_ELO)
             initFossilUnlocks(player, this.state)
             this.state.shop.assignShop(player, false, this.state)
             player.doubleUpPartnerId = users[id].doubleUpPartnerId ?? ""
@@ -510,6 +521,16 @@ export default class GameRoom extends Room<{ state: GameState }> {
       this.state.gameMode !== GameMode.GUIDE &&
       schemaValues(this.state.players).filter((player) => !player.isBot)
         .length === MAX_PLAYERS_PER_GAME
+
+    if (
+      this.state.startedAsVictoryRoadGame &&
+      this.state.gameMode === GameMode.DOUBLE_UP
+    ) {
+      this.duoEloMatch = DuoEloMatch.create(
+        schemaValues(this.state.players),
+        startingEloByPlayerId
+      )
+    }
 
     if (isTestLab && process.env.MODE === "dev") {
       await this.openTestLab()
@@ -1373,6 +1394,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
 
         this.updatePlayerAfterGame(player, hasLeftBeforeEnd)
       }
+      this.settleDuoElo()
     }
     if (
       !this.state.gameLoaded &&
@@ -2940,6 +2962,31 @@ export default class GameRoom extends Room<{ state: GameState }> {
         player.rank = index + 1
       }
     })
+  }
+
+  settleDuoElo() {
+    const settledTeams = this.duoEloMatch?.settleTeams(this.state.players) ?? []
+    if (settledTeams.length === 0) return
+    const saves = settledTeams.flatMap(({ playerIds, eloChange }) =>
+      playerIds.map(async (playerId) => {
+        const result = await applyDuoEloChange(playerId, eloChange)
+        if (!result) return
+        this.state.duoEloResultByPlayerId.set(
+          playerId,
+          new DuoEloResult(result.elo, result.change)
+        )
+      })
+    )
+    Promise.allSettled(saves)
+      .then((results) => {
+        results.forEach((result) => {
+          if (result.status === "rejected") {
+            logger.error("Error saving Elo", result.reason)
+          }
+        })
+        return fetchEloLeaderboard()
+      })
+      .catch((error) => logger.error("Error refreshing Elo ladder", error))
   }
 
   rankPlayersDoubleUp() {

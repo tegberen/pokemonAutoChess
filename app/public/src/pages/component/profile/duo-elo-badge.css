@@ -1,0 +1,8 @@
+.duo-elo-badge {
+  flex: none;
+  object-fit: contain;
+}
+
+.duo-elo-badge.top-rank {
+  scale: 1.05;
+}

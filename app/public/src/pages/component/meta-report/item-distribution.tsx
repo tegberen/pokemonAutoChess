@@ -10,8 +10,8 @@ import {
   XAxis,
   YAxis
 } from "recharts"
-import type { EloRank } from "../../../../../types/enum/EloRank"
 import type { Item } from "../../../../../types/enum/Item"
+import { ALL_GAMES_META_TIER } from "../../../../../types/meta"
 import type { IItemsStatisticV2 } from "../../../models/items-statistic-v2"
 
 function getItemImagePath(itemName: string): string {
@@ -80,19 +80,17 @@ function ItemScatterPoint({ cx = 0, cy = 0, payload }: ItemScatterPointProps) {
 
 interface ItemDistributionProps {
   metaItems: IItemsStatisticV2[]
-  eloThreshold: EloRank
   loading: boolean
   itemFilter?: readonly Item[]
 }
 
 export function ItemDistribution({
   metaItems,
-  eloThreshold,
   loading,
   itemFilter
 }: ItemDistributionProps) {
   const scatterData = useMemo(() => {
-    const tierData = metaItems.find((i) => i.tier === eloThreshold)
+    const tierData = metaItems.find((i) => i.tier === ALL_GAMES_META_TIER)
     if (!tierData) return []
 
     // Map every item to scatter plot coordinates
@@ -108,7 +106,7 @@ export function ItemDistribution({
     }
 
     return items.sort((a, b) => b.count - a.count).slice(0, 400)
-  }, [metaItems, eloThreshold, itemFilter])
+  }, [metaItems, itemFilter])
 
   const xAxisDomain = useMemo(() => {
     if (scatterData.length === 0) return [0, 8]

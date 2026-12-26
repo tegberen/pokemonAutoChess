@@ -1,15 +1,19 @@
 import { useTranslation } from "react-i18next"
-import { VIDEO_BG_THEMES } from "../../../../../config"
+import { STARTING_ELO, VIDEO_BG_THEMES } from "../../../../../config"
 import type { IGameRecord } from "../../../../../models/colyseus-models/game-record"
 import type { IUserMetadataClient } from "../../../../../types/interfaces/UserMetadata"
 import { usePreference } from "../../../preferences"
+import { DuoEloBadge, useEloRank } from "./duo-elo-badge"
 
 type RecordUser = Pick<
   IUserMetadataClient,
+  | "uid"
   | "activeWeeks"
   | "currentFirstPlaceStreak"
   | "highestFirstPlaceStreak"
   | "dailyDuelWins"
+  | "duoElo"
+  | "highestDuoElo"
 >
 
 export function RecordTab({
@@ -21,6 +25,8 @@ export function RecordTab({
 }) {
   const { t } = useTranslation()
   const [theme] = usePreference("theme")
+  const eloRank = useEloRank(user.uid)
+  const elo = user.duoElo ?? STARTING_ELO
 
   const firstNonWin = gameHistory.findIndex((game) => game.rank !== 1)
   const loadedCurrentStreak =
@@ -106,6 +112,16 @@ export function RecordTab({
             <span className="profile-stat-label">
               <small>{t("daily_duel")}</small>
               <b>Wins</b>
+            </span>
+          </div>
+          <div className="profile-stat">
+            <span className="profile-stat-emblem">
+              <DuoEloBadge elo={elo} rank={eloRank} />
+            </span>
+            <strong className="profile-stat-count">{elo}</strong>
+            <span className="profile-stat-label">
+              <small>Highest {user.highestDuoElo ?? elo}</small>
+              <b>{t("elo")}</b>
             </span>
           </div>
         </div>
