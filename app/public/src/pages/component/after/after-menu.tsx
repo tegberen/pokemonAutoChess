@@ -8,6 +8,7 @@ import { GameMode } from "../../../../../types/enum/Game"
 import type { Synergy } from "../../../../../types/enum/Synergy"
 import { ItemDetailTooltip } from "../../../game/components/item-detail"
 import { useAppSelector } from "../../../hooks"
+import { usePreference } from "../../../preferences"
 import { addIconsToDescription } from "../../utils/descriptions"
 import { cc } from "../../utils/jsx"
 import { GamePokemonDetailTooltip } from "../game/game-pokemon-detail"
@@ -40,6 +41,7 @@ export default function AfterMenu() {
   )
   const duoElo = useAppSelector((state) => state.after.duoElo)
   const duoEloChange = useAppSelector((state) => state.after.duoEloChange)
+  const [hideEloNumbers] = usePreference("hideEloNumbers")
   const newWishes = useAppSelector((state) => state.after.newWishes)
   const currentPlayerId: string = useAppSelector((state) => state.network.uid)
   const currentPlayer = players.find((p) => p.id === currentPlayerId)
@@ -89,8 +91,9 @@ export default function AfterMenu() {
               {duoElo >= 0 && (
                 <p className="player-duo-elo">
                   <DuoEloBadge elo={duoElo} />
-                  {duoElo} {t("elo")} ({duoEloChange > 0 && "+"}
-                  {duoEloChange})
+                  {hideEloNumbers
+                    ? t("elo")
+                    : `${duoElo} ${t("elo")} (${duoEloChange > 0 ? "+" : ""}${duoEloChange})`}
                 </p>
               )}
             </div>

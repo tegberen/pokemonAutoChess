@@ -25,6 +25,7 @@ export function RecordTab({
 }) {
   const { t } = useTranslation()
   const [theme] = usePreference("theme")
+  const [hideEloNumbers] = usePreference("hideEloNumbers")
   const eloRank = useEloRank(user.uid)
   const elo = user.duoElo ?? STARTING_ELO
 
@@ -118,9 +119,15 @@ export function RecordTab({
             <span className="profile-stat-emblem">
               <DuoEloBadge elo={elo} rank={eloRank} />
             </span>
-            <strong className="profile-stat-count">{elo}</strong>
+            <strong className="profile-stat-count">
+              {hideEloNumbers ? "?" : elo}
+            </strong>
             <span className="profile-stat-label">
-              <small>Highest {user.highestDuoElo ?? elo}</small>
+              <small>
+                {hideEloNumbers
+                  ? "Duo Wishes"
+                  : `Highest ${user.highestDuoElo ?? elo}`}
+              </small>
               <b>{t("elo")}</b>
             </span>
           </div>

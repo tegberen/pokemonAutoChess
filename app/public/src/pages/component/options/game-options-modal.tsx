@@ -254,6 +254,16 @@ export default function GameOptionsModal(props: {
               label={t("options.colorblind_mode")}
             />
           </p>
+          <p>
+            <Checkbox
+              isDark
+              checked={preferences.hideEloNumbers}
+              onToggle={(checked) =>
+                setPreferences({ hideEloNumbers: checked })
+              }
+              label={t("options.hide_elo_numbers")}
+            />
+          </p>
           </div>
           {props.page === "main_lobby" && (
             <div className="interface-options__renderer">

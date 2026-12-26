@@ -11,6 +11,7 @@ import type {
 } from "../../../../../types/interfaces/UserMetadata"
 import { hasModeratorRights } from "../../../../../utils/roles"
 import { useAppSelector } from "../../../hooks"
+import { usePreference } from "../../../preferences"
 import { cc } from "../../utils/jsx"
 import SynergyIcon from "../icons/synergy-icon"
 import PokemonPortrait from "../pokemon-portrait"
@@ -27,6 +28,7 @@ export default function PlayerBox(props: {
   const eloRank = useEloRank(props.user.uid)
   const isTopRank = isEloTopRank(eloRank)
   const elo = props.user.duoElo ?? STARTING_ELO
+  const [hideEloNumbers] = usePreference("hideEloNumbers")
 
   const pokemons: Pkm[] = []
   const [favoritePokemons, setFavoritePokemons] = useState<Pkm[]>([])
@@ -134,7 +136,7 @@ export default function PlayerBox(props: {
           <p>
             {t("level")} {props.user.level} ({props.user.exp} / 1000)
           </p>
-          <p className="player-elo">{elo}</p>
+          <p className="player-elo">{!hideEloNumbers && elo}</p>
         </div>
         <div
           style={{

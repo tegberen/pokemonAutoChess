@@ -4838,6 +4838,7 @@
 		"walking_avatar": "Click to walk your avatar around",
 		"antialiasing": "Enable anti-aliasing",
 		"colorblind_mode": "Colorblind mode",
+		"hide_elo_numbers": "Hide Elo numbers",
 		"renderer": "Renderer",
 		"renderer_info": "WebGL is faster but may cause visual glitches on some devices. Canvas is slower but more compatible.",
 		"theme": "Theme",

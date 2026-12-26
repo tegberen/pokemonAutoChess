@@ -495,7 +495,7 @@ Every balance change on this server, newest first.
 ### 26 December 2026
 
 **Interface**
-- Elo {{new}} | introduced Elo for the game format Duo Wishes. [Elo in the Wiki](#wiki/elo)
+- Elo {{new}} | introduced Elo for the game format Duo Wishes, numbers can be hidden under [Options > Interface](#options/interface). [Elo in the Wiki](#wiki/elo)
 
 ### 25 December 2026
 

@@ -65,6 +65,7 @@ export interface IPreferencesState {
   renderer: number
   antialiasing: boolean
   colorblindMode: boolean
+  hideEloNumbers: boolean
   theme: string
   lastForcedTheme: string
   eventTabOrder: EventTab[]
@@ -105,6 +106,7 @@ const defaultPreferences: IPreferencesState = {
   renderer: Phaser.AUTO,
   antialiasing: true,
   colorblindMode: false,
+  hideEloNumbers: false,
   theme: FORCED_THEME,
   lastForcedTheme: FORCED_THEME,
   eventTabOrder: [],
