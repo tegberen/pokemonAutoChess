@@ -5642,6 +5642,18 @@
 			"name": "Bountiful Harvest",
 			"description": "Your berry trees need 1 stage less to fully grow. When you harvest a berry, your partner gains a copy of it."
 		},
+		"UNFAIR_TRADES": {
+			"name": "Unfair Trades",
+			"description": "Gain a random component. You and your partner can trade crafted items for components at Croagunk."
+		},
+		"JEWELLERY_EXCHANGE": {
+			"name": "Jewellery Exchange",
+			"description": "You and your partner are always offered the Gems Bundle in your gift rounds until you send it, and can trade gems with each other at Croagunk."
+		},
+		"ITEM_DUPLICATION": {
+			"name": "Item Duplication",
+			"description": "Tinkaton stands next to Croagunk. Drop a crafted item or tool on Tinkaton to send a copy to your partner (2 times, 8 stages apart)."
+		},
 		"BERRY_POUCH": {
 			"name": "Bowl of Berries",
 			"description": "Now and after each stage, gain a random berry."
@@ -7724,6 +7736,8 @@
 	"fully_grown": "FULLY GROWN",
 	"mulch_in_order": "GROW IN ORDER",
 	"already_held": "ALREADY HELD",
+	"crafted_items_and_tools_only": "CRAFTED ITEMS AND TOOLS ONLY !",
+	"tinkaton_is_resting": "TINKATON IS RESTING !",
 	"caught": "CAUGHT !",
 	"request_sent": "REQUEST SENT !",
 	"send_from_bench": "SEND FROM BENCH !",
@@ -7995,6 +8009,7 @@
 		"tinkaton": "Is that a Corviknight?",
 		"croagunk_trade": "Meh-heh-heh! Drop an item on me to trade it with your partner!",
 		"croagunk_trade_title": "Croagunk",
+		"tinkaton_copy": "Let me forge something for your partner!",
 		"kecleon_preview": "The gift shop is coming up! Hold your gold and free your bench space, kec kec kec!",
 		"kecleon": "Kecleon",
 		"guild_reward": "Bounty complete! Click me to claim your reward."
@@ -8504,7 +8519,7 @@
 		"double_up": {
 			"shared_hp": "Your health pool is shared with your partner. Each lost fight deals half the usual damage, and both partners' losses add up.",
 			"trade_desc": "Drag and drop items or components onto Croagunk to trade with your partner. Trading is only available during the preparation phase. (If you place an item on Croagunk but your partner doesn't offer a counter-trade before the battle phase begins, the item is returned to your bench). Left-click a placed item to cancel it. You will see your partners item proposal hovering below Croagunk, vice versa.",
-			"trade_rules": "Only basic components and their crafted items are tradable. Scarves, tools, and shiny items are excluded. Trades must be item-for-item or component-for-component — mismatched trades are cancelled.",
+			"trade_rules": "Only basic components and their crafted items are tradable. Scarves, tools, and shiny items are excluded. Trades must be item-for-item or component-for-component — mismatched trades are cancelled. Some Duo Wishes allow more trades.",
 			"prison_bottle_desc": "You start with a Prison Bottle. Drag it onto a benched Pokémon to send it to your partners bench during the preparation phase. Items held by the sent Pokémon will be removed before sending. Depending on the Pokémon's rarity, there is a cooldown before the Prison Bottle reappears, before you can send it again. UNIQUE and LEGENDARY Pokemon are too heavy for Hoopa ... and EGGs are too fragile! Cannot be sent!",
 			"prison_bottle_cooldown_long": "EPIC, ULTRA, SPECIAL: 5 rounds cooldown",
 			"prison_bottle_cooldown_short": "COMMON, UNCOMMON, RARE: 3 rounds cooldown",

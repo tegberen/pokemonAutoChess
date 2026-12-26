@@ -124,8 +124,15 @@ import {
   SynergyEffects
 } from "../../core/effects/synergies"
 import {
+  advanceTinkatonRest,
+  areTradeOffersCompatible,
+  canOfferForTrade,
+  clearPassingWanderers,
   deliverDoubleTroubleGifts,
-  getBerryTreeStageOnceEmptied
+  getBerryTreeStageOnceEmptied,
+  getTinkaton,
+  moveSynergyOfTradedGem,
+  sendItemCopyToPartner
 } from "../../core/duo-wishes"
 import { giveRandomEgg } from "../../core/eggs"
 import { createIncantationSide } from "../../core/ghost-incantations"
@@ -260,7 +267,6 @@ import {
   CraftableItemsNoScarves,
   CraftableNoStonesOrScarves,
   Dishes,
-  DoubleUpTradeableItems,
   Item,
   ItemComponents,
   ItemComponentsNoFossilOrScarf,
@@ -790,7 +796,7 @@ function sendPokemonToPartner(
 
 function offerTradeItem(state: GameState, player: Player, item: Item) {
   if (state.finale) return
-  if (!DoubleUpTradeableItems.includes(item)) return
+  if (!canOfferForTrade(state, player, item)) return
   const croagunk = [...player.wanderers.values()].find(
     (w) => w.type === WandererType.CROAGUNK_TRADE
   )
@@ -808,9 +814,7 @@ function offerTradeItem(state: GameState, player: Player, item: Item) {
   if (!partner?.alive || !partner.doubleUpTradeOffer) return
   // Both offered — check compatibility before swapping
   const partnerItem = partner.doubleUpTradeOffer as Item
-  const playerOffersComponent = ItemComponentsNoScarf.includes(item)
-  const partnerOffersComponent = ItemComponentsNoScarf.includes(partnerItem)
-  if (playerOffersComponent !== partnerOffersComponent) {
+  if (!areTradeOffersCompatible(state, player, item, partnerItem)) {
     // Mismatch — refund both, clear visuals
     player.items.push(item)
     player.doubleUpTradeOffer = ""
@@ -823,9 +827,15 @@ function offerTradeItem(state: GameState, player: Player, item: Item) {
     if (partnerCroagunk) partnerCroagunk.data = ""
     return
   }
-  // Both same type — execute swap
+  // Compatible — execute swap
   player.items.push(partnerItem)
   partner.items.push(item)
+  if (isIn(SynergyGems, item)) {
+    moveSynergyOfTradedGem(player, partner, item)
+    moveSynergyOfTradedGem(partner, player, partnerItem)
+    player.updateSynergies()
+    partner.updateSynergies()
+  }
   player.doubleUpTradeOffer = ""
   partner.doubleUpTradeOffer = ""
   croagunk.data = ""
@@ -921,6 +931,8 @@ export class OnFinaleRequestCommand extends Command<
         (w) => w.type === WandererType.CROAGUNK_TRADE
       )
       if (croagunk) player.wanderers.delete(croagunk.id)
+      const tinkaton = getTinkaton(player)
+      if (tinkaton) player.wanderers.delete(tinkaton.id)
       // the game ended into a picking phase that dealt this stage's choices again
       ;[...player.choices].forEach((choice) =>
         removeInArray(player.choices, choice)
@@ -1575,6 +1587,12 @@ export class OnDragDropItemCommand extends Command<
         client.send(Transfer.DRAG_DROP_CANCEL, message)
         return
       }
+    } else if (zone === "tinkaton-copy-zone") {
+      if (this.state.phase === GamePhaseState.PICK) {
+        sendItemCopyToPartner(this.state, player, item)
+      }
+      client.send(Transfer.DRAG_DROP_CANCEL, message)
+      return
     } else {
       const x = index % BENCH_MAX_WIDTH
       const y = Math.floor(index / BENCH_MAX_WIDTH)
@@ -3342,7 +3360,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
           ? firstGroup
           : secondGroup
 
-      partnersToPrompt.forEach((p) => offerGiftChoice(p))
+      partnersToPrompt.forEach((p) => offerGiftChoice(p, this.state))
     }
 
     if (
@@ -3356,7 +3374,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
           this.state.getDoubleUpPartner(p)?.alive
       )
       if (givers.length > 0) this.state.time += ARMORY_ASSIST_EXTRA_TIME
-      givers.forEach((p) => offerGiftChoice(p))
+      givers.forEach((p) => offerGiftChoice(p, this.state))
     }
 
     const commands = new Array<Command>()
@@ -3946,6 +3964,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
     // Double Up: countdown Prison Bottle cooldown
     if (this.state.gameMode === GameMode.DOUBLE_UP) {
       this.state.players.forEach((player: Player) => {
+        advanceTinkatonRest(player)
         if (player.alive && player.doubleUpSendCooldown > 0) {
           player.doubleUpSendCooldown--
           if (player.doubleUpSendCooldown === 0) {
@@ -3970,11 +3989,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       this.room.setMetadata({ stageLevel: this.state.stageLevel })
       this.computeIncome(isPVE)
       this.state.players.forEach((player: Player) => {
-        const croagunk = [...player.wanderers.values()].find(
-          (w) => w.type === WandererType.CROAGUNK_TRADE
-        )
-        player.wanderers.clear()
-        if (croagunk) player.wanderers.set(croagunk.id, croagunk)
+        clearPassingWanderers(player)
         if (player.alive) {
           // Fake bots XP bar
           if (player.isBot) {
@@ -4172,11 +4187,8 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       const croagunk = [...player.wanderers.values()].find(
         (w) => w.type === WandererType.CROAGUNK_TRADE
       )
-      player.wanderers.clear()
-      if (croagunk) {
-        croagunk.data = "" // clear item before syncing
-        player.wanderers.set(croagunk.id, croagunk)
-      }
+      if (croagunk) croagunk.data = "" // clear item before syncing
+      clearPassingWanderers(player)
     })
     // need to clear item sprite when refunded (= failed trade)
     if (this.state.gameMode === GameMode.DOUBLE_UP) {

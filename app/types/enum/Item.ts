@@ -859,6 +859,12 @@ export const Tools = [
   Item.TINKAGEAR
 ] satisfies Item[]
 
+export const ItemsTinkatonCanCopy: Item[] = [
+  ...DoubleUpTradeableItems.filter(
+    (item) => !ItemComponentsNoScarf.includes(item)
+  ),
+  ...Tools
+]
 
 export type Tool = (typeof Tools)[number]
 export type SevenTreasures = (typeof SevenTreasures)[number]

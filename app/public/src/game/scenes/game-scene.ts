@@ -784,7 +784,8 @@ export default class GameScene extends Scene {
 
     const [croagunkX, croagunkY] = transformBoardCoordinates(7.5, 0.4)
     const croagunkZone = this.add.zone(croagunkX, croagunkY, 96, 96)
-    croagunkZone.setRectangleDropZone(130,130)
+    // ends between Croagunk and Tinkaton, whose drop zone starts right there
+    croagunkZone.setRectangleDropZone(96, 130)
     croagunkZone.setName("croagunk-trade-zone")
 
     this.input.on("pointerdown", (pointer) => {
@@ -1077,6 +1078,18 @@ export default class GameScene extends Scene {
             })
           }
 
+          // Item -> Tinkaton = SEND A COPY TO PARTNER
+          else if (
+            dropZone.name === "tinkaton-copy-zone" &&
+            this.wandererManager?.canGiveItemToTinkaton(gameObject.name)
+          ) {
+            this.dispatchEvent<IDragDropItemMessage>(Transfer.DRAG_DROP_ITEM, {
+              zone: dropZone.name,
+              index: 0,
+              id: gameObject.name
+            })
+          }
+
           // Item -> Croagunk = OFFER TRADE
           else if (dropZone.name === "croagunk-trade-zone") {
             this.dispatchEvent<IDragDropItemMessage>(Transfer.DRAG_DROP_ITEM, {
@@ -1089,6 +1102,9 @@ export default class GameScene extends Scene {
           else {
             const player = this.room?.state.players.get(this.uid!)
             if (player) this.itemsContainer?.render(player.items)
+          }
+          if (dropZone.name === "tinkaton-copy-zone") {
+            this.wandererManager?.setTinkatonHighlighted(gameObject.name, false)
           }
           this.itemDragged = null
         }
@@ -1213,6 +1229,13 @@ export default class GameScene extends Scene {
         }
 
         if (
+          dropZone.name === "tinkaton-copy-zone" &&
+          gameObject instanceof ItemContainer
+        ) {
+          this.wandererManager?.setTinkatonHighlighted(gameObject.name, true)
+        }
+
+        if (
           dropZone.name === "sell-zone" &&
           gameObject instanceof PokemonSprite
         ) {
@@ -1253,6 +1276,13 @@ export default class GameScene extends Scene {
               this.pokemonHovered = null
             }
           }
+        }
+
+        if (
+          dropZone.name === "tinkaton-copy-zone" &&
+          gameObject instanceof ItemContainer
+        ) {
+          this.wandererManager?.setTinkatonHighlighted(gameObject.name, false)
         }
 
         if (

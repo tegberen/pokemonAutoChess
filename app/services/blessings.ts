@@ -20,6 +20,7 @@ import { ItemStats } from "../config/game/items"
 import { getAltFormForPlayer } from "../config/game/pokemons"
 import { RarityCost } from "../config/game/shop"
 import { rollWaterPonds } from "../config/game/water-ponds"
+import { spawnTinkatonForItemCopies } from "../core/duo-wishes"
 import { giveRandomEgg } from "../core/eggs"
 import { EvolutionManager } from "../core/evolution-logic/evolution-manager"
 import { getFieldedHeroOfFamily } from "../core/unit-score"
@@ -196,6 +197,7 @@ import {
   HerbaMysticas,
   Item,
   ItemComponents,
+  ItemComponentsNoScarf,
   ItemRecipe,
   Sweets,
   SynergyGems,
@@ -3544,6 +3546,16 @@ export const blessingEffectService: {
         stage + BOUNTIFUL_HARVEST_STAGES_SKIPPED
       )
     })
+    return true
+  },
+
+  [Blessing.UNFAIR_TRADES]: (player) => {
+    player.items.push(pickRandomIn(ItemComponentsNoScarf))
+    return true
+  },
+
+  [Blessing.ITEM_DUPLICATION]: (player) => {
+    spawnTinkatonForItemCopies(player)
     return true
   },
 

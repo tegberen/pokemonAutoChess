@@ -1,5 +1,6 @@
 import { SetSchema } from "@colyseus/schema"
 import { EvolutionTime, getBaseAltForm, PkmsWithAltForms } from "../config"
+import { hasBlessingInPair } from "../core/duo-wishes"
 import { giveRandomEgg } from "../core/eggs"
 import { EvolutionManager } from "../core/evolution-logic/evolution-manager"
 import Player from "../models/colyseus-models/player"
@@ -23,9 +24,12 @@ import { pickNRandomIn, pickRandomIn, randomWeighted } from "../utils/random"
 
 const PAID_GIFTS_PER_CHOICE = 2
 
-function pickPaidGiftsWeightedByPrice(gifts: PaidOptions[]): PaidOptions[] {
+function pickPaidGiftsWeightedByPrice(
+    gifts: PaidOptions[],
+    amount: number
+): PaidOptions[] {
     const picked: PaidOptions[] = []
-    while (picked.length < PAID_GIFTS_PER_CHOICE) {
+    while (picked.length < amount) {
         const weights: { [gift in PaidOptions]?: number } = {}
         gifts
             .filter((gift) => !picked.includes(gift))
@@ -37,16 +41,26 @@ function pickPaidGiftsWeightedByPrice(gifts: PaidOptions[]): PaidOptions[] {
     return picked
 }
 
-export function offerGiftChoice(player: Player) {
+export function offerGiftChoice(player: Player, state: GameState) {
     const isNotSentYet = (gift: ArmoryOptions) =>
         !player.doubleUpGifts.includes(gift)
     const freeGifts = Object.values(FreeOptions).filter(isNotSentYet)
     const paidGifts = Object.values(PaidOptions).filter(isNotSentYet)
+    const guaranteedGifts = paidGifts.filter(
+        (gift) =>
+            gift === PaidOptions.GEMSBUNDLE &&
+            hasBlessingInPair(state, player, Blessing.JEWELLERY_EXCHANGE)
+    )
+    const otherPaidGifts = paidGifts.filter(
+        (gift) => !guaranteedGifts.includes(gift)
+    )
+    const otherGiftsAmount = PAID_GIFTS_PER_CHOICE - guaranteedGifts.length
     const armoryOptions: ArmoryOptions[] = [
         pickRandomIn(freeGifts),
+        ...guaranteedGifts,
         ...(player.blessings.includes(Blessing.CHARITY)
-            ? pickPaidGiftsWeightedByPrice(paidGifts)
-            : pickNRandomIn(paidGifts, PAID_GIFTS_PER_CHOICE))
+            ? pickPaidGiftsWeightedByPrice(otherPaidGifts, otherGiftsAmount)
+            : pickNRandomIn(otherPaidGifts, otherGiftsAmount))
     ]
     if (player.alive) player.doubleUpGiftsOffered.push(...armoryOptions)
     player.choices.push(

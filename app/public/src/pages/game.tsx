@@ -1793,22 +1793,25 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
         })
 
         $player.wanderers.onAdd((wanderer: Wanderer) => {
-          if (
-            gameContainer.game &&
-            player.id === store.getState().network.uid
-          ) {
-            const g = getGameScene()
-            if (g && g.wandererManager) {
-              g.wandererManager.addWanderer(wanderer)
-            }
+          if (player.id !== store.getState().network.uid) return
+          if (gameContainer.game) {
+            getGameScene()?.wandererManager?.addWanderer(wanderer)
+          }
+          if (wanderer.type === WandererType.TINKATON_COPY) {
+            $(wanderer).listen("data", (stagesLeft, previousStagesLeft) =>
+              getGameScene()?.wandererManager?.updateTinkatonRest(
+                stagesLeft,
+                previousStagesLeft
+              )
+            )
           }
         })
         $player.wanderers.onRemove((wanderer: Wanderer) => {
-          if (
-            wanderer.type === WandererType.GUILD_REWARD &&
-            player.id === store.getState().network.uid
-          ) {
+          if (player.id !== store.getState().network.uid) return
+          if (wanderer.type === WandererType.GUILD_REWARD) {
             getGameScene()?.wandererManager?.removeGuildVisitor(true)
+          } else if (wanderer.type === WandererType.TINKATON_COPY) {
+            getGameScene()?.wandererManager?.removeTinkaton(true)
           }
         })
       })

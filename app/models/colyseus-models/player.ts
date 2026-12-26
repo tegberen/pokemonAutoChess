@@ -355,6 +355,7 @@ export default class Player extends Schema implements IPlayer {
   loanSharkPending = false
   leaveForGoodEvolutionUsed = false
   doubleTroubleGifts: Pkm[] = []
+  tinkatonCopiesLeft = 0
   offeredBlessings: Blessing[] = []
   // taken when a Wish selection is offered, so benching or selling a unit
   // before the pick cannot earn a family Wish's off-synergy gold

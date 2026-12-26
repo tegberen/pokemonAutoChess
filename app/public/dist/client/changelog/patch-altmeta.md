@@ -498,7 +498,7 @@ Every balance change on this server, newest first.
 - Elo {{new}} | introduced Elo for the game format Duo Wishes, numbers can be hidden under [Options > Interface](#options/interface). [Elo in the Wiki](#wiki/elo)
 
 **Wishes**
-- Hoopa's Help I {{new}} | {{wish:HOOPAS_HELP_I}} *Double Up only, like the next ten*
+- Hoopa's Help I {{new}} | {{wish:HOOPAS_HELP_I}} *Double Up only, like the next thirteen*
 - Hoopa's Help II {{new}} | {{wish:HOOPAS_HELP_II}}
 - Healthy Start {{new}} | {{wish:HEALTHY_START}}
 - Wonder Trade {{new}} | {{wish:WONDER_TRADE}}
@@ -509,6 +509,9 @@ Every balance change on this server, newest first.
 - Double Trouble {{new}} | {{wish:DOUBLE_TROUBLE}}
 - Dig Together {{new}} | {{wish:DIG_TOGETHER}}
 - Bountiful Harvest {{new}} | {{wish:BOUNTIFUL_HARVEST}}
+- Unfair Trades {{new}} | {{wish:UNFAIR_TRADES}}
+- Jewellery Exchange {{new}} | {{wish:JEWELLERY_EXCHANGE}}
+- Item Duplication {{new}} | {{wish:ITEM_DUPLICATION}}
 
 **Items**
 - PRISON_BOTTLE | can no longer be used while your partner's bench is full, fixed a rare case where the sent Pokémon got lost

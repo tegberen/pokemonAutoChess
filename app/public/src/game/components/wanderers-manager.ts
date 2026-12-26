@@ -9,10 +9,18 @@ import type { GuildBounty } from "../../../../config/game/guild"
 import type { Wanderer } from "../../../../models/colyseus-models/wanderer"
 import PokemonFactory from "../../../../models/pokemon-factory"
 import { Transfer } from "../../../../types"
-import { Orientation, PokemonActionState } from "../../../../types/enum/Game"
-import { Item } from "../../../../types/enum/Item"
+import {
+  GamePhaseState,
+  Orientation,
+  PokemonActionState
+} from "../../../../types/enum/Game"
+import { Item, ItemsTinkatonCanCopy } from "../../../../types/enum/Item"
 import { Pkm } from "../../../../types/enum/Pokemon"
-import { WandererBehavior, WandererType } from "../../../../types/enum/Wanderer"
+import {
+  TINKATON_READY,
+  WandererBehavior,
+  WandererType
+} from "../../../../types/enum/Wanderer"
 import { getBenchSize, getFreeSpaceOnBench } from "../../../../utils/board"
 import { clamp } from "../../../../utils/number"
 import { chance } from "../../../../utils/random"
@@ -36,6 +44,13 @@ const GUILD_VISITOR_OUTLINE_THICKNESS = 3
 const GUILD_REWARD_POPUP_MIN_Y = 300
 const GUILD_VISITOR_PAUSE_BEFORE_GREETING = 600
 const GUILD_VISITOR_DIALOG_DURATION = 5000
+// the last piece of arena floor right of Croagunk
+const TINKATON_X = 1470
+const TINKATON_Y = 746
+// starts where Croagunk's drop zone ends and stops above the extra bench slot
+const TINKATON_DROP_ZONE = { x: 1490, y: 707, width: 96, height: 106 }
+const TINKATON_REST_TINT = 0x777777
+const TINKATON_FAREWELL_DURATION = 1500
 const REDUCED_MOTION =
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
 
@@ -43,6 +58,7 @@ const REDUCED_MOTION =
 List of wanderers:
 - Unowns: give shard when caught
 - Halloween Ghost: replaces the Unowns in October, gives gold when caught
+- Croagunk and Tinkaton: stand beside the bench to trade and copy items
 - Wigglytuff: waits beside the board until the Guild reward is claimed
 - Others: from Gotta catch em all scribble, added to bench when caught
 */
@@ -50,6 +66,11 @@ List of wanderers:
 export default class WanderersManager {
   scene: GameScene
   croagunkSprite: PokemonSpecial | null = null
+  tinkatonSprite: PokemonSpecial | null = null
+  tinkatonRestText: Phaser.GameObjects.Text | null = null
+  tinkatonDropZone: Phaser.GameObjects.Zone | null = null
+  isTinkatonReady = false
+  itemForgedByTinkaton: Item | null = null
   guildVisitorSprite: PokemonSpecial | null = null
   guildVisitorWalk: Phaser.Tweens.Tween | null = null
   unownCatchPositionById = new Map<string, [number, number]>()
@@ -75,6 +96,8 @@ export default class WanderersManager {
       this.addOutlawWanderer(wanderer)
     } else if (wanderer.type === WandererType.CROAGUNK_TRADE) {
       this.addCroagunkTrader(wanderer)
+    } else if (wanderer.type === WandererType.TINKATON_COPY) {
+      this.addTinkaton(wanderer)
     } else if (wanderer.type === WandererType.GUILD_REWARD) {
       this.addGuildVisitor(wanderer)
     } else if (wanderer.type === WandererType.HALLOWEEN_GHOST) {
@@ -443,6 +466,138 @@ export default class WanderersManager {
   removeCroagunkTrader() {
     this.croagunkSprite?.destroy()
     this.croagunkSprite = null
+  }
+
+  addTinkaton(wanderer: Wanderer) {
+    this.removeTinkaton()
+    this.tinkatonSprite = new PokemonSpecial({
+      scene: this.scene,
+      x: TINKATON_X - 24,
+      y: TINKATON_Y - 24,
+      name: Pkm.TINKATON,
+      orientation: Orientation.DOWNLEFT,
+      dialog: t("npc_dialog.tinkaton_copy"),
+      dialogTitle: t("pkm.TINKATON")
+    })
+    this.tinkatonRestText = new GameObjects.Text(this.scene, 6, 30, "", {
+      fontSize: "22px",
+      fontFamily: "Jost",
+      fontStyle: "bold",
+      color: "#FFFFFF",
+      stroke: "#000000",
+      strokeThickness: 3
+    }).setOrigin(0.5)
+    this.tinkatonSprite.add(this.tinkatonRestText)
+    const { x, y, width, height } = TINKATON_DROP_ZONE
+    this.tinkatonDropZone = this.scene.add
+      .zone(x, y, width, height)
+      .setRectangleDropZone(width, height)
+      .setName("tinkaton-copy-zone")
+    this.updateTinkatonRest(wanderer.data)
+    this.updateTinkatonVisibility()
+  }
+
+  updateTinkatonRest(stagesLeft: string, previousStagesLeft?: string) {
+    if (!this.tinkatonSprite) return
+    const isReady = stagesLeft === TINKATON_READY
+    this.isTinkatonReady = isReady
+    this.tinkatonRestText?.setText(isReady ? "" : stagesLeft)
+    if (isReady) this.tinkatonSprite.sprite.clearTint()
+    else this.tinkatonSprite.sprite.setTint(TINKATON_REST_TINT)
+    if (previousStagesLeft === TINKATON_READY && !isReady) {
+      this.playTinkatonForge(this.tinkatonSprite)
+    }
+  }
+
+  playTinkatonForge(tinkaton: PokemonSpecial) {
+    this.scene.animationManager?.animatePokemon(
+      tinkaton,
+      PokemonActionState.ATTACK,
+      false,
+      false
+    )
+    if (!this.itemForgedByTinkaton || !tinkaton.visible) return
+    const copy = this.scene.add
+      .image(
+        TINKATON_X,
+        TINKATON_Y - 100,
+        "item",
+        `${this.itemForgedByTinkaton}.png`
+      )
+      .setScale(0.5)
+      .setDepth(DEPTH.TEXT)
+    this.itemForgedByTinkaton = null
+    this.scene.tweens.add({
+      targets: copy,
+      y: REDUCED_MOTION ? copy.y : copy.y - 60,
+      alpha: { from: 1, to: 0, ease: "Cubic.easeIn" },
+      duration: 1500,
+      ease: "Linear",
+      onComplete: () => copy.destroy()
+    })
+  }
+
+  // says why on the board when Tinkaton cannot copy the item right now
+  canGiveItemToTinkaton(item: Item): boolean {
+    const refusal =
+      this.scene.room?.state.phase !== GamePhaseState.PICK
+        ? t("preparation_phase_only")
+        : !ItemsTinkatonCanCopy.includes(item)
+          ? t("crafted_items_and_tools_only")
+          : !this.isTinkatonReady
+            ? t("tinkaton_is_resting")
+            : null
+    if (refusal === null) {
+      this.itemForgedByTinkaton = item
+      return true
+    }
+    this.scene.board?.displayText(
+      TINKATON_X,
+      TINKATON_Y - 40,
+      refusal.toUpperCase(),
+      true
+    )
+    return false
+  }
+
+  setTinkatonHighlighted(item: Item, isHighlighted: boolean) {
+    if (!this.tinkatonSprite) return
+    if (!isHighlighted) {
+      this.scene.clearHovered(this.tinkatonSprite.sprite)
+    } else if (
+      this.isTinkatonReady &&
+      this.scene.room?.state.phase === GamePhaseState.PICK &&
+      ItemsTinkatonCanCopy.includes(item)
+    ) {
+      this.scene.setHovered(this.tinkatonSprite.sprite, 3)
+    }
+  }
+
+  // only the player's own board shows their Tinkaton, not a scouted one
+  updateTinkatonVisibility() {
+    const isOwnBoard = this.scene.board?.player.id === this.scene.uid
+    this.tinkatonSprite?.setVisible(isOwnBoard)
+    this.tinkatonDropZone?.setVisible(isOwnBoard)
+  }
+
+  removeTinkaton(hasForgedLastCopy = false) {
+    const tinkaton = this.tinkatonSprite
+    this.tinkatonSprite = null
+    this.tinkatonRestText = null
+    this.tinkatonDropZone?.destroy()
+    this.tinkatonDropZone = null
+    if (!tinkaton) return
+    if (!hasForgedLastCopy) {
+      tinkaton.destroy()
+      return
+    }
+    tinkaton.closeDetail()
+    tinkaton.disableInteractive()
+    this.scene.clearHovered(tinkaton.sprite)
+    this.playTinkatonForge(tinkaton)
+    this.scene.time.delayedCall(TINKATON_FAREWELL_DURATION, () =>
+      tinkaton.destroy()
+    )
   }
 
   addGuildVisitor(wanderer: Wanderer) {

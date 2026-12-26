@@ -2211,6 +2211,7 @@ export default class BoardManager {
     this.scene.closeTooltips()
     this.scene.itemsContainer?.setVisible(false)
     this.scene.wandererManager?.removeCroagunkTrader()
+    this.scene.wandererManager?.removeTinkaton()
     this.scene.wandererManager?.removeGuildVisitor()
     this.scene.battle?.clear()
     if (this.portal) {
@@ -2349,6 +2350,7 @@ export default class BoardManager {
       )
       this.updateScoutingAvatars(true)
       this.scene.wandererManager?.updateGuildVisitorVisibility()
+      this.scene.wandererManager?.updateTinkatonVisibility()
     }
   }
 

@@ -405,6 +405,29 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     isOfferedToOnePerPair: true,
     synergy: Synergy.GRASS
   },
+  [Blessing.UNFAIR_TRADES]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "unfair_trades",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true,
+    isOfferedToOnePerPair: true
+  },
+  [Blessing.JEWELLERY_EXCHANGE]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "jewellery_exchange",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true,
+    isOfferedToOnePerPair: true
+  },
+  [Blessing.ITEM_DUPLICATION]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "item_duplication",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true
+  },
   [Blessing.WOBBUFFETS_GOLD_PRIZE]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [12],
