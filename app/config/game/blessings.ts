@@ -358,6 +358,53 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     grantsPokemonImmediately: false,
     isDuoBlessing: true
   },
+  [Blessing.CHARITY]: {
+    tier: BlessingTier.PRISMATIC,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "charity",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true
+  },
+  [Blessing.SEASON_OF_GIVING]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "season_of_giving",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true,
+    isOfferedToOnePerPair: true
+  },
+  [Blessing.COPYCATS]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: [12],
+    icon: "copycats",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true,
+    isOfferedToOnePerPair: true
+  },
+  [Blessing.DOUBLE_TROUBLE]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "double_trouble",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true
+  },
+  [Blessing.DIG_TOGETHER]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "dig_together",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true,
+    synergy: Synergy.GROUND
+  },
+  [Blessing.BOUNTIFUL_HARVEST]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "bountiful_harvest",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true,
+    isOfferedToOnePerPair: true,
+    synergy: Synergy.GRASS
+  },
   [Blessing.WOBBUFFETS_GOLD_PRIZE]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [12],

@@ -2228,6 +2228,12 @@ export default class GameRoom extends Room<{ state: GameState }> {
       if (!res) return
       player.doubleUpGifts.push(gift)
       player.money -= ArmoryOptionsPrice[gift]
+      if (
+        player.blessings.includes(Blessing.CHARITY) &&
+        ArmoryOptionsPrice[gift] > 0
+      ) {
+        partner.addBlessingGold(ArmoryOptionsPrice[gift])
+      }
     }
 
     removeInArray(player.choices, choice)

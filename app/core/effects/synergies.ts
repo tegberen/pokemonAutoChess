@@ -1659,6 +1659,42 @@ const growBerryTreesEffect = new OnStageStartEffect(({ player }) => {
 
 const GROUND_HOLE_ROWS = BOARD_HEIGHT / 2
 
+const GOLD_BY_DUG_TREASURE: { [item in Item]?: number } = {
+  [Item.COIN]: 1,
+  [Item.NUGGET]: 3,
+  [Item.BIG_NUGGET]: 10
+}
+
+function grantDugTreasure(
+  treasure: Item,
+  digger: Player,
+  partner: Player | undefined
+) {
+  const gold = GOLD_BY_DUG_TREASURE[treasure]
+  const items =
+    treasure === Item.TREASURE_BOX
+      ? pickNRandomIn(ItemComponents, 2)
+      : [treasure]
+  const receivers = partner?.alive ? [digger, partner] : [digger]
+  receivers.forEach((receiver) => {
+    if (gold !== undefined) {
+      if (receiver === digger) receiver.addMoney(gold, true, null)
+      // the partner sees no digging, so their gold needs its pop-up
+      else receiver.addBlessingGold(gold)
+      return
+    }
+    receiver.items.push(...items)
+    if (isIn(SynergyGems, treasure)) {
+      const type = SynergyGivenByGem[treasure]
+      receiver.bonusSynergies.set(
+        type,
+        (receiver.bonusSynergies.get(type) ?? 0) + 1
+      )
+      receiver.updateSynergies()
+    }
+  })
+}
+
 function pickAdjacentHoleToDig(
   player: Player,
   index: number,
@@ -1867,25 +1903,12 @@ export const groundDigEffect = new OnStageStartEffect(({ player, room }) => {
             room.clock.setTimeout(() => {
               if (buriedItem === Item.EXCADRITE) {
                 player.advanceMegaQuest(Blessing.MOLE_MAZE)
-              } else if (buriedItem === Item.COIN) {
-                player.addMoney(1, true, null)
-              } else if (buriedItem === Item.NUGGET) {
-                player.addMoney(3, true, null)
-              } else if (buriedItem === Item.BIG_NUGGET) {
-                player.addMoney(10, true, null)
-              } else if (buriedItem === Item.TREASURE_BOX) {
-                player.items.push(...pickNRandomIn(ItemComponents, 2))
-              } else if (isIn(SynergyGems, buriedItem)) {
-                const type = SynergyGivenByGem[buriedItem]
-                player.bonusSynergies.set(
-                  type,
-                  (player.bonusSynergies.get(type) ?? 0) + 1
-                )
-                player.items.push(buriedItem)
-                player.updateSynergies()
-              } else {
-                player.items.push(buriedItem)
+                return
               }
+              const partner = player.blessings?.includes(Blessing.DIG_TOGETHER)
+                ? room.state.getDoubleUpPartner(player)
+                : undefined
+              grantDugTreasure(buriedItem, player, partner)
             }, 2500)
           }
         }

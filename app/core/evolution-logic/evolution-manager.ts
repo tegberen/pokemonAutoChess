@@ -24,6 +24,7 @@ import { Item, WeatherRocks } from "../../types/enum/Item"
 import { pickRandomIn } from "../../utils/random"
 import { Passive } from "../../types/enum/Passive"
 import { Pkm, PkmFamily } from "../../types/enum/Pokemon"
+import { queueDoubleTroubleGift } from "../duo-wishes"
 import { OnEvolutionEffect } from "../effects/effect"
 import { PassiveEffects } from "../effects/passives"
 import { CountEvolutionHandler } from "./count-evolution-handler"
@@ -137,6 +138,7 @@ export const EvolutionManager = {
     if (pokemonEvolved.stars === 3 && pokemonBeforeEvolution.stars < 3) {
       player.seasonThreeStarEvolutions++
     }
+    queueDoubleTroubleGift(pokemonBeforeEvolution, pokemonEvolved, player)
     if (pokemonBeforeEvolution.supercharged) pokemonEvolved.supercharged = true // preserve supercharged state on evolution
 
     if (

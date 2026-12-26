@@ -99,6 +99,7 @@ import {
 import { unlockNextSeasonalHerdDeerling } from "../../core/seasonal-herd"
 import { ScribbleShapeType } from "../../config/game/scribble-shapes"
 import { PlayerBlessings } from "../../models/colyseus-models/player-blessings"
+import { offerGiftChoice } from "../../services/armory-options"
 import { rollScribbleQuiz } from "../../services/scribble-quiz"
 import { UNOWN_DUPLICATE_CATCH_TICKETS } from "../../config/game/season"
 import { catchUnownWanderer } from "../../services/season-shop"
@@ -122,6 +123,10 @@ import {
   groundDigEffect,
   SynergyEffects
 } from "../../core/effects/synergies"
+import {
+  deliverDoubleTroubleGifts,
+  getBerryTreeStageOnceEmptied
+} from "../../core/duo-wishes"
 import { giveRandomEgg } from "../../core/eggs"
 import { createIncantationSide } from "../../core/ghost-incantations"
 import {
@@ -189,11 +194,6 @@ import {
 } from "../../types"
 import { EvolutionRuleType } from "../../types/EvolutionRules"
 import { Ability } from "../../types/enum/Ability"
-import {
-  type ArmoryOptions,
-  FreeOptions,
-  PaidOptions
-} from "../../types/enum/ArmoryOptions"
 import { Awakening, AwakeningTypes } from "../../types/enum/Awakening"
 import {
   Blessing,
@@ -201,6 +201,7 @@ import {
   HOOPAS_HELP_GOLD_PER_SEND,
   LEAVE_FOR_GOOD_RARITIES,
   LEAVE_FOR_GOOD_XP,
+  SEASON_OF_GIVING_STAGE,
   BLESSING_SELECTION_STAGES,
   BLESSING_SELECTION_EXTRA_TIME,
   FAST_DELIVERY_RETURN_DELAY,
@@ -2248,12 +2249,16 @@ export class OnPickBerryCommand extends Command<
       return
     }
     if (player.berryTreesStages[berryIndex] >= 3) {
-      player.berryTreesStages[berryIndex] = 0
+      player.berryTreesStages[berryIndex] = getBerryTreeStageOnceEmptied(player)
       const type =
         getSynergyTier(player.synergies, Synergy.GRASS) === 4
           ? GOLDEN_BERRY_TREE_TYPES[berryIndex]
           : player.berryTreesType[berryIndex]
       player.items.push(type)
+      if (player.blessings.includes(Blessing.BOUNTIFUL_HARVEST)) {
+        const partner = this.state.getDoubleUpPartner(player)
+        if (partner?.alive) partner.items.push(type)
+      }
       player.addExperience(GRASS_BERRY_HARVEST_EXPERIENCE)
       onFossilUnlockHarvest(player)
     }
@@ -2278,7 +2283,7 @@ export class OnChopBerryTreeCommand extends Command<
       Pkm.TREECKO
     )
     if (!lumberjack) return
-    player.berryTreesStages[berryIndex] = 0
+    player.berryTreesStages[berryIndex] = getBerryTreeStageOnceEmptied(player)
     // kept on the board unit, so evolving, dojo and Prison Bottle carry it over
     lumberjack.addCritPower(LUMBERJACK_CRIT_POWER_PER_TREE)
     player.addExperience(GRASS_BERRY_HARVEST_EXPERIENCE)
@@ -2361,6 +2366,9 @@ export class OnUpdateCommand extends Command<
       /* outside the phase branches: the avatar walks through both the pick
          phase and the fight, which is what makes it feel like one thing */
       updatePlayerAvatars(this.state, deltaTime)
+      if (this.state.gameMode === GameMode.DOUBLE_UP) {
+        deliverDoubleTroubleGifts(this.state, this.room)
+      }
       if (this.state.time < 0) {
         this.state.updatePhaseNeeded = true
       } else if (this.state.phase == GamePhaseState.FIGHT) {
@@ -3334,31 +3342,21 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
           ? firstGroup
           : secondGroup
 
-      partnersToPrompt.forEach((p) => {
-        const armoryChoices: ArmoryOptions[] = []
-        armoryChoices.push(
-          pickRandomIn(
-            [...Object.values(FreeOptions)].filter(
-              (gift) => !p.doubleUpGifts.includes(gift)
-            )
-          )
-        )
-        const paidOptions = pickNRandomIn(
-          [...Object.values(PaidOptions)].filter(
-            (gift) => !p.doubleUpGifts.includes(gift)
-          ),
-          2
-        )
-        paidOptions.forEach((op) => armoryChoices.push(op))
-        if (p.alive) p.doubleUpGiftsOffered.push(...armoryChoices)
+      partnersToPrompt.forEach((p) => offerGiftChoice(p))
+    }
 
-        p.choices.push(
-          new PlayerChoice({
-            type: "armory_assist",
-            armoryOptions: armoryChoices
-          })
-        )
-      })
+    if (
+      this.state.stageLevel === SEASON_OF_GIVING_STAGE &&
+      !this.state.gameFinished
+    ) {
+      const givers = schemaValues(this.state.players).filter(
+        (p) =>
+          p.alive &&
+          p.blessings.includes(Blessing.SEASON_OF_GIVING) &&
+          this.state.getDoubleUpPartner(p)?.alive
+      )
+      if (givers.length > 0) this.state.time += ARMORY_ASSIST_EXTRA_TIME
+      givers.forEach((p) => offerGiftChoice(p))
     }
 
     const commands = new Array<Command>()

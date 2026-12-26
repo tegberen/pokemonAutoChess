@@ -129,6 +129,7 @@ import {
 import { getPokemonCustomFromAvatar } from "../utils/avatar"
 import { schemaKeys, schemaValues } from "../utils/schemas"
 import { giveRandomEgg } from "./eggs"
+import { getBerryTreeStageOnceEmptied } from "./duo-wishes"
 import { EvolutionManager } from "./evolution-logic/evolution-manager"
 import {
   getGuideCarouselExclusions,
@@ -1467,7 +1468,7 @@ export class MiniGame {
             const newBerryTreeTypes = pickNRandomIn(NonSpecialBerries, 3)
             for (let i = 0; i < player.berryTreesType.length; i++) {
               player.berryTreesType[i] = newBerryTreeTypes[i]
-              player.berryTreesStages[i] = 0
+              player.berryTreesStages[i] = getBerryTreeStageOnceEmptied(player)
             }
           }
         }

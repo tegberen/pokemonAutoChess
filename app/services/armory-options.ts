@@ -3,13 +3,15 @@ import { EvolutionTime, getBaseAltForm, PkmsWithAltForms } from "../config"
 import { giveRandomEgg } from "../core/eggs"
 import { EvolutionManager } from "../core/evolution-logic/evolution-manager"
 import Player from "../models/colyseus-models/player"
+import { PlayerChoice } from "../models/colyseus-models/player-choice"
 import { Pokemon } from "../models/colyseus-models/pokemon"
 import PokemonFactory from "../models/pokemon-factory"
 import { getPokemonData } from "../models/precomputed/precomputed-pokemon-data"
 import { PRECOMPUTED_POKEMONS_PER_RARITY } from "../models/precomputed/precomputed-rarity"
 import type GameState from "../rooms/states/game-state"
 import { Berries, CraftableItemsNoScarves, Item, Sweets, SynergyGems, SynergyGivenByGem, Tools } from "../types"
-import { FreeOptions, PaidOptions, ArmoryOptions } from "../types/enum/ArmoryOptions"
+import { FreeOptions, PaidOptions, ArmoryOptions, ArmoryOptionsPrice } from "../types/enum/ArmoryOptions"
+import { Blessing } from "../types/enum/Blessing"
 import { Rarity } from "../types/enum/Game"
 import { Pkm, Unowns } from "../types/enum/Pokemon"
 import { isMegaEvolutionLocked } from "../types/enum/SpecialGameRule"
@@ -17,7 +19,40 @@ import { isWishOnlySynergy, Synergy } from "../types/enum/Synergy"
 import { getFirstAvailablePositionInBench, getFreeSpaceOnBench,
   getBenchSize
 } from "../utils/board"
-import { pickNRandomIn, pickRandomIn } from "../utils/random"
+import { pickNRandomIn, pickRandomIn, randomWeighted } from "../utils/random"
+
+const PAID_GIFTS_PER_CHOICE = 2
+
+function pickPaidGiftsWeightedByPrice(gifts: PaidOptions[]): PaidOptions[] {
+    const picked: PaidOptions[] = []
+    while (picked.length < PAID_GIFTS_PER_CHOICE) {
+        const weights: { [gift in PaidOptions]?: number } = {}
+        gifts
+            .filter((gift) => !picked.includes(gift))
+            .forEach((gift) => (weights[gift] = ArmoryOptionsPrice[gift]))
+        const gift = randomWeighted(weights)
+        if (!gift) break
+        picked.push(gift)
+    }
+    return picked
+}
+
+export function offerGiftChoice(player: Player) {
+    const isNotSentYet = (gift: ArmoryOptions) =>
+        !player.doubleUpGifts.includes(gift)
+    const freeGifts = Object.values(FreeOptions).filter(isNotSentYet)
+    const paidGifts = Object.values(PaidOptions).filter(isNotSentYet)
+    const armoryOptions: ArmoryOptions[] = [
+        pickRandomIn(freeGifts),
+        ...(player.blessings.includes(Blessing.CHARITY)
+            ? pickPaidGiftsWeightedByPrice(paidGifts)
+            : pickNRandomIn(paidGifts, PAID_GIFTS_PER_CHOICE))
+    ]
+    if (player.alive) player.doubleUpGiftsOffered.push(...armoryOptions)
+    player.choices.push(
+        new PlayerChoice({ type: "armory_assist", armoryOptions })
+    )
+}
 
 const giftAmountOfItem = (toPlayer: Player, amount: number, itemName: string): boolean => {
     if (itemName === "BERRIES") {

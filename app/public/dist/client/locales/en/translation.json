@@ -5618,6 +5618,30 @@
 			"name": "Leave for Good",
 			"description": "The first time you send a 1 STAR Common to Epic Pokémon that can evolve, it evolves. Whenever your partner sends you a Pokémon, gain 1 XP."
 		},
+		"CHARITY": {
+			"name": "Charity",
+			"description": "When you send a gift to your partner, they gain GOLD equal to its price. You are more likely to see expensive gifts."
+		},
+		"SEASON_OF_GIVING": {
+			"name": "Season of Giving",
+			"description": "On stage 17, choose an additional gift to send to your partner."
+		},
+		"COPYCATS": {
+			"name": "Copycats",
+			"description": "You and your partner each gain a gem matching the highest synergy of the other's board."
+		},
+		"DOUBLE_TROUBLE": {
+			"name": "Double Trouble",
+			"description": "When you evolve a Pokémon to 3 STAR, your partner gains a 2 STAR of that same Pokémon (excluding Hatch, Unique, Special and Legendary)."
+		},
+		"DIG_TOGETHER": {
+			"name": "Dig Together",
+			"description": "When you dig up treasure, your partner also gains that treasure."
+		},
+		"BOUNTIFUL_HARVEST": {
+			"name": "Bountiful Harvest",
+			"description": "Your berry trees need 1 stage less to fully grow. When you harvest a berry, your partner gains a copy of it."
+		},
 		"BERRY_POUCH": {
 			"name": "Bowl of Berries",
 			"description": "Now and after each stage, gain a random berry."

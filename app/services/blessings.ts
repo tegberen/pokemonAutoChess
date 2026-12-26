@@ -177,7 +177,8 @@ import {
   getPlayerDamageDealtRequired,
   BLESSING_OPTIONS_PER_SELECTION,
   BLESSING_REROLLS_PER_OPTION,
-  WONDER_TRADE_MAX_ULTRA_STARS
+  WONDER_TRADE_MAX_ULTRA_STARS,
+  BOUNTIFUL_HARVEST_STAGES_SKIPPED
 } from "../types/enum/Blessing"
 import type { DungeonPMDO } from "../types/enum/Dungeon"
 import {
@@ -245,6 +246,7 @@ import {
   randomWeighted,
   shuffleArray
 } from "../utils/random"
+import { max } from "../utils/number"
 import { SEASONS, getCurrentSeason } from "../utils/season"
 import { schemaValues } from "../utils/schemas"
 
@@ -530,6 +532,18 @@ export const GemBySynergy = Object.entries(SynergyGivenByGem).reduce(
   },
   {} as { [synergy in Synergy]?: Item }
 )
+
+function getGemOfHighestSynergy(player: Player): Item | undefined {
+  const levels = [...player.synergies.entries()].filter(
+    ([synergy, level]) => level > 0 && GemBySynergy[synergy as Synergy]
+  )
+  if (levels.length === 0) return
+  const highestLevel = Math.max(...levels.map(([, level]) => level))
+  const [synergy] = pickRandomIn(
+    levels.filter(([, level]) => level === highestLevel)
+  )
+  return GemBySynergy[synergy as Synergy]
+}
 
 function getOneStarPokemonsOfSynergy(rarity: Rarity, synergy: Synergy) {
   return PRECOMPUTED_POKEMONS_PER_RARITY[rarity].filter((pkm: Pkm) => {
@@ -3510,6 +3524,26 @@ export const blessingEffectService: {
     for (let i = 0; i < WOBBUFFETS_GOLD_PRIZE_RECYCLE_TICKETS; i++) {
       player.items.push(Item.RECYCLE_TICKET)
     }
+    return true
+  },
+
+  [Blessing.COPYCATS]: (player, state) => {
+    const partner = state.getDoubleUpPartner(player)
+    if (!partner) return true
+    // both are read first: the first gem could change the other's highest
+    const gemOfPlayer = getGemOfHighestSynergy(player)
+    const gemOfPartner = getGemOfHighestSynergy(partner)
+    if (gemOfPartner) grantSynergyAwareItem(player, gemOfPartner)
+    if (gemOfPlayer) grantSynergyAwareItem(partner, gemOfPlayer)
+    return true
+  },
+
+  [Blessing.BOUNTIFUL_HARVEST]: (player) => {
+    player.berryTreesStages.forEach((stage, index) => {
+      player.berryTreesStages[index] = max(3)(
+        stage + BOUNTIFUL_HARVEST_STAGES_SKIPPED
+      )
+    })
     return true
   },
 
