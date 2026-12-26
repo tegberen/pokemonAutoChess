@@ -40,6 +40,7 @@ import {
   DRAGON_KING_ABILITY_POWER_PER_STAR,
   DRAGON_KING_SHIELD_PER_STAR,
   DRAGON_KING_SPEED_PER_STAR,
+  MERCENARY_HELP_GOLD_PER_KO,
   DROP_RATES_CHANCE,
   IMPENDING_DOOM_KO_ACCELERATION,
   ETERNAL_RAGE_DURATION_PER_STAR,
@@ -64,6 +65,7 @@ import {
   HEAL_PULSE_MAX_HP_RATIO
 } from "../types/enum/Blessing"
 import { PrismaticQuest } from "../types/enum/PrismaticQuest"
+import { addMirrorImageStats, type SynergyGain } from "./duo-wishes"
 import { getStrongestUnit } from "./unit-score"
 import { EffectEnum } from "../types/enum/Effect"
 import {
@@ -274,6 +276,9 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   isDoomSeedTarget: boolean = false
   isRivalryChampionThisFight: boolean = false
   isLancesAceThisFight: boolean = false
+  isHelpingPartner: boolean = false
+  hasMirrorImageStats: boolean = false
+  synergyGains = new Map<EffectEnum, SynergyGain>()
   isHailToTheKingChampionThisFight: boolean = false
   axeBlastExecuteChance: number = 0
   metronomeForcedRarity: Rarity | null = null
@@ -1705,6 +1710,12 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
         this.player?.advanceMegaQuest(Blessing.BLOOD_IN_THE_WATER)
       }
     }
+    if (
+      this.isHelpingPartner &&
+      this.player?.blessings?.includes(Blessing.MERCENARY_HELP)
+    ) {
+      this.player.addBlessingGold(MERCENARY_HELP_GOLD_PER_KO)
+    }
     this.getEffects(OnKillEffect).forEach((effect) => {
       effect.apply({ attacker: this, target, board, attackType })
     })
@@ -2346,6 +2357,7 @@ flyAway(
     this.simulation.leafStorms.forEach((storm) => storm.losses.delete(this))
     this.kelpSlowedStacks = 0
     if (this.eelevationRecord) startEelevation(this)
+    if (this.hasMirrorImageStats) addMirrorImageStats(this)
     this.hasCastGemShield = false
 
     // Reset stacking items and effects counts

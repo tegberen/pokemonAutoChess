@@ -498,10 +498,10 @@ Every balance change on this server, newest first.
 - Elo {{new}} | introduced Elo for the game format Duo Wishes, numbers can be hidden under [Options > Interface](#options/interface). [Elo in the Wiki](#wiki/elo)
 
 **Wishes**
-- Hoopa's Help I {{new}} | {{wish:HOOPAS_HELP_I}} *Double Up only, like the next thirteen*
+- Hoopa's Help I {{new}} | {{wish:HOOPAS_HELP_I}} *Double Up only, like the next nineteen*
 - Hoopa's Help II {{new}} | {{wish:HOOPAS_HELP_II}}
 - Healthy Start {{new}} | {{wish:HEALTHY_START}}
-- Wonder Trade {{new}} | {{wish:WONDER_TRADE}}
+- Wonder Delivery {{new}} | {{wish:WONDER_TRADE}}
 - Leave for Good {{new}} | {{wish:LEAVE_FOR_GOOD}}
 - Charity {{new}} | {{wish:CHARITY}}
 - Season of Giving {{new}} | {{wish:SEASON_OF_GIVING}}
@@ -512,9 +512,15 @@ Every balance change on this server, newest first.
 - Unfair Trades {{new}} | {{wish:UNFAIR_TRADES}}
 - Jewellery Exchange {{new}} | {{wish:JEWELLERY_EXCHANGE}}
 - Item Duplication {{new}} | {{wish:ITEM_DUPLICATION}}
+- Against All Odds {{new}} | {{wish:AGAINST_ALL_ODDS}}
+- Mercenary Help {{new}} | {{wish:MERCENARY_HELP}}
+- Wrathful Defence {{new}} | {{wish:WRATHFUL_DEFENCE}}
+- Mirror Image {{new}} | {{wish:MIRROR_IMAGE}}
+- Telepathy {{new}} | {{wish:TELEPATHY}}
+- Cheerleaders {{new}} | {{wish:CHEERLEADERS}}
 
-**Items**
-- PRISON_BOTTLE | can no longer be used while your partner's bench is full, fixed a rare case where the sent Pokémon got lost
+**Synergies**
+- GROUND | fixed ghosts losing their hole stats
 
 ### 25 December 2026
 

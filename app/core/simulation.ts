@@ -85,6 +85,7 @@ import { Pkm, PkmFamily, Unowns } from "../types/enum/Pokemon"
 import { Synergy } from "../types/enum/Synergy"
 import { getSynergyTier } from "../models/colyseus-models/synergies"
 import {
+  AGAINST_ALL_ODDS_GOLD,
   Blessing,
   BLOSSOM_FESTIVAL_CASTS_PER_RANGE_GAIN,
   NOT_THE_BEES_MAX_COMBEES,
@@ -455,7 +456,13 @@ import {
   OnDeathEffect,
   OnResurrectEffect
 } from "./effects/effect"
-import { WaterSpringEffect } from "./effects/passives"
+import {
+  addMirrorImageStats,
+  hasBlessingInPair,
+  isFieldedByPartner,
+  recordSynergyGain
+} from "./duo-wishes"
+import { telepathyEffect, WaterSpringEffect } from "./effects/passives"
 import { applyGuildBountiesAtCombatStart, healGuildDrain } from "./guild"
 import {
   cloneBugs,
@@ -657,6 +664,8 @@ export default class Simulation extends Schema implements ISimulation {
     { champion: PokemonEntity; beat: number }
   >()
   toxicResonanceBeatTimer = 0
+  // Double Up: sides a partner's Pokemon have landed on
+  teamsJoinedByPartner = new Set<Team>()
   forgottenReinforcements: {
     player: Player
     team: Team
@@ -1048,6 +1057,15 @@ export default class Simulation extends Schema implements ISimulation {
           if (entities.length > 0) {
             const strongest = getStrongestUnit(entities)
             strongest.isStrongestAllyThisFight = true
+          }
+        }
+        if (player.blessings?.includes(Blessing.TELEPATHY)) {
+          const fighters = [...team.values()].filter(
+            (entity) =>
+              entity.hp > 0 && !entity.isSpawn && entity.player === player
+          )
+          if (fighters.length > 0) {
+            getStrongestUnit(fighters).effectsSet.add(telepathyEffect)
           }
         }
         if (player.blessings?.includes(Blessing.LANCES_ACE)) {
@@ -1466,6 +1484,19 @@ export default class Simulation extends Schema implements ISimulation {
     )
   }
 
+  applyMirrorImage(entity: PokemonEntity, player: Player) {
+    const state = this.room?.state
+    if (
+      !state ||
+      !hasBlessingInPair(state, player, Blessing.MIRROR_IMAGE) ||
+      !isFieldedByPartner(state, player, entity.name)
+    ) {
+      return
+    }
+    entity.hasMirrorImageStats = true
+    addMirrorImageStats(entity)
+  }
+
   addPokemon(
     pokemon: Pokemon,
     x: number,
@@ -1494,6 +1525,7 @@ export default class Simulation extends Schema implements ISimulation {
       team === Team.BLUE_TEAM ? Orientation.UPRIGHT : Orientation.DOWNLEFT
     if (!skipSynergyEffects) this.applySynergyEffects(pokemonEntity)
     this.applyItemsEffects(pokemonEntity)
+    if (!isSpawn && player) this.applyMirrorImage(pokemonEntity, player)
     /* after the items, so the multiplier sees the crit power they grant and not
        only the part the synergies had applied by the time LIGHT was reached */
     this.applyMidnightSunBonuses(pokemonEntity)
@@ -1873,8 +1905,17 @@ export default class Simulation extends Schema implements ISimulation {
         : pokemon.team === Team.BLUE_TEAM
           ? this.blueEffects
           : this.redEffects
-    const apply = (effect) => {
-      this.applyEffect(pokemon, effect)
+    const isTelepathic = pokemon.player?.blessings?.includes(
+      Blessing.TELEPATHY
+    )
+    const apply = (effect: EffectEnum) => {
+      if (isTelepathic) {
+        recordSynergyGain(pokemon, effect, () =>
+          this.applyEffect(pokemon, effect)
+        )
+      } else {
+        this.applyEffect(pokemon, effect)
+      }
     }
 
     if (singleType) {
@@ -7491,6 +7532,14 @@ export default class Simulation extends Schema implements ISimulation {
           player.addBlessingGold(
             beatAHealthierPlayer ? CONQUEST_UNDERDOG_GOLD : CONQUEST_GOLD
           )
+        }
+        const opponentSide =
+          player === this.redPlayer ? Team.BLUE_TEAM : Team.RED_TEAM
+        if (
+          player.blessings?.includes(Blessing.AGAINST_ALL_ODDS) &&
+          this.teamsJoinedByPartner.has(opponentSide)
+        ) {
+          player.addBlessingGold(AGAINST_ALL_ODDS_GOLD)
         }
         if (player.gloriousBattleReward) {
           player.gloriousBattleWins++

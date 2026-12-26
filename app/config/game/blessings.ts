@@ -43,7 +43,7 @@ export interface BlessingDefinition {
   synergy?: Synergy
   // the two synergies a combo blessing bridges, gated on the player's Unique
   synergies?: [Synergy, Synergy]
-  isAvailable?: (player: Player, stage: number) => boolean
+  isAvailable?: (player: Player, stage: number, partner?: Player) => boolean
   family?: BlessingFamily
   isItemBlessing?: boolean
   // needs a living Double Up partner to do anything, and a player owns one
@@ -427,6 +427,56 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     icon: "item_duplication",
     grantsPokemonImmediately: false,
     isDuoBlessing: true
+  },
+  [Blessing.AGAINST_ALL_ODDS]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "against_all_odds",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true
+  },
+  [Blessing.MERCENARY_HELP]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "mercenary_help",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true
+  },
+  [Blessing.WRATHFUL_DEFENCE]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "wrathful_defence",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true,
+    isOfferedToOnePerPair: true
+  },
+  [Blessing.MIRROR_IMAGE]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "mirror_image",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true,
+    isOfferedToOnePerPair: true
+  },
+  [Blessing.TELEPATHY]: {
+    tier: BlessingTier.PRISMATIC,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "telepathy",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true
+  },
+  [Blessing.CHEERLEADERS]: {
+    tier: BlessingTier.PRISMATIC,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "cheerleaders",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true,
+    isOfferedToOnePerPair: true,
+    isAvailable: (player, stage, partner) =>
+      stage < BLESSING_SYNERGY_GATED_STAGE ||
+      [player, partner].some(
+        (member) => member && isSynergyActiveForPlayer(member, Synergy.SOUND)
+      )
   },
   [Blessing.WOBBUFFETS_GOLD_PRIZE]: {
     tier: BlessingTier.GOLD,
@@ -3490,7 +3540,7 @@ export function getBlessingsAvailable(
       (isTesting ||
         !isHeroBlessing(blessing) ||
         !player.blessings?.some(isHeroBlessing)) &&
-      (definition.isAvailable?.(player, stage) ?? true)
+      (definition.isAvailable?.(player, stage, partner) ?? true)
     )
   })
 }

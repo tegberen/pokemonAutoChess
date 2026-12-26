@@ -131,6 +131,7 @@ import {
   deliverDoubleTroubleGifts,
   getBerryTreeStageOnceEmptied,
   getTinkaton,
+  hasBlessingInPair,
   moveSynergyOfTradedGem,
   sendItemCopyToPartner
 } from "../../core/duo-wishes"
@@ -237,7 +238,8 @@ import {
   SIMULATION_SCOPED_HERO_BLESSINGS,
   WISH_GRANTED_FAMILY_SYNERGIES,
   WISH_SWAPPED_FORM_SYNERGIES,
-  WonderMailAction
+  WonderMailAction,
+  WRATHFUL_DEFENCE_RAGE_DURATION
 } from "../../types/enum/Blessing"
 import {
   createWonderTradePokemon,
@@ -2664,6 +2666,17 @@ export class OnUpdateCommand extends Command<
       reinforcement.axeBlastExecuteChance = entity.axeBlastExecuteChance
       reinforcement.ignitionShard = entity.ignitionShard
       reinforcement.ignited = entity.ignited
+      reinforcement.hasMirrorImageStats = entity.hasMirrorImageStats
+      reinforcement.isHelpingPartner = !entity.isSpawn
+      target.teamsJoinedByPartner.add(partnerTeam)
+      if (
+        hasBlessingInPair(this.state, winnerPlayer, Blessing.WRATHFUL_DEFENCE)
+      ) {
+        reinforcement.status.triggerRage(
+          WRATHFUL_DEFENCE_RAGE_DURATION,
+          reinforcement
+        )
+      }
     }
     // only Rituals come along: the Hexings and rewards were already used up in
     // the winner's own fight

@@ -112,6 +112,7 @@ import {
 import type { PokemonEntity } from "../pokemon-entity"
 import type Simulation from "../simulation"
 import { DelayedCommand } from "../simulation-command"
+import { getPartnerTeamToCheer } from "../duo-wishes"
 import { getUnitScore, getStrongestUnit } from "../unit-score"
 import {
   type Effect,
@@ -212,42 +213,82 @@ function isEarthenBarrierScarfWearer(pokemon: PokemonEntity): boolean {
   )
 }
 
+function countFullyDugRows(player?: Player) {
+  return [0, 8, 16].reduce((count, startIdx) => {
+    const row = player?.groundHoles.slice(startIdx, startIdx + 8) ?? []
+    return count + (row.every((hole) => hole === 5) ? 1 : 0)
+  }, 0)
+}
+
+function getGroundHoleBuffs(
+  pokemon: PokemonEntity,
+  player: Player | undefined,
+  synergyTier: number,
+  holeLevel: number
+) {
+  let defBuff = holeLevel * GROUND_DEF_BUFF_PER_SYNERGY_TIER[synergyTier]
+  let atkBuff =
+    holeLevel === 5 ? GROUND_ATK_BUFF_PER_SYNERGY_TIER[synergyTier] : 0
+  if (synergyTier === 4) {
+    const nbFullyDugRows = countFullyDugRows(player)
+    defBuff += nbFullyDugRows * 5
+    if (nbFullyDugRows === 3) atkBuff += 8
+  }
+  if (isEarthenBarrierScarfWearer(pokemon)) {
+    atkBuff *= 1 + EARTHEN_BARRIER_GROUND_HOLE_BONUS
+    defBuff *= 1 + EARTHEN_BARRIER_GROUND_HOLE_BONUS
+  }
+  return { atkBuff, defBuff }
+}
+
+function getHoleLevelUnder(pokemon: PokemonEntity, player?: Player) {
+  const y =
+    pokemon.team === Team.RED_TEAM
+      ? BOARD_HEIGHT - 1 - pokemon.positionY
+      : pokemon.positionY
+  return player?.groundHoles[y * BOARD_WIDTH + pokemon.positionX] ?? 0
+}
+
 export class GroundHoleEffect extends OnSpawnEffect {
   constructor(effect: SynergyTier<Synergy.GROUND>) {
     const synergyTier = SynergyTiers[Synergy.GROUND].indexOf(effect) + 1
     super((pokemon, player) => {
-      const y =
-        player?.team === Team.RED_TEAM
-          ? BOARD_HEIGHT - 1 - pokemon.positionY
-          : pokemon.positionY
-      const index = y * BOARD_WIDTH + pokemon.positionX
-      const holeLevel = player?.groundHoles[index] ?? 0
-      let defBuff = holeLevel * GROUND_DEF_BUFF_PER_SYNERGY_TIER[synergyTier]
-      let atkBuff =
-        holeLevel === 5 ? GROUND_ATK_BUFF_PER_SYNERGY_TIER[synergyTier] : 0
-      if (synergyTier === 4) {
-        const nbFullyDugRows = [0, 8, 16].reduce((count, startIdx) => {
-          const row = player?.groundHoles.slice(startIdx, startIdx + 8) ?? []
-          return count + (row.every((hole) => hole === 5) ? 1 : 0)
-        }, 0)
-        defBuff += nbFullyDugRows * 5
-        if (nbFullyDugRows === 3) {
-          atkBuff += 8
-          player?.titles.add(Title.MOLE)
-        }
+      const { atkBuff, defBuff } = getGroundHoleBuffs(
+        pokemon,
+        player,
+        synergyTier,
+        getHoleLevelUnder(pokemon, player)
+      )
+      if (synergyTier === 4 && countFullyDugRows(player) === 3) {
+        player?.titles.add(Title.MOLE)
       }
-
-      if (isEarthenBarrierScarfWearer(pokemon)) {
-        atkBuff *= 1 + EARTHEN_BARRIER_GROUND_HOLE_BONUS
-        defBuff *= 1 + EARTHEN_BARRIER_GROUND_HOLE_BONUS
-      }
-
       pokemon.addAttack(atkBuff, pokemon, 0, false)
       pokemon.addDefense(defBuff, pokemon, 0, false)
       pokemon.addSpecialDefense(defBuff, pokemon, 0, false)
       pokemon.broadcastAbility({ skill: "GROUND_GROW" })
     })
   }
+}
+
+// TELEPATHY: the stats of a full hole for this fight, without digging one
+export function applyCopiedGround(
+  entity: PokemonEntity,
+  player: Player,
+  ownTier: number,
+  copiedTier: number
+) {
+  const own = getGroundHoleBuffs(
+    entity,
+    player,
+    ownTier,
+    getHoleLevelUnder(entity, player)
+  )
+  const copied = getGroundHoleBuffs(entity, player, copiedTier, 5)
+  const defGain = copied.defBuff - own.defBuff
+  entity.addAttack(copied.atkBuff - own.atkBuff, entity, 0, false)
+  entity.addDefense(defGain, entity, 0, false)
+  entity.addSpecialDefense(defGain, entity, 0, false)
+  entity.broadcastAbility({ skill: "GROUND_GROW" })
 }
 
 export class FireHitEffect extends OnAttackEffect {
@@ -348,29 +389,28 @@ export class SoundCryEffect extends OnAbilityCastEffect {
     const scale =
       (pokemon.passive === Passive.MEGA_LAUNCHER ? 3 : 1) * centerStageScale
 
-    board.cells.forEach((ally) => {
-      if (ally?.team === pokemon.team) {
-        if (ally.passive === Passive.COMATOSE && ally.status.sleep) {
-          ally.addAbilityPower(5, pokemon, 0, false)
-        } else {
-          ally.status.sleepCooldown = 0
-        }
-        ally.addAttack(attackBuff * scale, pokemon, 0, false)
-        ally.addSpeed(speedBuff * scale, pokemon, 0, false)
-        ally.addPP(ppGain * scale, pokemon, 0, false)
-        ally.count.soundCryCount += scale
-        if (
-          ally.types.has(Synergy.GRASS) &&
-          ally.player?.blessings?.includes(Blessing.SYMBIOTIC_SYMPHONY)
-        ) {
-          ally.addMaxHP(
-            SYMBIOTIC_SYMPHONY_GRASS_MAX_HP_PER_CRY,
-            ally,
-            0,
-            false
-          )
-        }
+    const cheer = (ally: PokemonEntity) => {
+      if (ally.passive === Passive.COMATOSE && ally.status.sleep) {
+        ally.addAbilityPower(5, pokemon, 0, false)
+      } else {
+        ally.status.sleepCooldown = 0
       }
+      ally.addAttack(attackBuff * scale, pokemon, 0, false)
+      ally.addSpeed(speedBuff * scale, pokemon, 0, false)
+      ally.addPP(ppGain * scale, pokemon, 0, false)
+      ally.count.soundCryCount += scale
+      if (
+        ally.types.has(Synergy.GRASS) &&
+        ally.player?.blessings?.includes(Blessing.SYMBIOTIC_SYMPHONY)
+      ) {
+        ally.addMaxHP(SYMBIOTIC_SYMPHONY_GRASS_MAX_HP_PER_CRY, ally, 0, false)
+      }
+    }
+    board.cells.forEach((ally) => {
+      if (ally?.team === pokemon.team) cheer(ally)
+    })
+    getPartnerTeamToCheer(pokemon)?.forEach((ally) => {
+      if (ally.hp > 0) cheer(ally)
     })
   }
 }
@@ -840,68 +880,93 @@ export const wildBerserkEffect = new OnDamageReceivedEffect(
 
 export const normalShieldEffect = new OnSimulationStartEffect(
   ({ entity, simulation }) => {
-    if (
-      entity.effects.has(EffectEnum.PURE_POWER) &&
-      schemaValues(entity.items).some((item) => Scarves.includes(item))
-    ) {
-      // All Silk Scarf-made item holders gain 30% base Attack and 30 Ability Power.
-      entity.addAttack(Math.round(0.3 * entity.baseAtk), entity, 0, false)
-      entity.addAbilityPower(30, entity, 0, false)
-    }
+    boostScarfHolderAtPurePower(entity)
 
     // every NORMAL Pokémon carries this effect, but the team is shielded once
     if (normalTeamsShielded.get(simulation)?.has(entity.team)) return
     const teamsShielded =
       normalTeamsShielded.get(simulation) ?? new Set<Team>()
     normalTeamsShielded.set(simulation, teamsShielded.add(entity.team))
-
-    const blessings = entity.player?.blessings
-    /* WRAPPED_UP turns whatever NORMAL would have shielded into permanent max
-       HP for scarf holders, so it has to wrap every grant below */
-    const grantNormalBonus = (
-      target: PokemonEntity,
-      amount: number,
-      giver: PokemonEntity
-    ) => {
-      const wrapsIntoMaxHP =
-        blessings?.includes(Blessing.WRAPPED_UP) &&
-        schemaValues(target.items).some((item) => Scarves.includes(item))
-      if (wrapsIntoMaxHP) {
-        target.addMaxHP(amount, giver, 0, false)
-      } else {
-        target.addShield(amount, giver, 0, false)
-      }
-    }
-
-    const synergyTier =
-      SynergyTiers[Synergy.NORMAL].findIndex((effect) =>
-        entity.effects.has(effect)
-      ) + 1
-    const shieldPerAlly =
-      NORMAL_SHIELD_PER_ALLY_PER_SYNERGY_TIER[synergyTier] ?? 0
-    const allies: PokemonEntity[] = []
-    simulation.board.forEach((x, y, ally) => {
-      if (ally && ally.team === entity.team && ally.hp > 0) {
-        allies.push(ally)
-      }
-    })
-    // each NORMAL Pokémon gives its share, so Battle Stats credit them all.
-    // Spawns have no Battle Stats row, so their share would vanish
-    const givers = allies.filter(
-      (ally) => ally.types.has(Synergy.NORMAL) && !ally.isSpawn
-    )
-    if (givers.length === 0) givers.push(entity)
-    const shieldPerTarget = shieldPerAlly * allies.length
-    allies.forEach((ally) =>
-      givers.forEach((giver, index) => {
-        const share =
-          Math.floor(shieldPerTarget / givers.length) +
-          (index < shieldPerTarget % givers.length ? 1 : 0)
-        grantNormalBonus(ally, share, giver)
-      })
-    )
+    shieldTeamOfNormal(entity, simulation)
   }
 )
+
+// a copied NORMAL shields on top of the team's own, given by the copier alone.
+// A copier that was NORMAL already only adds what its own level did not give
+export function applyCopiedNormal(
+  entity: PokemonEntity,
+  simulation: Simulation,
+  ownTier = 0
+) {
+  boostScarfHolderAtPurePower(entity)
+  shieldTeamOfNormal(entity, simulation, { giver: entity, ownTier })
+}
+
+function boostScarfHolderAtPurePower(entity: PokemonEntity) {
+  if (
+    entity.effects.has(EffectEnum.PURE_POWER) &&
+    schemaValues(entity.items).some((item) => Scarves.includes(item))
+  ) {
+    // All Silk Scarf-made item holders gain 30% base Attack and 30 Ability Power.
+    entity.addAttack(Math.round(0.3 * entity.baseAtk), entity, 0, false)
+    entity.addAbilityPower(30, entity, 0, false)
+  }
+}
+
+function shieldTeamOfNormal(
+  entity: PokemonEntity,
+  simulation: Simulation,
+  copied?: { giver: PokemonEntity; ownTier: number }
+) {
+  const blessings = entity.player?.blessings
+  /* WRAPPED_UP turns whatever NORMAL would have shielded into permanent max
+     HP for scarf holders, so it has to wrap every grant below */
+  const grantNormalBonus = (
+    target: PokemonEntity,
+    amount: number,
+    giver: PokemonEntity
+  ) => {
+    const wrapsIntoMaxHP =
+      blessings?.includes(Blessing.WRAPPED_UP) &&
+      schemaValues(target.items).some((item) => Scarves.includes(item))
+    if (wrapsIntoMaxHP) {
+      target.addMaxHP(amount, giver, 0, false)
+    } else {
+      target.addShield(amount, giver, 0, false)
+    }
+  }
+
+  const synergyTier =
+    SynergyTiers[Synergy.NORMAL].findIndex((effect) =>
+      entity.effects.has(effect)
+    ) + 1
+  const shieldPerAlly =
+    (NORMAL_SHIELD_PER_ALLY_PER_SYNERGY_TIER[synergyTier] ?? 0) -
+    (NORMAL_SHIELD_PER_ALLY_PER_SYNERGY_TIER[copied?.ownTier ?? 0] ?? 0)
+  const allies: PokemonEntity[] = []
+  simulation.board.forEach((x, y, ally) => {
+    if (ally && ally.team === entity.team && ally.hp > 0) {
+      allies.push(ally)
+    }
+  })
+  // each NORMAL Pokémon gives its share, so Battle Stats credit them all.
+  // Spawns have no Battle Stats row, so their share would vanish
+  const givers = copied
+    ? [copied.giver]
+    : allies.filter(
+        (ally) => ally.types.has(Synergy.NORMAL) && !ally.isSpawn
+      )
+  if (givers.length === 0) givers.push(entity)
+  const shieldPerTarget = shieldPerAlly * allies.length
+  allies.forEach((ally) =>
+    givers.forEach((giver, index) => {
+      const share =
+        Math.floor(shieldPerTarget / givers.length) +
+        (index < shieldPerTarget % givers.length ? 1 : 0)
+      grantNormalBonus(ally, share, giver)
+    })
+  )
+}
 
 const normalTeamsShielded = new WeakMap<Simulation, Set<Team>>()
 

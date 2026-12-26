@@ -1,4 +1,4 @@
-import { BOARD_WIDTH } from "../../config"
+import { BOARD_HEIGHT, BOARD_WIDTH } from "../../config"
 import { PHANTOM_ARM_FLIGHT_MS } from "../../config/game/abilities"
 import { SynergyTiers } from "../../config/game/synergies"
 import {
@@ -6,6 +6,7 @@ import {
   type Pokemon,
   PokemonClasses
 } from "../../models/colyseus-models/pokemon"
+import type Player from "../../models/colyseus-models/player"
 import { getSynergyTier } from "../../models/colyseus-models/synergies"
 import PokemonFactory from "../../models/pokemon-factory"
 import { RemovableItems, Transfer } from "../../types"
@@ -58,6 +59,7 @@ import { applyAegislashBladeStats } from "../abilities/king-shield"
 import { roarAt } from "../abilities/roar"
 import type { Board, Cell } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
+import type Simulation from "../simulation"
 import { DelayedCommand } from "../simulation-command"
 import { getStrongestUnit } from "../unit-score"
 import {
@@ -85,6 +87,12 @@ import {
   OnStageStartEffect,
   PeriodicEffect
 } from "./effect"
+import {
+  applyCopiedGround,
+  applyCopiedNormal,
+  SoundCryEffect
+} from "./synergies"
+import { takeBackSynergyGain } from "../duo-wishes"
 import { AccelerationEffect } from "./passives/acceleration"
 import { BergmiteOnBackEffect } from "./passives/bergmite-on-back"
 import { FalinksFormationEffect } from "./passives/falinks-formation"
@@ -904,6 +912,106 @@ const commanderPassive = new OnSimulationStartEffect(
   Passive.COMMANDER
 )
 
+const getEffectToCopy = (copiedPlayer: Player, synergyCopied: Synergy) =>
+  SynergyTiers[synergyCopied].find((effect) =>
+    copiedPlayer.effects.has(effect)
+  ) ?? SynergyTiers[synergyCopied][0]!
+
+function copySynergyOfPlayer({
+  simulation,
+  player,
+  entity,
+  synergyCopied,
+  copiedPlayer,
+  dragonLevel
+}: {
+  simulation: Simulation
+  player: Player
+  entity: PokemonEntity
+  synergyCopied: Synergy
+  copiedPlayer: Player
+  dragonLevel: number
+}) {
+  entity.types.add(synergyCopied)
+  const effect = getEffectToCopy(copiedPlayer, synergyCopied)
+  simulation.applyEffect(entity, effect)
+
+  // when converting to dragon, no double synergy but gains the AP/AS/SHIELD based on the copied team
+  if (synergyCopied === Synergy.DRAGON) {
+    if (
+      effect === EffectEnum.DRAGON_SCALES ||
+      effect === EffectEnum.DRAGON_DANCE
+    ) {
+      entity.addShield(dragonLevel * 5, entity, 0, false)
+    }
+    if (effect === EffectEnum.DRAGON_DANCE) {
+      entity.addAbilityPower(dragonLevel, entity, 0, false)
+      entity.addSpeed(dragonLevel, entity, 0, false)
+    }
+  }
+
+  // the start effects of this fight are already being played, so the shields
+  // of a synergy copied now would be skipped
+  if (synergyCopied === Synergy.NORMAL) {
+    applyCopiedNormal(entity, simulation)
+  }
+
+  // when converting to ghost, get Dodge chance
+  if (synergyCopied === Synergy.GHOST) {
+    entity.addDodgeChance(0.1, entity, 0, false)
+  }
+
+  // when converting to gourmet, get a Chef hat. Useless but funny
+  if (synergyCopied === Synergy.GOURMET && entity.items.size < 3) {
+    entity.addItem(Item.CHEF_HAT)
+  }
+
+  // when converting to flora, when Porygon is KO, a special flora spawns: Jumpluff at flora 3, Victreebel at flora 4, Meganium at flora 5, Vileplume at flora 6
+  if (synergyCopied === Synergy.FLORA) {
+    const floraTier = getSynergyTier(copiedPlayer.synergies, Synergy.FLORA)
+    entity.effectsSet.add(
+      new OnDeathEffect(({ pokemon }) => {
+        let flowerToSpawn: Pkm | null = null
+        if (floraTier === 1) flowerToSpawn = Pkm.JUMPLUFF
+        else if (floraTier === 2) flowerToSpawn = Pkm.VICTREEBEL
+        else if (floraTier === 3) flowerToSpawn = Pkm.MEGANIUM
+        else if (floraTier === 4) flowerToSpawn = Pkm.VILEPLUME
+        if (flowerToSpawn) {
+          const spawnSpot =
+            simulation.board.getFarthestTargetCoordinateAvailablePlace(
+              pokemon,
+              true
+            )
+          if (spawnSpot) {
+            const spawnedPokemon = PokemonFactory.createPokemonFromName(
+              flowerToSpawn,
+              player
+            )
+            const entity = pokemon.simulation.addPokemon(
+              spawnedPokemon,
+              spawnSpot.x,
+              spawnSpot.y,
+              player.team,
+              true
+            )
+            entity.action = PokemonActionState.BLOSSOM
+            entity.cooldown = 1000
+            player.pokemonsPlayed.add(flowerToSpawn)
+          }
+        }
+      })
+    )
+  }
+}
+
+const sumDragonStars = (
+  pokemons: { types: { has(synergy: Synergy): boolean }; stars: number }[]
+) =>
+  pokemons.reduce(
+    (sum, { types, stars }) => sum + (types.has(Synergy.DRAGON) ? stars : 0),
+    0
+  )
+
 const conversionEffect = new OnSimulationStartEffect(
   ({ simulation, player, entity }) => {
     if (!player || entity.isSpawn) return
@@ -915,19 +1023,31 @@ const conversionEffect = new OnSimulationStartEffect(
     if (!opponent) return
     const synergyCopied = pickRandomIn(opponent.synergies.getTopSynergies(1))
     if (entity.types.has(synergyCopied)) return // does not copy if already has the synergy
-    entity.types.add(synergyCopied)
     if (entity.heroBlessings?.has(Blessing.INFINITE_CONVERSION)) {
       simulation.infiniteConversionCopies.set(player.id, {
         pokemonId: entity.refToBoardPokemon.id,
         synergy: synergyCopied
       })
     }
-    const effect =
-      SynergyTiers[synergyCopied].find((effect) =>
-        opponent.effects.has(effect)
-      ) ?? SynergyTiers[synergyCopied][0]!
+    copySynergyOfPlayer({
+      simulation,
+      player,
+      entity,
+      synergyCopied,
+      copiedPlayer: opponent,
+      dragonLevel: sumDragonStars(
+        schemaValues(simulation.getOpponentTeam(player.id)!)
+      )
+    })
 
-    simulation.applyEffect(entity, effect)
+    // when converting to ground, fully dig a hole at their position
+    if (synergyCopied === Synergy.GROUND && !entity.isGhostOpponent) {
+      const row =
+        entity.team === Team.RED_TEAM
+          ? BOARD_HEIGHT - 1 - entity.positionY
+          : entity.positionY
+      player.groundHoles[row * BOARD_WIDTH + entity.positionX] = 5
+    }
 
     // when converting to bug, get a clone
     if (synergyCopied === Synergy.BUG) {
@@ -940,79 +1060,63 @@ const conversionEffect = new OnSimulationStartEffect(
         simulation.addPokemon(bug, coord.x, coord.y, entity.team, true)
       }
     }
-
-    // when converting to dragon, no double synergy but gains the AP/AS/SHIELD based on opponent team
-    if (synergyCopied === Synergy.DRAGON) {
-      const opponentTeam = simulation.getOpponentTeam(player.id)!
-      const dragonLevel = schemaValues(opponentTeam).reduce(
-        (acc, p) => acc + (p.types.has(Synergy.DRAGON) ? p.stars : 0),
-        0
-      )
-      if (
-        effect === EffectEnum.DRAGON_SCALES ||
-        effect === EffectEnum.DRAGON_DANCE
-      ) {
-        entity.addShield(dragonLevel * 5, entity, 0, false)
-      }
-      if (effect === EffectEnum.DRAGON_DANCE) {
-        entity.addAbilityPower(dragonLevel, entity, 0, false)
-        entity.addSpeed(dragonLevel, entity, 0, false)
-      }
-    }
-
-    // when converting to ghost, get Dodge chance
-    if (synergyCopied === Synergy.GHOST) {
-      entity.addDodgeChance(0.1, entity, 0, false)
-    }
-
-    // when converting to gourmet, get a Chef hat. Useless but funny
-    if (synergyCopied === Synergy.GOURMET && entity.items.size < 3) {
-      entity.addItem(Item.CHEF_HAT)
-    }
-
-    // when converting to ground, fully dig a hole at their position
-    if (synergyCopied === Synergy.GROUND) {
-      player.groundHoles[entity.positionY * BOARD_WIDTH + entity.positionX] = 5
-    }
-
-    // when converting to flora, when Porygon is KO, a special flora spawns: Jumpluff at flora 3, Victreebel at flora 4, Meganium at flora 5, Vileplume at flora 6
-    if (synergyCopied === Synergy.FLORA) {
-      const floraTier = getSynergyTier(opponent.synergies, Synergy.FLORA)
-      entity.effectsSet.add(
-        new OnDeathEffect(({ pokemon }) => {
-          let flowerToSpawn: Pkm | null = null
-          if (floraTier === 1) flowerToSpawn = Pkm.JUMPLUFF
-          else if (floraTier === 2) flowerToSpawn = Pkm.VICTREEBEL
-          else if (floraTier === 3) flowerToSpawn = Pkm.MEGANIUM
-          else if (floraTier === 4) flowerToSpawn = Pkm.VILEPLUME
-          if (flowerToSpawn) {
-            const spawnSpot =
-              simulation.board.getFarthestTargetCoordinateAvailablePlace(
-                pokemon,
-                true
-              )
-            if (spawnSpot) {
-              const spawnedPokemon = PokemonFactory.createPokemonFromName(
-                flowerToSpawn,
-                player
-              )
-              const entity = pokemon.simulation.addPokemon(
-                spawnedPokemon,
-                spawnSpot.x,
-                spawnSpot.y,
-                player.team,
-                true
-              )
-              entity.action = PokemonActionState.BLOSSOM
-              entity.cooldown = 1000
-              player.pokemonsPlayed.add(flowerToSpawn)
-            }
-          }
-        })
-      )
-    }
   },
   Passive.CONVERSION
+)
+
+// Porygon's Conversion aimed at the partner, without the BUG clone (a second
+// copy of the strongest Pokemon would be far more than a synergy) and without
+// digging. A synergy the Pokemon already has rises to the partner's level
+export const telepathyEffect = new OnSimulationStartEffect(
+  ({ simulation, player, entity }) => {
+    if (!player) return
+    const partner = simulation.room?.state.getDoubleUpPartner(player)
+    if (!partner?.alive) return
+    const [synergyCopied] = partner.synergies.getTopSynergies(1)
+    if (!partner.synergies.get(synergyCopied)) return
+
+    const alreadyHadSynergy = entity.types.has(synergyCopied)
+    const effect = getEffectToCopy(partner, synergyCopied)
+    const tiers: readonly EffectEnum[] = SynergyTiers[synergyCopied]
+    const copiedTier = tiers.indexOf(effect) + 1
+    const ownTier =
+      tiers.findLastIndex((tier) => entity.effects.has(tier)) + 1
+    if (ownTier >= copiedTier) {
+      entity.types.add(synergyCopied)
+      return
+    }
+    takeBackSynergyGain(entity, synergyCopied)
+    // Porygon carries its own light once it copies LIGHT, see inSpotlight
+    if (synergyCopied === Synergy.LIGHT) entity.hasOwnSpotlight = true
+
+    if (alreadyHadSynergy) {
+      if (synergyCopied === Synergy.SOUND) {
+        entity.getEffects(SoundCryEffect).forEach((cry) => {
+          entity.effectsSet.delete(cry)
+        })
+      }
+      simulation.applyEffect(entity, effect)
+      if (synergyCopied === Synergy.NORMAL) {
+        applyCopiedNormal(entity, simulation, ownTier)
+      }
+    } else {
+      copySynergyOfPlayer({
+        simulation,
+        player,
+        entity,
+        synergyCopied,
+        copiedPlayer: partner,
+        dragonLevel: sumDragonStars(
+          schemaValues(partner.board).filter(
+            (pokemon) => !isOnBenchOutsideTideGuardianSlot(pokemon)
+          )
+        )
+      })
+    }
+    if (synergyCopied === Synergy.GROUND) {
+      applyCopiedGround(entity, player, ownTier, copiedTier)
+    }
+  }
 )
 
 const spawnPhioneFromAquaEggOnSimulationStartEffect =

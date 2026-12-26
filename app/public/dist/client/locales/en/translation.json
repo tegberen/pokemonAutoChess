@@ -5611,7 +5611,7 @@
 			"description": "When you send a Pokémon to your partner, it gains 20 permanent max HP."
 		},
 		"WONDER_TRADE": {
-			"name": "Wonder Trade",
+			"name": "Wonder Delivery",
 			"description": "When you send a Common to Epic Pokémon, it turns into a random Pokémon of the next rarity with the same STAR level (max 2 STAR for Ultra)."
 		},
 		"LEAVE_FOR_GOOD": {
@@ -5653,6 +5653,30 @@
 		"ITEM_DUPLICATION": {
 			"name": "Item Duplication",
 			"description": "Tinkaton stands next to Croagunk. Drop a crafted item or tool on Tinkaton to send a copy to your partner (2 times, 8 stages apart)."
+		},
+		"AGAINST_ALL_ODDS": {
+			"name": "Against All Odds",
+			"description": "When you win a PvP fight on your board after your opponent's partner joined it, gain 5 GOLD."
+		},
+		"MERCENARY_HELP": {
+			"name": "Mercenary Help",
+			"description": "When your Pokémon help on your partner's board, gain 1 GOLD for each enemy they KO."
+		},
+		"WRATHFUL_DEFENCE": {
+			"name": "Wrathful Defence",
+			"description": "When you or your partner join each other's fight, the arriving Pokémon become RAGE for 3 seconds."
+		},
+		"MIRROR_IMAGE": {
+			"name": "Mirror Image",
+			"description": "When you and your partner both field a Pokémon of the same evolutionary line, it gains 2 ATK, 10 AP, 2 DEF, 2 SPE_DEF and 20 max HP per STAR on both boards."
+		},
+		"TELEPATHY": {
+			"name": "Telepathy",
+			"description": "At the start of combat, your STRONGEST Pokémon gains your partner's highest synergy at your partner's level."
+		},
+		"CHEERLEADERS": {
+			"name": "Cheerleaders",
+			"description": "SOUND cries from you and your partner also affect the Pokémon on the other's board."
 		},
 		"BERRY_POUCH": {
 			"name": "Bowl of Berries",
