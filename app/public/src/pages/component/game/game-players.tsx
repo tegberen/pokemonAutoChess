@@ -1,18 +1,8 @@
-import { DEPTH } from "../../../game/depths"
 import { useAppSelector } from "../../../hooks"
 import GamePlayer from "./game-player"
 import "./game-players.css"
 import { sortPlayersByRankAndTeam } from "./sort-players"
 import { useNextOpponentChances } from "./use-next-opponent-chances"
-import type CSS from "csstype"
-
-const style: CSS.Properties = {
-  position: "absolute",
-  height: "100%",
-  width: "70px",
-  right: "0.5%",
-  top: "4px"
-}
 
 export default function GamePlayers(props: { click: (id: string) => void }) {
   const players = useAppSelector((state) => state.game.players)
@@ -38,7 +28,7 @@ const sortedPlayers = sortPlayersByRankAndTeam(players, gameMode).filter(
 )
 
   return (
-    <div id="game-players" style={{ zIndex: DEPTH.PLAYER_ICON }}>
+    <div id="game-players">
       {sortedPlayers.map((p, i) => (
         <GamePlayer
           key={p.id}
