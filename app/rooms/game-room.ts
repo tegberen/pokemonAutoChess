@@ -1602,7 +1602,12 @@ export default class GameRoom extends Room<{ state: GameState }> {
         if (!hasLeftBeforeEnd) {
           const unlocked = new Set(usr.unlockedAvatarCosmetics ?? [])
           for (const cosmetic of AVATAR_COSMETIC_IDS) {
-            if (cosmetic === "none" || cosmetic === "rainbow-trail") continue
+            if (
+              cosmetic === "none" ||
+              cosmetic === "rainbow-trail" ||
+              cosmetic === "rainbow-veil"
+            )
+              continue
             const blessing = AVATAR_COSMETIC_BLESSINGS[cosmetic]
             if (this.state.hasBlessing(player.id, blessing)) {
               unlocked.add(cosmetic)

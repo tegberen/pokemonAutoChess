@@ -284,7 +284,7 @@ function StageDetail({ stageInfo }: { stageInfo: StageInfo }) {
 
       {stageInfo.type === "gift" && (
         <div className="gift-stage-details">
-          <p>{t("wiki.double_up.gift_desc")}</p>
+          <p>{addIconsToDescription(t("wiki.double_up.gift_desc"))}</p>
         </div>
       )}
 

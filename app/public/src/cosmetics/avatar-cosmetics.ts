@@ -11,6 +11,7 @@ export type AvatarTrail =
   | "dragonKing"
   | "slipstream"
   | "rainbow"
+  | "rainbowVeil"
   | "leaves"
 
 export type AvatarCosmeticCategory = "none" | "trail" | "veil" | "movement"
@@ -105,6 +106,13 @@ export const AVATAR_COSMETICS: readonly AvatarCosmetic[] = [
     description: "A pride rainbow ribbons out behind every step.",
     trail: "rainbow",
     emissionIntervalMs: 160
+  },
+  {
+    id: "rainbow-veil",
+    name: "Rainbow Veil",
+    category: "veil",
+    description: "Seven orbs circle a breathing rainbow glow.",
+    trail: "rainbowVeil"
   },
   {
     id: "autumn-leaves-trail",

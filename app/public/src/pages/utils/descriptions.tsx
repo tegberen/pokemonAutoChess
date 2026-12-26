@@ -5,6 +5,7 @@ import {
   type SpiritCoinReward
 } from "../../../../config/game/ghost-incantations"
 import { RarityColor } from "../../../../config/game/shop"
+import { FreeOptions, PaidOptions } from "../../../../types/enum/ArmoryOptions"
 import { DocumentedBoardEffects } from "../../../../types/enum/Effect"
 import { Damage, Rarity, Stat } from "../../../../types/enum/Game"
 import { Item } from "../../../../types/enum/Item"
@@ -22,7 +23,7 @@ import {
 } from "../../../../types/strings/TechnicalTerm"
 import { isIn } from "../../../../utils/array"
 import { max, roundToNDigits } from "../../../../utils/number"
-import { keys } from "../../../../utils/object"
+import { keys, values } from "../../../../utils/object"
 import {
   getIncantationIcon,
   INCANTATION_UPGRADE_ICON
@@ -35,6 +36,7 @@ const Stats = keys(Stat)
 const Weathers = keys(Weather)
 const Synergies = keys(Synergy)
 const Items = keys(Item)
+const Bundles = [...values(FreeOptions), ...values(PaidOptions)]
 const TechnicalTermWordForms = keys(TechnicalTermByWordForm)
 // the bare SPECIAL token already means special damage
 const RarityByToken = {
@@ -85,13 +87,16 @@ const getTechnicalTermIcon = (term: string) =>
     ? "/assets/icons/SEED_BAG.svg"
     : term === TechnicalTerm.MEGA
       ? "/assets/types/MEGA.svg"
-      : term === TechnicalTerm.STRONGER
-        ? INCANTATION_UPGRADE_ICON
-        : term in IncantationKindByTechnicalTerm
-          ? getIncantationIcon(IncantationKindByTechnicalTerm[term])
-          : `/assets/ui/${term.toLowerCase()}.svg`
+      : term === TechnicalTerm.BUNDLE
+        ? "/assets/icons/present.svg"
+        : term === TechnicalTerm.STRONGER
+          ? INCANTATION_UPGRADE_ICON
+          : term in IncantationKindByTechnicalTerm
+            ? getIncantationIcon(IncantationKindByTechnicalTerm[term])
+            : `/assets/ui/${term.toLowerCase()}.svg`
 
 export const IconOnlyTechnicalTerms: string[] = [TechnicalTerm.SPIRIT_COIN]
+const TextOnlyTechnicalTerms: string[] = [TechnicalTerm.PARTNER]
 
 let spiritCoinRewardThisGame: SpiritCoinReward | null = null
 export function setSpiritCoinRewardThisGame(reward: SpiritCoinReward | null) {
@@ -141,6 +146,7 @@ export const iconRegExp = new RegExp(
     ...Weathers,
     ...Synergies,
     ...Items,
+    ...Bundles,
     ...Object.keys(RarityByToken),
     ...TechnicalTerms,
     ...TechnicalTermWordForms,
@@ -312,6 +318,13 @@ export function addIconsToDescription(
             <span className="item-label">{t(`item.${token}`)}</span>
           </span>
         )
+      } else if (isIn(Bundles, token)) {
+        icon = (
+          <span className="description-icon item">
+            <img src={`assets/item/${token}.png`} />
+            <span className="item-label">{t(`armory.${token}`)}</span>
+          </span>
+        )
       } else if (token in RarityByToken) {
         const rarity = RarityByToken[token as keyof typeof RarityByToken]
         icon = (
@@ -369,7 +382,11 @@ export function addIconsToDescription(
         isIn(TechnicalTermWordForms, token)
       ) {
         const term = getTermOfWordForm(token)
-        icon = (
+        icon = TextOnlyTechnicalTerms.includes(term) ? (
+          <i className="technical-term" title={getTechnicalTermDefinition(term)}>
+            {t(`technical_terms.${token}`)}
+          </i>
+        ) : (
           <span
             className="description-icon technical-term"
             title={getTechnicalTermDefinition(term)}
@@ -569,6 +586,11 @@ export function addIconsToHtml(
             <img src="assets/item/${token}.png" />
             <span class="item-label">${t(`item.${token}`)}</span>
           </span>`
+        } else if (isIn(Bundles, token)) {
+          iconHTML = `<span class="description-icon item">
+            <img src="assets/item/${token}.png" />
+            <span class="item-label">${t(`armory.${token}`)}</span>
+          </span>`
         } else if (token in RarityByToken) {
           const rarity = RarityByToken[token as keyof typeof RarityByToken]
           iconHTML = `<span class="rarity-label" style="color: ${RarityColor[rarity]}">${t(`rarity.${rarity}`)}</span>`
@@ -597,7 +619,9 @@ export function addIconsToHtml(
           const labelHTML = IconOnlyTechnicalTerms.includes(token)
             ? ""
             : `<i class="technical-term-label">${t(`technical_terms.${token}`)}</i>`
-          iconHTML = `<span class="description-icon technical-term" title="${getTechnicalTermDefinition(term)}">
+          iconHTML = TextOnlyTechnicalTerms.includes(term)
+            ? `<i class="technical-term" title="${getTechnicalTermDefinition(term)}">${t(`technical_terms.${token}`)}</i>`
+            : `<span class="description-icon technical-term" title="${getTechnicalTermDefinition(term)}">
             <img src="${getTechnicalTermIcon(term)}" />
             ${labelHTML}
           </span>`

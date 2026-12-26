@@ -465,7 +465,7 @@ export default function WikiItems() {
             })
           )}
         </p>
-        <p>{t("wiki.items.bundles_bench_note")}</p>
+        <p>{addIconsToDescription(t("wiki.items.bundles_bench_note"))}</p>
         <h3 className="wiki-bundles-heading">
           {t("wiki.items.bundles_free")}
         </h3>

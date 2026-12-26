@@ -56,6 +56,7 @@ const JAC_TITLES = new Set<Title>([
   Title.DUELIST,
   Title.HOT_STREAK,
   Title.PRIDE,
+  Title.IRIDESCENT,
   Title.STARRY,
   Title.WHIMSY,
   Title.SCHOLAR,

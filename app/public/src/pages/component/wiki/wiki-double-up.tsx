@@ -9,12 +9,12 @@ export default function WikiDoubleUp() {
     <div className="wiki-double-up">
       <section className="my-box">
         <h2>1. Shared HP Pool</h2>
-        <p>{t("wiki.double_up.shared_hp")}</p>
+        <p>{addIconsToDescription(t("wiki.double_up.shared_hp"))}</p>
       </section>
 
       <section className="my-box">
         <h2>2. Croagunk Trading System</h2>
-        <p>{t("wiki.double_up.trade_desc")}</p>
+        <p>{addIconsToDescription(t("wiki.double_up.trade_desc"))}</p>
         <div className="double-up-tradable-items">
           {[
             Item.MIRACLE_SEED,
@@ -37,7 +37,7 @@ export default function WikiDoubleUp() {
             />
           ))}
         </div>
-        <p>{t("wiki.double_up.trade_rules")}</p>
+        <p>{addIconsToDescription(t("wiki.double_up.trade_rules"))}</p>
       </section>
 
       <section className="my-box">
@@ -64,22 +64,22 @@ export default function WikiDoubleUp() {
 
       <section className="my-box">
         <h2>5. Purple Kecleon's Gift Shop</h2>
-        <p>{t("wiki.double_up.gift_desc")}</p>
+        <p>{addIconsToDescription(t("wiki.double_up.gift_desc"))}</p>
       </section>
 
       <section className="my-box">
         <h2>6. Shared Wild Battles</h2>
-        <p>{t("wiki.double_up.shared_pve_desc")}</p>
+        <p>{addIconsToDescription(t("wiki.double_up.shared_pve_desc"))}</p>
       </section>
 
       <section className="my-box">
         <h2>7. Shared Victory</h2>
-        <p>{t("wiki.double_up.victory_desc")}</p>
+        <p>{addIconsToDescription(t("wiki.double_up.victory_desc"))}</p>
       </section>
 
       <section className="my-box">
         <h2>Starting a Lobby</h2>
-        <p>{t("wiki.double_up.lobby_desc")}</p>
+        <p>{addIconsToDescription(t("wiki.double_up.lobby_desc"))}</p>
       </section>
       <ItemDetailTooltip />
     </div>

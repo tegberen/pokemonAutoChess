@@ -539,7 +539,7 @@ export default function GameChoice() {
         })}
         style={{ visibility: visible ? "visible" : "hidden" }}
       >
-        {message && <h2>{message}</h2>}
+        {message && <h2>{addIconsToDescription(message)}</h2>}
         {choices.length > 1 && choice.type !== "incantation" && (
           <p style={{ textAlign: "center", opacity: 0.7, fontSize: "0.9em" }}>
             {t("player_choices.more_choices", { count: choices.length - 1 })}
@@ -645,7 +645,9 @@ export default function GameChoice() {
                     title={
                       blessing === Blessing.RAINBOW_HOUR
                         ? "Earn the Pride title with this Wish to unlock an avatar cosmetic"
-                        : "Win a game with this Wish to unlock an avatar cosmetic"
+                        : blessing === Blessing.FULL_SPECTRUM
+                          ? "Earn the Iridescent title with this Wish to unlock an avatar cosmetic"
+                          : "Win a game with this Wish to unlock an avatar cosmetic"
                     }
                   />
                 )}

@@ -65,6 +65,11 @@ export function CosmeticsTab() {
                           <>
                             Earn the <strong>{t("title.PRIDE")}</strong> title.
                           </>
+                        ) : cosmetic.id === "rainbow-veil" ? (
+                          <>
+                            Earn the <strong>{t("title.IRIDESCENT")}</strong>{" "}
+                            title.
+                          </>
                         ) : (
                           <>
                             Win a game with the{" "}

@@ -3256,25 +3256,25 @@
 	},
 	"armory_description": {
 		"POTION": "A potion that heals 10 player HP of the team",
-		"DELUXE_BOX": "Gift 2 random completed items to your partner.",
-		"TOOL_BUNDLE": "Gift 3 random tools to your partner.",
-		"BERRY_BUNDLE": "Gift 7 random $t(item.BERRIES) to your partner. Wouldn't be a problem if you used the koffing berries.",
-		"SWEETS_BUNDLE": "Gift 7 random $t(item.SWEETS) to your partner.",
-		"HATCH_BUNDLE": "Gift 2 random HATCH Pokémon to your partner. Trained in the Dojo from a young age. 1% chance to receive a Golden Egg instead.",
-		"TICKET_BUNDLE": "Gift an EXCHANGE_TICKET, a RECYCLE_TICKET and a BRONZE_DOJO_TICKET to your partner.",
-		"DITTO_BUNDLE": "Gift a Ditto to your partner.",
-		"GEMS_BUNDLE": "Gift 3 synergy gems to your partner.",
-		"COMMON_BUNDLE": "Gift a random 3 STAR COMMON Pokémon to your partner. It will match your partner's most common synergy.",
-		"UNCOMMON_BUNDLE": "Gift a random 2 STAR Additional or Regional UNCOMMON Pokémon to your partner. It will match your partner's most common synergy.",
-		"RARE_BUNDLE": "Gift a random 2 STAR Additional or Regional RARE Pokémon to your partner. It will match your partner's most common synergy.",
-		"EPIC_BUNDLE": "Gift a random 2 STAR Additional or Regional EPIC Pokémon to your partner. It will have your partner's most common synergy.",
-		"ULTRA_BUNDLE": "Gift a random 1 STAR ULTRA Pokémon to your partner. It will have one of your partner's 3 most common synergies.",
-		"UNIQUE_BUNDLE": "Gift a random UNIQUE Pokémon to your partner. It will have your partner's most common synergy.",
-		"LEGENDARY_BUNDLE": "Gift a random LEGENDARY Pokémon to your partner. It will have one of your partner's 4 most common synergies.",
-		"REGION_BUNDLE": "Gift a LAPRAS_PASSPORT to your partner and 5 free shop rolls. Let's get those regionals!",
-		"EXP_BUNDLE": "Your partner gains 32 XP and their max level is set to 10. Amofus angle.",
-		"EVOLVE_BUNDLE": "Evolve one random Pokémon on your partner's board or bench. If none of them can evolve, your partner gains a SILVER_DOJO_TICKET instead.",
-		"COOKING_BUNDLE": "Gift one mushroom of each type and a picnic set to your partner. Bon appetit!"
+		"DELUXE_BOX": "Send 2 random completed items to your PARTNER.",
+		"TOOL_BUNDLE": "Send 3 random tools to your PARTNER.",
+		"BERRY_BUNDLE": "Send 7 random $t(item.BERRIES) to your PARTNER. Wouldn't be a problem if you used the koffing berries.",
+		"SWEETS_BUNDLE": "Send 7 random $t(item.SWEETS) to your PARTNER.",
+		"HATCH_BUNDLE": "Send 2 random HATCH Pokémon to your PARTNER. Trained in the Dojo from a young age. 1% chance to receive a Golden Egg instead.",
+		"TICKET_BUNDLE": "Send an EXCHANGE_TICKET, a RECYCLE_TICKET and a BRONZE_DOJO_TICKET to your PARTNER.",
+		"DITTO_BUNDLE": "Send a Ditto to your PARTNER.",
+		"GEMS_BUNDLE": "Send 3 synergy gems to your PARTNER.",
+		"COMMON_BUNDLE": "Send a random 3 STAR COMMON Pokémon to your PARTNER. It will match your PARTNER's most common synergy.",
+		"UNCOMMON_BUNDLE": "Send a random 2 STAR Additional or Regional UNCOMMON Pokémon to your PARTNER. It will match your PARTNER's most common synergy.",
+		"RARE_BUNDLE": "Send a random 2 STAR Additional or Regional RARE Pokémon to your PARTNER. It will match your PARTNER's most common synergy.",
+		"EPIC_BUNDLE": "Send a random 2 STAR Additional or Regional EPIC Pokémon to your PARTNER. It will have your PARTNER's most common synergy.",
+		"ULTRA_BUNDLE": "Send a random 1 STAR ULTRA Pokémon to your PARTNER. It will have one of your PARTNER's 3 most common synergies.",
+		"UNIQUE_BUNDLE": "Send a random UNIQUE Pokémon to your PARTNER. It will have your PARTNER's most common synergy.",
+		"LEGENDARY_BUNDLE": "Send a random LEGENDARY Pokémon to your PARTNER. It will have one of your PARTNER's 4 most common synergies.",
+		"REGION_BUNDLE": "Send a LAPRAS_PASSPORT to your PARTNER and 5 free shop rolls. Let's get those regionals!",
+		"EXP_BUNDLE": "Your PARTNER gains 32 XP and their max level is set to 10. Amofus angle.",
+		"EVOLVE_BUNDLE": "Evolve one random Pokémon on your PARTNER's board or bench. If none of them can evolve, your PARTNER gains a SILVER_DOJO_TICKET instead.",
+		"COOKING_BUNDLE": "Send one mushroom of each type and a picnic set to your PARTNER. Bon appetit!"
 	},
 	"item_description": {
 		"AQUA_MONICA": "Each ally cast grants +2 PP to the whole team",
@@ -3649,7 +3649,7 @@
 		"MISSION_ORDER_GOLD": "Complete this mission to earn 30 GOLD:\n earn 200 GOLD in total during the game",
 		"LEADERS_CREST": "When another player beats you in battle, they get an additional 4 GOLD and take the LEADERS_CREST.",
 		"LAPRAS_PASSPORT": "Lapras offers a ride to go to a different region. Use the passport on a Pokémon to influence the destination based on its synergies.",
-		"PRISON_BOTTLE": "Borrow Hoopa’s power to send a Pokémon from your bench to your partner’s bench. Items will be stripped off. (Preparation phase)",
+		"PRISON_BOTTLE": "Borrow Hoopa’s power to send a Pokémon from your bench to your PARTNER’s bench. Items will be stripped off. (Preparation phase)",
 		"DUBIOUS_DISC_BLESSING_ITEM": "Drop DUBIOUS_DISC_BLESSING_ITEM on an ARTIFICIAL item in your inventory to consume this disc and gain a second copy of that item. The copy is kept even if your ARTIFICIAL level drops.",
 		"SYNCHRO_MASHINE": "At the start of combat, the holder copies the highest HP, ATK, AP, DEF and SPE_DEF of any allied Pokémon on the field.",
 		"SILK_SCARF": "Combine it with other item components to make all kinds of scarves, bands and bows. Those items will be removed if you lower down NORMAL synergy level.",
@@ -3676,7 +3676,7 @@
 		"DIANCIE_BOUNTY": "Gain 3 different gems of your active synergies.",
 		"JIRACHI_BOUNTY": "Choose a useful Prismatic Wish.",
 		"YVELTAL_BOUNTY": "When you win, heal the player HP your opponent loses.",
-		"POKE_RADAR": "Drag onto one of your Pokémon to let your partner know you are looking for more copies of it.",
+		"POKE_RADAR": "Drag onto one of your Pokémon to let your PARTNER know you are looking for more copies of it.",
 		"TATSUGIRI_CURLY": "Can command a Dondozo.",
 		"TATSUGIRI_DROOPY": "Can command a Dondozo.",
 		"TATSUGIRI_STRETCHY": "Can command a Dondozo.",
@@ -4287,6 +4287,7 @@
 		"WHIMSY": "Whimsy",
 		"STARRY": "Starry",
 		"PRIDE": "Pride",
+		"IRIDESCENT": "Iridescent",
 		"THE_SCRIBBLER": "The Scribbler",
 		"THE_MISFIT": "The Misfit",
 		"SHOW_OFF": "Show Off",
@@ -4413,6 +4414,7 @@
 		"WHIMSY": "Win a Duo game in the Scribble Game Mode",
 		"STARRY": "Win a game in the Wishes Game Mode with a Jirachi on your board",
 		"PRIDE": "Complete the Rainbow Hour Wish Mission",
+		"IRIDESCENT": "Complete the Full Spectrum Wish with your partner",
 		"THE_SCRIBBLER": "Win a Smeargle Scribble Tournament",
 		"THE_MISFIT": "Win a Misfits Tournament",
 		"SHOW_OFF": "Win a game with the Show Off Wish",
@@ -4926,7 +4928,7 @@
 		"choose_legendary": "Choose one Legendary for your team. You only get to choose once, make it count!",
 		"choose_epic": "Choose one Epic for your team. You only get to choose once, make it count!",
 		"choose_wand": "Choose one Wand to give additional effects to your Fairy Pokémon attacks",
-		"choose_armory": "Choose one gift to send to your partner",
+		"choose_armory": "Choose one BUNDLE to send to your PARTNER",
 		"scribble_quiz_title": "Smeargle's question",
 		"scribble_quiz_question": "Who has more {{stat}}?",
 		"choose_evolution_lab_reward": "Choose one reward",
@@ -5432,7 +5434,7 @@
 		},
 		"POTION": {
 			"name": "Potion",
-			"description": "Gain 5 GOLD and heal 10 player HP. In Double Up, your partner is healed as well."
+			"description": "Gain 5 GOLD and heal 10 player HP. In Double Up, your PARTNER is healed as well."
 		},
 		"POCKET_DAYCARE": {
 			"name": "Pocket Daycare",
@@ -5600,99 +5602,99 @@
 		},
 		"HOOPAS_HELP_I": {
 			"name": "Hoopa's Help I",
-			"description": "Reduce the cooldown of your PRISON_BOTTLE by 1 turn. When you send a Pokémon, gain 1 GOLD."
+			"description": "Reduce the cooldown of your PRISON_BOTTLE by 1 turn. When you send a Pokémon with it, gain 1 GOLD."
 		},
 		"HOOPAS_HELP_II": {
 			"name": "Hoopa's Help II",
-			"description": "Reduce the cooldown of your PRISON_BOTTLE by 2 turns. When you send a Pokémon, gain 1 GOLD."
+			"description": "Reduce the cooldown of your PRISON_BOTTLE by 2 turns. When you send a Pokémon with it, gain 1 GOLD."
 		},
 		"HEALTHY_START": {
 			"name": "Healthy Start",
-			"description": "When you send a Pokémon to your partner, it gains 20 permanent max HP."
+			"description": "When you send a Pokémon with the PRISON_BOTTLE, it gains 20 permanent max HP."
 		},
 		"WONDER_TRADE": {
 			"name": "Wonder Delivery",
-			"description": "When you send a COMMON to EPIC Pokémon, it turns into a random Pokémon of the next rarity with the same STAR level (max 2 STAR for ULTRA)."
+			"description": "When you send a COMMON to EPIC Pokémon with the PRISON_BOTTLE, it turns into a random Pokémon of the next rarity with the same STAR level (max 2 STAR for ULTRA)."
 		},
 		"LEAVE_FOR_GOOD": {
 			"name": "Leave for Good",
-			"description": "The first time you send a 1 STAR COMMON to EPIC Pokémon that can evolve, it evolves. Whenever your partner sends you a Pokémon, gain 1 XP."
+			"description": "The first time you use the PRISON_BOTTLE to send a 1 STAR COMMON to EPIC Pokémon that can evolve, it evolves. When your PARTNER sends you a Pokémon with the PRISON_BOTTLE, you gain 1 XP."
 		},
 		"CHARITY": {
 			"name": "Charity",
-			"description": "When you send a gift to your partner, they gain GOLD equal to its price. You are more likely to see expensive gifts."
+			"description": "When you send a BUNDLE to your PARTNER, they gain GOLD equal to its price. You are more likely to see expensive BUNDLES."
 		},
 		"SEASON_OF_GIVING": {
 			"name": "Season of Giving",
-			"description": "On stage 17, choose an additional gift to send to your partner."
+			"description": "On stage 17, choose an additional BUNDLE to send to your PARTNER."
 		},
 		"COPYCATS": {
 			"name": "Copycats",
-			"description": "You and your partner each gain a gem matching the highest synergy of the other's board."
+			"description": "You and your PARTNER each gain a gem matching the highest synergy of the other's board."
 		},
 		"DOUBLE_TROUBLE": {
 			"name": "Double Trouble",
-			"description": "When you evolve a Pokémon to 3 STAR, your partner gains a 2 STAR of that same Pokémon (excluding HATCH, UNIQUE, SPECIAL_RARITY and LEGENDARY)."
+			"description": "When you evolve a Pokémon to 3 STAR, your PARTNER gains a 2 STAR of that same Pokémon (excluding HATCH, UNIQUE, SPECIAL_RARITY and LEGENDARY)."
 		},
 		"DIG_TOGETHER": {
 			"name": "Dig Together",
-			"description": "When you dig up treasure, your partner also gains that treasure."
+			"description": "When you dig up treasure, your PARTNER also gains that treasure."
 		},
 		"BOUNTIFUL_HARVEST": {
 			"name": "Bountiful Harvest",
-			"description": "Your berry trees need 1 stage less to fully grow. When you harvest a berry, your partner gains a copy of it."
+			"description": "Your berry trees need 1 stage less to fully grow. When you harvest a berry, your PARTNER gains a copy of it."
 		},
 		"UNFAIR_TRADES": {
 			"name": "Unfair Trades",
-			"description": "Gain a random component. You and your partner can trade crafted items for components at Croagunk."
+			"description": "Gain a random component. You and your PARTNER can trade crafted items for components at Croagunk."
 		},
 		"JEWELLERY_EXCHANGE": {
 			"name": "Jewellery Exchange",
-			"description": "You and your partner are always offered the Gems Bundle in your gift rounds until you send it, and can trade gems with each other at Croagunk."
+			"description": "You and your PARTNER are always offered the GEMS_BUNDLE until you send it, and can trade gems with each other at Croagunk."
 		},
 		"ITEM_DUPLICATION": {
 			"name": "Item Duplication",
-			"description": "Tinkaton stands next to Croagunk. Drop a crafted item or tool on Tinkaton to send a copy to your partner (2 times, 8 stages apart)."
+			"description": "Tinkaton stands next to Croagunk. Drop a crafted item or tool on Tinkaton to send a copy to your PARTNER (2 times, 8 stages apart)."
 		},
 		"AGAINST_ALL_ODDS": {
 			"name": "Against All Odds",
-			"description": "When you win a PvP fight on your board after your opponent was REINFORCED by their partner, gain 5 GOLD."
+			"description": "When you win a PvP fight on your board after your opponent was REINFORCED by their PARTNER, gain 5 GOLD."
 		},
 		"MERCENARY_HELP": {
 			"name": "Mercenary Help",
-			"description": "When your Pokémon REINFORCE your partner, gain 1 GOLD for each enemy they KO."
+			"description": "When your Pokémon REINFORCE your PARTNER, gain 1 GOLD for each enemy they KO."
 		},
 		"WRATHFUL_DEFENCE": {
 			"name": "Wrathful Defence",
-			"description": "Pokémon that REINFORCE you or your partner become RAGE for 3 seconds."
+			"description": "Pokémon that REINFORCE you or your PARTNER become RAGE for 3 seconds."
 		},
 		"MIRROR_IMAGE": {
 			"name": "Mirror Image",
-			"description": "When you and your partner both field a Pokémon of the same evolutionary line, it gains 2 ATK, 10 AP, 2 DEF, 2 SPE_DEF and 20 max HP per STAR on both boards."
+			"description": "When you and your PARTNER both field a Pokémon of the same evolutionary line, both gain stats (+2 ATK, +10 AP, +2 DEF, +2 SPE_DEF and +20 max HP per STAR)."
 		},
 		"TELEPATHY": {
 			"name": "Telepathy",
-			"description": "At the start of combat, your STRONGEST Pokémon gains your partner's highest synergy at your partner's level."
+			"description": "At the start of combat, your STRONGEST Pokémon gains your PARTNER's highest synergy at your PARTNER's level."
 		},
 		"CHEERLEADERS": {
 			"name": "Cheerleaders",
-			"description": "SOUND cries from you and your partner also affect the Pokémon on the other's board."
+			"description": "SOUND cries from you and your PARTNER also affect the Pokémon on the other's board."
 		},
 		"FULL_SPECTRUM": {
 			"name": "Full Spectrum",
-			"description": "The first time you and your partner start a fight with 7 active synergies each that the other does not have, gain a gem matching each of your partner's active synergies."
+			"description": "The first time you and your PARTNER start a fight with 7 active synergies each that the other does not have, gain a gem matching each of your PARTNER's active synergies."
 		},
 		"WATCH_AND_LEARN": {
 			"name": "Watch and Learn",
-			"description": "When your partner picks their Wish at stage 12, this Wish transforms into it, if you can own it."
+			"description": "When your PARTNER picks their Wish at stage 12, this Wish transforms into it, if you can own it."
 		},
 		"UNIQUE_IMBALANCE": {
 			"name": "Unique Imbalance",
-			"description": "You and your partner can send each other UNIQUE Pokémon with the PRISON_BOTTLE, with a cooldown of 7 turns. At stage 20, whoever has more UNIQUE Pokémon gains a random one matching their highest synergy, you win ties. Gain a random UNIQUE Pokémon."
+			"description": "You and your PARTNER can send each other UNIQUE Pokémon with the PRISON_BOTTLE, with a cooldown of 7 turns. At stage 20, whoever has more UNIQUE Pokémon gains a random one matching their highest synergy, you win ties. Gain a random UNIQUE Pokémon."
 		},
 		"PACKED_LUNCH": {
 			"name": "Packed Lunch",
-			"description": "After each round, your strongest chef cooks an extra dish for your partner's STRONGEST Pokémon."
+			"description": "After each round, your STRONGEST chef cooks an extra dish for your PARTNER's STRONGEST Pokémon."
 		},
 		"BERRY_POUCH": {
 			"name": "Bowl of Berries",
@@ -6152,7 +6154,7 @@
 		},
 		"LIFE_PRICE": {
 			"name": "Life Price",
-			"description": "Rerolling your shop no longer costs GOLD. Instead, every 3 rerolls cost you 1 HP, and your partner too in Double Up. It cannot bring either of you below 1 HP: at 1 HP, rerolls are free."
+			"description": "Rerolling your shop no longer costs GOLD. Instead, every 3 rerolls cost you 1 HP, and your PARTNER too in Double Up. It cannot bring either of you below 1 HP: at 1 HP, rerolls are free."
 		},
 		"SHADY_PRICE": {
 			"name": "Shady Price",
@@ -6436,7 +6438,7 @@
 		},
 		"COLONY": {
 			"name": "Colony",
-			"description": "When your STRONGEST Vivillon KO's its target, a Spewpa joins your bench. It evolves after 2 rounds into a Vivillon form you do not have yet, and sells for 0 GOLD. Only one Spewpa is attracted at a time, so it must evolve before the next arrives. Every Vivillon contributes its own synergies. The swarm has grown fond of you and refuses to be sent to your partner. Gain a strong Scatterbug."
+			"description": "When your STRONGEST Vivillon KO's its target, a Spewpa joins your bench. It evolves after 2 rounds into a Vivillon form you do not have yet, and sells for 0 GOLD. Only one Spewpa is attracted at a time, so it must evolve before the next arrives. Every Vivillon contributes its own synergies. The swarm has grown fond of you and refuses to be sent with the PRISON_BOTTLE. Gain a strong Scatterbug."
 		},
 		"SAND_BUDDIES": {
 			"name": "Sand Buddies",
@@ -7056,7 +7058,7 @@
 		},
 		"SOOTHE_BELL_BLESSING": {
 			"name": "Soothe Carol",
-			"description": "Gain a Soothe Bell. The ally it shields also restores 20% of its max PP."
+			"description": "Gain a SOOTHE_BELL. The ally it shields also restores 20% of its max PP."
 		},
 		"AQUA_EGG_BLESSING": {
 			"name": "Blessing of Phione",
@@ -8448,8 +8450,8 @@
 			"cell_battery_description": "After reaching max level in ELECTRIC synergy, your Pokémon charge CELL_BATTERY with their attacks, that you can consume to supercharge an ELECTRIC Pokémon for the next fight.",
 			"fire_shard_description": "After reaching max level in FIRE synergy, every round you can use FIRE_SHARD to sacrifice your player HP and buff a FIRE Pokémon.",
 			"bundles": "Bundles",
-			"bundles_description": "In Double Up, at stages {{stages}}, partners take turns choosing a gift for each other among 1 free and 2 paid bundles. Paid bundles cost the giver GOLD, and each bundle can only be given once per game. If no gift is chosen in time, nothing is gifted and that gift is lost: your partner gets one gift fewer.",
-			"bundles_bench_note": "Bundles that gift Pokémon need free space on your partner's bench, or they cannot be given.",
+			"bundles_description": "In Double Up, at stages {{stages}}, PARTNERS take turns choosing a BUNDLE for each other among 1 free and 2 paid ones. Paid BUNDLES cost the sender GOLD, and each BUNDLE can only be sent once per game. If no BUNDLE is chosen in time, it is lost and your PARTNER gets one fewer.",
+			"bundles_bench_note": "BUNDLES with Pokémon need free space on your PARTNER's bench, or they cannot be sent.",
 			"jump_to": "Jump to",
 			"bundles_free": "Free",
 			"bundles_paid": "Paid",
@@ -8557,17 +8559,17 @@
 			"experience": "Experience"
 		},
 		"double_up": {
-			"shared_hp": "Your health pool is shared with your partner. Each lost fight deals half the usual damage, and both partners' losses add up.",
-			"trade_desc": "Drag and drop items or components onto Croagunk to trade with your partner. Trading is only available during the preparation phase. (If you place an item on Croagunk but your partner doesn't offer a counter-trade before the battle phase begins, the item is returned to your bench). Left-click a placed item to cancel it. You will see your partners item proposal hovering below Croagunk, vice versa.",
+			"shared_hp": "Your health pool is shared with your PARTNER. Each lost fight deals half the usual damage, and both PARTNERS' losses add up.",
+			"trade_desc": "Drag and drop items or components onto Croagunk to trade with your PARTNER. Trading is only available during the preparation phase. (If you place an item on Croagunk but your PARTNER doesn't offer a counter-trade before the battle phase begins, the item is returned to your bench). Left-click a placed item to cancel it. You will see your PARTNER's item proposal hovering below Croagunk, vice versa.",
 			"trade_rules": "Only basic components and their crafted items are tradable. Scarves, tools, and shiny items are excluded. Trades must be item-for-item or component-for-component — mismatched trades are cancelled. Some Duo Wishes allow more trades.",
-			"prison_bottle_desc": "You start with a Prison Bottle. Drag it onto a benched Pokémon to send it to your partners bench during the preparation phase. Items held by the sent Pokémon will be removed before sending. Depending on the Pokémon's rarity, there is a cooldown before the Prison Bottle reappears, before you can send it again. UNIQUE and LEGENDARY Pokemon are too heavy for Hoopa ... and EGGs are too fragile! Cannot be sent! One Duo Wish lets you send UNIQUE Pokémon.",
+			"prison_bottle_desc": "You start with a PRISON_BOTTLE. Drag it onto a benched Pokémon to send it to your PARTNER's bench during the preparation phase. Items held by the sent Pokémon will be removed before sending. Depending on the Pokémon's rarity, there is a cooldown before the PRISON_BOTTLE reappears and you can send again. UNIQUE and LEGENDARY Pokemon are too heavy for Hoopa ... and EGGs are too fragile! Cannot be sent! One Duo Wish lets you send UNIQUE Pokémon.",
 			"prison_bottle_cooldown_long": "EPIC, ULTRA, SPECIAL_RARITY: 5 rounds cooldown",
 			"prison_bottle_cooldown_short": "COMMON, UNCOMMON, RARE: 3 rounds cooldown",
-			"reinforcements_desc": "If you defeat your opponent before your partner finishes their round, your Pokémon will REINFORCE them. Active synergies, itemization, and permanent stats from your team will carry over. Your Pokémon will not contribute to or gain any new synergy effects from your partner's team. There is a 3-second delay before REINFORCEMENTS arrive. Unowns are too shy to REINFORCE.",
-			"shared_pve_desc": "During PvE rounds, you and your partner fight side by side in a single battle against strong encounters. They adapt to your team's board and scale of your total board power. Do not sit on your gold and items!",
-			"gift_desc": "At stages 15–16 and 22–23. Send your partner a gift bundle containing Pokémon, gems, items, and more — paid or free. Make sure your partner has a free bench slot before sending a Pokémon! Make sure you have enough Gold! Gifts can turn the tide of the game, so choose wisely.",
-			"victory_desc": "The game ends as soon as your team is the last one standing. You and your partner share first place. From the victory screen, you can propose a friendly Finale duel to your partner: if they accept, you get one preparation phase and fight each other, without losing your first place.",
-			"lobby_desc": "Open a lobby, add bots if needed, and select a partner. Once both players in a pair click Ready, they are locked in and cannot be selected by others. If your partner gets stolen before readying, you'll need to find a new partner and ready again. Good Luck! May the best team win ٩(^ᗜ^ )و ´- vinper & tegberen"
+			"reinforcements_desc": "If you defeat your opponent before your PARTNER finishes their round, your Pokémon will REINFORCE them. Active synergies, itemization, and permanent stats from your team will carry over. Your Pokémon will not contribute to or gain any new synergy effects from your PARTNER's team. There is a 3-second delay before REINFORCEMENTS arrive. Unowns are too shy to REINFORCE.",
+			"shared_pve_desc": "During PvE rounds, you and your PARTNER fight side by side in a single battle against strong encounters. They adapt to your team's board and scale of your total board power. Do not sit on your gold and items!",
+			"gift_desc": "At stages 15–16 and 22–23. Send your PARTNER a BUNDLE containing Pokémon, gems, items, and more — paid or free. Make sure your PARTNER has a free bench slot before sending a Pokémon! Make sure you have enough GOLD! BUNDLES can turn the tide of the game, so choose wisely.",
+			"victory_desc": "The game ends as soon as your team is the last one standing. You and your PARTNER share first place. From the victory screen, you can propose a friendly Finale duel to your PARTNER: if they accept, you get one preparation phase and fight each other, without losing your first place.",
+			"lobby_desc": "Open a lobby, add bots if needed, and select a PARTNER. Once both players in a pair click Ready, they are locked in and cannot be selected by others. If your PARTNER gets stolen before readying, you'll need to find a new PARTNER and ready again. Good Luck! May the best team win ٩(^ᗜ^ )و ´- vinper & tegberen"
 		},
 		"elo": {
 			"format": "Elo only counts in the format: Duo Wishes.",
@@ -8681,6 +8683,8 @@
 		"ADJACENT": "adjacent",
 		"ADJACENT_IN_THE_SAME_ROW": "adjacent in the same row",
 		"BOARD_EFFECT": "Board Effect",
+		"BUNDLE": "Bundle",
+		"BUNDLES": "Bundles",
 		"CONE": "cone",
 		"FLY_AWAY": "fly away",
 		"IGNITE": "ignite",
@@ -8688,6 +8692,8 @@
 		"MEGA": "Mega",
 		"ON_HIT": "on hit",
 		"ON_ATTACK": "on attack",
+		"PARTNER": "partner",
+		"PARTNERS": "partners",
 		"REINFORCE": "reinforce",
 		"REINFORCES": "reinforces",
 		"REINFORCED": "reinforced",
@@ -8706,6 +8712,7 @@
 		"ADJACENT": "the 8 tiles surrounding a unit",
 		"ADJACENT_IN_THE_SAME_ROW": "the tiles directly to the left and right of a unit",
 		"BOARD_EFFECT": "A Board Effect is an effect on a cell of the board that influences all units standing on it, no matter the team, until the end of the fight. Board effects can be cleared by certain abilities.",
+		"BUNDLE": "In Double Up, a gift of Pokémon, items or XP that you choose for your partner at certain stages, for free or for GOLD.",
 		"CONE": "shooting at a 90 degrees angle in front of the unit, centered on the target",
 		"FLY_AWAY": "Moves to the safest spot while still being at RANGE of an enemy",
 		"IGNITE": "Spending a FIRE_SHARD on a Pokémon can set its spirit alight for one round, granting it SHIELD, SPEED and healing player HP on every KO. Requires FIRE 8 or the Soul Blaze Wish.",
@@ -8713,6 +8720,7 @@
 		"MEGA": "Mega Evolution is unlocked by Mega Hero Wishes. Complete the Quest shown in your synergy list to gain a Mega Stone. A Mega takes 2 TEAM_SLOTS.",
 		"ON_HIT": "On Hit effects trigger when a unit is hit by an attack or an ability. They are triggered even if target has SHIELD, but not if the target dodges or has PROTECT.",
 		"ON_ATTACK": "On Attack effects trigger when a unit makes a basic attack on another unit that is still alive, at the time the attack is supposed to hit, whether the attack actually hits or not.",
+		"PARTNER": "In Double Up, the other player on the same team.",
 		"REINFORCE": "In Double Up, when you win your fight before your partner's ends, your surviving Pokémon go to their board and fight on their side.",
 		"SEED_BAG": "The Seed Bag stores Seeds earned from Letter deliveries. Select one active Seed to apply its effect at the start of the next fight.",
 		"STRONGEST": "Strongest is defined as, by order of priority: 1. Number of items held, 2. Unit tier, 3. Unit rarity",

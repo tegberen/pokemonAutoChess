@@ -11,6 +11,7 @@ export const AVATAR_COSMETIC_IDS = [
   "dragon-king-trail",
   "slipstream-trail",
   "rainbow-trail",
+  "rainbow-veil",
   "autumn-leaves-trail",
   "teleport"
 ] as const
@@ -29,6 +30,7 @@ export const AVATAR_COSMETIC_BLESSINGS: Record<
   "dragon-king-trail": Blessing.LIMIT_BREAKER,
   "slipstream-trail": Blessing.SLIPSTREAM,
   "rainbow-trail": Blessing.RAINBOW_HOUR,
+  "rainbow-veil": Blessing.FULL_SPECTRUM,
   "autumn-leaves-trail": Blessing.SEASONAL_HERD,
   teleport: Blessing.SILVER_SPOON
 }
@@ -37,7 +39,8 @@ export const AVATAR_COSMETIC_TITLES: Partial<
   Record<Exclude<AvatarCosmeticId, "none">, Title>
 > = {
   "confetti-trail": Title.SHOW_OFF,
-  "rainbow-trail": Title.PRIDE
+  "rainbow-trail": Title.PRIDE,
+  "rainbow-veil": Title.IRIDESCENT
 }
 
 // read from the saved titles, so a title earned before its trail shipped

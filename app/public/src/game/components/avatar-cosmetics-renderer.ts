@@ -7,6 +7,7 @@ import { DEPTH } from "../depths"
 import type GameScene from "../scenes/game-scene"
 import { AUTUMN_LEAF_COLORS, drawMapleLeaf } from "./maple-leaf"
 import type PokemonAvatar from "./pokemon-avatar"
+import { RainbowVeil } from "./rainbow-veil"
 
 type TrailState = {
   elapsed: number
@@ -49,6 +50,7 @@ type ActiveAura = {
   dragonKingUnderlays?: Phaser.GameObjects.Image[]
   dragonKingUnderlayAlphas?: number[]
   dragonKingUnderlayFade?: Phaser.Tweens.Tween
+  rainbowVeil?: RainbowVeil
 }
 
 const MAX_ACTIVE_TRAIL_EFFECTS = 48
@@ -64,6 +66,7 @@ const TRAIL_LIFETIME_MS: Record<AvatarTrail, number> = {
   dragonKing: 700,
   slipstream: 1700,
   rainbow: 900,
+  rainbowVeil: 0,
   leaves: 1400
 }
 const LEAVES_FEET_OFFSET = 20
@@ -142,6 +145,7 @@ export class AvatarCosmeticsRenderer {
 
     if (!moving) {
       if (cosmetic.trail === "dragonKing") this.fadeDragonKingAura(playerId)
+      else if (cosmetic.trail === "rainbowVeil") this.fadeRainbowVeil(playerId)
       else this.removeAura(playerId)
       state.elapsed = 0
       state.lastX = avatar.x
@@ -235,6 +239,7 @@ export class AvatarCosmeticsRenderer {
   ) {
     const current = this.activeAuras.get(playerId)
     if (current?.trail === trail && current.avatar === avatar) {
+      current.rainbowVeil?.show()
       if (trail === "dragonKing" && current.dragonKingFade) {
         current.dragonKingFade.stop()
         current.dragonKingFade = undefined
@@ -254,6 +259,15 @@ export class AvatarCosmeticsRenderer {
     }
     this.removeAura(playerId)
 
+    if (trail === "rainbowVeil") {
+      this.activeAuras.set(playerId, {
+        avatar,
+        trail,
+        sprites: [],
+        rainbowVeil: new RainbowVeil(this.scene, avatar)
+      })
+      return
+    }
     if (trail === "water") {
       const surfSwell = this.scene.add
         .container(avatar.x, avatar.y + 18)
@@ -554,6 +568,7 @@ export class AvatarCosmeticsRenderer {
     const aura = this.activeAuras.get(playerId)
     if (!aura) return
     aura.surfSwell?.destroy()
+    aura.rainbowVeil?.destroy()
     if (aura.avatar.scene) {
       if (aura.trail === "fire") aura.avatar.removeIgniteFlame()
       if (aura.trail === "electric") aura.avatar.removeElectricField()
@@ -577,6 +592,18 @@ export class AvatarCosmeticsRenderer {
       sprite.destroy()
     })
     this.activeAuras.delete(playerId)
+  }
+
+  private fadeRainbowVeil(playerId: string) {
+    const aura = this.activeAuras.get(playerId)
+    if (!aura) return
+    if (!aura.rainbowVeil) {
+      this.removeAura(playerId)
+      return
+    }
+    aura.rainbowVeil.fadeOut(() => {
+      if (this.activeAuras.get(playerId) === aura) this.removeAura(playerId)
+    })
   }
 
   private fadeDragonKingAura(playerId: string) {
@@ -640,7 +667,7 @@ export class AvatarCosmeticsRenderer {
     if (this.activeTrailEffects.size >= MAX_ACTIVE_TRAIL_EFFECTS) return
     const accent = state.emissions % 6 === 0
     if (trail === "fire") this.spawnTrailingFlame(x, y, accent)
-    if (trail === "dragonKing") return
+    if (trail === "dragonKing" || trail === "rainbowVeil") return
     if (trail === "slipstream") {
       const primarySide: -1 | 1 = state.emissions % 2 === 0 ? -1 : 1
       this.spawnSlipstreamGust(x, y, state, primarySide)

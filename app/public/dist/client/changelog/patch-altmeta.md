@@ -424,13 +424,13 @@ At the beginning of each battle, TIGHT_BELT is replaced by 2 random items. The h
 
 ### Double Up
 
-Team up with your partner and outlast every other duo!
+Team up with your PARTNER and outlast every other duo!
 
 #### Draws
 
-A draw hurts both sides, like in solo: each player takes damage from the other side's surviving Pokémon. It sends no REINFORCEMENTS to your partner, but if your partner wins first, their survivors can still REINFORCE you and break the draw.
+A draw hurts both sides, like in solo: each player takes damage from the other side's surviving Pokémon. It sends no REINFORCEMENTS to your PARTNER, but if your PARTNER wins first, their survivors can still REINFORCE you and break the draw.
 
-Your team shares one life total. Each lost fight deals half the usual damage, and both partners' losses add up.
+Your team shares one life total. Each lost fight deals half the usual damage, and both PARTNERS' losses add up.
 
 [Double Up guide](#wiki/double-up)
 
@@ -498,7 +498,7 @@ Every balance change on this server, newest first.
 - Elo {{new}} | introduced Elo for the game format Duo Wishes, numbers can be hidden under [Options > Interface](#options/interface). [Elo in the Wiki](#wiki/elo)
 
 **Wishes**
-- Hoopa's Help I {{new}} | {{wish:HOOPAS_HELP_I}} *Double Up only, like the next twenty-three*
+- Hoopa's Help I {{new}} | {{wish:HOOPAS_HELP_I}} *added Duo only Wishes*
 - Hoopa's Help II {{new}} | {{wish:HOOPAS_HELP_II}}
 - Healthy Start {{new}} | {{wish:HEALTHY_START}}
 - Wonder Delivery {{new}} | {{wish:WONDER_TRADE}}
@@ -525,6 +525,10 @@ Every balance change on this server, newest first.
 
 **Synergies**
 - GROUND | fixed ghosts losing their hole stats
+
+**Titles**
+- Iridescent {{new}} | [Profile > Title](#profile/titles)
+- Rainbow Veil {{new}} | avatar cosmetic, unlocks with the Iridescent title
 
 ### 25 December 2026
 
@@ -647,7 +651,7 @@ Every balance change on this server, newest first.
 ### 18 December 2026
 
 **Game Mode**
-- Double Up | team damage now matches solo (each lost fight now deals half damage, and both partners' losses add up)
+- Double Up | team damage now matches solo (each lost fight now deals half damage, and both PARTNERS' losses add up)
 
 **Wishes**
 - Mission: Destroy | player damage needed in Double Up 80 → 50
@@ -863,7 +867,7 @@ things without feeling the pressure to deliver new cool content.*
 - AQUATIC {{new}} | reworked: Aquatic (8) is now the Tide Guardian, see [AQUATIC in the Wiki](#wiki/types/AQUATIC)
 - AQUATIC | waves at 7/14/21… → 8/16/24… seconds
 - GROUND | dig loot pool removed: FIELD_GEM, added: MONSTER_GEM, FOSSIL_GEM
-- GHOST | permanent Ritual Bewitchings at (6) only apply to PvP and not to PvE. Double Up REINFORCEMENTS bring their RITUAL_INCANTATION but no HEXING_INCANTATION and no rewards: a RITUAL_INCANTATION giving PP on cast still buffs them in the partner's fight, but they hex no new enemy and earn no SPIRIT_COIN there
+- GHOST | permanent Ritual Bewitchings at (6) only apply to PvP and not to PvE. Double Up REINFORCEMENTS bring their RITUAL_INCANTATION but no HEXING_INCANTATION and no rewards: a RITUAL_INCANTATION giving PP on cast still buffs them in the PARTNER's fight, but they hex no new enemy and earn no SPIRIT_COIN there
 
 **Pokémon**
 - Pawmi, Pawmo, Pawmot | max PP 100 → 120
@@ -1016,7 +1020,7 @@ things without feeling the pressure to deliver new cool content.*
 ### 9 November 2026
 
 **Events**
-- Elite Duo Challenge | new daily Duo challenge: each player gets a pair of synergies every day. Win a game with one partner at the highest tier of one synergy and the lowest tier of the other, and the other partner the opposite, using either partner's pair. Both partners earn 2 boosters, once a day
+- Elite Duo Challenge | new daily Duo challenge: each player gets a pair of synergies every day. Win a game with one PARTNER at the highest tier of one synergy and the lowest tier of the other, and the other PARTNER the opposite, using either PARTNER's pair. Both PARTNERS earn 2 boosters, once a day
 
 **Pokémon**
 - Duskull Line | max PP 120 → 130
@@ -1124,7 +1128,7 @@ Some people would like to play but can't find a lobby. The hope is that this giv
 - Scholar | now earned by finishing top 4 in solo or top 2 in Double Up three times with each synergy maxed out, in lobbies of 8 players without bots. Track your progress under the title.
 
 **Fixes**
-- Double Up | a Pokémon sent to your partner no longer keeps the synergy your Radiance, Mother Yarn, Swamp Father, Primal Magnetism or Unsealed Golemancy Wish gave it
+- Double Up | a Pokémon sent with the PRISON_BOTTLE no longer keeps the synergy your Radiance, Mother Yarn, Swamp Father, Primal Magnetism or Unsealed Golemancy Wish gave it
 
 ### 23 October 2026
 
@@ -1537,11 +1541,11 @@ for a little chat and gossip. Cheers!*
 - Hatch Bundle | Golden Egg chance 5% → 1%
 - Gems Bundle | 5 → 10 GOLD
 - Uncommon / Rare / Epic Bundle | [6/9/12] → [5/10/15] GOLD
-- Ultra Bundle | matches one of your partner's 2 → 3 most common synergies
-- Legendary Bundle | 50 → 40 GOLD, matches one of your partner's 2 → 4 most common synergies
+- Ultra Bundle | matches one of your PARTNER's 2 → 3 most common synergies
+- Legendary Bundle | 50 → 40 GOLD, matches one of your PARTNER's 2 → 4 most common synergies
 - Evolve Bundle | if nothing can evolve, gives a SILVER_DOJO_TICKET instead of a stat boost
-- Gift bundles | the second round of gifts moves from stages 25–26 to 22–23, since most games now end around stage 24
-- Gift selection | +10 seconds to choose. If no gift is chosen in time, nothing is gifted and that gift is lost
+- Bundles | the second round of BUNDLES moves from stages 25–26 to 22–23, since most games now end around stage 24
+- Bundle selection | +10 seconds to choose. If no BUNDLE is chosen in time, it is lost
 
 **Pokémon**
 - Froakie / Frogadier / Greninja | RANGE 1 → 2, HP [60/120/220] → [60/120/240], ATK [6/12/19] → [5/10/15], DEF [4/6/8] → [2/3/4], SPE_DEF [4/8/12] → [3/4/5], PP [80/75/70] → 80
@@ -1613,7 +1617,7 @@ for a little chat and gossip. Cheers!*
 - FLAME_ORB | ATK 5 → 3
 
 **Wishes**
-- Life Price {{new}} | Rerolling your shop no longer costs GOLD. Instead, every 2 rerolls cost you 1 HP, and your partner too in Double Up. It cannot bring either of you below 1 HP
+- Life Price {{new}} | Rerolling your shop no longer costs GOLD. Instead, every 2 rerolls cost you 1 HP, and your PARTNER too in Double Up. It cannot bring either of you below 1 HP
 - Seasonal Herd {{new}} | Gain a Deerling of the current season. Each time you start a fight with its season's synergy at 4 (spring FLORA, summer GOURMET, autumn WILD, winter ICE), gain the next season's Deerling. Your Deerling and Sawsbuck gain 40 HP per Sawsbuck in play. With all 4 Sawsbuck fielded, they gain 1 STAR
 - Purrfect Plan {{new}} | Gain a Glameow. CONFUSION enemies never target your STRONGEST Glameow unless it is the only target in RANGE, and always crit their allies while it is alive. Your UNIQUE options always include Spinda or Chatot
 - Spooky Scarecrow {{new}} | Gain a Cacnea. Your STRONGEST Cacnea cannot move or attack, and its ability is replaced with Spiky Shield. Each time an ally is KO'd, it gains 5 DEF and summons a Murkrow with full PP. When it is KO'd itself, it summons 3 Murkrow instead
@@ -1739,7 +1743,7 @@ for a little chat and gossip. Cheers!*
 - Snubbull / Granbull | reverted to the original: FAIRY / FIELD EPIC additional pick, instead of a WILD / FAIRY ULTRA in the regular pool
 
 **Game Mode**
-- Double Up | removed the finale duel between partners, as it went against the spirit of teaming up
+- Double Up | removed the finale duel between PARTNERS, as it went against the spirit of teaming up
 
 **Status**
 - FEAR {{new}} | prevents attacking and casting, and forces the Pokémon to run away from its source. Applied by the Apex Predator Wish
@@ -1787,7 +1791,7 @@ for a little chat and gossip. Cheers!*
 - Stage path | the icon shows the encounter you will actually face, variant included, instead of the default one, and no longer falls back to a missing portrait
 
 **Misc**
-- Player panel | hovering a player lists their Wishes, and the rounds since you last fought them moved onto their avatar, hidden for a Double Up partner
+- Player panel | hovering a player lists their Wishes, and the rounds since you last fought them moved onto their avatar, hidden for a Double Up PARTNER
 - Walking avatar | shows the player's level next to its HP bar
 - Chimecho | its carousel reminder no longer repeats on every later carousel
 - Add Picks | Pokémon a Wish added to the pool now have their own row in the addpick-panel, and are no longer proposed as add picks or reroll results in Additional Rethink I/II
@@ -2034,7 +2038,7 @@ for a little chat and gossip. Cheers!*
 
 **Fixes**
 - Hieroglyphs | no longer summons several Unown from one cast
-- Double Up bundles | fall back to a regular-pool 2-star instead of Unown A
+- Double Up BUNDLES | fall back to a regular-pool 2-star instead of Unown A
 - Hotkeys | can be rebound again in Options
 
 ### 11 September 2026

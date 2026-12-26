@@ -2,6 +2,7 @@ export enum TechnicalTerm {
   ADJACENT = "ADJACENT",
   ADJACENT_IN_THE_SAME_ROW = "ADJACENT_IN_THE_SAME_ROW",
   BOARD_EFFECT = "BOARD_EFFECT",
+  BUNDLE = "BUNDLE",
   CONE = "CONE",
   FLY_AWAY = "FLY_AWAY",
   IGNITE = "IGNITE",
@@ -9,6 +10,7 @@ export enum TechnicalTerm {
   MEGA = "MEGA",
   ON_HIT = "ON_HIT",
   ON_ATTACK = "ON_ATTACK",
+  PARTNER = "PARTNER",
   REINFORCE = "REINFORCE",
   SEED_BAG = "SEED_BAG",
   STRONGEST = "STRONGEST",
@@ -23,6 +25,8 @@ export const TechnicalTerms = Object.values(TechnicalTerm)
 
 // other forms of a term, shown with its icon and definition
 export const TechnicalTermByWordForm = {
+  BUNDLES: TechnicalTerm.BUNDLE,
+  PARTNERS: TechnicalTerm.PARTNER,
   REINFORCES: TechnicalTerm.REINFORCE,
   REINFORCED: TechnicalTerm.REINFORCE,
   REINFORCING: TechnicalTerm.REINFORCE,

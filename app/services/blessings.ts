@@ -560,6 +560,8 @@ export function checkFullSpectrumReward(player: Player, state: GameState) {
   if (Math.min(ofPlayer, ofPartner) < FULL_SPECTRUM_SYNERGIES_REQUIRED) return
   player.fullSpectrumRewarded = true
   player.blessingsRef?.questProgress.set(FULL_SPECTRUM_REWARDED_KEY, 1)
+  player.titles.add(Title.IRIDESCENT)
+  partner.titles.add(Title.IRIDESCENT)
   partner.synergies.getActiveSynergies().forEach((synergy) => {
     const gem = GemBySynergy[synergy]
     if (gem) grantSynergyAwareItem(player, gem)
