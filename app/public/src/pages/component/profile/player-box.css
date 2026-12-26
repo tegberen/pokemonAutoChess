@@ -136,6 +136,11 @@
   margin: -0.6em 0;
 }
 
+.player-elo {
+  width: 4.5em;
+  text-align: center;
+}
+
 /* these cards are 40px narrower for their glow, so the ten favorites are 4px
    smaller and stay on one line like on every other card */
 .player-box-frame:is(.elo-rank-1, .elo-rank-2, .elo-rank-3)

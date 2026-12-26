@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { isEloTopRank } from "../../../../../config/game/elo"
+import { isEloTopRank, STARTING_ELO } from "../../../../../config/game/elo"
 import type { IGameRecord } from "../../../../../models/colyseus-models/game-record"
 import { getPokemonData } from "../../../../../models/precomputed/precomputed-pokemon-data"
 import { type Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
@@ -26,6 +26,7 @@ export default function PlayerBox(props: {
   const role = useAppSelector((state) => state.network.profile?.role)
   const eloRank = useEloRank(props.user.uid)
   const isTopRank = isEloTopRank(eloRank)
+  const elo = props.user.duoElo ?? STARTING_ELO
 
   const pokemons: Pkm[] = []
   const [favoritePokemons, setFavoritePokemons] = useState<Pkm[]>([])
@@ -118,9 +119,7 @@ export default function PlayerBox(props: {
               </a>
             )}
           </div>
-          {isTopRank && (
-            <DuoEloBadge elo={props.user.duoElo ?? 0} rank={eloRank} />
-          )}
+          <DuoEloBadge elo={elo} rank={eloRank} />
         </div>
         <div
           style={{
@@ -129,12 +128,13 @@ export default function PlayerBox(props: {
             justifyContent: "space-between"
           }}
         >
-          <p style={{ flex: 1, textAlign: "center" }}>
-            {t("level")} {props.user.level} ({props.user.exp} / 1000)
-          </p>
           <p>
             {t("wins")}: {props.user.wins}
           </p>
+          <p>
+            {t("level")} {props.user.level} ({props.user.exp} / 1000)
+          </p>
+          <p className="player-elo">{elo}</p>
         </div>
         <div
           style={{
