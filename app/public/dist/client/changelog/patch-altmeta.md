@@ -497,6 +497,16 @@ Every balance change on this server, newest first.
 **Interface**
 - Elo {{new}} | introduced Elo for the game format Duo Wishes, numbers can be hidden under [Options > Interface](#options/interface). [Elo in the Wiki](#wiki/elo)
 
+**Wishes**
+- Hoopa's Help I {{new}} | {{wish:HOOPAS_HELP_I}} *Double Up only, like the next four*
+- Hoopa's Help II {{new}} | {{wish:HOOPAS_HELP_II}}
+- Healthy Start {{new}} | {{wish:HEALTHY_START}}
+- Wonder Trade {{new}} | {{wish:WONDER_TRADE}}
+- Leave for Good {{new}} | {{wish:LEAVE_FOR_GOOD}}
+
+**Items**
+- PRISON_BOTTLE | can no longer be used while your partner's bench is full, fixed a rare case where the sent Pokémon got lost
+
 ### 25 December 2026
 
 **Wishes**

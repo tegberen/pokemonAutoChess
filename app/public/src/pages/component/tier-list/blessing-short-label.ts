@@ -53,7 +53,8 @@ const NUMBERED_FAMILIES = new Set([
   "PULSE_SHIELD",
   "MINIMALIST",
   "CRITICAL_RUSH",
-  "CRITICAL_PATH"
+  "CRITICAL_PATH",
+  "HOOPAS_HELP"
 ])
 
 export function getBlessingShortLabel(blessing: Blessing): string | undefined {

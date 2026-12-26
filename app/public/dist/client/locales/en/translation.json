@@ -5598,6 +5598,26 @@
 			"name": "Gym Leader",
 			"description": "The two Pokémon your Gym Trainer gave you evolve (if they are still 1 STAR). Gain a LAPRAS_PASSPORT."
 		},
+		"HOOPAS_HELP_I": {
+			"name": "Hoopa's Help I",
+			"description": "Reduce the cooldown of your PRISON_BOTTLE by 1 turn. When you send a Pokémon, gain 1 GOLD."
+		},
+		"HOOPAS_HELP_II": {
+			"name": "Hoopa's Help II",
+			"description": "Reduce the cooldown of your PRISON_BOTTLE by 2 turns. When you send a Pokémon, gain 1 GOLD."
+		},
+		"HEALTHY_START": {
+			"name": "Healthy Start",
+			"description": "When you send a Pokémon to your partner, it gains 20 permanent max HP."
+		},
+		"WONDER_TRADE": {
+			"name": "Wonder Trade",
+			"description": "When you send a Common to Epic Pokémon, it turns into a random Pokémon of the next rarity with the same STAR level (max 2 STAR for Ultra)."
+		},
+		"LEAVE_FOR_GOOD": {
+			"name": "Leave for Good",
+			"description": "The first time you send a 1 STAR Common to Epic Pokémon that can evolve, it evolves. Whenever your partner sends you a Pokémon, gain 1 XP."
+		},
 		"BERRY_POUCH": {
 			"name": "Bowl of Berries",
 			"description": "Now and after each stage, gain a random berry."
@@ -7684,6 +7704,7 @@
 	"request_sent": "REQUEST SENT !",
 	"send_from_bench": "SEND FROM BENCH !",
 	"send_during_preparation": "SEND DURING PREPARATION !",
+	"partner_bench_full": "PARTNER'S BENCH IS FULL !",
 	"preparation_phase_only": "PREPARATION PHASE ONLY",
 	"from_bench_only": "FROM BENCH ONLY",
 	"speaker_request": "is looking for",
@@ -8514,6 +8535,7 @@
 			"family_GYM_TRAINER_name": "Gym Trainers",
 			"family_GYM_TRAINER_hint": "Gain two Pokémon sharing a pair of synergies, and a guaranteed Unique of that pair in your Unique selection.",
 			"combos_hint": "At stage 12, a Combo is only offered if you own a Unique with one of its two synergies, on your board or bench.",
+			"duo_hint": "Only offered in Double Up, one per player.",
 			"synergy_hint": "At stage 12, these are only offered if their synergy is active.",
 			"hero_hint": "At stage 12, a hero Wish is only offered if one of its hero's synergies is active, or you own a Unique sharing one of the synergies. At most 2 hero Wishes appear per wish selection."
 		}

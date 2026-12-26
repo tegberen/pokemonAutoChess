@@ -46,6 +46,11 @@ export interface BlessingDefinition {
   isAvailable?: (player: Player, stage: number) => boolean
   family?: BlessingFamily
   isItemBlessing?: boolean
+  // needs a living Double Up partner to do anything, and a player owns one
+  // at most so their effects never stack on one Pokemon
+  isDuoBlessing?: boolean
+  // once one player of a pair was offered it, their partner never is
+  isOfferedToOnePerPair?: boolean
 }
 
 /* Ponds are drawn with the region's own water tiles, so WATER_FOUNTAIN only
@@ -317,6 +322,41 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     grantsPokemonImmediately: false,
     // nothing to promote without a trainer team picked at stage 4
     isAvailable: (player) => getGymTrainerRoster(player.blessings) !== undefined
+  },
+  [Blessing.HOOPAS_HELP_I]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "hoopas_help",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true
+  },
+  [Blessing.HOOPAS_HELP_II]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "hoopas_help",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true
+  },
+  [Blessing.HEALTHY_START]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "healthy_start",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true
+  },
+  [Blessing.WONDER_TRADE]: {
+    tier: BlessingTier.SILVER,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "wonder_trade",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true
+  },
+  [Blessing.LEAVE_FOR_GOOD]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4],
+    icon: "leave_for_good",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true
   },
   [Blessing.WOBBUFFETS_GOLD_PRIZE]: {
     tier: BlessingTier.GOLD,
@@ -3319,10 +3359,46 @@ export function isBlessingChoicePending(
   return false
 }
 
+// a Wish still waiting as a reroll spare counts, it can be shown any moment
+function hasBeenOffered(player: Player, blessing: Blessing) {
+  return (
+    player.blessings.includes(blessing) ||
+    player.offeredBlessings.includes(blessing) ||
+    [...player.choices].some((choice) =>
+      choice.rerollCandidates.includes(blessing)
+    )
+  )
+}
+
+// an unanswered selection counts, or two left open could each give one
+function hasDuoBlessingOwnedOrPending(player: Player) {
+  const isDuo = (blessing: Blessing) =>
+    Blessings[blessing].isDuoBlessing === true
+  return (
+    player.blessings.some(isDuo) ||
+    [...player.choices].some(
+      (choice) =>
+        choice.blessings.some(isDuo) || choice.rerollCandidates.some(isDuo)
+    )
+  )
+}
+
+function isDuoRequirementMet(
+  blessing: Blessing,
+  player: Player,
+  partner: Player | undefined
+) {
+  const { isDuoBlessing, isOfferedToOnePerPair } = Blessings[blessing]
+  if (!isDuoBlessing) return true
+  if (!partner?.alive || hasDuoBlessingOwnedOrPending(player)) return false
+  return !isOfferedToOnePerPair || !hasBeenOffered(partner, blessing)
+}
+
 export function getBlessingsAvailable(
   tier: BlessingTier,
   stage: number,
   player: Player,
+  partner: Player | undefined,
   blessingsUnderTest: Blessing[] = []
 ): Blessing[] {
   const isTesting = blessingsUnderTest.length > 0
@@ -3331,6 +3407,7 @@ export function getBlessingsAvailable(
     return (
       definition.tier === tier &&
       player.blessings?.includes(blessing) !== true &&
+      isDuoRequirementMet(blessing, player, partner) &&
       (isTesting === false ||
         BLESSING_SANDBOX_MODE ||
         blessingsUnderTest.includes(blessing)) &&

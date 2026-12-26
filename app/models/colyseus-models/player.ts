@@ -353,6 +353,7 @@ export default class Player extends Schema implements IPlayer {
   bpRewardsNextStage = 0
   greedyWishPending = false
   loanSharkPending = false
+  leaveForGoodEvolutionUsed = false
   offeredBlessings: Blessing[] = []
   // taken when a Wish selection is offered, so benching or selling a unit
   // before the pick cannot earn a family Wish's off-synergy gold

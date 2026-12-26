@@ -170,6 +170,12 @@ export default class GameState extends Schema {
     )
   }
 
+  getDoubleUpPartner(player: Player): Player | undefined {
+    return this.gameMode === GameMode.DOUBLE_UP
+      ? this.players.get(player.doubleUpPartnerId)
+      : undefined
+  }
+
   constructor(
     preparationId: string,
     name: string,

@@ -215,7 +215,7 @@ export function claimGuildReward(player: Player, state: GameState) {
       grantDiancieGems(player)
       break
     case Item.JIRACHI_BOUNTY:
-      offerJirachiBountyWish(player)
+      offerJirachiBountyWish(player, state)
       break
   }
 }
@@ -272,12 +272,13 @@ function grantDiancieGems(player: Player) {
   }
 }
 
-function offerJirachiBountyWish(player: Player) {
+function offerJirachiBountyWish(player: Player, state: GameState) {
   const poolStage = BLESSING_SELECTION_STAGES.at(-1)!
   const pool = getBlessingsAvailable(
     BlessingTier.PRISMATIC,
     poolStage,
-    player
+    player,
+    state.getDoubleUpPartner(player)
   ).filter(isJirachiBountyBlessing)
   if (pool.length > 0) offerBlessingChoice(player, pool, poolStage)
 }

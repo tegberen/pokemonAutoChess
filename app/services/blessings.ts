@@ -176,7 +176,8 @@ import {
   getGymTrainerRoster,
   getPlayerDamageDealtRequired,
   BLESSING_OPTIONS_PER_SELECTION,
-  BLESSING_REROLLS_PER_OPTION
+  BLESSING_REROLLS_PER_OPTION,
+  WONDER_TRADE_MAX_ULTRA_STARS
 } from "../types/enum/Blessing"
 import type { DungeonPMDO } from "../types/enum/Dungeon"
 import {
@@ -709,7 +710,12 @@ export function grantRandomBlessingOfTier(
       (stage) => stage <= state.stageLevel
     ).at(-1) ?? BLESSING_SELECTION_STAGES[0]
   const candidates = shuffleArray(
-    getBlessingsAvailable(tier, selectionStage, player).filter(
+    getBlessingsAvailable(
+      tier,
+      selectionStage,
+      player,
+      state.getDoubleUpPartner(player)
+    ).filter(
       (blessing) =>
         !GAMBLE_BLESSINGS.has(blessing) &&
         !EXCLUDED_FROM_RANDOM_GRANTS.has(blessing) &&
@@ -1499,7 +1505,7 @@ function grantPanicButtonUnown(player: Player): boolean {
   return true
 }
 
-const RAINBOW_KEY_NEXT_RARITY: Partial<Record<Rarity, Rarity>> = {
+const NEXT_RARITY: Partial<Record<Rarity, Rarity>> = {
   [Rarity.COMMON]: Rarity.UNCOMMON,
   [Rarity.UNCOMMON]: Rarity.RARE,
   [Rarity.RARE]: Rarity.EPIC,
@@ -1517,6 +1523,37 @@ function createPokemonWithStars(pkm: Pkm, stars: number, player: Player) {
     pokemon = PokemonFactory.createPokemonFromName(evolution, player)
   }
   return pokemon
+}
+
+function getNextRarityCandidates(
+  rarity: Rarity,
+  stars: number,
+  player: Player
+): Pkm[] {
+  const rarityPool = PRECOMPUTED_POKEMONS_PER_RARITY[rarity]
+  return getRegularsTier1(rarityPool).filter(
+    (pkm) =>
+      rarityPool.some(
+        (evolution) =>
+          PkmFamily[evolution] === PkmFamily[pkm] &&
+          getPokemonData(evolution).stars === stars
+      ) && player.canFindPokemonOnMap(pkm)
+  )
+}
+
+export function createWonderTradePokemon(
+  sent: Pokemon,
+  receiver: Player
+): Pokemon | null {
+  const rarity = NEXT_RARITY[sent.rarity]
+  if (!rarity) return null
+  const stars =
+    rarity === Rarity.ULTRA
+      ? Math.min(sent.stars, WONDER_TRADE_MAX_ULTRA_STARS)
+      : sent.stars
+  const candidates = getNextRarityCandidates(rarity, stars, receiver)
+  if (candidates.length === 0) return null
+  return createPokemonWithStars(pickRandomIn(candidates), stars, receiver)
 }
 
 function applyAllForOne(
@@ -1574,16 +1611,12 @@ function applyRainbowKey(
       pokemon.manifestationLocked
     )
       return []
-    const nextRarity = RAINBOW_KEY_NEXT_RARITY[pokemon.rarity]
+    const nextRarity = NEXT_RARITY[pokemon.rarity]
     if (!nextRarity) return []
-    const rarityPool = PRECOMPUTED_POKEMONS_PER_RARITY[nextRarity]
-    const candidates = getRegularsTier1(rarityPool).filter(
-      (pkm) =>
-        rarityPool.some(
-          (evolution) =>
-            PkmFamily[evolution] === PkmFamily[pkm] &&
-            getPokemonData(evolution).stars === pokemon.stars
-        ) && player.canFindPokemonOnMap(pkm)
+    const candidates = getNextRarityCandidates(
+      nextRarity,
+      pokemon.stars,
+      player
     )
     if (candidates.length === 0) return []
     return [{ pokemon, replacement: pickRandomIn(candidates) }]

@@ -124,6 +124,9 @@ import {
 } from "../../core/effects/synergies"
 import { giveRandomEgg } from "../../core/eggs"
 import { createIncantationSide } from "../../core/ghost-incantations"
+import {
+  isJuggernautChampionCopy
+} from "../../core/evolution-logic/count-evolution-handler"
 import { EvolutionManager } from "../../core/evolution-logic/evolution-manager"
 import {
   canItemGoOnFlowerPot,
@@ -141,6 +144,10 @@ import {
   recordReflections
 } from "../../core/mirror-world"
 import { canSell, PokemonEntity } from "../../core/pokemon-entity"
+import {
+  getPrisonBottleCooldown,
+  hasHoopasHelp
+} from "../../core/prison-bottle"
 import { rollExplorerBonusReward } from "../../core/seeds"
 import Simulation from "../../core/simulation"
 import {
@@ -190,6 +197,10 @@ import {
 import { Awakening, AwakeningTypes } from "../../types/enum/Awakening"
 import {
   Blessing,
+  HEALTHY_START_MAX_HP,
+  HOOPAS_HELP_GOLD_PER_SEND,
+  LEAVE_FOR_GOOD_RARITIES,
+  LEAVE_FOR_GOOD_XP,
   BLESSING_SELECTION_STAGES,
   BLESSING_SELECTION_EXTRA_TIME,
   FAST_DELIVERY_RETURN_DELAY,
@@ -221,6 +232,7 @@ import {
   WonderMailAction
 } from "../../types/enum/Blessing"
 import {
+  createWonderTradePokemon,
   checkConvergentParadoxRewards,
   checkRainbowHourReward,
   grantRainbowHourEevee,
@@ -664,6 +676,39 @@ function stripWishGrantedTypes(pokemon: Pokemon) {
   pokemon.types.delete(Synergy.PRODIGY)
 }
 
+function applyWonderTrade(
+  sent: Pokemon,
+  sender: Player,
+  partner: Player,
+  state: GameState
+): Pokemon {
+  if (!sender.blessings.includes(Blessing.WONDER_TRADE)) return sent
+  const traded = createWonderTradePokemon(sent, partner)
+  if (!traded) return sent
+  state.shop.releasePokemon(sent.name, sender, state)
+  return traded
+}
+
+function applyLeaveForGoodEvolution(
+  arrival: Pokemon,
+  sender: Player,
+  partner: Player,
+  state: GameState
+) {
+  if (
+    !sender.blessings.includes(Blessing.LEAVE_FOR_GOOD) ||
+    sender.leaveForGoodEvolutionUsed ||
+    !LEAVE_FOR_GOOD_RARITIES.includes(arrival.rarity) ||
+    arrival.stars !== 1 ||
+    !arrival.hasEvolution ||
+    isJuggernautChampionCopy(arrival, partner)
+  )
+    return
+  if (EvolutionManager.evolveOneStep(arrival, partner, state)) {
+    sender.leaveForGoodEvolutionUsed = true
+  }
+}
+
 function sendPokemonToPartner(
   state: GameState,
   room: GameRoom,
@@ -682,15 +727,10 @@ function sendPokemonToPartner(
 
   // Consume the Prison Bottle and start cooldown
   removeInArray(sender.items, item)
-  const cooldown =
-    pokemon.rarity === Rarity.EPIC ||
-    pokemon.rarity === Rarity.LEGENDARY ||
-    pokemon.rarity === Rarity.UNIQUE ||
-    pokemon.rarity === Rarity.ULTRA ||
-    pokemon.rarity === Rarity.SPECIAL
-      ? 5
-      : 3
-  sender.doubleUpSendCooldown = cooldown
+  sender.doubleUpSendCooldown = getPrisonBottleCooldown(
+    pokemon.rarity,
+    sender.blessings
+  )
 
   // Remove from sender's board
   sender.board.delete(pokemon.id)
@@ -723,13 +763,24 @@ function sendPokemonToPartner(
     })
     sender.updateSynergies()
 
-    pokemon.positionX = freeX
-    pokemon.positionY = 0
     stripWishGrantedTypes(pokemon)
-    partner.board.set(pokemon.id, pokemon)
+    const arrival = applyWonderTrade(pokemon, sender, partner, state)
+    if (sender.blessings.includes(Blessing.HEALTHY_START)) {
+      arrival.addMaxHP(HEALTHY_START_MAX_HP)
+    }
+    arrival.positionX = freeX
+    arrival.positionY = 0
+    partner.board.set(arrival.id, arrival)
     // A Prison Bottle transfer is an acquisition for the receiving player too.
     // Keep it on the same lifecycle as shop/pick rewards before resolving merges.
-    pokemon.onAcquired(partner)
+    arrival.onAcquired(partner)
+    applyLeaveForGoodEvolution(arrival, sender, partner, state)
+    if (hasHoopasHelp(sender.blessings)) {
+      sender.addBlessingGold(HOOPAS_HELP_GOLD_PER_SEND)
+    }
+    if (partner.blessings.includes(Blessing.LEAVE_FOR_GOOD)) {
+      partner.addExperience(LEAVE_FOR_GOOD_XP)
+    }
     partner.updateSynergies()
     partner.boardSize = room.getTeamSize(partner.board, partner.blessings)
     room.checkEvolutionsAfterPokemonAcquired(partner.id)
@@ -1790,6 +1841,21 @@ export class OnDragDropItemCommand extends Command<
         isPokemonManifestationLocked(player, pokemon.id)
       ) {
         client.send(Transfer.DRAG_DROP_CANCEL, message)
+        return
+      }
+      const partner = this.state.getDoubleUpPartner(player)
+      if (
+        partner &&
+        getFirstAvailablePositionInBench(
+          partner.board,
+          getBenchSize(partner.blessings)
+        ) === null
+      ) {
+        client.send(Transfer.DRAG_DROP_CANCEL, {
+          ...message,
+          text: "partner_bench_full",
+          pokemonId: pokemon.id
+        })
         return
       }
       sendPokemonToPartner(this.state, this.room, player, pokemon, item)
@@ -3234,6 +3300,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
           playerTier,
           poolStage,
           player,
+          this.state.getDoubleUpPartner(player),
           this.state.blessingsUnderTest
         ).filter(
           (blessing) =>

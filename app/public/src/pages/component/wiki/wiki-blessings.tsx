@@ -158,6 +158,7 @@ type BlessingCategory =
   | "planning"
   | "combat"
   | "items"
+  | "duo"
 
 const HATCH_BLESSINGS = new Set<Blessing>([
   Blessing.POCKET_DAYCARE,
@@ -435,10 +436,12 @@ const CATEGORY_ORDER: BlessingCategory[] = [
   "hero",
   "planning",
   "combat",
-  "items"
+  "items",
+  "duo"
 ]
 
 function getBlessingCategory(blessing: Blessing): BlessingCategory {
+  if (Blessings[blessing].isDuoBlessing) return "duo"
   if (Blessings[blessing].isItemBlessing) return "items"
   if (Blessings[blessing].synergies) return "combo"
   if (getBlessingSynergy(blessing)) return "synergy"
@@ -660,6 +663,7 @@ export default function WikiBlessings() {
                   {category === "hero" && (
                     <p>{t("wiki.blessings.hero_hint")}</p>
                   )}
+                  {category === "duo" && <p>{t("wiki.blessings.duo_hint")}</p>}
                   <ul className="wiki-blessings-list">
                     {category === "synergy" &&
                       families.map((family) => (
