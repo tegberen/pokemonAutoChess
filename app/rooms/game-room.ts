@@ -241,6 +241,7 @@ import { armoryGiftService } from "../services/armory-options"
 import {
   blessingEffectService,
   payOffSynergyFamilyWishGold,
+  rememberBlessingToLearn,
   claimPrismaticQuest,
   giftStarterChoiceCopy,
   grantGambleReward,
@@ -2515,18 +2516,9 @@ export default class GameRoom extends Room<{ state: GameState }> {
     if (choice.type === "blessing") {
       const blessing = choice.blessings[choiceIndex]
       if (!blessing) return
-      /* the blessing state is attached before the effect runs, so an effect can
-         write to it right away, as WATER_FOUNTAIN does with its ponds */
-      const owned =
-        this.state.blessingsByPlayerId.get(player.id) ?? new PlayerBlessings()
-      this.state.blessingsByPlayerId.set(player.id, owned)
-      player.blessingsRef = owned
-
-      const applyEffect = blessingEffectService[blessing]
-      const moneyBeforeBlessing = player.money
       const synergiesWithoutPokemon =
         player.synergiesWithoutPokemonByWishChoiceId.get(choice.id) ?? []
-      if (applyEffect && applyEffect(player, this.state, this) === false) {
+      if (!this.grantBlessing(player, blessing, synergiesWithoutPokemon)) {
         /* the Wish could not be granted, most often for lack of bench space.
            Without this the card just goes dead and the player is left guessing */
         this.clients
@@ -2534,27 +2526,9 @@ export default class GameRoom extends Room<{ state: GameState }> {
           ?.send(Transfer.BLESSING_REFUSED, choice.id)
         return
       }
-      payOffSynergyFamilyWishGold(player, blessing, synergiesWithoutPokemon)
       player.synergiesWithoutPokemonByWishChoiceId.delete(choice.id)
-      owned.blessings.push(blessing)
-      player.blessings.push(blessing)
-      // the effect ran before the push, so a Wish granting a synergy to its
-      // gift would only show it after the next board change
-      player.updateSynergies()
-      grantGambleReward(player, this.state, this, blessing)
-      if (blessing === Blessing.GOLDEN_FLIP) this.tossGoldenFlip(player)
-      const moneyGained = player.money - moneyBeforeBlessing
-      if (moneyGained > 0) {
-        this.clients
-          .find((cli) => cli.auth.uid === player.id)
-          ?.send(Transfer.PLAYER_INCOME, moneyGained)
-      }
-      if (isIn(BLESSINGS_WITH_PICK_SONG, blessing)) {
-        this.clients
-          .find((client) => client.auth.uid === player.id)
-          ?.send(Transfer.BLESSING_SONG, blessing)
-      }
       removeInArray(player.choices, choice)
+      rememberBlessingToLearn(player, blessing, this.state)
       return
     }
 
@@ -2908,6 +2882,41 @@ export default class GameRoom extends Room<{ state: GameState }> {
   }
 
   // the coin face is sent at once, the Wish only once the coin has landed
+  // false when the Wish could not be granted, most often for lack of bench space
+  grantBlessing(
+    player: Player,
+    blessing: Blessing,
+    synergiesWithoutPokemon: Synergy[]
+  ): boolean {
+    // the blessing state is attached before the effect runs, so an effect can
+    // write to it right away, as WATER_FOUNTAIN does with its ponds
+    const owned =
+      this.state.blessingsByPlayerId.get(player.id) ?? new PlayerBlessings()
+    this.state.blessingsByPlayerId.set(player.id, owned)
+    player.blessingsRef = owned
+
+    const applyEffect = blessingEffectService[blessing]
+    const moneyBeforeBlessing = player.money
+    if (applyEffect && applyEffect(player, this.state, this) === false) {
+      return false
+    }
+    payOffSynergyFamilyWishGold(player, blessing, synergiesWithoutPokemon)
+    owned.blessings.push(blessing)
+    player.blessings.push(blessing)
+    // the effect ran before the push, so a Wish granting a synergy to its
+    // gift would only show it after the next board change
+    player.updateSynergies()
+    grantGambleReward(player, this.state, this, blessing)
+    if (blessing === Blessing.GOLDEN_FLIP) this.tossGoldenFlip(player)
+    const client = this.clients.find((cli) => cli.auth.uid === player.id)
+    const moneyGained = player.money - moneyBeforeBlessing
+    if (moneyGained > 0) client?.send(Transfer.PLAYER_INCOME, moneyGained)
+    if (isIn(BLESSINGS_WITH_PICK_SONG, blessing)) {
+      client?.send(Transfer.BLESSING_SONG, blessing)
+    }
+    return true
+  }
+
   tossGoldenFlip(player: Player) {
     const client = () =>
       this.clients.find((connected) => connected.auth.uid === player.id)

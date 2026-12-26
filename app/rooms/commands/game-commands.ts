@@ -68,8 +68,12 @@ import {
   applyBlessingTrigger,
   applyRecurringBlessingGrants,
   applyScheduledBlessingGrants,
+  settleUniqueImbalance,
+  transformWatchAndLearn,
+  updateFullSpectrumProgress,
   countSeaCrystalSale,
   checkBlessingQuests,
+  checkFullSpectrumReward,
   checkIndecisionSynergies,
   updatePrismaticQuests,
   absorbFertileSoil,
@@ -112,7 +116,7 @@ import {
   OnSpotlightChangeEffect,
   OnStageStartEffect
 } from "../../core/effects/effect"
-import { ItemEffects } from "../../core/effects/items"
+import { cookPackedLunch, ItemEffects } from "../../core/effects/items"
 import {
   bazaarOfferNeedsBench,
   grantBazaarOffer
@@ -718,6 +722,22 @@ function applyLeaveForGoodEvolution(
   }
 }
 
+// Rotom's catalog or Charcadet's armor is no use without its Pokémon
+function moveItemsTiedToUnique(
+  unique: Pokemon,
+  sender: Player,
+  partner: Player
+) {
+  const itemsBefore = [...sender.items]
+  unique.afterSell(sender)
+  const itemsLeft = [...sender.items]
+  itemsBefore.forEach((item) => {
+    const index = itemsLeft.indexOf(item)
+    if (index >= 0) itemsLeft.splice(index, 1)
+    else partner.items.push(item)
+  })
+}
+
 function sendPokemonToPartner(
   state: GameState,
   room: GameRoom,
@@ -773,6 +793,9 @@ function sendPokemonToPartner(
     sender.updateSynergies()
 
     stripWishGrantedTypes(pokemon)
+    if (pokemon.rarity === Rarity.UNIQUE) {
+      moveItemsTiedToUnique(pokemon, sender, partner)
+    }
     const arrival = applyWonderTrade(pokemon, sender, partner, state)
     if (sender.blessings.includes(Blessing.HEALTHY_START)) {
       arrival.addMaxHP(HEALTHY_START_MAX_HP)
@@ -782,7 +805,8 @@ function sendPokemonToPartner(
     partner.board.set(arrival.id, arrival)
     // A Prison Bottle transfer is an acquisition for the receiving player too.
     // Keep it on the same lifecycle as shop/pick rewards before resolving merges.
-    arrival.onAcquired(partner)
+    // Cosmoem's own hook takes back the HP that evolving gave it
+    if (arrival.name !== Pkm.COSMOEM) arrival.onAcquired(partner)
     applyLeaveForGoodEvolution(arrival, sender, partner, state)
     if (hasHoopasHelp(sender.blessings)) {
       sender.addBlessingGold(HOOPAS_HELP_GOLD_PER_SEND)
@@ -1837,8 +1861,11 @@ export class OnDragDropItemCommand extends Command<
       this.state.phase === GamePhaseState.PICK &&
       isOnBench(pokemon)
     ) {
+      const isUniqueSendable =
+        hasBlessingInPair(this.state, player, Blessing.UNIQUE_IMBALANCE) &&
+        canPlayerSell(player, pokemon)
       if (
-        pokemon.rarity === Rarity.UNIQUE ||
+        (pokemon.rarity === Rarity.UNIQUE && !isUniqueSendable) ||
         pokemon.rarity === Rarity.LEGENDARY ||
         pokemon.name === Pkm.EGG ||
         pokemon.name === Pkm.SUBSTITUTE ||
@@ -2388,6 +2415,10 @@ export class OnUpdateCommand extends Command<
       updatePlayerAvatars(this.state, deltaTime)
       if (this.state.gameMode === GameMode.DOUBLE_UP) {
         deliverDoubleTroubleGifts(this.state, this.room)
+        this.state.players.forEach((player) => {
+          transformWatchAndLearn(player, this.state, this.room)
+          updateFullSpectrumProgress(player, this.state)
+        })
       }
       if (this.state.time < 0) {
         this.state.updatePhaseNeeded = true
@@ -3766,6 +3797,8 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         ItemEffects[item]?.filter((p) => p instanceof OnStageStartEffect) ?? []
       itemEffects.forEach((effect) => effect.apply({ player, room: this.room }))
     })
+
+    cookPackedLunch(player, this.room)
   }
 
   removeUnitsOverTeamSize() {
@@ -4002,6 +4035,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
       this.room.setMetadata({ stageLevel: this.state.stageLevel })
       this.computeIncome(isPVE)
       this.state.players.forEach((player: Player) => {
+        settleUniqueImbalance(player, this.state)
         clearPassingWanderers(player)
         if (player.alive) {
           // Fake bots XP bar
@@ -4309,6 +4343,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         onFossilUnlockCombatStart(player)
         // the board quests read the locked combat board, so rotating
         // synergies between rounds still counts toward Indecision
+        checkFullSpectrumReward(player, this.state)
         checkIndecisionSynergies(player)
         updatePrismaticQuests(player)
         sendTeddiursasExploring(player, this.state.stageLevel)

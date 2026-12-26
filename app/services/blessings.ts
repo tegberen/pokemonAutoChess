@@ -14,7 +14,9 @@ import {
   drawBlessingOptions,
   getBlessingsAvailable,
   getMaxItemBlessingOptions,
-  getMaxSynergyBlessingOptions
+  getMaxSynergyBlessingOptions,
+  isBlessingChoicePending,
+  isHeroBlessing
 } from "../config/game/blessings"
 import { ItemStats } from "../config/game/items"
 import { getAltFormForPlayer } from "../config/game/pokemons"
@@ -179,11 +181,16 @@ import {
   BLESSING_OPTIONS_PER_SELECTION,
   BLESSING_REROLLS_PER_OPTION,
   WONDER_TRADE_MAX_ULTRA_STARS,
-  BOUNTIFUL_HARVEST_STAGES_SKIPPED
+  BOUNTIFUL_HARVEST_STAGES_SKIPPED,
+  FULL_SPECTRUM_PARTNER_PROGRESS_KEY,
+  FULL_SPECTRUM_REWARDED_KEY,
+  FULL_SPECTRUM_SYNERGIES_REQUIRED,
+  UNIQUE_IMBALANCE_REWARD_STAGE
 } from "../types/enum/Blessing"
 import type { DungeonPMDO } from "../types/enum/Dungeon"
 import {
   BattleResult,
+  GamePhaseState,
   PokemonActionState,
   Rarity,
   Stat
@@ -229,7 +236,7 @@ import {
   WandererBehavior,
   WandererType
 } from "../types/enum/Wanderer"
-import { isIn } from "../utils/array"
+import { isIn, removeInArray } from "../utils/array"
 import {
   getFirstAvailablePositionInBench,
   getFirstAvailablePositionOnBoard,
@@ -511,6 +518,131 @@ export function applyScheduledBlessingGrants(player: Player, state: GameState) {
       })
     }
   })
+}
+
+// counts the active synergies each of the two has and the other has not
+function countSynergiesNotShared(player: Player, partner: Player) {
+  const ofPlayer = player.synergies.getActiveSynergies()
+  const ofPartner = partner.synergies.getActiveSynergies()
+  return {
+    ofPlayer: ofPlayer.filter((synergy) => !ofPartner.includes(synergy)).length,
+    ofPartner: ofPartner.filter((synergy) => !ofPlayer.includes(synergy)).length
+  }
+}
+
+export function updateFullSpectrumProgress(player: Player, state: GameState) {
+  if (
+    player.fullSpectrumRewarded ||
+    !player.blessings.includes(Blessing.FULL_SPECTRUM)
+  )
+    return
+  const partner = state.getDoubleUpPartner(player)
+  const progress = player.blessingsRef?.questProgress
+  if (!partner || !progress) return
+  const { ofPlayer, ofPartner } = countSynergiesNotShared(player, partner)
+  if (progress.get(Blessing.FULL_SPECTRUM) !== ofPlayer) {
+    progress.set(Blessing.FULL_SPECTRUM, ofPlayer)
+  }
+  if (progress.get(FULL_SPECTRUM_PARTNER_PROGRESS_KEY) !== ofPartner) {
+    progress.set(FULL_SPECTRUM_PARTNER_PROGRESS_KEY, ofPartner)
+  }
+}
+
+export function checkFullSpectrumReward(player: Player, state: GameState) {
+  if (
+    player.fullSpectrumRewarded ||
+    !player.blessings.includes(Blessing.FULL_SPECTRUM)
+  )
+    return
+  const partner = state.getDoubleUpPartner(player)
+  if (!partner?.alive) return
+  const { ofPlayer, ofPartner } = countSynergiesNotShared(player, partner)
+  if (Math.min(ofPlayer, ofPartner) < FULL_SPECTRUM_SYNERGIES_REQUIRED) return
+  player.fullSpectrumRewarded = true
+  player.blessingsRef?.questProgress.set(FULL_SPECTRUM_REWARDED_KEY, 1)
+  partner.synergies.getActiveSynergies().forEach((synergy) => {
+    const gem = GemBySynergy[synergy]
+    if (gem) grantSynergyAwareItem(player, gem)
+  })
+}
+
+export function rememberBlessingToLearn(
+  picker: Player,
+  blessing: Blessing,
+  state: GameState
+) {
+  if (state.stageLevel < BLESSING_SELECTION_STAGES[1]) return
+  const learner = state.getDoubleUpPartner(picker)
+  if (!learner?.blessings.includes(Blessing.WATCH_AND_LEARN)) return
+  learner.blessingToLearn ??= blessing
+}
+
+function canLearnBlessing(
+  player: Player,
+  blessing: Blessing,
+  state: GameState
+): boolean {
+  const { isOfferedToOnePerPair, isAvailable } = Blessings[blessing]
+  if (isOfferedToOnePerPair || player.blessings.includes(blessing)) return false
+  if (isHeroBlessing(blessing) && player.blessings.some(isHeroBlessing)) {
+    return false
+  }
+  // version I and II of one Wish often exclude each other
+  const withoutRank = (name: Blessing) => name.replace(/_I+$/, "")
+  const ownsOtherRank = player.blessings.some(
+    (owned) => withoutRank(owned) === withoutRank(blessing)
+  )
+  return (
+    !ownsOtherRank ||
+    isAvailable?.(
+      player,
+      state.stageLevel,
+      state.getDoubleUpPartner(player)
+    ) !== false
+  )
+}
+
+// waits for the learner's own pick, which could be that very Wish, and for a
+// free bench slot if the Wish needs one
+export function transformWatchAndLearn(
+  player: Player,
+  state: GameState,
+  room: GameRoom
+) {
+  const blessing = player.blessingToLearn
+  if (
+    !blessing ||
+    !player.alive ||
+    state.phase !== GamePhaseState.PICK ||
+    isBlessingChoicePending(player.choices) ||
+    !canLearnBlessing(player, blessing, state) ||
+    isBlockedByFullBench(player, blessing) ||
+    !room.grantBlessing(player, blessing, getSynergiesWithoutPokemon(player))
+  )
+    return
+  player.blessingToLearn = null
+  removeInArray(player.blessings, Blessing.WATCH_AND_LEARN)
+  if (player.blessingsRef) {
+    removeInArray(player.blessingsRef.blessings, Blessing.WATCH_AND_LEARN)
+  }
+}
+
+export function settleUniqueImbalance(player: Player, state: GameState) {
+  if (
+    state.stageLevel !== UNIQUE_IMBALANCE_REWARD_STAGE ||
+    !player.blessings.includes(Blessing.UNIQUE_IMBALANCE)
+  )
+    return
+  const partner = state.getDoubleUpPartner(player)
+  const winner =
+    partner?.alive &&
+    getUniquesCountingDuosOnce(partner).length >
+      getUniquesCountingDuosOnce(player).length
+      ? partner
+      : player
+  scheduleBlessingGrant(winner, state, Blessing.UNIQUE_IMBALANCE, [
+    state.stageLevel
+  ])
 }
 
 export function grantSynergyAwareItem(player: Player, item: Item) {
@@ -2077,18 +2209,50 @@ function releaseManifestedPokemons(player: Player) {
   })
 }
 
-function giftRandomUniques(player: Player, amount: number): boolean {
-  if (getFreeSpaceOnBench(player.board, getBenchSize(player.blessings)) < amount) return false
-  const candidates = PRECOMPUTED_POKEMONS_PER_RARITY[Rarity.UNIQUE].filter(
+function getGiftableUniques(): Pkm[] {
+  return PRECOMPUTED_POKEMONS_PER_RARITY[Rarity.UNIQUE].filter(
     (pkm) =>
       PkmFamily[pkm] !== Pkm.COSMOG &&
       !isMegaEvolutionLocked(pkm) &&
       !Object.values(PkmDuos).some((members) => members.includes(pkm))
   )
-  pickNRandomIn(candidates, amount).forEach((pkm: Pkm) =>
+}
+
+function giftRandomUniques(player: Player, amount: number): boolean {
+  if (getFreeSpaceOnBench(player.board, getBenchSize(player.blessings)) < amount) return false
+  pickNRandomIn(getGiftableUniques(), amount).forEach((pkm: Pkm) =>
     giftPokemonIfBenchHasRoom(player, pkm)
   )
   return true
+}
+
+function giftUniqueOfHighestSynergy(player: Player): boolean {
+  const uniques = getGiftableUniques()
+  const matchingUniques = player.synergies
+    .getTopSynergies(Object.keys(Synergy).length)
+    .map((synergy) =>
+      uniques.filter((pkm) => getPokemonData(pkm).types.includes(synergy))
+    )
+    .find((matching) => matching.length > 0)
+  return giftPokemonIfBenchHasRoom(
+    player,
+    pickRandomIn(matchingUniques ?? uniques)
+  )
+}
+
+// a duo is one pick, so it only counts once
+function getUniquesCountingDuosOnce(player: Player): Pokemon[] {
+  const countedDuos = new Set<string>()
+  return schemaValues(player.board).filter((pokemon) => {
+    if (pokemon.rarity !== Rarity.UNIQUE) return false
+    const duo = Object.entries(PkmDuos).find(([, members]) =>
+      members.includes(pokemon.name)
+    )?.[0]
+    if (!duo) return true
+    if (countedDuos.has(duo)) return false
+    countedDuos.add(duo)
+    return true
+  })
 }
 
 function grantWindowShoppingRerolls(player: Player) {
@@ -2669,6 +2833,8 @@ export const blessingScheduledEffectService: {
     // false means the grant could not land and is re-queued for the next stage
   ) => void | boolean
 } = {
+  [Blessing.UNIQUE_IMBALANCE]: (player) => giftUniqueOfHighestSynergy(player),
+
   [Blessing.HARD_COMMIT]: (player, state, value) => {
     const gem = SynergyGems[value ?? 0]
     if (gem) grantSynergyAwareItem(player, gem)
@@ -3540,6 +3706,8 @@ export const blessingEffectService: {
     return true
   },
 
+  [Blessing.UNIQUE_IMBALANCE]: (player) => giftRandomUniques(player, 1),
+
   [Blessing.BOUNTIFUL_HARVEST]: (player) => {
     player.berryTreesStages.forEach((stage, index) => {
       player.berryTreesStages[index] = max(3)(
@@ -3584,21 +3752,9 @@ export const blessingEffectService: {
   },
 
   [Blessing.SYNARCH]: (player) => {
-    // a duo is one pick, so it only counts once
-    const countedDuos = new Set<string>()
-    const uniques = schemaValues(player.board).filter((pokemon) => {
-      if (pokemon.rarity !== Rarity.UNIQUE) return false
-      const duo = Object.entries(PkmDuos).find(([, members]) =>
-        members.includes(pokemon.name)
-      )?.[0]
-      if (!duo) return true
-      if (countedDuos.has(duo)) return false
-      countedDuos.add(duo)
-      return true
-    })
-    const baseSynergies = uniques.flatMap((unique) => [
-      ...getPokemonData(unique.name).types
-    ])
+    const baseSynergies = getUniquesCountingDuosOnce(player).flatMap(
+      (unique) => [...getPokemonData(unique.name).types]
+    )
     const gems = baseSynergies
       .map((synergy) => GemBySynergy[synergy])
       .filter((gem): gem is Item => gem != null)

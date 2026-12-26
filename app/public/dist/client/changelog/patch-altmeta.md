@@ -428,7 +428,7 @@ Team up with your partner and outlast every other duo!
 
 #### Draws
 
-A draw hurts both sides, like in solo: each player takes damage from the other side's surviving Pokémon. It sends no reinforcements to your partner, but if your partner wins first, their survivors can still join your fight and break the draw.
+A draw hurts both sides, like in solo: each player takes damage from the other side's surviving Pokémon. It sends no REINFORCEMENTS to your partner, but if your partner wins first, their survivors can still REINFORCE you and break the draw.
 
 Your team shares one life total. Each lost fight deals half the usual damage, and both partners' losses add up.
 
@@ -498,7 +498,7 @@ Every balance change on this server, newest first.
 - Elo {{new}} | introduced Elo for the game format Duo Wishes, numbers can be hidden under [Options > Interface](#options/interface). [Elo in the Wiki](#wiki/elo)
 
 **Wishes**
-- Hoopa's Help I {{new}} | {{wish:HOOPAS_HELP_I}} *Double Up only, like the next nineteen*
+- Hoopa's Help I {{new}} | {{wish:HOOPAS_HELP_I}} *Double Up only, like the next twenty-three*
 - Hoopa's Help II {{new}} | {{wish:HOOPAS_HELP_II}}
 - Healthy Start {{new}} | {{wish:HEALTHY_START}}
 - Wonder Delivery {{new}} | {{wish:WONDER_TRADE}}
@@ -518,6 +518,10 @@ Every balance change on this server, newest first.
 - Mirror Image {{new}} | {{wish:MIRROR_IMAGE}}
 - Telepathy {{new}} | {{wish:TELEPATHY}}
 - Cheerleaders {{new}} | {{wish:CHEERLEADERS}}
+- Full Spectrum {{new}} | {{wish:FULL_SPECTRUM}}
+- Watch and Learn {{new}} | {{wish:WATCH_AND_LEARN}}
+- Unique Imbalance {{new}} | {{wish:UNIQUE_IMBALANCE}}
+- Packed Lunch {{new}} | {{wish:PACKED_LUNCH}}
 
 **Synergies**
 - GROUND | fixed ghosts losing their hole stats
@@ -859,7 +863,7 @@ things without feeling the pressure to deliver new cool content.*
 - AQUATIC {{new}} | reworked: Aquatic (8) is now the Tide Guardian, see [AQUATIC in the Wiki](#wiki/types/AQUATIC)
 - AQUATIC | waves at 7/14/21… → 8/16/24… seconds
 - GROUND | dig loot pool removed: FIELD_GEM, added: MONSTER_GEM, FOSSIL_GEM
-- GHOST | permanent Ritual Bewitchings at (6) only apply to PvP and not to PvE. Double Up reinforcements bring their RITUAL_INCANTATION but no HEXING_INCANTATION and no rewards: a RITUAL_INCANTATION giving PP on cast still buffs them in the partner's fight, but they hex no new enemy and earn no SPIRIT_COIN there
+- GHOST | permanent Ritual Bewitchings at (6) only apply to PvP and not to PvE. Double Up REINFORCEMENTS bring their RITUAL_INCANTATION but no HEXING_INCANTATION and no rewards: a RITUAL_INCANTATION giving PP on cast still buffs them in the partner's fight, but they hex no new enemy and earn no SPIRIT_COIN there
 
 **Pokémon**
 - Pawmi, Pawmo, Pawmot | max PP 100 → 120
@@ -1063,7 +1067,7 @@ things without feeling the pressure to deliver new cool content.*
 ### 2 November 2026
 
 **Events**
-- Wild Card | new solo Scribble lobby at 04:00, 08:00, 12:00 and 16:00 UTC: Wonder Pick a leader from one rarity, from Common to Unique, shared by the whole lobby, with 1 reroll, and gain a random component. It stays on your board all game, takes no slot and cannot be sold, and a Unique leader is never offered to you again. Everyone who plays to stage 14 gets 1 Wonder Pick, the winner the Wild title and its Wild Card theme.
+- Wild Card | new solo Scribble lobby at 04:00, 08:00, 12:00 and 16:00 UTC: Wonder Pick a leader from one rarity, from COMMON to UNIQUE, shared by the whole lobby, with 1 reroll, and gain a random component. It stays on your board all game, takes no slot and cannot be sold, and a UNIQUE leader is never offered to you again. Everyone who plays to stage 14 gets 1 Wonder Pick, the winner the Wild title and its Wild Card theme.
 
 **Game Mode**
 - Smeargle Pack | your starter now comes with a random component, like a normal starter pick
@@ -1088,7 +1092,7 @@ Some people would like to play but can't find a lobby. The hope is that this giv
 **Events**
 - Rainbow Hours | new, Monday to Friday 20:00 to 24:00 UTC: every game started in that window and played to stage 14 pays 20 Tickets, and a win 30 more. Games played at the same time pay once.
 - Smeargle Pack for a Pack | new solo Smeargle Pack lobby at 00:00 UTC that closes each Rainbow Hours: everyone who plays to stage 14 gets 1 Wonder Pick, the winner 1 booster.
-- Spinda's Café guests | new, a Pokémon visits on Saturday and another on Sunday: a game played to stage 14 that day gives 1 point, 2 with its family on your final team. 4 points unlock its Holo and every single regular emote. A Unique, Legendary or Hatch guest on your final team gives all 4 points at once. Games played at the same time count once.
+- Spinda's Café guests | new, a Pokémon visits on Saturday and another on Sunday: a game played to stage 14 that day gives 1 point, 2 with its family on your final team. 4 points unlock its Holo and every single regular emote. A UNIQUE, LEGENDARY or HATCH guest on your final team gives all 4 points at once. Games played at the same time count once.
 - Community goal | added a weekly community challenge
 
 **Collection**
@@ -1142,7 +1146,7 @@ Some people would like to play but can't find a lobby. The hope is that this giv
 - Spearow line | max PP 100 → 110
 - Slakoth line | max PP 140 → 120
 - Galarian Slowpoke line | max PP 100 → 80
-- Buzzwole and Pheromosa | no longer a Legendary Duo, proposed separately
+- Buzzwole and Pheromosa | no longer a LEGENDARY Duo, proposed separately
 - Shedinja | HP 100 → 80
 - Turtwig line | max PP 100 → 80
 - Duskull line | max PP 100 → 120
@@ -1207,7 +1211,7 @@ Some people would like to play but can't find a lobby. The hope is that this giv
 - Deep Investments | bonus GOLD 30 → 35
 - Frost Burst | Gold → Silver. Snover hero splash damage 50% → 25%
 - Gyarodos, Tres, Quatro | each Magikarp and Gyarados on the board now contributes its synergies to your total
-- Gimmighoul's Treasure | your Unique selection is guaranteed to offer a Gimmighoul
+- Gimmighoul's Treasure | your UNIQUE selection is guaranteed to offer a Gimmighoul
 - Shady Price | 32 → 42 Rerolls
 - Fleur de Lure | CHARM duration 3 → 2 seconds. Solar Blade deals double damage to CHARM BUG enemies instead of executing them
 - Overload | Volt Surge no longer fires 4 seconds into combat, and every 12 → 10 seconds
@@ -1261,7 +1265,7 @@ Some people would like to play but can't find a lobby. The hope is that this giv
 ### 19 October 2026
 
 **Pokémon**
-- Exeggcute Line | Epic → Ultra and in the regular pool instead of an additional pick, evolves from Exeggcute to Exeggutor to Alolan Exeggutor, FLORA PSYCHIC and GOURMET at every stage, Egg Bomb → Leaf Storm, PP 100 → 150, every stage cooks COCONUT_MALASADA
+- Exeggcute Line | EPIC → ULTRA and in the regular pool instead of an additional pick, evolves from Exeggcute to Exeggutor to Alolan Exeggutor, FLORA PSYCHIC and GOURMET at every stage, Egg Bomb → Leaf Storm, PP 100 → 150, every stage cooks COCONUT_MALASADA
 - Exeggcute | HP 110 → 150, RANGE 3 → 1
 - Alolan Exeggutor | no longer regional and now the 3 STAR evolution, DRAGON → PSYCHIC, HP 350 → 600, DEF 6 → 14, SPE_DEF 6 → 14
 
@@ -1429,9 +1433,9 @@ Some people would like to play but can't find a lobby. The hope is that this giv
 - Quest: Crit | hold 100 GOLD at once. Reward: GOLD_BOTTLE_CAP
 - Quest: Grow | an ally reaches 1000 HP in a fight. Reward: DYNAMAX_BAND
 - Quest: Shine | LIGHT 7 → 6. Reward: SHINY_STONE
-- Quest: Epic | field 6 Epic Pokémon. Reward: EVIOLITE
+- Quest: Epic | field 6 EPIC Pokémon. Reward: EVIOLITE
 - Quest: Expand | reach level 9. Reward: GOLD_BOW
-- Quest: Ascend | get any 3 STAR Pokémon except Unique and Legendary, Common included. Reward: STAR_PIECE
+- Quest: Ascend | get any 3 STAR Pokémon except UNIQUE and LEGENDARY, COMMON included. Reward: STAR_PIECE
 - Quest: Indecision | synergies at their final tier 3 → 2. Reward: GOLD_MASK
 - Quest: Absorb | damage blocked by one ally 1000 → 777. Reward: ABSORB_BULB
 - Quest: Revive | revives 16 → 10. Reward: SACRED_ASH
@@ -1441,9 +1445,9 @@ Some people would like to play but can't find a lobby. The hope is that this giv
 - Missions | Quest: Evolve, Destroy, Level Up, Diversify and Prosper are renamed to Mission
 - Gotta Catch 'Em All {{new}} | Stage 4 only. Before each PvE round, wild Pokémon you can catch run across your board. Was a Scribble
 - Regional Specialties {{new}} | Your current region types count towards your synergies. Your team tastes the local dish now and after each region change. Gain 3 LAPRAS_PASSPORT. Was a Scribble
-- Silver Booster Pack {{new}} | Gain random Pokémon worth 10 GOLD (12 GOLD at stage 12), including at least one Uncommon
-- Gold Booster Pack {{new}} | Gain random Pokémon worth 15 GOLD (18 GOLD at stage 12), including at least one Rare
-- Prismatic Booster Pack {{new}} | Gain random Pokémon worth 20 GOLD (24 GOLD at stage 12), including at least one Epic
+- Silver Booster Pack {{new}} | Gain random Pokémon worth 10 GOLD (12 GOLD at stage 12), including at least one UNCOMMON
+- Gold Booster Pack {{new}} | Gain random Pokémon worth 15 GOLD (18 GOLD at stage 12), including at least one RARE
+- Prismatic Booster Pack {{new}} | Gain random Pokémon worth 20 GOLD (24 GOLD at stage 12), including at least one EPIC
 - Piggy Bank {{new}} | Stage 4 only. At the start of each fight, spawn a Lechonk. When it is KO'd, gain 1 GOLD
 - All Aboard {{new}} | At the end of each fight, if at least half of your Pokémon are still standing, gain 2 GOLD. Summoned units are not counted
 - Luminous Spring {{new}} | Each time you merge a Pokémon to 2 STAR, gain 1 GOLD. Each time you merge one to 3 STAR, gain 3 GOLD. A 3 STAR merge often shows 4 GOLD: 1 for the 2 STAR merged on the way, and 3 for the 3 STAR
@@ -1479,7 +1483,7 @@ Some people would like to play but can't find a lobby. The hope is that this giv
 - Go big or go home | removed, now the Prismatic High Tower Castle, Training Ground and Magic Palace Wishes
 - Blood Money | removed
 - Crowded Board | removed, replaced by the Science & Arts Scribble
-- The Bazaar | merged with High Roller: shops have a chance to contain Hatch at stages 0-10, Unique at stages 10-20 and Legendary after stage 20
+- The Bazaar | merged with High Roller: shops have a chance to contain HATCH at stages 0-10, UNIQUE at stages 10-20 and LEGENDARY after stage 20
 - Overtime | removed, since starting HP can be set in the lobby settings. Starting at 150 HP now also lets players reach level 10
 - Gotta catch'em all! | removed, now a Gold Wish
 - Regional Specialties | removed, now a Prismatic Wish
@@ -1611,7 +1615,7 @@ for a little chat and gossip. Cheers!*
 **Wishes**
 - Life Price {{new}} | Rerolling your shop no longer costs GOLD. Instead, every 2 rerolls cost you 1 HP, and your partner too in Double Up. It cannot bring either of you below 1 HP
 - Seasonal Herd {{new}} | Gain a Deerling of the current season. Each time you start a fight with its season's synergy at 4 (spring FLORA, summer GOURMET, autumn WILD, winter ICE), gain the next season's Deerling. Your Deerling and Sawsbuck gain 40 HP per Sawsbuck in play. With all 4 Sawsbuck fielded, they gain 1 STAR
-- Purrfect Plan {{new}} | Gain a Glameow. CONFUSION enemies never target your STRONGEST Glameow unless it is the only target in RANGE, and always crit their allies while it is alive. Your Unique options always include Spinda or Chatot
+- Purrfect Plan {{new}} | Gain a Glameow. CONFUSION enemies never target your STRONGEST Glameow unless it is the only target in RANGE, and always crit their allies while it is alive. Your UNIQUE options always include Spinda or Chatot
 - Spooky Scarecrow {{new}} | Gain a Cacnea. Your STRONGEST Cacnea cannot move or attack, and its ability is replaced with Spiky Shield. Each time an ally is KO'd, it gains 5 DEF and summons a Murkrow with full PP. When it is KO'd itself, it summons 3 Murkrow instead
 - Bonemerang Ranger {{new}} | Gain a Cubone. Your STRONGEST Cubone gains 2 RANGE and its ability is replaced with Torment. Its attacks throw a bonemerang that hits every enemy in a line on the way out and back. Each hit after the first deals 20% less PHYSICAL, down to 20%, and only the first triggers ON_ATTACK and ON_HIT effects
 - Swamp Father {{new}} | Gain a Mudkip and move to a random Mudkip region if not in one. Your Mudkip gains GRASS synergy. At the start of combat, your STRONGEST Mudkip hydrates ADJACENT GRASS allies: they become AQUATIC and gain all the effects of active AQUATIC synergy. It permanently gains 5 AP for each berry it eats
@@ -1632,10 +1636,10 @@ for a little chat and gossip. Cheers!*
 - Salt Shaker {{new}} | Gain a Nacli. Your STRONGEST Nacli's Salt Cure reaches [2,3,4] tiles. When a BURN enemy is KO'd within that range, the closest ally without RUNE_PROTECT gains the effect of ROCK_SALT
 - Primal Rampage {{new}} | Unlock Cranidos. Your STRONGEST Cranidos's ability is replaced with Torment. Each time it KO's an enemy, it takes 20 PHYSICAL retaliation damage and regains 40 PP
 - Dreepy Deployment {{new}} | Gain a Dreepy and move to a random Dreepy region if not in one. Each dart of your STRONGEST Dreepy has a [10,LK]% chance to deploy a Dreepy with full PP 2 tiles from the target, or always if the ability KO's the target
-- Primal Magnetism {{new}} | Gain a Magnemite. Your Magnemite gains FOSSIL synergy. Your STRONGEST Magnemite casts Magnetic Absorption on the first enemy it attacks, then after every third cast of its own ability. Your Unique options always include Sandy Shocks
+- Primal Magnetism {{new}} | Gain a Magnemite. Your Magnemite gains FOSSIL synergy. Your STRONGEST Magnemite casts Magnetic Absorption on the first enemy it attacks, then after every third cast of its own ability. Your UNIQUE options always include Sandy Shocks
 - Galvanic Rain {{new}} | Gain an Alolan Graveler and move to a random ELECTRIC region if not in one. Your STRONGEST Alolan Geodude's ability is replaced with Electric Surge, it gets +2 RANGE, and its attacks have a [10,LK]% chance to throw an Alolan Geodude with full PP next to the target
 - Mega Sol, Flytrap and Spore Clouds | their item no longer drops into your inventory when taken before the pot is unlocked
-- Park Bench by the River | renamed from Park Bench, now a WATER Wish that also grants 3 random 1 STAR Common WATER Pokémon
+- Park Bench by the River | renamed from Park Bench, now a WATER Wish that also grants 3 random 1 STAR COMMON WATER Pokémon
 - Wishes odds | Prismatic at stage 12 after a Gold 30% → 25%, Silver at stage 12 after Gold 20% → 25%; Bidoof encounter: 1/20 → 1/40
 - Starter Choice | SILVER_DOJO_TICKET → BRONZE_DOJO_TICKET
 - Soothe Carol | PP restored 25% → 20% of max PP
@@ -1732,7 +1736,7 @@ for a little chat and gossip. Cheers!*
 - Trick Room | FATIGUE and BLINDED duration 5 → [3,4,5,6,SP] seconds
 
 **Pokémon**
-- Snubbull / Granbull | reverted to the original: FAIRY / FIELD Epic additional pick, instead of a WILD / FAIRY Ultra in the regular pool
+- Snubbull / Granbull | reverted to the original: FAIRY / FIELD EPIC additional pick, instead of a WILD / FAIRY ULTRA in the regular pool
 
 **Game Mode**
 - Double Up | removed the finale duel between partners, as it went against the spirit of teaming up
@@ -1817,7 +1821,7 @@ for a little chat and gossip. Cheers!*
 - Icebreaker | a KO now also grants 30 SPEED
 - Curse of Coral | stage 12 → stage 4, Corsola after every PvP round until stage 12
 - Chosen Ones | no more boosted stats, cannot be sold, each gains 10 permanent max HP per fight when all three are fielded
-- Fogbound Lake | stage 4 only, no movement on the stage 10 carousel, Unique selection always includes the Illumise and Volbeat duo
+- Fogbound Lake | stage 4 only, no movement on the stage 10 carousel, UNIQUE selection always includes the Illumise and Volbeat duo
 - Molecular Corrosion | 25% → 20% more damage taken
 - Overload | every 8 → 10 seconds
 - Unison | HUMAN Pokémon heal 20 HP every 2 seconds per ADJACENT allied HUMAN; the bond now builds from damage blocked by HUMAN Pokémon instead of damage dealt, retaliates every 8 seconds with the bond built since the last strike, instead of once on the first HUMAN KO; no longer keeps TMs
@@ -1849,7 +1853,7 @@ for a little chat and gossip. Cheers!*
 - Empower I/II | +20/40% damage below 70% HP → +25/30% damage after 5 seconds of combat
 - Minimalist I/II | 8/12% PP per empty slot → 10/20%, Pokémon without items gain 0/40 → 30/40 AP
 - Spiky Guard | 5 → 10 SHIELD per free tile
-- Protect the Weak | 7 → 10 SPEED per Common and Uncommon Pokémon
+- Protect the Weak | 7 → 10 SPEED per COMMON and UNCOMMON Pokémon
 - Requiem | SHIELD 15% → 25% max HP
 - Star Guard | Gold → Prismatic, now also grants 5 SHIELD per STAR
 - Brave Formation | 10% → 15% CRIT_CHANCE per empty tile
@@ -1864,11 +1868,11 @@ for a little chat and gossip. Cheers!*
 - Morph Ball | 1 SPEED per 2 shop rolls → 1 SPEED per shop roll, up to 50 SPEED
 - Heart Shield I | 4 → 5 HP per ally sharing a synergy
 - Potion | 15 → 20 player HP, now also grants 5 GOLD
-- Starter Pack | the Uncommon is now 2 STAR
+- Starter Pack | the UNCOMMON is now 2 STAR
 - Silver Kit | random component + 2 RECYCLE_TICKET → SILVER_DOJO_TICKET + 2 RECYCLE_TICKET
 - Additional Rethink I/II | 4/8 → 5/10 GOLD
 - Treasure Hunt II | 3 → 4 synergy gems
-- Badges | one 1 STAR Uncommon → one 1 STAR Uncommon and one 1 STAR Common
+- Badges | one 1 STAR UNCOMMON → one 1 STAR UNCOMMON and one 1 STAR COMMON
 - Gear Shield I/II | now applies to all Pokémon instead of melee only
 - Starter Choice | now also grants a SILVER_DOJO_TICKET
 - Pocket Daycare | now also grants a SILVER_DOJO_TICKET
@@ -1885,9 +1889,9 @@ for a little chat and gossip. Cheers!*
 - Golden Ticket | removed
 - Third Eye {{new}} | Silver Wish at stage 12: gain a Meditite, Meditate is doubled under ZEN_ZONE
 - Meditite Line | loses its passive, Meditate is only doubled with the Third Eye Wish
-- Gym Trainer | one starter is locked until stage 9, like a Manifestation (the Epic, or the named Rare)
+- Gym Trainer | one starter is locked until stage 9, like a Manifestation (the EPIC, or the named RARE)
 - Heart Shield II | 8 → 10 HP per ally sharing a synergy
-- Crests | two 1 STAR Uncommons → one 1 STAR Uncommon and one 1 STAR Rare
+- Crests | two 1 STAR UNCOMMON → one 1 STAR UNCOMMON and one 1 STAR RARE
 
 **Pokémon**
 - Urshifu (Rapid Strike) | training grants 5 SPEED.
@@ -2021,7 +2025,7 @@ for a little chat and gossip. Cheers!*
 
 **Wishes**
 - Park Bench {{new}} | gain a 9th bench slot. At the start of each round, gain 2 XP if your bench is full.
-- Wild Escape | Ultra summons now also wait until stage 20, like Legendary ones.
+- Wild Escape | ULTRA summons now also wait until stage 20, like LEGENDARY ones.
 
 **Items**
 - Herba Mystica | renamed to Herb, always grants RUNE_PROTECT for the next fight
@@ -2092,7 +2096,7 @@ for a little chat and gossip. Cheers!*
 
 **Wishes**
 - Wish tiers | stage 12 now depends on the tier offered at stage 4, see Wiki > Data
-- A New Friend | now an Uncommon from a 3-star line
+- A New Friend | now an UNCOMMON from a 3-star line
 - Quick Fang | follow-up attack 40% → 25% ATK
 - Shady Price | Gold → Silver
 - Super Upgrade | stacks required 12 → 10
@@ -2266,20 +2270,20 @@ for a little chat and gossip. Cheers!*
 - Magby Line | RANGE 2 → 3, max PP 80 → 120, HP reduced by 10
 - Magmar, Magmortar | DEF and SPE_DEF reduced by 1
 - Fuecoco Line | RANGE 3 → 2
-- Makuhita Line | Rare → Epic, HP 80/200 → 100/280, Hariyama ATK 23 → 24
+- Makuhita Line | RARE → EPIC, HP 80/200 → 100/280, Hariyama ATK 23 → 24
 - Hisuian Voltorb Line | max PP 100 → 80
 - Bewear | gains WILD
 - Yamask Line | loses FOSSIL
 - Dracovish, Dracozolt, Arctozolt, Arctovish | now Special units restored from fossil pairs, with new passives, max PP 100 → 60
-- Archen Line | Uncommon → Rare, HP 70/130 → 80/160, ATK 6/13 → 9/18, DEF and SPE_DEF increased by 1, Archeops max PP 100 → 90
-- Shieldon Line | Rare → Epic, Iron Defense → Hard Face, HP 90/250 → 140/300, ATK 7/11 → 4/8, DEF 6/12 → 12/18, SPE_DEF 4/8 → 10/14
-- Lileep Line | Rare → Uncommon, ROCK / AQUATIC / FLORA → FOSSIL / GRASS / AQUATIC, HP 80/180 → 60/140, ATK 7/22 → 6/16
-- Cranidos Line | Uncommon → Epic, HP 60/160 → 90/180, ATK 7/15 → 14/32
-- Kabuto Line | Rare → Common, BUG → DARK, Protect → Slashing Claw, HP 80/190 → 60/120, ATK 8/22 → 6/10, max PP 80 → 100
-- Omanyte Line | Uncommon → Common, HP 70/150 → 50/100, ATK 6/14 → 4/8, max PP 90 → 100
-- Clamperl Line | Epic → Rare, Clamperl HP 100 → 60, Huntail HP 200 → 140, lower DEF and SPE_DEF across the line
-- Tyrunt Line | Rare → Epic, HP 70/170 → 120/220, ATK 8/18 → 13/22, DEF 8/12 → 10/14
-- Wimpod Line | Epic → Common, MONSTER → FOSSIL, HP 90/180 → 40/80, ATK 8/20 → 2/8
+- Archen Line | UNCOMMON → RARE, HP 70/130 → 80/160, ATK 6/13 → 9/18, DEF and SPE_DEF increased by 1, Archeops max PP 100 → 90
+- Shieldon Line | RARE → EPIC, Iron Defense → Hard Face, HP 90/250 → 140/300, ATK 7/11 → 4/8, DEF 6/12 → 12/18, SPE_DEF 4/8 → 10/14
+- Lileep Line | RARE → UNCOMMON, ROCK / AQUATIC / FLORA → FOSSIL / GRASS / AQUATIC, HP 80/180 → 60/140, ATK 7/22 → 6/16
+- Cranidos Line | UNCOMMON → EPIC, HP 60/160 → 90/180, ATK 7/15 → 14/32
+- Kabuto Line | RARE → COMMON, BUG → DARK, Protect → Slashing Claw, HP 80/190 → 60/120, ATK 8/22 → 6/10, max PP 80 → 100
+- Omanyte Line | UNCOMMON → COMMON, HP 70/150 → 50/100, ATK 6/14 → 4/8, max PP 90 → 100
+- Clamperl Line | EPIC → RARE, Clamperl HP 100 → 60, Huntail HP 200 → 140, lower DEF and SPE_DEF across the line
+- Tyrunt Line | RARE → EPIC, HP 70/170 → 120/220, ATK 8/18 → 13/22, DEF 8/12 → 10/14
+- Wimpod Line | EPIC → COMMON, MONSTER → FOSSIL, HP 90/180 → 40/80, ATK 8/20 → 2/8
 
 **Abilities**
 - Amping Beak, Frozen Beak and Frozen Rend {{new}}
@@ -2425,7 +2429,7 @@ for a little chat and gossip. Cheers!*
 
 **Wishes**
 - Show Off {{new}}
-- Quest: Epic | 7 Unique, 7 Epic or 7 Ultra Pokémon now count separately
+- Quest: Epic | 7 UNIQUE, 7 EPIC or 7 ULTRA Pokémon now count separately
 
 ### 13 August 2026
 
@@ -2524,7 +2528,7 @@ for a little chat and gossip. Cheers!*
 - Grubbin Line | AMORPHOUS → SOUND, HP 70/120/180 → 65/115/175, max PP 100 → 85, Charjabug and Vikavolt ATK 11/17 → 10/16
 
 **Abilities**
-- Unbound | the summoned Legendary starts at 50% of its base max HP, plus 25% per 100 AP
+- Unbound | the summoned LEGENDARY starts at 50% of its base max HP, plus 25% per 100 AP
 
 ### 31 July 2026
 

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { Item } from "../../../../../types/enum/Item"
 import { ItemDetailTooltip } from "../../../game/components/item-detail"
+import { addIconsToDescription } from "../../utils/descriptions"
 
 export default function WikiDoubleUp() {
   const { t } = useTranslation()
@@ -41,16 +42,24 @@ export default function WikiDoubleUp() {
 
       <section className="my-box">
         <h2>3. Hoopa's Prison Bottle</h2>
-        <p>{t("wiki.double_up.prison_bottle_desc")}</p>
+        <p>{addIconsToDescription(t("wiki.double_up.prison_bottle_desc"))}</p>
         <ul>
-          <li>{t("wiki.double_up.prison_bottle_cooldown_long")}</li>
-          <li>{t("wiki.double_up.prison_bottle_cooldown_short")}</li>
+          <li>
+            {addIconsToDescription(
+              t("wiki.double_up.prison_bottle_cooldown_long")
+            )}
+          </li>
+          <li>
+            {addIconsToDescription(
+              t("wiki.double_up.prison_bottle_cooldown_short")
+            )}
+          </li>
         </ul>
       </section>
 
       <section className="my-box">
-        <h2>4. Reinforcements</h2>
-        <p>{t("wiki.double_up.reinforcements_desc")}</p>
+        <h2>{addIconsToDescription("4. REINFORCEMENTS")}</h2>
+        <p>{addIconsToDescription(t("wiki.double_up.reinforcements_desc"))}</p>
       </section>
 
       <section className="my-box">

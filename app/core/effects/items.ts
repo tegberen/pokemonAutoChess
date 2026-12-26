@@ -10,6 +10,7 @@ import { canIgniteEveryRound, isIgnitionActive } from "./synergies"
 import { getSynergyTier } from "../../models/colyseus-models/synergies"
 import type Player from "../../models/colyseus-models/player"
 import type { Pokemon } from "../../models/colyseus-models/pokemon"
+import type GameRoom from "../../rooms/game-room"
 import PokemonFactory from "../../models/pokemon-factory"
 import {
   getPokemonData
@@ -34,6 +35,7 @@ import {
   DishesGoingToInventory,
   type FishingRod,
   Flavors,
+  Berries,
   HerbaMysticas,
   Item,
   ItemComponents,
@@ -794,6 +796,40 @@ export class DojoTicketOnItemDroppedEffect extends OnItemDroppedEffect {
   }
 }
 
+function serveDish(
+  dish: Item,
+  chef: Pokemon,
+  chefOwner: Player,
+  eater: Pokemon,
+  room: GameRoom
+) {
+  if (eater.festivePicnicDish != null) {
+    eater.dishes.delete(eater.festivePicnicDish)
+    eater.festivePicnicDish = null
+    eater.addMaxHP(FESTIVE_PICNIC_MAX_HP_ON_OVERWRITE)
+  }
+  eater.dishes.add(dish)
+  eater.dishChefMaxHP.set(dish, chef.maxHP)
+  if (dish === Item.NUTRITIOUS_EGG && isMountainEggChef(chef, chefOwner)) {
+    eater.mountainEggDishes = rollMountainEggDishes(eater, chefOwner)
+    if (eater.mountainEggDishes.length > 0) {
+      room.broadcast(Transfer.MOUNTAIN_EGG_FEAST, {
+        pokemonId: eater.id,
+        dishes: eater.mountainEggDishes
+      })
+    }
+  }
+  onFossilUnlockHarvest(chefOwner)
+  eater.action = PokemonActionState.EAT
+}
+
+function isHerbaAlreadyEaten(dish: Item, eater: Pokemon): boolean {
+  return (
+    dish === Item.HERBA_MYSTICA &&
+    HerbaMysticas.some((herba) => eater.dishes.has(herba))
+  )
+}
+
 const chefCookEffect = new OnStageStartEffect(({ pokemon, player, room }) => {
   if (!pokemon) return
   const chef = pokemon
@@ -856,8 +892,8 @@ const chefCookEffect = new OnStageStartEffect(({ pokemon, player, room }) => {
                 ) === 1
             )
             if (dish === Item.HERBA_MYSTICA) {
-              candidates = candidates.filter((p) =>
-                HerbaMysticas.every((herba) => p.dishes.has(herba) === false)
+              candidates = candidates.filter(
+                (p) => !isHerbaAlreadyEaten(dish, p)
               )
             }
             candidates.sort((a, b) => getUnitScore(b) - getUnitScore(a))
@@ -872,33 +908,54 @@ const chefCookEffect = new OnStageStartEffect(({ pokemon, player, room }) => {
             }
             const pokemon = candidates[0] ?? chef // idx 0 equals the strongest unit
             if (!canEatMoreDishes(pokemon, player.blessings)) return
-            if (pokemon.festivePicnicDish != null) {
-              pokemon.dishes.delete(pokemon.festivePicnicDish)
-              pokemon.festivePicnicDish = null
-              pokemon.addMaxHP(FESTIVE_PICNIC_MAX_HP_ON_OVERWRITE)
-            }
-            pokemon.dishes.add(dish)
-            pokemon.dishChefMaxHP.set(dish, chef.maxHP)
-            if (
-              dish === Item.NUTRITIOUS_EGG &&
-              isMountainEggChef(chef, player)
-            ) {
-              pokemon.mountainEggDishes = rollMountainEggDishes(pokemon, player)
-              if (pokemon.mountainEggDishes.length > 0) {
-                room.broadcast(Transfer.MOUNTAIN_EGG_FEAST, {
-                  pokemonId: pokemon.id,
-                  dishes: pokemon.mountainEggDishes
-                })
-              }
-            }
-            onFossilUnlockHarvest(player)
-            pokemon.action = PokemonActionState.EAT
+            serveDish(dish, chef, player, pokemon, room)
           }
         })
       }, 2000)
     }, 1000)
   }
 })
+
+// packed once both players' own chefs have served, so it never takes the place
+// of a dish the partner cooked
+const PACKED_LUNCH_COOKING_DELAY = 3000
+const PACKED_LUNCH_SERVING_DELAY = 5000
+
+export function cookPackedLunch(player: Player, room: GameRoom) {
+  if (
+    room.state.finale ||
+    !player.blessings.includes(Blessing.PACKED_LUNCH) ||
+    getSynergyTier(player.synergies, Synergy.GOURMET) === 0
+  )
+    return
+  const [chef] = schemaValues(player.board)
+    .filter((pokemon) => pokemon.items.has(Item.CHEF_HAT) && getChefDish(pokemon))
+    .sort((a, b) => getUnitScore(b) - getUnitScore(a))
+  const chefDish = chef && getChefDish(chef)
+  if (!chefDish) return
+  const [dish] = rollCookedDishes(chefDish, 1, chef)
+  room.clock.setTimeout(() => {
+    room.broadcast(Transfer.COOK, { pokemonId: chef.id, dishes: [dish] })
+  }, PACKED_LUNCH_COOKING_DELAY)
+  room.clock.setTimeout(() => {
+    const partner = room.state.getDoubleUpPartner(player)
+    if (!partner?.alive) return
+    if (isIn(DishesGoingToInventory, dish) || isIn(Berries, dish)) {
+      partner.items.push(dish)
+      return
+    }
+    const [eater] = schemaValues(partner.board)
+      .filter(
+        (pokemon) =>
+          !isOnBenchOutsideTideGuardianSlot(pokemon) &&
+          canEatMoreDishes(pokemon, partner.blessings) &&
+          !pokemon.dishes.has(dish) &&
+          !isHerbaAlreadyEaten(dish, pokemon)
+      )
+      .sort((a, b) => getUnitScore(b) - getUnitScore(a))
+    if (eater) serveDish(dish, chef, player, eater, room)
+  }, PACKED_LUNCH_SERVING_DELAY)
+}
 
 // the same fielded champion the simulation will stamp with the hero blessing
 function isMountainEggChef(chef: Pokemon, player: Player) {

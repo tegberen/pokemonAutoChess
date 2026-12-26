@@ -17,6 +17,7 @@ import { Synergy } from "../../../../types/enum/Synergy"
 import { Weather } from "../../../../types/enum/Weather"
 import {
   TechnicalTerm,
+  TechnicalTermByWordForm,
   TechnicalTerms
 } from "../../../../types/strings/TechnicalTerm"
 import { isIn } from "../../../../utils/array"
@@ -34,6 +35,7 @@ const Stats = keys(Stat)
 const Weathers = keys(Weather)
 const Synergies = keys(Synergy)
 const Items = keys(Item)
+const TechnicalTermWordForms = keys(TechnicalTermByWordForm)
 // the bare SPECIAL token already means special damage
 const RarityByToken = {
   COMMON: Rarity.COMMON,
@@ -98,6 +100,11 @@ export function setSpiritCoinRewardThisGame(reward: SpiritCoinReward | null) {
 
 const getTeamSlotsLabel = () => t("mega.team_slots").toLowerCase()
 
+const getTermOfWordForm = (
+  token: TechnicalTerm | keyof typeof TechnicalTermByWordForm
+): TechnicalTerm =>
+  isIn(TechnicalTermWordForms, token) ? TechnicalTermByWordForm[token] : token
+
 const getTechnicalTermDefinition = (term: TechnicalTerm) =>
   term === TechnicalTerm.SPIRIT_COIN && spiritCoinRewardThisGame
     ? t(`spirit_coin_reward_this_game.${spiritCoinRewardThisGame}`)
@@ -136,6 +143,7 @@ export const iconRegExp = new RegExp(
     ...Items,
     ...Object.keys(RarityByToken),
     ...TechnicalTerms,
+    ...TechnicalTermWordForms,
     ...DebuffWords,
     ...BuffWords,
     ...Object.keys(IncantationTermTokens),
@@ -356,13 +364,17 @@ export function addIconsToDescription(
               : word}
           </span>
         )
-      } else if (isIn(TechnicalTerms, token)) {
+      } else if (
+        isIn(TechnicalTerms, token) ||
+        isIn(TechnicalTermWordForms, token)
+      ) {
+        const term = getTermOfWordForm(token)
         icon = (
           <span
             className="description-icon technical-term"
-            title={getTechnicalTermDefinition(token)}
+            title={getTechnicalTermDefinition(term)}
           >
-            <img src={getTechnicalTermIcon(token)} />
+            <img src={getTechnicalTermIcon(term)} />
             {!IconOnlyTechnicalTerms.includes(token) && (
               <i className="technical-term-label">
                 {capitalize(t(`technical_terms.${token}`))}
@@ -577,12 +589,16 @@ export function addIconsToHtml(
         } else if (isIn(DebuffWords, token) || isIn(BuffWords, token)) {
           const isBuff = isIn(BuffWords, token)
           iconHTML = `<span class="status-label${isBuff ? " positive" : ""}">${token.toLowerCase()}</span>`
-        } else if (isIn(TechnicalTerms, token)) {
+        } else if (
+          isIn(TechnicalTerms, token) ||
+          isIn(TechnicalTermWordForms, token)
+        ) {
+          const term = getTermOfWordForm(token)
           const labelHTML = IconOnlyTechnicalTerms.includes(token)
             ? ""
             : `<i class="technical-term-label">${t(`technical_terms.${token}`)}</i>`
-          iconHTML = `<span class="description-icon technical-term" title="${getTechnicalTermDefinition(token)}">
-            <img src="${getTechnicalTermIcon(token)}" />
+          iconHTML = `<span class="description-icon technical-term" title="${getTechnicalTermDefinition(term)}">
+            <img src="${getTechnicalTermIcon(term)}" />
             ${labelHTML}
           </span>`
         } else if (/\[[^\]]+\]/.test(token)) {

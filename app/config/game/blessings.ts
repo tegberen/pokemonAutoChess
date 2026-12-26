@@ -478,6 +478,41 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
         (member) => member && isSynergyActiveForPlayer(member, Synergy.SOUND)
       )
   },
+  [Blessing.FULL_SPECTRUM]: {
+    tier: BlessingTier.PRISMATIC,
+    availableAtStages: [4],
+    icon: "full_spectrum",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true,
+    isOfferedToOnePerPair: true
+  },
+  [Blessing.WATCH_AND_LEARN]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: [4],
+    icon: "watch_and_learn",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true,
+    isOfferedToOnePerPair: true,
+    // bots never pick a Wish to learn from
+    isAvailable: (_player, _stage, partner) => partner?.isBot === false
+  },
+  [Blessing.UNIQUE_IMBALANCE]: {
+    tier: BlessingTier.PRISMATIC,
+    availableAtStages: [12],
+    icon: "unique_imbalance",
+    grantsPokemonImmediately: true,
+    isDuoBlessing: true,
+    isOfferedToOnePerPair: true
+  },
+  [Blessing.PACKED_LUNCH]: {
+    tier: BlessingTier.GOLD,
+    availableAtStages: BLESSING_SELECTION_STAGES,
+    icon: "packed_lunch",
+    grantsPokemonImmediately: false,
+    isDuoBlessing: true,
+    isOfferedToOnePerPair: true,
+    synergy: Synergy.GOURMET
+  },
   [Blessing.WOBBUFFETS_GOLD_PRIZE]: {
     tier: BlessingTier.GOLD,
     availableAtStages: [12],

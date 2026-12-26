@@ -9,6 +9,7 @@ export enum TechnicalTerm {
   MEGA = "MEGA",
   ON_HIT = "ON_HIT",
   ON_ATTACK = "ON_ATTACK",
+  REINFORCE = "REINFORCE",
   SEED_BAG = "SEED_BAG",
   STRONGEST = "STRONGEST",
   STRONGER = "STRONGER",
@@ -19,3 +20,12 @@ export enum TechnicalTerm {
 }
 
 export const TechnicalTerms = Object.values(TechnicalTerm)
+
+// other forms of a term, shown with its icon and definition
+export const TechnicalTermByWordForm = {
+  REINFORCES: TechnicalTerm.REINFORCE,
+  REINFORCED: TechnicalTerm.REINFORCE,
+  REINFORCING: TechnicalTerm.REINFORCE,
+  REINFORCEMENT: TechnicalTerm.REINFORCE,
+  REINFORCEMENTS: TechnicalTerm.REINFORCE
+} as const

@@ -26,7 +26,10 @@ import {
   STAR_GUARD_DEFENSE_PER_STAR,
   STEAM_ENGINE_SPEED_ON_ATTACK,
   VALOR_ATTACK_PER_STAR,
-  VALOR_SHIELD_PER_STAR
+  VALOR_SHIELD_PER_STAR,
+  FULL_SPECTRUM_PARTNER_PROGRESS_KEY,
+  FULL_SPECTRUM_REWARDED_KEY,
+  FULL_SPECTRUM_SYNERGIES_REQUIRED
 } from "../../../../../types/enum/Blessing"
 import { GamePhaseState, Rarity } from "../../../../../types/enum/Game"
 import {
@@ -324,6 +327,7 @@ export default function BlessingsPanel(props: { recentOnly?: boolean }) {
                 {blessing === Blessing.AURORA_BOREALIS && <p className="blessing-panel-live-value">{addIconsToDescription(`${nbActiveSynergies} active synergies: −${auroraBorealisReduction}% damage taken, −${auroraBorealisReductionInSnowOrNight}% in SNOW or NIGHT`)}</p>}
                 {blessing === Blessing.BERSERKER_HORDES && <p className="blessing-panel-live-value">{addIconsToDescription(`${nbThreeStarWilds} WILD at 3 STAR or more: −${nbThreeStarWilds} GOLD`)}</p>}
                 {blessing === Blessing.RAINBOW_DROPLET && <p className="blessing-panel-live-value">{addIconsToDescription(rainbowDropletActivated ? `[Activated] +1 to every synergy except AMORPHOUS` : `AMORPHOUS ${amorphousCount}/${amorphousRequired}, ${nbActiveSynergies}/${RAINBOW_DROPLET_SYNERGIES_REQUIRED} synergies active`)}</p>}
+                {blessing === Blessing.FULL_SPECTRUM && <p className="blessing-panel-live-value">{questProgress[FULL_SPECTRUM_REWARDED_KEY] ? "Gems gained" : `Active synergies not shared: you ${questProgress[Blessing.FULL_SPECTRUM] ?? 0}/${FULL_SPECTRUM_SYNERGIES_REQUIRED}, partner ${questProgress[FULL_SPECTRUM_PARTNER_PROGRESS_KEY] ?? 0}/${FULL_SPECTRUM_SYNERGIES_REQUIRED}`}</p>}
                 {blessing === Blessing.VALOR && <p className="blessing-panel-live-value">{addIconsToDescription(`${valorWildStarsOnBench} WILD STAR on bench: +${valorWildStarsOnBench * VALOR_ATTACK_PER_STAR} ATK, +${valorWildStarsOnBench * VALOR_SHIELD_PER_STAR} SHIELD`)}</p>}
                 {blessing === Blessing.REVEILLE && reveilleSecondsLeft > 0 && <p className="blessing-panel-live-value">Marching in {reveilleSecondsLeft}s</p>}
                 {blessing === Blessing.GRUDGE && <p className="blessing-panel-live-value">{addIconsToDescription(`${grudgeSubstitutesPlanted} Substitute${grudgeSubstitutesPlanted === 1 ? "" : "s"} on the opponent bench: every CURSE you inflict is ${grudgeCurseSecondsSaved} seconds shorter`)}</p>}
