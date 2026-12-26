@@ -116,7 +116,8 @@ export const BLESSING_MAX_ITEM_OPTIONS_BY_STAGE: { [stage: number]: number } = {
   12: 1
 }
 
-// The gate: from this stage on, a synergy blessing needs that synergy active
+// The gate: from this stage on, a synergy blessing needs that synergy active,
+// a Duo one needs a Unique of that synergy
 export const BLESSING_SYNERGY_GATED_STAGE = 12
 
 export function isSynergyActiveForPlayer(
@@ -181,10 +182,10 @@ function isSynergyRequirementMet(
     return hasUniqueOfSynergy(player, definition.synergies)
   }
   if (definition.synergy === undefined) return true
-  return (
-    stage < BLESSING_SYNERGY_GATED_STAGE ||
-    isSynergyActiveForPlayer(player, definition.synergy)
-  )
+  if (stage < BLESSING_SYNERGY_GATED_STAGE) return true
+  return definition.isDuoBlessing
+    ? hasUniqueOfSynergy(player, [definition.synergy])
+    : isSynergyActiveForPlayer(player, definition.synergy)
 }
 
 const areBlessingVariantsAvailable =
@@ -475,7 +476,7 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     isAvailable: (player, stage, partner) =>
       stage < BLESSING_SYNERGY_GATED_STAGE ||
       [player, partner].some(
-        (member) => member && isSynergyActiveForPlayer(member, Synergy.SOUND)
+        (member) => member && hasUniqueOfSynergy(member, [Synergy.SOUND])
       )
   },
   [Blessing.FULL_SPECTRUM]: {
