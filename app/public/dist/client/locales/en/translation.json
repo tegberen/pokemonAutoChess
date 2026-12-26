@@ -8474,7 +8474,7 @@
 			"tournament": "Tournaments don't count for Elo.",
 			"start": "Everyone starts at {{elo}}.",
 			"partner": "Both partners gain or lose the same amount of Elo.",
-			"top_2": "Top 2 always gain Elo.",
+			"top_2": "The top 2 teams always gain Elo.",
 			"just_a_number": "Elo is just a number.",
 			"badge_rank": "Rank {{rank}}"
 		},
