@@ -5650,7 +5650,7 @@
 		},
 		"JEWELLERY_EXCHANGE": {
 			"name": "Jewellery Exchange",
-			"description": "You and your PARTNER are always offered the GEMS_BUNDLE until you send it, and can trade gems with each other at Croagunk."
+			"description": "You and your PARTNER are always offered the GEMS_BUNDLE until you have each sent it once, and can trade gems with each other at Croagunk."
 		},
 		"ITEM_DUPLICATION": {
 			"name": "Item Duplication",
