@@ -39,6 +39,9 @@ import {
   DRAGON_DARTS_DART_FLIGHT_MS,
   DRAGON_PULSE_CAST_FLIGHT_MS,
   DRAGON_PULSE_WAVE_FLIGHT_MS,
+  HEAVY_SLAM_HIT_MS,
+  HEAVY_SLAM_LANDING_MS,
+  HEAVY_SLAM_SECOND_WAVE_HIT_MS,
   INCINERATE_FLIGHT_MS,
   INCINERATE_RELEASE_MS,
   LEAF_STORM_GROWTH_MS,
@@ -56,6 +59,10 @@ import {
   RISING_VOLTAGE_GATHERED_STRIKE_MS,
   RISING_VOLTAGE_ORB_ARRIVAL_MS,
   RISING_VOLTAGE_ORB_HOLD_MS,
+  ROCK_SLIDE_HOP_MS,
+  ROCK_SLIDE_PEBBLE,
+  ROCK_SLIDE_STONE_HITS_MS,
+  ROCK_SLIDE_STONES_BY_STAR,
   SHADOW_PUNCH_FLIGHT_MS,
   SHADOW_PUNCH_LAUNCH_MS,
   SHADOW_PUNCH_WINDUP_MS,
@@ -1802,95 +1809,150 @@ function terminatingTailAnimation(args: AbilityAnimationArgs) {
   })
 }
 
-const ANCIENT_POWER_POP_START_MS = 120
-const ANCIENT_POWER_POP_STAGGER_MS = 50
-const ANCIENT_POWER_POP_MS = 450
-const ANCIENT_POWER_HOVER_RISE_MS = 250
-const ANCIENT_POWER_GLOW_START_MS = 400
-const ANCIENT_POWER_ARCS_START_MS = 450
+const ANCIENT_POWER_FIRST_STONE_MS = 20
+const ANCIENT_POWER_PULL_OUT_WINDOW_MS = 230
+// after its crack opens, a stone's tip shows, it is tugged three times, and
+// then it breaks free
+const ANCIENT_POWER_CRACK_WIDENS_MS = 40
+const ANCIENT_POWER_TIP_OUT_MS = 30
+const ANCIENT_POWER_BREAK_FREE_MS = 130
+const ANCIENT_POWER_AURA_START_MS = 180
+const ANCIENT_POWER_TUG_STEP_MS = 17
+const ANCIENT_POWER_TUG_LIFTS = [6, 10, 8, 12, 10, 14]
 const ANCIENT_POWER_UNTHROWN_LINGER_MS = 400
-const ANCIENT_POWER_STEP_MS = 70
-const ANCIENT_POWER_RISE_FRAME_RATE = 60
-const ANCIENT_POWER_BURST_FRAME_RATE = 30
-// lighter hits skip the burst's sparkle frames, so the volley never flashes
-const ANCIENT_POWER_DUST_START_FRAME = 6
-// a rock is about half the caster's width, and the circle about three times it
-const ANCIENT_POWER_ROCK_SCALE = 0.95
-// where the rising sprite's rock ends up above its anchor, in source pixels
-const ANCIENT_POWER_RISEN_ROCK_HEIGHT = 26
-const ANCIENT_POWER_RING_RADIUS = 90
-const ANCIENT_POWER_ROCK_RING_RADIUS = 78
-// from near the ground to above the head, so the rocks never clump together
-const ANCIENT_POWER_HOVER_HEIGHTS = [10, 44, 24, 56, 16, 36]
-const ANCIENT_POWER_GROUND_SQUASH = 0.45
+const ANCIENT_POWER_HOLE_LINGER_MS = 260
+const ANCIENT_POWER_HOLE_FADE_MS = 255
+const ANCIENT_POWER_SPRAY_FRAME_MS = 45
+const ANCIENT_POWER_CLOD_MS = 300
+const ANCIENT_POWER_AURA_FRAME_MS = 90
+const ANCIENT_POWER_AURA_FRAMES = 12
+const ANCIENT_POWER_AURA_LEVELS = 3
+const ANCIENT_POWER_AURA_MARGIN = 8
+const ANCIENT_POWER_GROUND_SQUASH = 0.55
+const ANCIENT_POWER_DRIFT_EASE_MS = 300
+// rolled for each stone, so they never move in step
+const rollAncientPowerDrift = () => ({
+  pulledOutAfterMs: Phaser.Math.FloatBetween(
+    0,
+    ANCIENT_POWER_PULL_OUT_WINDOW_MS
+  ),
+  riseMs: Phaser.Math.FloatBetween(190, 320),
+  hoverHeight: Phaser.Math.FloatBetween(20, 52),
+  angleShift: Phaser.Math.FloatBetween(-0.3, 0.3),
+  radiusShift: Phaser.Math.FloatBetween(-12, 14),
+  radiansPerMs: Phaser.Math.FloatBetween(0.0002, 0.0007),
+  swayPx: Phaser.Math.FloatBetween(2, 6),
+  swayMs: Phaser.Math.FloatBetween(700, 1300),
+  bobPx: Phaser.Math.FloatBetween(9, 17),
+  bobMs: Phaser.Math.FloatBetween(520, 950),
+  phase: Phaser.Math.FloatBetween(0, Math.PI * 2)
+})
 const ANCIENT_POWER_FEET_OFFSET = 18
-const ANCIENT_POWER_GLYPHS = 16
-const ANCIENT_POWER_GLYPH_PIXEL = 4
-const ANCIENT_POWER_ORBIT_RADIANS_PER_MS = 0.0006
-const ANCIENT_POWER_BOB_PX = 3
-const ANCIENT_POWER_BOB_MS = 600
-const ANCIENT_POWER_SPARKLES = 22
-const ANCIENT_POWER_ARC_LIFT = 30
-const ANCIENT_POWER_ARC_SPREAD = 44
-const ANCIENT_POWER_CHIP_SHED_AT = [0.3, 0.5, 0.7, 0.85]
-const ANCIENT_POWER_CHIP_MS = 240
-const ANCIENT_POWER_WHITE = 0xffffff
-const ANCIENT_POWER_PALE = 0xfff4c0
-const ANCIENT_POWER_GOLD = 0xffd65a
-const ANCIENT_POWER_SPARK_CYAN = 0xbff6ff
-const ANCIENT_POWER_DIRT = 0x8a5a2b
-const ANCIENT_POWER_DIRT_LIGHT = 0xc08a4a
-// ground effects are outlined and not blended additively, or they vanish on
-// bright maps like the desert
-const ANCIENT_POWER_OUTLINE = 0x6b3f12
-const ANCIENT_POWER_ROCK_FRAME = "ANCIENT_POWER_ROCK/000.png"
-const ANCIENT_POWER_STONE_TINT = 0xa07850
-const ANCIENT_POWER_STONE = 0x8a6438
-const ANCIENT_POWER_STONE_DARK = 0x5a3d20
-const ANCIENT_POWER_FOSSIL_GOLD = 0xf3d58a
-const ANCIENT_POWER_FOSSIL_SHADOW = 0x4a2e14
-const ANCIENT_POWER_FOSSIL_PIXEL = 2
-const ANCIENT_POWER_AURA_RADIUS = 18
-const ANCIENT_POWER_AURA_DEEP = 0x5b1fb0
-const ANCIENT_POWER_AURA_VIOLET = 0xc070ff
-const ANCIENT_POWER_AURA_EDGE = 0xffa040
-const ANCIENT_POWER_AURA_SPARK = 0xffd6ff
-const ANCIENT_POWER_DUST_PUFFS = 12
-const ANCIENT_POWER_DUST = 0x9c7a50
-const ANCIENT_POWER_DUST_DARK = 0x7a5a38
-// an ammonite, a shell, a trilobite and a fern
-const ANCIENT_POWER_FOSSILS = [
-  [".XXXXX.", "X.....X", "X.XXX.X", "X.X.X.X", "X.X...X", "X..XXX.", ".X....."],
-  ["X.X.X.X", "X.X.X.X", "X.X.X.X", ".XXXXX.", "..XXX..", "...X...", "......."],
-  ["..XXX..", ".X.X.X.", "XXXXXXX", ".X.X.X.", "XXXXXXX", ".X.X.X.", "..X.X.."],
-  ["...X...", "X..X..X", ".X.X.X.", "..XXX..", "X..X..X", ".X.X.X.", "..XXX.."]
+const ANCIENT_POWER_THROW_LIFT = 26
+// the hits before the last end within the volley's stagger, so they never blend
+const ANCIENT_POWER_HIT_MS = 85
+const ANCIENT_POWER_LAST_HIT_HOLD_MS = 80
+const ANCIENT_POWER_LAST_HIT_MS = 420
+const ANCIENT_POWER_SCALE = 2
+const ANCIENT_POWER_SHEET = "ancient-power-stones"
+const ANCIENT_POWER_SHEET_WIDTH = 1024
+
+type PixelBox = [left: number, top: number, right: number, bottom: number]
+
+// the PMD stones are a dark green that reads as bushes on grass
+const ANCIENT_POWER_STONE_TONES: Record<number, number> = {
+  0x1d2a19: 0x311808,
+  0x2d3a28: 0x6e5136,
+  0x484d43: 0x8b6a4a,
+  0x575d52: 0xaa815c,
+  0x686e5d: 0xc69f7c
+}
+// only the dust of Precipice Blades is kept, its spike is left out
+const ANCIENT_POWER_DIRT_TONES: Record<number, number> = {
+  0xe8e8c8: 0xba8c5c,
+  0xc8b890: 0x805834
+}
+const ANCIENT_POWER_CRACK_TONES: Record<number, number> = {
+  0x403008: 0x311808,
+  0x684810: 0x54361c,
+  0x986820: 0x54361c,
+  0xb09048: 0x54361c
+}
+const ANCIENT_POWER_HOLE_TONE = 0x311808
+const ANCIENT_POWER_AURA_DEEP = 0x532ad6
+const ANCIENT_POWER_AURA_MID = 0xa449fc
+const ANCIENT_POWER_AURA_BRIGHT = 0xf4cdff
+
+const ANCIENT_POWER_STONE_CUTS: [string, string, PixelBox][] = [
+  ["small", "ANCIENT_POWER/016.png", [10, 40, 26, 57]],
+  ["big", "ANCIENT_POWER/019.png", [16, 24, 36, 45]],
+  ["chunk", "ANCIENT_POWER/020.png", [35, 23, 47, 35]],
+  ["crumb", "ANCIENT_POWER/020.png", [35, 26, 41, 32]]
 ]
-const ANCIENT_POWER_GLYPH_PATTERNS = [
-  ["010", "111", "010"],
-  ["110", "010", "011"],
-  ["000", "111", "000"],
-  ["101", "010", "101"]
+const ANCIENT_POWER_CRACK_CUTS: [string, string, PixelBox][] = [
+  ["crack-thin", "PRECIPICE_BLADES/000.png", [4, 8, 12, 14]],
+  ["crack-wide", "PRECIPICE_BLADES/001.png", [3, 7, 14, 15]]
 ]
+const ANCIENT_POWER_SPRAY_CUTS: [string, string, PixelBox][] = [
+  ["spray-0", "PRECIPICE_BLADES/002.png", [3, 7, 14, 14]],
+  ["spray-1", "PRECIPICE_BLADES/003.png", [3, 1, 28, 19]],
+  ["spray-2", "PRECIPICE_BLADES/004.png", [1, 0, 31, 20]],
+  ["spray-3", "PRECIPICE_BLADES/005.png", [7, 12, 42, 37]],
+  ["spray-4", "PRECIPICE_BLADES/006.png", [4, 8, 45, 37]],
+  ["spray-5", "PRECIPICE_BLADES/007.png", [2, 6, 46, 37]],
+  ["spray-6", "PRECIPICE_BLADES/008.png", [1, 4, 47, 37]],
+  ["spray-7", "PRECIPICE_BLADES/009.png", [1, 3, 47, 38]]
+]
+
+// [drift, height, delay, frame] of the clods that fall off a freed stone
+const ANCIENT_POWER_CLODS: [number, number, number, string][] = [
+  [-14, 34, 0, "chunk"],
+  [12, 40, 50, "crumb"],
+  [-4, 26, 110, "crumb"]
+]
+const ANCIENT_POWER_HIT_PIECES = [
+  [-16, -10],
+  [16, -12]
+]
+const ANCIENT_POWER_LAST_HIT_PIECES = [
+  [-34, -20],
+  [34, -22],
+  [-26, 14],
+  [28, 12],
+  [0, -36]
+]
+
+type AncientPowerStone = {
+  size: "small" | "big"
+  container: Phaser.GameObjects.Container
+  aura: Phaser.GameObjects.Image
+  stone: Phaser.GameObjects.Image
+}
 
 type AncientPowerCast = {
   scene: AbilityAnimationArgs["scene"]
-  castStart: number
-  chestPosition: () => Point
   feetPosition: () => Point
+  feetAtStart: Point
   isCasterGone: () => boolean
-  rockPositions: (Point | null)[]
-  hoveringRocks: HoveringAncientPowerRock[]
+  stoneCount: number
+  raisedStones: RaisedAncientPowerStone[]
 }
 
-function ellipsePoints(radius: number) {
-  return ringPoints(radius).map(({ x, y }) => ({
-    x,
-    y: y * ANCIENT_POWER_GROUND_SQUASH
-  }))
-}
+type RaisedAncientPowerStone = { take: () => AncientPowerStone | null }
+
+// the stones each caster has raised, thrown one by one as the server throws
+// them, so every stone lands with its own hit
+const raisedAncientPowerStones = new WeakMap<
+  PokemonSprite,
+  RaisedAncientPowerStone[]
+>()
 
 function snapToVfxPixel(value: number) {
   return Math.round(value / VFX_PIXEL) * VFX_PIXEL
+}
+
+function snapToUnitPixel(value: number) {
+  return Math.round(value / ANCIENT_POWER_SCALE) * ANCIENT_POWER_SCALE
 }
 
 function followEveryFrame(
@@ -1911,752 +1973,564 @@ function followEveryFrame(
   )
 }
 
-function zigzagPoints(
-  from: Point,
-  to: Point,
-  segments: number,
-  jitter: number
+function paintPixel(
+  image: ImageData,
+  x: number,
+  y: number,
+  color: number,
+  alpha = 255
 ) {
-  const length = Math.hypot(to.x - from.x, to.y - from.y) || 1
-  const normal = {
-    x: -(to.y - from.y) / length,
-    y: (to.x - from.x) / length
-  }
-  return Array.from({ length: segments + 1 }, (_, index) => {
-    const t = index / segments
-    const isEnd = index === 0 || index === segments
-    const offset = isEnd ? 0 : (Math.random() - 0.5) * 2 * jitter
-    return {
-      x: from.x + (to.x - from.x) * t + normal.x * offset,
-      y: from.y + (to.y - from.y) * t + normal.y * offset
+  const index = (y * image.width + x) * 4
+  image.data[index] = (color >> 16) & 0xff
+  image.data[index + 1] = (color >> 8) & 0xff
+  image.data[index + 2] = color & 0xff
+  image.data[index + 3] = alpha
+}
+
+// colours without a tone in the palette are left out
+function cutPixels(
+  source: ImageData,
+  [left, top, right, bottom]: PixelBox,
+  tones: Record<number, number>
+) {
+  const cut = new ImageData(right - left, bottom - top)
+  for (let y = 0; y < cut.height; y++) {
+    for (let x = 0; x < cut.width; x++) {
+      const index = ((top + y) * source.width + left + x) * 4
+      if (source.data[index + 3] === 0) continue
+      const color =
+        (source.data[index] << 16) |
+        (source.data[index + 1] << 8) |
+        source.data[index + 2]
+      if (color in tones) paintPixel(cut, x, y, tones[color])
     }
-  })
+  }
+  return cut
 }
 
-function playAncientPowerRipple(
-  scene: AbilityAnimationArgs["scene"],
-  position: () => Point,
-  fromRadius: number,
-  toRadius: number,
-  delay: number,
-  duration: number
-) {
-  const ripple = scene.add.graphics().setDepth(DEPTH.ABILITY_GROUND_LEVEL)
-  scene.abilitiesVfxGroup?.add(ripple)
-  followEveryFrame(scene, ripple, position)
-  scene.tweens.addCounter({
-    from: 0,
-    to: 1,
-    delay,
-    duration,
-    ease: "Cubic.easeOut",
-    onUpdate: (tween) => {
-      if (!ripple.active) return
-      const progress = tween.getValue() ?? 0
-      const radius = Phaser.Math.Linear(fromRadius, toRadius, progress)
-      ripple.clear()
-      drawPixelPath(ripple, ellipsePoints(radius), [
-        {
-          grid: VFX_PIXEL,
-          size: VFX_PIXEL,
-          color: ANCIENT_POWER_WHITE,
-          alpha: 0.85 * (1 - progress)
-        }
-      ])
-    },
-    onComplete: () => ripple.destroy()
-  })
-}
-
-function drawAncientPowerGlyph(
-  graphics: Phaser.GameObjects.Graphics,
-  pattern: string[],
-  center: Point,
-  alpha: number
-) {
-  const pixel = ANCIENT_POWER_GLYPH_PIXEL
-  const snappedX = Math.round(center.x / pixel) * pixel
-  const snappedY = Math.round(center.y / pixel) * pixel
-  const cells = pattern.flatMap((row, rowIndex) =>
-    [...row].flatMap((cell, columnIndex) =>
-      cell === "1"
-        ? [
-            {
-              x: snappedX + (columnIndex - 1.5) * pixel,
-              y: snappedY + (rowIndex - 1.5) * pixel
-            }
-          ]
-        : []
-    )
+function growPixelMask(mask: boolean[], width: number, diagonal: boolean) {
+  const reach = diagonal
+    ? [1, -1, width, -width, width + 1, width - 1, 1 - width, -width - 1]
+    : [1, -1, width, -width]
+  return mask.map(
+    (isFilled, index) => isFilled || reach.some((step) => mask[index + step])
   )
-  graphics.fillStyle(ANCIENT_POWER_OUTLINE, alpha * 0.5)
-  cells.forEach(({ x, y }) =>
-    graphics.fillRect(x - 1, y - 1, pixel + 2, pixel + 2)
-  )
-  graphics.fillStyle(ANCIENT_POWER_GOLD, alpha)
-  cells.forEach(({ x, y }) => graphics.fillRect(x, y, pixel, pixel))
 }
 
-// the circle is drawn around once, then its runes turn in visible steps like
-// a PMD effect, while the whole circle follows the caster every frame
-function playAncientPowerRunes(cast: AncientPowerCast) {
-  const { scene } = cast
-  const runes = scene.add.graphics().setDepth(DEPTH.ABILITY_GROUND_LEVEL)
-  scene.abilitiesVfxGroup?.add(runes)
-  followEveryFrame(scene, runes, cast.feetPosition)
-  const duration = ANCIENT_POWER_CHARGE_MS + ANCIENT_POWER_ROCK_FLIGHT_MS * 2
-  const outerRing = ellipsePoints(ANCIENT_POWER_RING_RADIUS)
-  const innerRing = ellipsePoints(ANCIENT_POWER_RING_RADIUS * 0.72)
-  let lastStep = -1
-  scene.tweens.addCounter({
-    from: 0,
-    to: duration,
-    duration,
-    onUpdate: (tween) => {
-      if (!runes.active) return
-      const elapsed = tween.getValue() ?? 0
-      const step = Math.floor(elapsed / ANCIENT_POWER_STEP_MS)
-      if (step === lastStep) return
-      lastStep = step
-      const drawn = Math.min(1, elapsed / 250)
-      const progress = elapsed / duration
-      const fade = cast.isCasterGone()
-        ? 0
-        : progress < 0.75
-          ? 1
-          : (1 - progress) / 0.25
-      const turn = REDUCED_MOTION ? 0 : step * 0.06
-      runes.clear()
-      const drawnPart = (ring: Point[]) =>
-        ring.slice(0, Math.max(2, Math.ceil(ring.length * drawn)))
-      drawPixelPath(runes, drawnPart(outerRing), [
-        { grid: 3, size: 6, color: ANCIENT_POWER_OUTLINE, alpha: fade * 0.5 },
-        { grid: 3, size: 3, color: ANCIENT_POWER_GOLD, alpha: fade * 0.95 }
-      ])
-      drawPixelPath(runes, drawnPart(innerRing), [
-        { grid: 3, size: 5, color: ANCIENT_POWER_OUTLINE, alpha: fade * 0.3 },
-        { grid: 3, size: 3, color: ANCIENT_POWER_PALE, alpha: fade * 0.8 }
-      ])
-      const shownGlyphs = Math.floor(ANCIENT_POWER_GLYPHS * drawn)
-      for (let glyph = 0; glyph < shownGlyphs; glyph++) {
-        const angle = turn + (glyph / ANCIENT_POWER_GLYPHS) * Math.PI * 2
-        const distance = ANCIENT_POWER_RING_RADIUS * 0.86
-        drawAncientPowerGlyph(
-          runes,
-          ANCIENT_POWER_GLYPH_PATTERNS[glyph % 4],
-          {
-            x: Math.cos(angle) * distance,
-            y: Math.sin(angle) * distance * ANCIENT_POWER_GROUND_SQUASH
-          },
-          fade
-        )
+// a see-through shell that swells with its level, with a bright current
+// running round its rim, as one image per animation frame
+function drawAncientPowerAura(stone: ImageData, level: number) {
+  const margin = ANCIENT_POWER_AURA_MARGIN
+  const width = stone.width + margin * 2
+  const height = stone.height + margin * 2
+  const stoneMask = Array.from({ length: width * height }, (_, index) => {
+    const x = (index % width) - margin
+    const y = Math.floor(index / width) - margin
+    if (x < 0 || y < 0 || x >= stone.width || y >= stone.height) return false
+    return stone.data[(y * stone.width + x) * 4 + 3] > 0
+  })
+  const stoneEdge = growPixelMask(stoneMask, width, false)
+  let shell = stoneMask
+  for (let ring = 0; ring < level; ring++) {
+    shell = growPixelMask(shell, width, ring % 2 === 1)
+  }
+  const swollenShell =
+    level === ANCIENT_POWER_AURA_LEVELS
+      ? growPixelMask(shell, width, level % 2 === 1)
+      : shell
+  const [restingPixels, swollenPixels] = [shell, swollenShell].map((mask) =>
+    mask.flatMap((isShell, index) => {
+      if (!isShell) return []
+      const x = index % width
+      const y = Math.floor(index / width)
+      const isRim = [1, -1, width, -width].some((step) => !mask[index + step])
+      const angle = Math.atan2(y - height / 2, x - width / 2)
+      return [{ x, y, isRim, angle, isStoneEdge: stoneEdge[index] }]
+    })
+  )
+  return Array.from({ length: ANCIENT_POWER_AURA_FRAMES }, (_, frame) => {
+    const aura = new ImageData(width, height)
+    const turn = (frame / ANCIENT_POWER_AURA_FRAMES) * Math.PI * 2
+    const pixels = frame % 6 < 3 ? swollenPixels : restingPixels
+    pixels.forEach(({ x, y, isRim, angle, isStoneEdge }) => {
+      const current = isRim ? Math.sin(2 * angle - turn) : 0
+      if (current > 0.45) {
+        paintPixel(aura, x, y, ANCIENT_POWER_AURA_BRIGHT)
+      } else if (isRim && current >= -0.6) {
+        paintPixel(aura, x, y, ANCIENT_POWER_AURA_MID)
+      } else if (isRim || isStoneEdge) {
+        paintPixel(aura, x, y, ANCIENT_POWER_AURA_DEEP)
+      } else {
+        paintPixel(aura, x, y, ANCIENT_POWER_AURA_MID, 110)
       }
-    },
-    onComplete: () => runes.destroy()
+    })
+    return aura
   })
 }
 
-function playAncientPowerSparkles(cast: AncientPowerCast) {
-  if (REDUCED_MOTION) return
-  const { scene } = cast
-  const colors = [
-    ANCIENT_POWER_WHITE,
-    ANCIENT_POWER_SPARK_CYAN,
-    ANCIENT_POWER_GOLD
+function drawAncientPowerHole(crack: ImageData) {
+  const hole = new ImageData(15, 9)
+  const crackLeft = (hole.width - crack.width) / 2
+  for (let y = 0; y < hole.height; y++) {
+    for (let x = 0; x < hole.width; x++) {
+      const crackX = x - crackLeft
+      const isCrack =
+        crackX >= 0 &&
+        crackX < crack.width &&
+        y < crack.height &&
+        crack.data[(y * crack.width + crackX) * 4 + 3] > 0
+      const isHole = ((x - 7) / 7) ** 2 + ((y - 4) / 3.4) ** 2 <= 1
+      if (isCrack || isHole) paintPixel(hole, x, y, ANCIENT_POWER_HOLE_TONE)
+    }
+  }
+  return hole
+}
+
+// every piece of the ability, cut and recoloured once into a single texture.
+// Built while the game loads: the first read of the atlas takes over 100 ms
+export function prepareAncientPowerSheet(scene: AbilityAnimationArgs["scene"]) {
+  if (scene.textures.exists(ANCIENT_POWER_SHEET)) return true
+  const images = new Map<string, ImageData>()
+  const palettes = [
+    { cuts: ANCIENT_POWER_STONE_CUTS, tones: ANCIENT_POWER_STONE_TONES },
+    { cuts: ANCIENT_POWER_CRACK_CUTS, tones: ANCIENT_POWER_CRACK_TONES },
+    { cuts: ANCIENT_POWER_SPRAY_CUTS, tones: ANCIENT_POWER_DIRT_TONES }
   ]
-  for (let index = 0; index < ANCIENT_POWER_SPARKLES; index++) {
-    const angle = Math.random() * Math.PI * 2
-    const distance = Math.random() * ANCIENT_POWER_ROCK_RING_RADIUS
-    const offsetX = Math.cos(angle) * distance
-    const offsetY = Math.sin(angle) * distance * ANCIENT_POWER_GROUND_SQUASH
-    const rise = 30 + Math.random() * 40
-    const drift = (Math.random() - 0.5) * 12
-    const size = index % 4 === 0 ? VFX_PIXEL * 2 : VFX_PIXEL
-    const sparkle = scene.add
-      .rectangle(0, 0, size, size, colors[index % colors.length])
-      .setDepth(DEPTH.ABILITY)
-      .setAlpha(0)
-    scene.abilitiesVfxGroup?.add(sparkle)
-    scene.tweens.addCounter({
-      from: 0,
-      to: 1,
-      delay: 150 + Math.random() * (ANCIENT_POWER_CHARGE_MS - 150),
-      duration: 500 + Math.random() * 300,
-      onUpdate: (tween) => {
-        if (!sparkle.active) return
-        const progress = tween.getValue() ?? 0
-        const { x, y } = cast.feetPosition()
-        sparkle
-          .setPosition(
-            snapToVfxPixel(x + offsetX + drift * progress),
-            snapToVfxPixel(y + offsetY - rise * progress)
-          )
-          .setAlpha(Math.sin(progress * Math.PI))
-      },
-      onComplete: () => sparkle.destroy()
-    })
-  }
-}
-
-function playAncientPowerArcs(cast: AncientPowerCast) {
-  if (REDUCED_MOTION) return
-  const { scene } = cast
-  const arcs = scene.add.graphics().setDepth(DEPTH.ABILITY)
-  scene.abilitiesVfxGroup?.add(arcs)
-  const duration = ANCIENT_POWER_CHARGE_MS - ANCIENT_POWER_ARCS_START_MS
-  let lastStep = -1
-  scene.tweens.addCounter({
-    from: 0,
-    to: duration,
-    delay: ANCIENT_POWER_ARCS_START_MS,
-    duration,
-    onUpdate: (tween) => {
-      if (!arcs.active) return
-      const step = Math.floor((tween.getValue() ?? 0) / ANCIENT_POWER_STEP_MS)
-      if (step === lastStep) return
-      lastStep = step
-      arcs.clear()
-      if (cast.isCasterGone()) return
-      for (let link = 0; link < 2; link++) {
-        const rockCount = cast.rockPositions.length
-        const first = (step + link * 3) % rockCount
-        const from = cast.rockPositions[first]
-        const to = cast.rockPositions[(first + 1) % rockCount]
-        if (!from || !to) continue
-        drawPixelPath(arcs, zigzagPoints(from, to, 5, 6), [
-          { grid: 3, size: 6, color: ANCIENT_POWER_OUTLINE, alpha: 0.45 },
-          { grid: 3, size: 3, color: ANCIENT_POWER_PALE, alpha: 0.95 }
-        ])
+  for (const { cuts, tones } of palettes) {
+    for (const [name, frameName, box] of cuts) {
+      const source = readFramePixels(scene, "abilities", frameName)
+      if (!source) {
+        logger.warn(`Missing frame "${frameName}" in "abilities"`)
+        return false
       }
-    },
-    onComplete: () => arcs.destroy()
-  })
-}
-
-function playAncientPowerDebris(
-  scene: AbilityAnimationArgs["scene"],
-  from: Point,
-  count: number,
-  colors: number[]
-) {
-  for (let index = 0; index < count; index++) {
-    const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.4
-    const distance = 14 + Math.random() * 18
-    const endX = from.x + Math.cos(angle) * distance
-    const peakY = from.y + Math.sin(angle) * distance
-    const chip = scene.add
-      .rectangle(
-        snapToVfxPixel(from.x),
-        snapToVfxPixel(from.y),
-        VFX_PIXEL,
-        VFX_PIXEL,
-        colors[index % colors.length]
+      images.set(name, cutPixels(source, box, tones))
+    }
+  }
+  images.set("hole", drawAncientPowerHole(images.get("crack-wide")!))
+  for (const size of ["small", "big"]) {
+    for (let level = 1; level <= ANCIENT_POWER_AURA_LEVELS; level++) {
+      drawAncientPowerAura(images.get(size)!, level).forEach((aura, frame) =>
+        images.set(`${size}-aura-${level}-${frame}`, aura)
       )
-      .setDepth(DEPTH.ABILITY)
-    scene.abilitiesVfxGroup?.add(chip)
-    scene.tweens.addCounter({
-      from: 0,
-      to: 1,
-      duration: 360 + Math.random() * 120,
-      onUpdate: (tween) => {
-        if (!chip.active) return
-        const t = tween.getValue() ?? 0
-        const x = Phaser.Math.Linear(from.x, endX, t)
-        const y = from.y + (peakY - from.y) * Math.sin(t * Math.PI) + 10 * t
-        chip
-          .setPosition(snapToVfxPixel(x), snapToVfxPixel(y))
-          .setAlpha(1 - t * t)
-      },
-      onComplete: () => chip.destroy()
-    })
+    }
   }
-}
 
-type FossilRock = {
-  container: Phaser.GameObjects.Container
-  glow: Phaser.GameObjects.Sprite
-  imprint: Phaser.GameObjects.Graphics
-}
-
-type AncientPowerImpactTarget = {
-  sprite: PokemonSprite | undefined
-  position: () => Point
-  feetPosition: () => Point
-}
-
-type HoveringAncientPowerRock = {
-  isHeavy: boolean
-  take: () => FossilRock | null
-}
-
-// the rocks each caster has raised, thrown one by one as the server throws
-// them, so every rock lands with its own hit
-const hoveringAncientPowerRocks = new WeakMap<
-  PokemonSprite,
-  HoveringAncientPowerRock[]
->()
-
-function atFeetOf(position: () => Point) {
-  return () => {
-    const { x, y } = position()
-    return { x, y: y + ANCIENT_POWER_FEET_OFFSET }
-  }
-}
-
-function drawFossilImprint(
-  graphics: Phaser.GameObjects.Graphics,
-  pattern: string[]
-) {
-  const pixel = ANCIENT_POWER_FOSSIL_PIXEL
-  const half = (pattern.length * pixel) / 2
-  const cells = pattern.flatMap((row, rowIndex) =>
-    [...row].flatMap((cell, columnIndex) =>
-      cell === "X"
-        ? [{ x: columnIndex * pixel - half, y: rowIndex * pixel - half }]
-        : []
-    )
-  )
-  graphics.fillStyle(ANCIENT_POWER_FOSSIL_SHADOW, 0.7)
-  cells.forEach(({ x, y }) => graphics.fillRect(x + 1, y + 1, pixel, pixel))
-  graphics.fillStyle(ANCIENT_POWER_FOSSIL_GOLD, 1)
-  cells.forEach(({ x, y }) => graphics.fillRect(x, y, pixel, pixel))
-}
-
-// moves on every step so it crackles without ever changing its brightness
-function drawFossilAura(graphics: Phaser.GameObjects.Graphics, step: number) {
-  graphics.clear()
-  fillPixelDisc(
-    graphics,
-    ANCIENT_POWER_AURA_RADIUS + 3,
-    VFX_PIXEL,
-    ANCIENT_POWER_AURA_DEEP,
-    0.16
-  )
-  const ring = Array.from({ length: 49 }, (_, index) => {
-    const angle = (index / 48) * Math.PI * 2
-    const radius =
-      ANCIENT_POWER_AURA_RADIUS +
-      Math.sin(angle * 5 + step * 1.7) * 2 +
-      Math.sin(angle * 3 - step) * 1.5
-    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius }
+  let x = 0
+  let y = 0
+  let rowHeight = 0
+  const placed = [...images].map(([name, image]) => {
+    if (x + image.width > ANCIENT_POWER_SHEET_WIDTH) {
+      x = 0
+      y += rowHeight + 1
+      rowHeight = 0
+    }
+    const spot = { name, image, x, y }
+    x += image.width + 1
+    rowHeight = Math.max(rowHeight, image.height)
+    return spot
   })
-  drawPixelPath(graphics, ring, [
-    { grid: VFX_PIXEL, size: 6, color: ANCIENT_POWER_AURA_DEEP, alpha: 0.45 },
-    {
-      grid: VFX_PIXEL,
-      size: VFX_PIXEL,
-      color: ANCIENT_POWER_AURA_VIOLET,
-      alpha: 0.95
-    }
-  ])
-  const edgeStart = (step * 7) % (ring.length - 12)
-  drawPixelPath(graphics, ring.slice(edgeStart, edgeStart + 12), [
-    {
-      grid: VFX_PIXEL,
-      size: VFX_PIXEL,
-      color: ANCIENT_POWER_AURA_EDGE,
-      alpha: 0.9
-    }
-  ])
-  for (let spark = 0; spark < 2; spark++) {
-    const base = ring[(step * 11 + spark * 23) % (ring.length - 1)]
-    const distance = Math.hypot(base.x, base.y) || 1
-    const tip = {
-      x: base.x * (1 + 7 / distance),
-      y: base.y * (1 + 7 / distance)
-    }
-    drawPixelPath(graphics, zigzagPoints(base, tip, 2, 2), [
-      { grid: 2, size: 2, color: ANCIENT_POWER_AURA_SPARK, alpha: 0.9 }
-    ])
-  }
+  const texture = scene.textures.createCanvas(
+    ANCIENT_POWER_SHEET,
+    ANCIENT_POWER_SHEET_WIDTH,
+    y + rowHeight
+  )
+  if (!texture) return false
+  placed.forEach(({ name, image, x, y }) => {
+    texture.getContext().putImageData(image, x, y)
+    texture.add(name, 0, x, y, image.width, image.height)
+  })
+  texture.refresh()
+  texture.setFilter(Phaser.Textures.FilterMode.NEAREST)
+  return true
 }
 
-// the glow is an additive copy of the stone, so it lights up as it charges
-function addFossilRock(
+function addAncientPowerImage(
   scene: AbilityAnimationArgs["scene"],
-  position: Point,
-  fossil: number
-): FossilRock | null {
-  if (
-    !scene.textures.exists("abilities") ||
-    !scene.textures.get("abilities").has(ANCIENT_POWER_ROCK_FRAME)
-  ) {
-    logger.warn(`Missing frame "${ANCIENT_POWER_ROCK_FRAME}" in "abilities"`)
-    return null
-  }
-  const stone = scene.add
-    .sprite(0, 0, "abilities", ANCIENT_POWER_ROCK_FRAME)
-    .setScale(ANCIENT_POWER_ROCK_SCALE)
-    .setTint(ANCIENT_POWER_STONE_TINT)
-  const glow = scene.add
-    .sprite(0, 0, "abilities", ANCIENT_POWER_ROCK_FRAME)
-    .setScale(ANCIENT_POWER_ROCK_SCALE)
-    .setBlendMode(Phaser.BlendModes.ADD)
-    .setAlpha(0)
-  const imprint = scene.add.graphics().setAlpha(0.6)
-  drawFossilImprint(
-    imprint,
-    ANCIENT_POWER_FOSSILS[fossil % ANCIENT_POWER_FOSSILS.length]
-  )
-  const aura = scene.add.graphics()
+  frame: string,
+  { x, y }: Point,
+  depth: number
+) {
+  const image = scene.add
+    .image(x, y, ANCIENT_POWER_SHEET, frame)
+    .setScale(ANCIENT_POWER_SCALE)
+    .setDepth(depth)
+  scene.abilitiesVfxGroup?.add(image)
+  return image
+}
+
+function addAncientPowerStone(
+  scene: AbilityAnimationArgs["scene"],
+  size: AncientPowerStone["size"],
+  { x, y }: Point
+): AncientPowerStone | null {
+  if (!prepareAncientPowerSheet(scene)) return null
+  const aura = scene.add.image(0, 0, ANCIENT_POWER_SHEET, `${size}-aura-1-0`)
+  const stone = scene.add.image(0, 0, ANCIENT_POWER_SHEET, size)
   const container = scene.add
-    .container(position.x, position.y, [aura, stone, glow, imprint])
+    .container(x, y, [aura, stone])
+    .setScale(ANCIENT_POWER_SCALE)
     .setDepth(DEPTH.ABILITY)
   scene.abilitiesVfxGroup?.add(container)
-  let lastStep = -1
-  const crackle = () => {
-    const step = REDUCED_MOTION
-      ? 0
-      : Math.floor(scene.time.now / ANCIENT_POWER_STEP_MS)
-    if (step === lastStep || !aura.active) return
-    lastStep = step
-    drawFossilAura(aura, step)
-  }
-  crackle()
-  scene.events.on(Phaser.Scenes.Events.UPDATE, crackle)
-  container.once(Phaser.GameObjects.Events.DESTROY, () =>
-    scene.events.off(Phaser.Scenes.Events.UPDATE, crackle)
-  )
-  return { container, glow, imprint }
+  return { size, container, aura, stone }
 }
 
-function playAncientPowerDust(
-  scene: AbilityAnimationArgs["scene"],
-  feetPosition: () => Point,
-  puffs: number,
-  spread: number,
-  firstDelay: number,
-  lastDelay: number
+function showAncientPowerAura(
+  { size, aura }: AncientPowerStone,
+  level: number,
+  elapsedMs: number
 ) {
-  const count = REDUCED_MOTION ? Math.ceil(puffs / 3) : puffs
-  for (let index = 0; index < count; index++) {
-    const angle = Math.random() * Math.PI * 2
-    const distance = Math.random() * spread
-    const offsetX = Math.cos(angle) * distance
-    const offsetY = Math.sin(angle) * distance * ANCIENT_POWER_GROUND_SQUASH
-    const rise = 8 + Math.random() * 14
-    const drift = Math.cos(angle) * 8
-    const puff = scene.add
-      .graphics()
-      .setDepth(offsetY < 0 ? DEPTH.ABILITY_BELOW_POKEMON : DEPTH.ABILITY_MINOR)
-      .setAlpha(0)
-    fillPixelDisc(
-      puff,
-      4 + Math.random() * 5,
-      VFX_PIXEL,
-      index % 2 === 0 ? ANCIENT_POWER_DUST : ANCIENT_POWER_DUST_DARK,
-      1
+  const frame = REDUCED_MOTION
+    ? 0
+    : Math.floor(elapsedMs / ANCIENT_POWER_AURA_FRAME_MS) %
+      ANCIENT_POWER_AURA_FRAMES
+  aura.setFrame(`${size}-aura-${level}-${frame}`)
+}
+
+// hides the part of a rising stone that is still in the ground
+function buryAncientPowerStone(
+  { container, aura, stone }: AncientPowerStone,
+  groundY: number
+) {
+  const groundRow = Math.round((groundY - container.y) / ANCIENT_POWER_SCALE)
+  for (const image of [aura, stone]) {
+    const shownRows = Phaser.Math.Clamp(
+      groundRow + Math.floor(image.height / 2),
+      0,
+      image.height
     )
-    scene.abilitiesVfxGroup?.add(puff)
+    if (shownRows === image.height) image.setCrop()
+    else image.setCrop(0, 0, image.width, shownRows)
+  }
+}
+
+function playDirtSpray(
+  scene: AbilityAnimationArgs["scene"],
+  bottom: Point,
+  depth: number,
+  scale: number,
+  firstFrame = 0
+) {
+  const spray = addAncientPowerImage(
+    scene,
+    ANCIENT_POWER_SPRAY_CUTS[firstFrame][0],
+    bottom,
+    depth
+  )
+    .setOrigin(0.5, 1)
+    .setScale(scale)
+  const frames = ANCIENT_POWER_SPRAY_CUTS.length
+  scene.tweens.addCounter({
+    from: firstFrame,
+    to: frames,
+    duration: (frames - firstFrame) * ANCIENT_POWER_SPRAY_FRAME_MS,
+    onUpdate: (tween) => {
+      if (!spray.active) return
+      const shown = Math.min(frames - 1, Math.floor(tween.getValue() ?? 0))
+      spray.setFrame(ANCIENT_POWER_SPRAY_CUTS[shown][0])
+    },
+    onComplete: () => spray.destroy()
+  })
+}
+
+function sprayAncientPowerDirt(
+  scene: AbilityAnimationArgs["scene"],
+  ground: Point,
+  isBig: boolean,
+  depth: number
+) {
+  playDirtSpray(
+    scene,
+    { x: ground.x, y: ground.y + 8 },
+    depth,
+    isBig ? ANCIENT_POWER_SCALE : ANCIENT_POWER_SCALE * 0.75
+  )
+  ANCIENT_POWER_CLODS.forEach(([drift, height, delay, frame]) => {
+    const clod = addAncientPowerImage(scene, frame, ground, depth)
+    clod.setVisible(false)
     scene.tweens.addCounter({
       from: 0,
       to: 1,
-      delay: Phaser.Math.Linear(firstDelay, lastDelay, Math.random()),
-      duration: 600 + Math.random() * 400,
-      ease: "Sine.easeOut",
+      delay,
+      duration: ANCIENT_POWER_CLOD_MS,
       onUpdate: (tween) => {
-        if (!puff.active) return
+        if (!clod.active) return
         const progress = tween.getValue() ?? 0
-        const { x, y } = feetPosition()
-        puff
+        const lift = height * 3.6 * progress * (1 - progress) + 4
+        clod
+          .setVisible(true)
           .setPosition(
-            snapToVfxPixel(x + offsetX + drift * progress),
-            snapToVfxPixel(y + offsetY - rise * progress)
+            snapToUnitPixel(ground.x + drift * (0.4 + 0.8 * progress)),
+            snapToUnitPixel(ground.y - lift)
           )
-          .setScale(1 + progress * 0.6)
-          .setAlpha(Math.sin(progress * Math.PI) * 0.55)
       },
-      onComplete: () => puff.destroy()
+      onComplete: () => clod.destroy()
     })
-  }
-}
-
-function playAncientPowerImpact(
-  scene: AbilityAnimationArgs["scene"],
-  impact: AncientPowerImpactTarget,
-  isHeavyHit: boolean
-) {
-  const { x, y } = impact.position()
-  const burst = addAbilitySprite(scene, "ANCIENT_POWER_BURST", 0, [x, y], {
-    scale: isHeavyHit ? 1 : 0.7,
-    animOptions: {
-      frameRate: ANCIENT_POWER_BURST_FRAME_RATE,
-      startFrame: isHeavyHit ? 0 : ANCIENT_POWER_DUST_START_FRAME
-    }
   })
-  if (burst && impact.sprite?.active) followUnit(scene, burst, impact.sprite)
-  playAncientPowerRipple(
-    scene,
-    impact.feetPosition,
-    8,
-    isHeavyHit ? 34 : 24,
-    0,
-    320
-  )
-  if (isHeavyHit) {
-    playPixelCircle(scene, {
-      x,
-      y,
-      color: ANCIENT_POWER_WHITE,
-      fromRadius: 8,
-      toRadius: 24,
-      fromAlpha: 0.7,
-      toAlpha: 0,
-      pixelSize: VFX_PIXEL,
-      additive: true,
-      duration: 220,
-      ease: "Cubic.easeOut"
-    })
-  }
-  playAncientPowerDebris(scene, { x, y }, isHeavyHit ? 8 : 4, [
-    ANCIENT_POWER_STONE,
-    ANCIENT_POWER_STONE_DARK,
-    ANCIENT_POWER_FOSSIL_GOLD
-  ])
-  playAncientPowerDust(
-    scene,
-    impact.feetPosition,
-    isHeavyHit ? 5 : 2,
-    20,
-    0,
-    120
-  )
 }
 
-// a rock about to land cracks: chips drop off it and shrink away
-function shedAncientPowerChip(
-  scene: AbilityAnimationArgs["scene"],
-  from: Point,
-  chipIndex: number
-) {
-  const startX = from.x + (Math.random() - 0.5) * 10
-  const startY = from.y + (Math.random() - 0.5) * 10
-  const drop = 8 + Math.random() * 6
-  const chip = scene.add
-    .rectangle(
-      snapToVfxPixel(startX),
-      snapToVfxPixel(startY),
-      VFX_PIXEL * 2,
-      VFX_PIXEL * 2,
-      chipIndex % 2 === 0 ? ANCIENT_POWER_STONE : ANCIENT_POWER_STONE_DARK
-    )
-    .setDepth(DEPTH.ABILITY)
-  scene.abilitiesVfxGroup?.add(chip)
+function raiseAncientPowerStone(cast: AncientPowerCast, index: number) {
+  const { scene, feetAtStart, stoneCount } = cast
+  const isLast = index === stoneCount - 1
+  const drift = rollAncientPowerDrift()
+  // more stones stand further out, so they never clump together
+  const orbitRadius = 64 + stoneCount * 3 + drift.radiusShift
+  const startAngle =
+    0.3 + ((index + drift.angleShift) / stoneCount) * Math.PI * 2
+  const orbitOffset = (angle: number, sway = 0) => ({
+    x: Math.cos(angle) * (orbitRadius + sway),
+    y: Math.sin(angle) * (orbitRadius + sway) * ANCIENT_POWER_GROUND_SQUASH
+  })
+  const depthAt = (angle: number) =>
+    Math.sin(angle) < 0 ? DEPTH.ABILITY_BELOW_POKEMON : DEPTH.ABILITY
+  const buriedAt = orbitOffset(startAngle)
+  const ground = {
+    x: snapToUnitPixel(feetAtStart.x + buriedAt.x),
+    y: snapToUnitPixel(feetAtStart.y + buriedAt.y)
+  }
+  const raised = addAncientPowerStone(scene, isLast ? "big" : "small", ground)
+  if (!raised) return
+  const { container, stone } = raised
+  const depth = depthAt(startAngle)
+  container.setVisible(false).setDepth(depth)
+  raised.aura.setVisible(false)
+
+  let isReleased = false
+  const crumble = () => {
+    if (isReleased || !container.active) return
+    isReleased = true
+    scene.tweens.add({
+      targets: container,
+      alpha: 0,
+      duration: 150,
+      onComplete: () => container.destroy()
+    })
+  }
+  const queued: RaisedAncientPowerStone = {
+    take: () => {
+      if (isReleased || !container.active) return null
+      isReleased = true
+      container.setVisible(true)
+      raised.aura.setVisible(true).setCrop()
+      stone.setCrop()
+      return raised
+    }
+  }
+  cast.raisedStones.push(queued)
+  container.once(Phaser.GameObjects.Events.DESTROY, () => {
+    const place = cast.raisedStones.indexOf(queued)
+    if (place >= 0) cast.raisedStones.splice(place, 1)
+  })
+
+  const startsAt = ANCIENT_POWER_FIRST_STONE_MS + drift.pulledOutAfterMs
+  const thrownAt =
+    ANCIENT_POWER_CHARGE_MS + index * ANCIENT_POWER_LAUNCH_STAGGER_MS
+  const lastThrownAt =
+    ANCIENT_POWER_CHARGE_MS + stoneCount * ANCIENT_POWER_LAUNCH_STAGGER_MS
+  // a stone the server never throws, because its caster was KO'd, crumbles
+  const lifetime = lastThrownAt + ANCIENT_POWER_UNTHROWN_LINGER_MS - startsAt
+  const height = stone.height * ANCIENT_POWER_SCALE
+  const tipHeight = ANCIENT_POWER_TUG_LIFTS[ANCIENT_POWER_TUG_LIFTS.length - 1]
+  let scar: Phaser.GameObjects.Image | null = null
+  let isFree = false
+
+  const place = (elapsed: number) => {
+    const sinceFree = elapsed - ANCIENT_POWER_BREAK_FREE_MS
+    if (sinceFree < 0) {
+      const tug = REDUCED_MOTION
+        ? 0
+        : Math.min(
+            ANCIENT_POWER_TUG_LIFTS.length - 1,
+            Math.floor(
+              (elapsed - ANCIENT_POWER_TIP_OUT_MS) / ANCIENT_POWER_TUG_STEP_MS
+            )
+          )
+      container.setPosition(
+        ground.x,
+        ground.y + height / 2 - ANCIENT_POWER_TUG_LIFTS[tug]
+      )
+    } else {
+      const risen = Math.min(1, sinceFree / drift.riseMs)
+      const lift =
+        tipHeight +
+        (height + drift.hoverHeight - tipHeight) *
+          Phaser.Math.Easing.Back.Out(risen)
+      const swing = (periodMs: number) =>
+        REDUCED_MOTION
+          ? 0
+          : Math.sin((sinceFree / periodMs) * Math.PI * 2 + drift.phase) * risen
+      const bob = swing(drift.bobMs) * drift.bobPx
+      const angle = REDUCED_MOTION
+        ? startAngle
+        : startAngle +
+          sinceFree *
+            drift.radiansPerMs *
+            Math.min(1, sinceFree / ANCIENT_POWER_DRIFT_EASE_MS)
+      const offset = orbitOffset(angle, swing(drift.swayMs) * drift.swayPx)
+      // a freed stone keeps up with a caster that is moved while it charges
+      const feet = cast.feetPosition()
+      container
+        .setPosition(
+          snapToUnitPixel(
+            feetAtStart.x + offset.x + (feet.x - feetAtStart.x) * risen
+          ),
+          snapToUnitPixel(
+            feetAtStart.y +
+              offset.y +
+              (feet.y - feetAtStart.y) * risen +
+              height / 2 -
+              lift +
+              bob
+          )
+        )
+        .setDepth(depthAt(angle))
+    }
+    if (elapsed >= ANCIENT_POWER_AURA_START_MS) {
+      const charge =
+        sinceFree /
+        (ANCIENT_POWER_CHARGE_MS - startsAt - ANCIENT_POWER_BREAK_FREE_MS)
+      raised.aura.setVisible(true)
+      showAncientPowerAura(
+        raised,
+        Phaser.Math.Clamp(
+          Math.ceil(charge * ANCIENT_POWER_AURA_LEVELS),
+          1,
+          ANCIENT_POWER_AURA_LEVELS
+        ),
+        elapsed + drift.pulledOutAfterMs
+      )
+    }
+    const isOut = sinceFree >= drift.riseMs
+    buryAncientPowerStone(raised, isOut ? Infinity : ground.y + 2)
+  }
+
   scene.tweens.addCounter({
     from: 0,
-    to: 1,
-    duration: ANCIENT_POWER_CHIP_MS,
+    to: lifetime,
+    delay: startsAt,
+    duration: lifetime,
     onUpdate: (tween) => {
-      if (!chip.active) return
-      const progress = tween.getValue() ?? 0
-      chip
-        .setPosition(
-          snapToVfxPixel(startX),
-          snapToVfxPixel(startY + drop * progress * progress)
+      if (isReleased || !container.active) return
+      if (cast.isCasterGone()) return crumble()
+      const elapsed = tween.getValue() ?? 0
+      if (!scar) {
+        scar = addAncientPowerImage(
+          scene,
+          "crack-thin",
+          ground,
+          DEPTH.ABILITY_GROUND_LEVEL
         )
-        .setScale(progress > 0.5 ? 0.5 : 1)
+        fadeAncientPowerHole(
+          scene,
+          scar,
+          thrownAt - startsAt + ANCIENT_POWER_HOLE_LINGER_MS
+        )
+      }
+      if (elapsed >= ANCIENT_POWER_BREAK_FREE_MS && !isFree) {
+        isFree = true
+        scar.setFrame("hole")
+        sprayAncientPowerDirt(scene, ground, isLast, depth)
+      } else if (elapsed >= ANCIENT_POWER_CRACK_WIDENS_MS && !isFree) {
+        scar.setFrame("crack-wide")
+      }
+      if (elapsed < ANCIENT_POWER_TIP_OUT_MS) return
+      container.setVisible(true)
+      place(elapsed)
     },
-    onComplete: () => chip.destroy()
+    onComplete: crumble
   })
 }
 
-// rocks on the left of the caster bow out to the left, and the other way round
-function launchAncientPowerRock(
+function fadeAncientPowerHole(
   scene: AbilityAnimationArgs["scene"],
-  rock: FossilRock,
-  side: number,
-  impact: AncientPowerImpactTarget,
-  isHeavyHit: boolean
+  hole: Phaser.GameObjects.Image,
+  goneAfterMs: number
 ) {
-  const from = { x: rock.container.x, y: rock.container.y }
-  rock.container.setDepth(DEPTH.ABILITY)
-  scene.tweens.add({ targets: rock.glow, alpha: 0.6, duration: 120 })
-  let shedChips = 0
+  scene.tweens.add({
+    targets: hole,
+    alpha: 0,
+    delay: goneAfterMs - ANCIENT_POWER_HOLE_FADE_MS,
+    duration: ANCIENT_POWER_HOLE_FADE_MS,
+    ease: "Stepped",
+    easeParams: [3],
+    onComplete: () => hole.destroy()
+  })
+}
+
+function breakAncientPowerStone(
+  scene: AbilityAnimationArgs["scene"],
+  { x, y }: Point,
+  isLastHit: boolean
+) {
+  const pieces = isLastHit
+    ? ANCIENT_POWER_LAST_HIT_PIECES
+    : ANCIENT_POWER_HIT_PIECES
+  pieces.forEach(([spreadX, spreadY]) => {
+    const piece = addAncientPowerImage(scene, "chunk", { x, y }, DEPTH.ABILITY)
+    scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: isLastHit ? ANCIENT_POWER_LAST_HIT_MS : ANCIENT_POWER_HIT_MS,
+      onUpdate: (tween) => {
+        if (!piece.active) return
+        const progress = tween.getValue() ?? 0
+        const spread = 1 - 0.7 * (1 - progress) ** 2
+        const fall = isLastHit
+          ? 18 * progress ** 2 - 14 * Math.sin(progress * Math.PI)
+          : 0
+        piece.setPosition(
+          snapToUnitPixel(x + spreadX * spread),
+          snapToUnitPixel(y + spreadY * spread + fall)
+        )
+        if (isLastHit && progress > 0.6) piece.setFrame("crumb")
+      },
+      onComplete: () => piece.destroy()
+    })
+  })
+}
+
+function throwAncientPowerStone(
+  scene: AbilityAnimationArgs["scene"],
+  thrown: AncientPowerStone,
+  targetPosition: () => Point
+) {
+  const { container, size } = thrown
+  const from = { x: container.x, y: container.y }
+  container.setDepth(DEPTH.ABILITY)
   scene.tweens.addCounter({
     from: 0,
     to: 1,
     duration: ANCIENT_POWER_ROCK_FLIGHT_MS,
-    ease: "Quad.easeIn",
     onUpdate: (tween) => {
-      if (!rock.container.active) return
-      const t = tween.getValue() ?? 0
-      const to = impact.position()
-      const length = Math.hypot(to.x - from.x, to.y - from.y) || 1
-      const normalSign = to.y > from.y ? -1 : 1
-      const normal = {
-        x: (-(to.y - from.y) / length) * normalSign,
-        y: ((to.x - from.x) / length) * normalSign
-      }
-      const bow = side * ANCIENT_POWER_ARC_SPREAD
-      const control = {
-        x: (from.x + to.x) / 2 + normal.x * bow,
-        y: (from.y + to.y) / 2 + normal.y * bow - ANCIENT_POWER_ARC_LIFT
-      }
-      const point = quadraticBezierPoint(from, control, to, t)
-      rock.container.setPosition(point.x, point.y)
-      while (
-        shedChips < ANCIENT_POWER_CHIP_SHED_AT.length &&
-        t >= ANCIENT_POWER_CHIP_SHED_AT[shedChips]
-      ) {
-        shedAncientPowerChip(scene, point, shedChips)
-        shedChips++
-      }
+      if (!container.active) return
+      const progress = tween.getValue() ?? 0
+      const travelled = progress ** 2
+      const to = targetPosition()
+      container.setPosition(
+        snapToUnitPixel(from.x + (to.x - from.x) * travelled),
+        snapToUnitPixel(
+          from.y +
+            (to.y - from.y) * travelled -
+            ANCIENT_POWER_THROW_LIFT * Math.sin(travelled * Math.PI)
+        )
+      )
+      showAncientPowerAura(
+        thrown,
+        ANCIENT_POWER_AURA_LEVELS,
+        progress * ANCIENT_POWER_ROCK_FLIGHT_MS
+      )
     },
     onComplete: () => {
-      if (!rock.container.active) return
-      rock.container.destroy()
-      playAncientPowerImpact(scene, impact, isHeavyHit)
-    }
-  })
-}
-
-function hoverAncientPowerRock(
-  cast: AncientPowerCast,
-  index: number,
-  groundPoint: () => Point,
-  depthNow: () => number
-) {
-  const { scene } = cast
-  const rockCount = cast.rockPositions.length
-  const lift = {
-    height: ANCIENT_POWER_RISEN_ROCK_HEIGHT * ANCIENT_POWER_ROCK_SCALE
-  }
-  const rock = addFossilRock(scene, groundPoint(), index)
-  if (!rock) return
-  scene.tweens.add({
-    targets: lift,
-    height:
-      ANCIENT_POWER_HOVER_HEIGHTS[index % ANCIENT_POWER_HOVER_HEIGHTS.length],
-    duration: ANCIENT_POWER_HOVER_RISE_MS,
-    ease: "Back.easeOut"
-  })
-  const elapsed = scene.time.now - cast.castStart
-  const chargeDelay = Math.max(0, ANCIENT_POWER_GLOW_START_MS - elapsed)
-  const chargeDuration = ANCIENT_POWER_CHARGE_MS - ANCIENT_POWER_GLOW_START_MS
-  scene.tweens.add({
-    targets: rock.glow,
-    alpha: 0.5,
-    delay: chargeDelay,
-    duration: chargeDuration,
-    ease: "Sine.easeIn"
-  })
-  scene.tweens.add({
-    targets: rock.imprint,
-    alpha: 1,
-    delay: chargeDelay,
-    duration: chargeDuration
-  })
-  let isThrown = false
-  let isCrumbling = false
-  const crumble = () => {
-    if (isThrown || isCrumbling || !rock.container.active) return
-    isCrumbling = true
-    scene.tweens.add({
-      targets: rock.container,
-      alpha: 0,
-      duration: 150,
-      onComplete: () => rock.container.destroy()
-    })
-  }
-  const bobPhase = index * 1.3
-  const bobOffset = () => {
-    if (REDUCED_MOTION) return 0
-    const turn = (scene.time.now / ANCIENT_POWER_BOB_MS) * Math.PI * 2
-    return Math.sin(turn + bobPhase) * ANCIENT_POWER_BOB_PX
-  }
-  const place = () => {
-    if (isThrown || !rock.container.active) return
-    if (cast.isCasterGone()) crumble()
-    const ground = groundPoint()
-    const position = {
-      x: ground.x,
-      y: ground.y - lift.height + bobOffset()
-    }
-    rock.container.setPosition(position.x, position.y).setDepth(depthNow())
-    cast.rockPositions[index] = position
-  }
-  place()
-  const hovering: HoveringAncientPowerRock = {
-    isHeavy: index === 0 || index === rockCount - 1,
-    take: () => {
-      if (isCrumbling || !rock.container.active) return null
-      isThrown = true
-      cast.rockPositions[index] = null
-      return rock
-    }
-  }
-  cast.hoveringRocks.push(hovering)
-  scene.events.on(Phaser.Scenes.Events.UPDATE, place)
-  rock.container.once(Phaser.GameObjects.Events.DESTROY, () => {
-    scene.events.off(Phaser.Scenes.Events.UPDATE, place)
-    cast.rockPositions[index] = null
-    const queued = cast.hoveringRocks.indexOf(hovering)
-    if (queued >= 0) cast.hoveringRocks.splice(queued, 1)
-  })
-  // a rock the server never throws, because its caster was KO'd, crumbles
-  const lastThrow =
-    ANCIENT_POWER_CHARGE_MS + rockCount * ANCIENT_POWER_LAUNCH_STAGGER_MS
-  scene.time.delayedCall(
-    lastThrow + ANCIENT_POWER_UNTHROWN_LINGER_MS - elapsed,
-    crumble
-  )
-}
-
-function raiseAncientPowerRock(cast: AncientPowerCast, index: number) {
-  const { scene } = cast
-  const baseAngle = (index / cast.rockPositions.length) * Math.PI * 2 + 0.25
-  const angleNow = () =>
-    baseAngle +
-    (REDUCED_MOTION
-      ? 0
-      : (scene.time.now - cast.castStart) * ANCIENT_POWER_ORBIT_RADIANS_PER_MS)
-  const groundPoint = () => {
-    const angle = angleNow()
-    const { x, y } = cast.feetPosition()
-    return {
-      x: x + Math.cos(angle) * ANCIENT_POWER_ROCK_RING_RADIUS,
-      y:
-        y +
-        Math.sin(angle) *
-          ANCIENT_POWER_ROCK_RING_RADIUS *
-          ANCIENT_POWER_GROUND_SQUASH
-    }
-  }
-  // rocks on the far side of the circle pass behind the caster
-  const depthNow = () =>
-    Math.sin(angleNow()) < 0 ? DEPTH.ABILITY_BELOW_POKEMON : DEPTH.ABILITY
-  const popDelay =
-    ANCIENT_POWER_POP_START_MS + index * ANCIENT_POWER_POP_STAGGER_MS
-  scene.time.delayedCall(popDelay, () => {
-    if (cast.isCasterGone()) return
-    const start = groundPoint()
-    playAncientPowerRipple(scene, groundPoint, 4, 22, 0, 260)
-    playAncientPowerDebris(scene, start, 3, [
-      ANCIENT_POWER_DIRT,
-      ANCIENT_POWER_DIRT_LIGHT
-    ])
-    const rising = addAbilitySprite(
-      scene,
-      "ANCIENT_POWER_RISE",
-      0,
-      [start.x, start.y],
-      {
-        origin: [0.5, 1],
-        scale: ANCIENT_POWER_ROCK_SCALE,
-        depth: depthNow(),
-        tint: ANCIENT_POWER_STONE_TINT,
-        destroyOnComplete: false,
-        animOptions: { frameRate: ANCIENT_POWER_RISE_FRAME_RATE }
+      if (!container.active) return
+      const isLastHit = size === "big"
+      const shatter = () => {
+        if (!container.active) return
+        container.destroy()
+        breakAncientPowerStone(scene, targetPosition(), isLastHit)
       }
-    )
-    if (!rising) return
-    followEveryFrame(scene, rising, groundPoint)
-    scene.time.delayedCall(ANCIENT_POWER_POP_MS, () => {
-      if (!rising.active) return
-      rising.destroy()
-      if (cast.isCasterGone()) return
-      hoverAncientPowerRock(cast, index, groundPoint, depthNow)
-    })
+      if (!isLastHit) return shatter()
+      followEveryFrame(scene, container, targetPosition)
+      scene.time.delayedCall(ANCIENT_POWER_LAST_HIT_HOLD_MS, shatter)
+    }
   })
 }
 
@@ -2676,62 +2550,31 @@ function ancientPowerAnimation(args: AbilityAnimationArgs) {
     args.positionY,
     flip
   )
-  const chestPosition = () =>
-    caster?.active
-      ? { x: caster.x, y: caster.y }
-      : { x: casterStartX, y: casterStartY }
-  const rockCount =
+  const feetPosition = () => ({
+    x: caster?.active ? caster.x : casterStartX,
+    y: (caster?.active ? caster.y : casterStartY) + ANCIENT_POWER_FEET_OFFSET
+  })
+  const stoneCount =
     ANCIENT_POWER_ROCKS_BY_STAR[(caster?.pokemon.stars ?? 1) - 1] ??
     ANCIENT_POWER_ROCKS_BY_STAR[ANCIENT_POWER_ROCKS_BY_STAR.length - 1]
-  const hoveringRocks = (caster && hoveringAncientPowerRocks.get(caster)) ?? []
-  if (caster) hoveringAncientPowerRocks.set(caster, hoveringRocks)
+  const raisedStones = (caster && raisedAncientPowerStones.get(caster)) ?? []
+  if (caster) raisedAncientPowerStones.set(caster, raisedStones)
   const cast: AncientPowerCast = {
     scene,
-    castStart: scene.time.now,
-    chestPosition,
-    feetPosition: atFeetOf(chestPosition),
+    feetPosition,
+    feetAtStart: feetPosition(),
     // a KO'd caster fades out before it is removed, and its volley never lands
     isCasterGone: () =>
       caster !== undefined && (!caster.active || caster.alpha < 0.99),
-    rockPositions: Array.from({ length: rockCount }, () => null),
-    hoveringRocks
+    stoneCount,
+    raisedStones
   }
-
-  playAncientPowerRunes(cast)
-  playAncientPowerRipple(
-    scene,
-    cast.feetPosition,
-    6,
-    ANCIENT_POWER_RING_RADIUS * 0.7,
-    80,
-    420
-  )
-  if (!REDUCED_MOTION) {
-    playAncientPowerRipple(
-      scene,
-      cast.feetPosition,
-      6,
-      ANCIENT_POWER_RING_RADIUS * 0.7,
-      320,
-      420
-    )
-  }
-  playAncientPowerDust(
-    scene,
-    cast.feetPosition,
-    ANCIENT_POWER_DUST_PUFFS,
-    ANCIENT_POWER_ROCK_RING_RADIUS * 0.8,
-    ANCIENT_POWER_POP_START_MS,
-    ANCIENT_POWER_CHARGE_MS - 200
-  )
-  playAncientPowerSparkles(cast)
-  playAncientPowerArcs(cast)
-  for (let index = 0; index < rockCount; index++) {
-    raiseAncientPowerRock(cast, index)
+  for (let index = 0; index < stoneCount; index++) {
+    raiseAncientPowerStone(cast, index)
   }
 }
 
-// one rock of the volley, thrown at whoever the server aimed it at
+// one stone of the volley, thrown at whoever the server aimed it at
 function ancientPowerRockAnimation(args: AbilityAnimationArgs) {
   const { scene, flip } = args
   const caster = findAncientPowerCaster(args)
@@ -2746,39 +2589,479 @@ function ancientPowerRockAnimation(args: AbilityAnimationArgs) {
     args.targetY,
     flip
   )
-  const position = () =>
+  const raised = caster
+    ? raisedAncientPowerStones.get(caster)?.shift()
+    : undefined
+  const stone =
+    raised?.take() ??
+    addAncientPowerStone(scene, "small", {
+      x: caster?.active ? caster.x : casterStartX,
+      y: caster?.active ? caster.y : casterStartY
+    })
+  if (!stone) return
+  throwAncientPowerStone(scene, stone, () =>
     target?.active
       ? { x: target.x, y: target.y }
       : { x: targetStartX, y: targetStartY }
-  const casterX = caster?.active ? caster.x : casterStartX
-  const casterY = caster?.active ? caster.y : casterStartY
-  const hovering = caster
-    ? hoveringAncientPowerRocks.get(caster)?.shift()
-    : undefined
-  const randomFossil = Math.floor(Math.random() * ANCIENT_POWER_FOSSILS.length)
-  const rock =
-    hovering?.take() ??
-    addFossilRock(scene, { x: casterX, y: casterY }, randomFossil)
-  if (!rock) return
-  playPixelCircle(scene, {
-    x: rock.container.x,
-    y: rock.container.y,
-    color: ANCIENT_POWER_PALE,
-    fromRadius: 6,
-    toRadius: 18,
-    fromAlpha: 0.8,
-    toAlpha: 0,
-    pixelSize: VFX_PIXEL,
-    hollow: true,
-    duration: 200,
-    ease: "Cubic.easeOut"
+  )
+}
+
+const ROCK_SLIDE_HOP_HEIGHT = 46
+const ROCK_SLIDE_FALL_HEIGHT = 220
+// ground pixels per pixel of height: the stones slide in from the caster's side
+const ROCK_SLIDE_TILT = 0.42
+const ROCK_SLIDE_FEET_OFFSET = 6
+const ROCK_SLIDE_BOUNCE_MS = 240
+const ROCK_SLIDE_SKID_MS = 220
+const ROCK_SLIDE_SKID_HOP_MS = 110
+const ROCK_SLIDE_SKID_HOP_PX = 8
+const ROCK_SLIDE_LIE_MS = 300
+const ROCK_SLIDE_FADE_MS = 100
+const ROCK_SLIDE_TUMBLE_MS = 55
+const ROCK_SLIDE_SKID_TUMBLE_MS = 75
+// [frame of the ROCK_SLIDE sprite, box of one of its stones]: tumbling poses
+const ROCK_SLIDE_STONE_CUTS: [string, PixelBox][] = [
+  ["ROCK_SLIDE/009.png", [37, 4, 48, 15]],
+  ["ROCK_SLIDE/012.png", [36, 28, 47, 39]],
+  ["ROCK_SLIDE/012.png", [34, 100, 45, 111]],
+  ["ROCK_SLIDE/018.png", [35, 141, 45, 152]]
+]
+const ROCK_SLIDE_PEBBLE_CUTS: [string, PixelBox][] = [
+  ["ROCK_SLIDE/000.png", [52, 58, 60, 67]],
+  ["ROCK_SLIDE/006.png", [28, 40, 33, 50]]
+]
+// adds each stone of the packed ROCK_SLIDE frames as a frame of its own
+function cutRockSlideFrames(
+  scene: AbilityAnimationArgs["scene"],
+  cuts: [string, PixelBox][]
+) {
+  const atlas = scene.textures.get("abilities")
+  const names: string[] = []
+  for (const [frameName, [left, top, right, bottom]] of cuts) {
+    if (!atlas.has(frameName)) return null
+    const name = `${frameName}:stone-${left}-${top}`
+    if (!atlas.has(name)) {
+      const frame = atlas.get(frameName)
+      atlas.add(
+        name,
+        frame.sourceIndex,
+        frame.cutX + left - frame.x,
+        frame.cutY + top - frame.y,
+        right - left,
+        bottom - top
+      )
+    }
+    names.push(name)
+  }
+  return names
+}
+
+// the last slide a unit cast: which of its stones hop on, and onto whom
+type RockSlideHops = Map<number, () => Point>
+const rockSlideHops = new WeakMap<PokemonSprite, RockSlideHops>()
+
+function groundOffset(angle: number, distance: number): Point {
+  return {
+    x: Math.cos(angle) * distance,
+    y: Math.sin(angle) * distance * ANCIENT_POWER_GROUND_SQUASH
+  }
+}
+
+function rockSlideAnimation(args: AbilityAnimationArgs) {
+  const { scene, flip, pokemonsOnBoard } = args
+  const poses = cutRockSlideFrames(scene, ROCK_SLIDE_STONE_CUTS)
+  const pebblePoses = cutRockSlideFrames(scene, ROCK_SLIDE_PEBBLE_CUTS)
+  if (!poses || !pebblePoses || !prepareAncientPowerSheet(scene)) return
+  const caster = spriteAt(pokemonsOnBoard, args.positionX, args.positionY)
+  const target = spriteAt(pokemonsOnBoard, args.targetX, args.targetY)
+  const [casterX, casterY] = transformEntityCoordinates(
+    args.positionX,
+    args.positionY,
+    flip
+  )
+  const [targetX, targetY] = transformEntityCoordinates(
+    args.targetX,
+    args.targetY,
+    flip
+  )
+  const hops: RockSlideHops = new Map()
+  if (caster) rockSlideHops.set(caster, hops)
+  const slideAngle = Math.atan2(targetY - casterY, targetX - casterX)
+  const slide = groundOffset(slideAngle, ROCK_SLIDE_TILT)
+  const stoneCount =
+    ROCK_SLIDE_STONES_BY_STAR[(caster?.pokemon.stars ?? 1) - 1] ??
+    ROCK_SLIDE_STONES_BY_STAR[ROCK_SLIDE_STONES_BY_STAR.length - 1]
+  const between = Phaser.Math.FloatBetween
+
+  const stones = Array.from({ length: stoneCount }, (_, index) => {
+    const isBig = index === stoneCount - 1
+    const isPebble = !isBig && index === ROCK_SLIDE_PEBBLE
+    const spread = between(-0.6, 0.6)
+    const groundPx = between(34, 50)
+    const skidPx = between(10, 22)
+    const restAlong = (angle: number) => {
+      const ground = groundOffset(angle + spread, groundPx)
+      return {
+        x: ground.x,
+        y: ground.y + ROCK_SLIDE_FEET_OFFSET,
+        skid: groundOffset(angle + spread, skidPx)
+      }
+    }
+    const hitsAt = ROCK_SLIDE_STONE_HITS_MS[index]
+    const fallMs = Math.min(hitsAt, between(200, 270))
+    return {
+      index,
+      isBig,
+      isPebble,
+      poses: isPebble ? pebblePoses : poses,
+      firstPose: Phaser.Math.Between(0, 3),
+      startsAt: hitsAt - fallMs,
+      fallMs,
+      hitX: between(-8, 8),
+      hitY: between(-18, -4),
+      bounceHeight: isBig ? between(14, 20) : between(20, 36),
+      restAlong,
+      // most stones carry on past the unit, one bounces back
+      rest: restAlong(slideAngle + (index === 1 ? Math.PI : 0)),
+      lieMs: ROCK_SLIDE_LIE_MS + between(0, 160)
+    }
   })
-  launchAncientPowerRock(
-    scene,
-    rock,
-    rock.container.x < casterX ? -1 : 1,
-    { sprite: target, position, feetPosition: atFeetOf(position) },
-    hovering?.isHeavy ?? false
+  // the stones that land nearer to the viewer are drawn over the others
+  stones.sort((a, b) => a.rest.y - b.rest.y)
+
+  for (const stone of stones) {
+    const image = scene.add
+      .image(targetX, targetY, "abilities", stone.poses[0])
+      .setScale(stone.isBig ? 3 : 2)
+      .setDepth(DEPTH.ABILITY)
+      .setVisible(false)
+    scene.abilitiesVfxGroup?.add(image)
+    let landing: Point = { x: targetX, y: targetY }
+    let hopStart = landing
+    let hasLanded = false
+    let rest = stone.rest
+    const lifetime =
+      stone.fallMs + ROCK_SLIDE_HOP_MS + ROCK_SLIDE_BOUNCE_MS + stone.lieMs
+
+    const showPose = (tumbles: number) =>
+      image.setFrame(
+        stone.poses[(stone.firstPose + tumbles) % stone.poses.length]
+      )
+    const fall = (elapsed: number) => {
+      if (target?.active) landing = { x: target.x, y: target.y }
+      hopStart = landing
+      const height =
+        ROCK_SLIDE_FALL_HEIGHT * (1 - (elapsed / stone.fallMs) ** 1.6)
+      showPose(Math.floor(elapsed / ROCK_SLIDE_TUMBLE_MS)).setPosition(
+        snapToUnitPixel(landing.x + stone.hitX - height * slide.x),
+        snapToUnitPixel(landing.y + stone.hitY - height * slide.y - height)
+      )
+    }
+    const hopOnto = (enemy: Point, elapsed: number) => {
+      landing = enemy
+      rest = stone.restAlong(
+        Math.atan2(enemy.y - hopStart.y, enemy.x - hopStart.x)
+      )
+      const progress = elapsed / ROCK_SLIDE_HOP_MS
+      const arc = 4 * progress * (1 - progress) * ROCK_SLIDE_HOP_HEIGHT
+      showPose(Math.floor(elapsed / ROCK_SLIDE_TUMBLE_MS)).setPosition(
+        snapToUnitPixel(
+          Phaser.Math.Linear(hopStart.x, enemy.x, progress) + stone.hitX
+        ),
+        snapToUnitPixel(
+          Phaser.Math.Linear(hopStart.y, enemy.y, progress) + stone.hitY - arc
+        )
+      )
+    }
+    const bounce = (elapsed: number) => {
+      const progress = elapsed / ROCK_SLIDE_BOUNCE_MS
+      const arc = 4 * progress * (1 - progress) * stone.bounceHeight
+      showPose(Math.floor(elapsed / ROCK_SLIDE_TUMBLE_MS)).setPosition(
+        snapToUnitPixel(
+          landing.x + Phaser.Math.Linear(stone.hitX, rest.x, progress)
+        ),
+        snapToUnitPixel(
+          landing.y + Phaser.Math.Linear(stone.hitY, rest.y, progress) - arc
+        )
+      )
+    }
+    const skid = (elapsed: number) => {
+      const progress = REDUCED_MOTION
+        ? 1
+        : Math.min(1, elapsed / ROCK_SLIDE_SKID_MS)
+      const slid = Phaser.Math.Easing.Quadratic.Out(progress)
+      const hop = REDUCED_MOTION
+        ? 0
+        : Math.sin(Math.min(1, elapsed / ROCK_SLIDE_SKID_HOP_MS) * Math.PI) *
+          ROCK_SLIDE_SKID_HOP_PX
+      showPose(
+        Math.floor((progress * ROCK_SLIDE_SKID_MS) / ROCK_SLIDE_SKID_TUMBLE_MS)
+      )
+        .setPosition(
+          snapToUnitPixel(landing.x + rest.x + rest.skid.x * slid),
+          snapToUnitPixel(landing.y + rest.y + rest.skid.y * slid - hop)
+        )
+        .setAlpha(elapsed > stone.lieMs - ROCK_SLIDE_FADE_MS ? 0.5 : 1)
+    }
+
+    scene.tweens.addCounter({
+      from: 0,
+      to: lifetime,
+      delay: stone.startsAt,
+      duration: lifetime,
+      onUpdate: (tween) => {
+        if (!image.active) return
+        const elapsed = tween.getValue() ?? 0
+        const hopsOnto = hops.get(stone.index)
+        const sinceHit = elapsed - stone.fallMs
+        const sinceLastHit = sinceHit - (hopsOnto ? ROCK_SLIDE_HOP_MS : 0)
+        const sinceGround = sinceLastHit - ROCK_SLIDE_BOUNCE_MS
+        image.setVisible(sinceGround >= 0 || !REDUCED_MOTION)
+        if (sinceHit < 0) return fall(elapsed)
+        if (hopsOnto && sinceLastHit < 0) return hopOnto(hopsOnto(), sinceHit)
+        if (sinceGround < 0) return bounce(sinceLastHit)
+        if (sinceGround >= stone.lieMs) return image.destroy()
+        skid(sinceGround)
+        if (hasLanded) return
+        hasLanded = true
+        const groundDepth =
+          rest.y < 0 ? DEPTH.ABILITY_BELOW_POKEMON : DEPTH.ABILITY
+        image.setDepth(groundDepth)
+        if (stone.isPebble || REDUCED_MOTION) return
+        playDirtSpray(
+          scene,
+          {
+            x: snapToUnitPixel(landing.x + rest.x + rest.skid.x * 0.3),
+            y: snapToUnitPixel(landing.y + rest.y + 18)
+          },
+          groundDepth,
+          stone.isBig ? 1.5 : 1,
+          stone.isBig ? 1 : 3
+        )
+      },
+      onComplete: () => image.destroy()
+    })
+  }
+}
+
+// sent right after the cast, once for each stone that goes on to a neighbour
+function rockSlideHopAnimation(args: AbilityAnimationArgs) {
+  const caster = findAncientPowerCaster(args)
+  const hops = caster && rockSlideHops.get(caster)
+  const stone = args.data?.stone
+  if (!hops || stone === undefined) return
+  const struck = spriteAt(args.pokemonsOnBoard, args.targetX, args.targetY)
+  const [x, y] = transformEntityCoordinates(
+    args.targetX,
+    args.targetY,
+    args.flip
+  )
+  hops.set(stone, () =>
+    struck?.active ? { x: struck.x, y: struck.y } : { x, y }
+  )
+}
+
+const HEAVY_SLAM_LEAP_MS = 60
+const HEAVY_SLAM_PEAK_MS = 220
+const HEAVY_SLAM_DROP_MS = 490
+const HEAVY_SLAM_FREEZE_MS = 90
+const HEAVY_SLAM_WAVES_MS = HEAVY_SLAM_LANDING_MS + HEAVY_SLAM_FREEZE_MS
+const HEAVY_SLAM_SQUASH_END_MS = HEAVY_SLAM_WAVES_MS + 60
+const HEAVY_SLAM_STAND_UP_MS = HEAVY_SLAM_LANDING_MS + 340
+const HEAVY_SLAM_LEAP_HEIGHT = 100
+const HEAVY_SLAM_HANG_SINK = 16
+const HEAVY_SLAM_SQUASH = { x: 1.14, y: 0.82 }
+const HEAVY_SLAM_FEET_OFFSET = 18
+const HEAVY_SLAM_WAVE_FRAME_MS = 34
+const HEAVY_SLAM_KNOCK_UP_HEIGHT = 46
+const HEAVY_SLAM_KNOCK_UP_MS = 170
+const HEAVY_SLAM_SECOND_WAVE_MS = 150
+// when each frame of the Hop animation starts
+const HEAVY_SLAM_HOP_FRAMES_MS = [0, 60, 80, 100, 130, 170, 350, 500, 525, 560]
+// the rocks that burst out around the caster, from its feet
+const HEAVY_SLAM_CLOSE_ERUPTIONS = [
+  { x: -44, y: 38, delay: 0 },
+  { x: -50, y: -8, delay: 20 },
+  { x: 46, y: 42, delay: 35 },
+  { x: 52, y: -4, delay: 45 },
+  { x: 4, y: -22, delay: 70 },
+  { x: 0, y: 54, delay: 85 }
+]
+
+// shoots up, hangs while sinking a little, then drops all at once
+function heavySlamHeight(elapsed: number) {
+  if (elapsed < HEAVY_SLAM_LEAP_MS || elapsed >= HEAVY_SLAM_LANDING_MS) return 0
+  if (elapsed < HEAVY_SLAM_PEAK_MS) {
+    const left =
+      (HEAVY_SLAM_PEAK_MS - elapsed) / (HEAVY_SLAM_PEAK_MS - HEAVY_SLAM_LEAP_MS)
+    return HEAVY_SLAM_LEAP_HEIGHT * (1 - left ** 3)
+  }
+  const hung = Math.min(
+    1,
+    (elapsed - HEAVY_SLAM_PEAK_MS) / (HEAVY_SLAM_DROP_MS - HEAVY_SLAM_PEAK_MS)
+  )
+  const dropped = Math.max(
+    0,
+    (elapsed - HEAVY_SLAM_DROP_MS) /
+      (HEAVY_SLAM_LANDING_MS - HEAVY_SLAM_DROP_MS)
+  )
+  const hangHeight = HEAVY_SLAM_LEAP_HEIGHT - HEAVY_SLAM_HANG_SINK * hung ** 2
+  return hangHeight * (1 - dropped ** 2)
+}
+
+// moves the unit's own sprite, and holds its Hop pose in time with the leap
+function playHeavySlamLeap(
+  scene: AbilityAnimationArgs["scene"],
+  { sprite }: PokemonSprite
+) {
+  bouncesInProgress.get(sprite)?.tween.stop()
+  const restingY = bouncesInProgress.get(sprite)?.restingY ?? sprite.y
+  bouncesInProgress.delete(sprite)
+  const { scaleX, scaleY } = sprite
+  const hopFrames = () => {
+    const pose = sprite.anims.currentAnim
+    return pose?.key.includes(`/${AnimationType.Hop}/`) ? pose.frames : null
+  }
+  const standUp = () => {
+    bouncesInProgress.delete(sprite)
+    if (!sprite.active) return
+    sprite.setScale(scaleX, scaleY).setY(restingY)
+    if (hopFrames()) sprite.anims.resume()
+  }
+  const tween = scene.tweens.addCounter({
+    from: 0,
+    to: HEAVY_SLAM_STAND_UP_MS,
+    duration: HEAVY_SLAM_STAND_UP_MS,
+    onUpdate: (tween) => {
+      if (!sprite.active) return
+      const elapsed = tween.getValue() ?? 0
+      const frames = hopFrames()
+      if (frames) {
+        const shown = HEAVY_SLAM_HOP_FRAMES_MS.filter((ms) => ms <= elapsed)
+        sprite.anims.pause()
+        sprite.anims.setCurrentFrame(
+          frames[Math.min(shown.length, frames.length) - 1]
+        )
+      }
+      if (REDUCED_MOTION) return
+      const isSquashed =
+        elapsed >= HEAVY_SLAM_LANDING_MS && elapsed < HEAVY_SLAM_SQUASH_END_MS
+      const squash = isSquashed ? HEAVY_SLAM_SQUASH : { x: 1, y: 1 }
+      sprite
+        .setScale(scaleX * squash.x, scaleY * squash.y)
+        .setY(
+          restingY -
+            snapToUnitPixel(heavySlamHeight(elapsed)) +
+            HEAVY_SLAM_FEET_OFFSET * (1 - squash.y)
+        )
+    },
+    onStop: standUp,
+    onComplete: standUp
+  })
+  bouncesInProgress.set(sprite, { tween, restingY })
+}
+
+function heavySlamEruption(
+  scene: AbilityAnimationArgs["scene"],
+  feet: Point,
+  scale: number,
+  depth: number
+) {
+  addAbilitySprite(scene, Ability.ROCK_SMASH, 0, [feet.x, feet.y], {
+    origin: [0.5, 1],
+    scale,
+    depth
+  })
+}
+
+function heavySlamWave(
+  scene: AbilityAnimationArgs["scene"],
+  center: Point,
+  scale: number
+) {
+  addAbilitySprite(scene, Ability.HEAVY_SLAM, 0, [center.x, center.y], {
+    scale,
+    depth: DEPTH.ABILITY_BELOW_POKEMON,
+    animOptions: { frameRate: 1000 / HEAVY_SLAM_WAVE_FRAME_MS }
+  })
+}
+
+function heavySlamAnimation(args: AbilityAnimationArgs) {
+  const { scene, pokemonsOnBoard } = args
+  const caster = findAncientPowerCaster(args)
+  if (!caster || !prepareAncientPowerSheet(scene)) return
+  const hasSecondWave = args.data?.hasSecondWave === 1
+  const isStanding = (unit: PokemonSprite) =>
+    unit.active && !("hp" in unit.pokemon && unit.pokemon.hp <= 0)
+  const teamOf = (unit: PokemonSprite) =>
+    "team" in unit.pokemon ? unit.pokemon.team : undefined
+  const adjacentEnemies = () =>
+    pokemonsOnBoard.filter(
+      (unit) =>
+        unit !== caster &&
+        isStanding(unit) &&
+        teamOf(unit) !== teamOf(caster) &&
+        Math.abs(unit.positionX - caster.positionX) <= 1 &&
+        Math.abs(unit.positionY - caster.positionY) <= 1
+    )
+  // a caster knocked out in the air never lands
+  const whileStanding = (delay: number, callback: () => void) =>
+    scene.time.delayedCall(delay, () => {
+      if (isStanding(caster)) callback()
+    })
+  const dirt = (x: number, firstFrame: number) =>
+    playDirtSpray(
+      scene,
+      { x: caster.x + x, y: caster.y + HEAVY_SLAM_FEET_OFFSET + 6 },
+      DEPTH.ABILITY,
+      1.5,
+      firstFrame
+    )
+
+  playHeavySlamLeap(scene, caster)
+  if (!REDUCED_MOTION) whileStanding(HEAVY_SLAM_LEAP_MS, () => dirt(0, 3))
+
+  whileStanding(HEAVY_SLAM_LANDING_MS, () =>
+    adjacentEnemies().forEach(({ sprite }) =>
+      holdCurrentFrame(scene, sprite, HEAVY_SLAM_FREEZE_MS)
+    )
+  )
+  whileStanding(HEAVY_SLAM_WAVES_MS, () => {
+    const center = { x: caster.x, y: caster.y }
+    heavySlamWave(scene, center, hasSecondWave ? 1.7 : 2.6)
+    if (!hasSecondWave) {
+      dirt(-34, 3)
+      dirt(34, 4)
+      return
+    }
+    scene.time.delayedCall(HEAVY_SLAM_SECOND_WAVE_MS, () =>
+      heavySlamWave(scene, center, 2.7)
+    )
+    HEAVY_SLAM_CLOSE_ERUPTIONS.forEach(({ x, y, delay }) =>
+      scene.time.delayedCall(delay, () =>
+        heavySlamEruption(
+          scene,
+          { x: center.x + x, y: center.y + y },
+          1.5,
+          y < 0 ? DEPTH.ABILITY_BELOW_POKEMON : DEPTH.ABILITY
+        )
+      )
+    )
+  })
+  whileStanding(
+    hasSecondWave ? HEAVY_SLAM_SECOND_WAVE_HIT_MS : HEAVY_SLAM_HIT_MS,
+    () =>
+      adjacentEnemies().forEach((enemy) => {
+        const feet = { x: enemy.x, y: enemy.y + HEAVY_SLAM_FEET_OFFSET + 10 }
+        heavySlamEruption(scene, feet, 2, DEPTH.ABILITY)
+        if (REDUCED_MOTION) return
+        bounceSprite(
+          scene,
+          enemy.sprite,
+          HEAVY_SLAM_KNOCK_UP_HEIGHT,
+          HEAVY_SLAM_KNOCK_UP_MS
+        )
+      })
   )
 }
 
@@ -10942,25 +11225,21 @@ function playDerivedAnimation(
   return image
 }
 
-function derivedFrameTexture(
+function readFramePixels(
   scene: AbilityAnimationArgs["scene"],
   textureKey: string,
-  frameName: string,
-  variant: string,
-  transform: (pixels: Uint8ClampedArray) => void
+  frameName: string
 ) {
-  const derivedKey = `${textureKey}:${frameName}:${variant}`
-  if (scene.textures.exists(derivedKey)) return derivedKey
-  const frame = scene.textures.getFrame(textureKey, frameName)
-  const image = frame?.source.image
-  if (!frame || !(image instanceof HTMLImageElement)) return null
-  const texture = scene.textures.createCanvas(
-    derivedKey,
-    frame.realWidth,
-    frame.realHeight
-  )
-  if (!texture) return null
-  const context = texture.getContext()
+  const texture = scene.textures.get(textureKey)
+  if (!texture.has(frameName)) return null
+  const frame = texture.get(frameName)
+  const image = frame.source.image
+  const context = document
+    .createElement("canvas")
+    .getContext("2d", { willReadFrequently: true })
+  if (!context || !(image instanceof HTMLImageElement)) return null
+  context.canvas.width = frame.realWidth
+  context.canvas.height = frame.realHeight
   context.drawImage(
     image,
     frame.cutX,
@@ -10972,9 +11251,28 @@ function derivedFrameTexture(
     frame.cutWidth,
     frame.cutHeight
   )
-  const pixels = context.getImageData(0, 0, frame.realWidth, frame.realHeight)
+  return context.getImageData(0, 0, frame.realWidth, frame.realHeight)
+}
+
+function derivedFrameTexture(
+  scene: AbilityAnimationArgs["scene"],
+  textureKey: string,
+  frameName: string,
+  variant: string,
+  transform: (pixels: Uint8ClampedArray) => void
+) {
+  const derivedKey = `${textureKey}:${frameName}:${variant}`
+  if (scene.textures.exists(derivedKey)) return derivedKey
+  const pixels = readFramePixels(scene, textureKey, frameName)
+  if (!pixels) return null
+  const texture = scene.textures.createCanvas(
+    derivedKey,
+    pixels.width,
+    pixels.height
+  )
+  if (!texture) return null
   transform(pixels.data)
-  context.putImageData(pixels, 0, 0)
+  texture.getContext().putImageData(pixels, 0, 0)
   texture.refresh()
   texture.setFilter(Phaser.Textures.FilterMode.NEAREST)
   return derivedKey
@@ -12887,7 +13185,8 @@ export const AbilitiesAnimations: {
   }),
   [Ability.SEED_FLARE]: onCasterScale3,
   [Ability.MULTI_ATTACK]: onCasterScale4,
-  [Ability.ROCK_SLIDE]: onTarget({ scale: 2, origin: [0.5, 0.9] }),
+  [Ability.ROCK_SLIDE]: rockSlideAnimation,
+  ["ROCK_SLIDE_HOP"]: rockSlideHopAnimation,
   [Ability.FLAMETHROWER]: flamethrowerJetAnimation,
   [Ability.SUPER_HEAT]: [
     onCaster({
@@ -13115,7 +13414,7 @@ export const AbilitiesAnimations: {
     scale: 3
   }),
   [Ability.POWER_HUG]: onTarget({ ability: Ability.ANCHOR_SHOT }),
-  [Ability.HEAVY_SLAM]: [onCasterScale2, shakeCamera({})],
+  [Ability.HEAVY_SLAM]: heavySlamAnimation,
   [Ability.MORTAL_SPIN]: onCaster({
     ability: Ability.HEAVY_SLAM,
     scale: 1.5,

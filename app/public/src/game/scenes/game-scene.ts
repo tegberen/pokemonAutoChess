@@ -63,7 +63,10 @@ import { playMusic, playSound, SOUNDS } from "../../pages/utils/audio"
 import { transformBoardCoordinates } from "../../pages/utils/utils"
 import { preference, savePreferences } from "../../preferences"
 import AnimationManager from "../animation-manager"
-import { clearAbilityAnimations } from "../components/abilities-animations"
+import {
+  clearAbilityAnimations,
+  prepareAncientPowerSheet
+} from "../components/abilities-animations"
 import BattleManager from "../components/battle-manager"
 import BoardManager, { BoardMode } from "../components/board-manager"
 import ItemContainer from "../components/item-container"
@@ -193,6 +196,7 @@ export default class GameScene extends Scene {
       this.battleGroup = this.add.group()
       this.abilitiesVfxGroup = this.add.group()
       this.animationManager = new AnimationManager(this)
+      prepareAncientPowerSheet(this)
       this.minigameManager = new MinigameManager(
         this,
         this.animationManager,

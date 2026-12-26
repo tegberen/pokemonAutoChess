@@ -63,6 +63,19 @@ export const ANCIENT_POWER_ROCK_FLIGHT_MS = 260
 export const ANCIENT_POWER_LAUNCH_STAGGER_MS = 90
 export const ANCIENT_POWER_ROCKS_BY_STAR = [2, 4, 6, 8]
 
+// Rock Slide's stones reach the target one by one, the last one a boulder. Each
+// can hop onto an adjacent enemy and hits it as it lands
+export const ROCK_SLIDE_STONES_BY_STAR = [3, 4, 5, 5, 6]
+export const ROCK_SLIDE_STONE_HITS_MS = [225, 350, 445, 565, 655, 770]
+export const ROCK_SLIDE_PEBBLE = 2
+export const ROCK_SLIDE_HOP_MS = 300
+
+// Heavy Slam hits when its wave reaches the enemies around the caster. A much
+// heavier caster sends a second wave, and that one hits
+export const HEAVY_SLAM_LANDING_MS = 560
+export const HEAVY_SLAM_HIT_MS = 800
+export const HEAVY_SLAM_SECOND_WAVE_HIT_MS = 920
+
 // Power Gem's gems fire one after another, and each gem hits as its beam lands
 export const POWER_GEM_FIRST_BEAM_MS = 300
 export const POWER_GEM_BEAM_STAGGER_MS = 50

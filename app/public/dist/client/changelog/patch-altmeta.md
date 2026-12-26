@@ -526,6 +526,10 @@ Every balance change on this server, newest first.
 **Synergies**
 - GROUND | fixed ghosts losing their hole stats
 
+**Abilities**
+- Heavy Slam | moved the damage to the landing (0.8s after the cast)
+- Rock Slide | up to 1/2/3/4/5 random enemies ADJACENT to the target each have a 50% chance to also be hit for 50% of the damage, no longer deals double damage to FLYING
+
 **Titles**
 - Iridescent {{new}} | [Profile > Title](#profile/titles)
 - Rainbow Veil {{new}} | avatar cosmetic, unlocks with the Iridescent title
