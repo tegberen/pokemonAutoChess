@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { isEloTopRank, STARTING_ELO } from "../../../../../config/game/elo"
+import {
+  getEloBadge,
+  isEloTopRank,
+  STARTING_ELO
+} from "../../../../../config/game/elo"
 import type { IGameRecord } from "../../../../../models/colyseus-models/game-record"
 import { getPokemonData } from "../../../../../models/precomputed/precomputed-pokemon-data"
 import { type Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
@@ -75,68 +79,53 @@ export default function PlayerBox(props: {
             <i />
           </span>
         )}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between"
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "0.5em",
-              minWidth: 0
-            }}
-          >
-            <PokemonPortrait avatar={props.user.avatar} />
-            {props.user.title && (
-              <p className="player-title">{t(`title.${props.user.title}`)}</p>
-            )}
-            <RoleBadge role={props.user.role} />
-            {props.user.banned && (
-              <div className="badge banned">{t("banned")}</div>
-            )}
-            <p
-              className="player-display-name"
-              style={{
-                overflow: "hidden",
-                whiteSpace: "nowrap",
-                textOverflow: "ellipsis"
-              }}
-            >
-              {props.user.displayName}
-            </p>
-            {twitchUrl && (
-              <a
-                className="twitch-badge-link"
-                href={twitchUrl}
-                target="_blank"
-                rel="noreferrer"
-                title={`Watch ${props.user.twitchDisplayName ?? props.user.twitchLogin} on Twitch`}
-                aria-label={`Watch ${props.user.twitchDisplayName ?? props.user.twitchLogin} on Twitch`}
+        <div className="player-box-summary">
+          <div className="player-box-identity">
+            <div className="player-box-name">
+              <PokemonPortrait avatar={props.user.avatar} />
+              {props.user.title && (
+                <p className="player-title">{t(`title.${props.user.title}`)}</p>
+              )}
+              <RoleBadge role={props.user.role} />
+              {props.user.banned && (
+                <div className="badge banned">{t("banned")}</div>
+              )}
+              <p
+                className="player-display-name"
+                style={{
+                  overflow: "hidden",
+                  whiteSpace: "nowrap",
+                  textOverflow: "ellipsis"
+                }}
               >
-                <img src="/assets/ui/twitch.png" alt="" aria-hidden="true" />
-              </a>
-            )}
+                {props.user.displayName}
+              </p>
+              {twitchUrl && (
+                <a
+                  className="twitch-badge-link"
+                  href={twitchUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={`Watch ${props.user.twitchDisplayName ?? props.user.twitchLogin} on Twitch`}
+                  aria-label={`Watch ${props.user.twitchDisplayName ?? props.user.twitchLogin} on Twitch`}
+                >
+                  <img src="/assets/ui/twitch.png" alt="" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+            <div className="player-box-stats">
+              <p>
+                {t("wins")}: {props.user.wins}
+              </p>
+              <p>
+                {t("level")} {props.user.level} ({props.user.exp} / 1000)
+              </p>
+            </div>
           </div>
-          <DuoEloBadge elo={elo} rank={eloRank} />
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between"
-          }}
-        >
-          <p>
-            {t("wins")}: {props.user.wins}
-          </p>
-          <p>
-            {t("level")} {props.user.level} ({props.user.exp} / 1000)
-          </p>
-          <p className="player-elo">{!hideEloNumbers && elo}</p>
+          <div className={cc("player-elo", `elo-${getEloBadge(elo, eloRank)}`)}>
+            <DuoEloBadge elo={elo} rank={eloRank} />
+            {!hideEloNumbers && <strong>{elo}</strong>}
+          </div>
         </div>
         <div
           style={{

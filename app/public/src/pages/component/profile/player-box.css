@@ -136,9 +136,84 @@
   margin: -0.6em 0;
 }
 
+.player-box-frame > .my-box {
+  display: grid;
+  gap: 0.75em;
+  padding-block: 0.9em;
+}
+
+.player-box-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+.player-box-identity {
+  display: grid;
+  flex: 1;
+  gap: 0.6em;
+  min-width: 0;
+}
+
+.player-box-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+}
+
+.player-box-stats {
+  display: flex;
+  gap: 1.75em;
+}
+
 .player-elo {
-  width: 4.5em;
-  text-align: center;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+}
+
+.player-elo.elo-badge1 {
+  --elo-number-color: #f0f0d8;
+}
+
+.player-elo.elo-badge2 {
+  --elo-number-color: #f0f0a8;
+}
+
+.player-elo.elo-badge3 {
+  --elo-number-color: #f0cf78;
+}
+
+.player-elo.elo-badge4 {
+  --elo-number-color: #f0d830;
+}
+
+.player-elo.elo-rank1 {
+  --elo-number-color: #e3ccff;
+}
+
+.player-elo.elo-rank2 {
+  --elo-number-color: #ffe27a;
+}
+
+.player-elo.elo-rank3 {
+  --elo-number-color: #e4ecf5;
+}
+
+.player-elo strong {
+  position: relative;
+  color: var(--elo-number-color);
+  font-size: 1.125em;
+  line-height: 1;
+  text-shadow:
+    -1px -1px 0 #1b1d2b,
+    1px -1px 0 #1b1d2b,
+    -1px 1px 0 #1b1d2b,
+    1px 1px 0 #1b1d2b,
+    0 2px 0 #1b1d2b;
 }
 
 /* these cards are 40px narrower for their glow, so the ten favorites are 4px
