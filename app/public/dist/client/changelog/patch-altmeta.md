@@ -497,6 +497,13 @@ Every balance change on this server, newest first.
 **Interface**
 - Unit card | shows the active fields of a Pokémon during a fight
 
+**Wishes**
+- Scrappy | increased the MEGA Lopunny Quest 180 → 240 PP
+- El Luchador | now only works in PvP, increased the MEGA Hawlucha Quest 3 → 5 Victory Dances
+
+**Pokémon**
+- Tweaks to animations | come with small balance changes e.g. the timing of applied damage and status (Razor Leaf / Nuzzle / Agility / Peck / Terrain Pulse / Ancient Power / Rock Slide / Heavy Slam)
+
 **Abilities**
 - Terrain Pulse | fixed Forest's Curse marks counting as GRASS_FIELD, fixed Pokémon with two fields only triggering one
 

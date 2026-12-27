@@ -23,6 +23,7 @@ export function castElLuchadorVictoryDance(
   hawlucha: PokemonEntity,
   defeatedEnemy: PokemonEntity
 ) {
+  if (hawlucha.simulation.redPlayerId === "pve") return
   const stars = Math.min(
     defeatedEnemy.stars,
     EL_LUCHADOR_MAX_VICTORY_DANCE_STARS

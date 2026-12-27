@@ -4593,7 +4593,7 @@
 			"HOUNDOOM": "KO an enemy while 5 Houndour or Houndoom are ADJACENT to it to gain HOUNDOOMINITE.",
 			"AMPHAROS": "Light up 30 Pokémon to gain AMPHAROSITE.",
 			"MEDICHAM": "Reach 150 ATK with Meditite to gain MEDICHAMITE.",
-			"LOPUNNY": "Steal 180 PP in one fight with Buneary to gain LOPUNNITE.",
+			"LOPUNNY": "Steal 240 PP in one fight with Buneary to gain LOPUNNITE.",
 			"SKARMORY": "Deal 1000 TRUE with SPIKES to gain SKARMORITE.",
 			"MAWILE": "KO 20 enemies under CHARM to gain MAWILITE.",
 			"GLALIE": "KO 10 enemies under FREEZE to gain GLALITITE.",
@@ -4602,7 +4602,7 @@
 			"GARDEVOIR": "Have both Gardevoir and Gallade to gain GARDEVOIRITE and GALLADITE.",
 			"DARKRAI": "Put enemies to SLEEP 13 times with Darkrai to gain DARKRANITE.",
 			"DRAGONITE": "Gain 50 permanent AP with Dratini to gain DRAGONINITE.",
-			"HAWLUCHA": "Cast Victory Dance 3 times at 3 STAR or higher with Hawlucha to gain HAWLUCHANITE.",
+			"HAWLUCHA": "Cast Victory Dance 5 times at 3 STAR or higher with Hawlucha to gain HAWLUCHANITE.",
 			"MEGA_CHARIZARD_X": "Gain 15 ATK from attack KOs with Charmander to gain CHARIZARDITE_X.",
 			"MEGA_CHARIZARD_Y": "Gain 45 AP from ability KOs with Charmander to gain CHARIZARDITE_Y.",
 			"DRAMPA": "Reach 300 AP in one fight with Drampa to gain DRAMPANITE.",
@@ -6882,7 +6882,7 @@
 		},
 		"EL_LUCHADOR": {
 			"name": "El Luchador",
-			"description": "Your UNIQUE options always include Hawlucha. When Hawlucha KOs with Flying Press, it casts Victory Dance at the STAR level of the defeated enemy. Unlock the MEGA Hawlucha Quest."
+			"description": "Your UNIQUE options always include Hawlucha. When Hawlucha KOs with Flying Press (in PvP), it casts Victory Dance at the STAR level of the defeated enemy. Unlock the MEGA Hawlucha Quest."
 		},
 		"REVERBERATING_THUNDERCLAP": {
 			"name": "Reverberating Thunderclap",
