@@ -3177,6 +3177,19 @@ function nuzzleAnimation(args: AbilityAnimationArgs) {
   })
 }
 
+const TELEPORT_ARRIVAL_MS = 1000
+
+// the cast is sent just before the new cell: without this, units that teleport
+// through the Prismatic Spoon Wish would walk there
+function snapToTeleportDestination(args: AbilityAnimationArgs) {
+  const caster = findAncientPowerCaster(args)
+  if (!caster || caster.pokemon.skill === Ability.TELEPORT) return
+  caster.isTeleporting = true
+  args.scene.time.delayedCall(TELEPORT_ARRIVAL_MS, () => {
+    caster.isTeleporting = false
+  })
+}
+
 const AGILITY_STOPS = [
   { arrivesAt: 160, x: -20, y: -4 },
   { arrivesAt: 400, x: 20, y: 4 }
@@ -13486,7 +13499,7 @@ export const AbilitiesAnimations: {
   [Ability.CAMOUFLAGE]: onCasterScale2,
   [Ability.ROAR_OF_TIME]: onCasterScale2,
   [Ability.HAPPY_HOUR]: onCasterScale2,
-  [Ability.TELEPORT]: onCasterScale2,
+  [Ability.TELEPORT]: [onCasterScale2, snapToTeleportDestination],
   [Ability.PSYCHO_BOOST]: onCasterScale2,
   [Ability.SHIELDS_UP]: onCasterScale2,
   [Ability.AQUA_RING]: onCasterScale2,

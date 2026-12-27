@@ -367,6 +367,8 @@ import {
   SWAMP_FATHER_BUBBLE_DELAY,
   SWAMP_FATHER_BUBBLE_POP_TIME,
   SUCKER_CRUNCH_CRUNCH_DELAY_MS,
+  SILVER_SPOON_TELEPORT_DELAY_MS,
+  SILVER_SPOON_TELEPORT_RETRY_MS,
   hasGluttonGrowth
 } from "../types/enum/Blessing"
 import { GracideaBlossomEffect } from "./effects/items"
@@ -2763,29 +2765,45 @@ export default class Simulation extends Schema implements ISimulation {
   }
 
   // SILVER_SPOON, for a unit holding anything made with a TWISTED_SPOON
-  teleportOnAttackAfterCast(holder: PokemonEntity) {
+  teleportAfterCast(holder: PokemonEntity) {
     const holdsSpoon = schemaValues(holder.items).some((item) =>
       isIn(TwistedSpoonItems, item)
     )
     if (!holdsSpoon) return
-    // abilities that move the caster themselves, like Volt Switch, are still
-    // mid-flight when the cast resolves and would swallow a teleport, so it
-    // waits for the next attack
     let teleportPending = false
+    const teleportOnceReady = () => {
+      if (holder.hp <= 0 || this.finished) {
+        teleportPending = false
+        return
+      }
+      // an Abra line holder first strikes from its own Teleport
+      const isBusy =
+        !holder.canAttack ||
+        holder.effects.has(EffectEnum.CHANNELING) ||
+        holder.effects.has(EffectEnum.TELEPORT_NEXT_ATTACK)
+      const safeCell = isBusy ? null : this.board.getFlyAwayCell(holder)
+      if (!safeCell) {
+        holder.commands.push(
+          new DelayedCommand(teleportOnceReady, SILVER_SPOON_TELEPORT_RETRY_MS)
+        )
+        return
+      }
+      teleportPending = false
+      holder.broadcastAbility({
+        skill: Ability.TELEPORT,
+        casterId: holder.id
+      })
+      holder.moveTo(safeCell.x, safeCell.y, this.board, false)
+      holder.effects.add(EffectEnum.TELEPORT_NEXT_ATTACK)
+      advanceAlakazamQuest(holder)
+    }
     holder.effectsSet.add(
       new OnAbilityCastEffect(() => {
+        if (teleportPending) return
         teleportPending = true
-      })
-    )
-    holder.effectsSet.add(
-      new OnAttackEffect(({ pokemon, board }) => {
-        if (!teleportPending) return
-        const safeCell = board.getFlyAwayCell(pokemon)
-        if (!safeCell) return
-        teleportPending = false
-        pokemon.moveTo(safeCell.x, safeCell.y, board, false)
-        pokemon.effects.add(EffectEnum.TELEPORT_NEXT_ATTACK)
-        advanceAlakazamQuest(pokemon)
+        holder.commands.push(
+          new DelayedCommand(teleportOnceReady, SILVER_SPOON_TELEPORT_DELAY_MS)
+        )
       })
     )
   }
@@ -2874,7 +2892,7 @@ export default class Simulation extends Schema implements ISimulation {
       }
 
       if (blessings.includes(Blessing.SILVER_SPOON)) {
-        allies.forEach((ally) => this.teleportOnAttackAfterCast(ally))
+        allies.forEach((ally) => this.teleportAfterCast(ally))
       }
 
       if (blessings.includes(Blessing.BURNING_FORCE)) {
@@ -7779,7 +7797,7 @@ export default class Simulation extends Schema implements ISimulation {
       this.startDecelerate()
     }
     if (blessings.includes(Blessing.SILVER_SPOON)) {
-      this.teleportOnAttackAfterCast(guardian)
+      this.teleportAfterCast(guardian)
     }
     if (blessings.includes(Blessing.REVERBERATING_THUNDERCLAP)) {
       castDragonPulseOnFirstShieldBreak(guardian)

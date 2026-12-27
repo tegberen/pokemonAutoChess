@@ -6998,7 +6998,7 @@
 		},
 		"SILVER_SPOON": {
 			"name": "Prismatic Spoon",
-			"description": "An Abra holding a component bends it into a TWISTED_SPOON after 3/2/1 rounds at 1/2/3 STAR. Benching it returns held items. Pokémon holding a TWISTED_SPOON or item made from it cast Teleport on their next attack after using their ability. Unlock the MEGA Alakazam Quest. Gain an Abra and 2 random components."
+			"description": "An Abra holding a component bends it into a TWISTED_SPOON after 3/2/1 rounds at 1/2/3 STAR. Benching it returns held items. Pokémon holding a TWISTED_SPOON or item made from it cast Teleport after using their ability. Unlock the MEGA Alakazam Quest. Gain an Abra and 2 random components."
 		},
 		"ICE_SPEAR": {
 			"name": "Ice Spear",
