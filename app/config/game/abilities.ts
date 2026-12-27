@@ -70,6 +70,21 @@ export const ROCK_SLIDE_STONE_HITS_MS = [225, 350, 445, 565, 655, 770]
 export const ROCK_SLIDE_PEBBLE = 2
 export const ROCK_SLIDE_HOP_MS = 300
 
+// Razor Leaf's first blade reaches the enemies of its line one after another,
+// and each is hit as it passes
+export const RAZOR_LEAF_WINDUP_MS = 230
+export const RAZOR_LEAF_FLIGHT_MS_PER_CELL = 110
+export const RAZOR_LEAF_BLADES_BY_STAR = [3, 5, 7, 7]
+
+// Nuzzle crouches, dashes, and hits as it touches the target
+export const NUZZLE_WINDUP_MS = 130
+export const NUZZLE_CONTACT_MS = 470
+
+// Terrain Pulse breathes the energy in slowly, holds it a moment, then breathes
+// it out: the fields spread and trigger with the breath out
+export const TERRAIN_PULSE_BREATH_IN_MS = 720
+export const TERRAIN_PULSE_BREATH_OUT_MS = 880
+
 // Heavy Slam hits when its wave reaches the enemies around the caster. A much
 // heavier caster sends a second wave, and that one hits
 export const HEAVY_SLAM_LANDING_MS = 560

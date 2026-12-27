@@ -82,6 +82,7 @@ import {
   DEFAULT_POKEMON_ANIMATION_CONFIG,
   PokemonAnimations
 } from "./pokemon-animations"
+import { TerrainField } from "./terrain-field"
 
 const spriteCountPerPokemon = new Map<string, number>()
 
@@ -298,7 +299,7 @@ export default class PokemonSprite extends DraggableObject {
   resurrection: GameObjects.Sprite | undefined
   runeProtect: GameObjects.Sprite | undefined
   reflectShield: GameObjects.Sprite | undefined
-  electricField: GameObjects.Sprite | undefined
+  electricField: TerrainField | undefined
   igniteFlames: GameObjects.Sprite[] = []
   kiAuraFlames: GameObjects.Container | undefined
   kiAuraCloak: GameObjects.Image | undefined
@@ -309,9 +310,9 @@ export default class PokemonSprite extends DraggableObject {
   kiAuraCharge = 0
   kiAuraPaletteName: KiAuraPaletteName = "FIGHTING"
   hasBalmMushroomEffect = false
-  psychicField: GameObjects.Sprite | undefined
-  grassField: GameObjects.Sprite | undefined
-  fairyField: GameObjects.Sprite | undefined
+  psychicField: TerrainField | undefined
+  grassField: TerrainField | undefined
+  fairyField: TerrainField | undefined
   hexMarks: (GameObjects.Sprite | undefined)[] = []
   plagueMark: GameObjects.Sprite | undefined
   curseFate: GameObjects.Sprite | undefined
@@ -349,6 +350,8 @@ export default class PokemonSprite extends DraggableObject {
   floatingTween?: Phaser.Tweens.Tween
   troopers?: PokemonSprite[]
   isTeleporting: boolean = false
+  // an ability animation is moving the unit, so it does not walk to its cell
+  isDashing: boolean = false
   emoteBubble: EmoteBubble | null
 
   constructor(
@@ -2359,6 +2362,14 @@ export default class PokemonSprite extends DraggableObject {
   }
 
   specialAttackAnimation(pokemon: IPokemonEntity) {
+    // their poses are played by their ability animations
+    if (
+      [Ability.NUZZLE, Ability.AGILITY, Ability.TERRAIN_PULSE].includes(
+        pokemon.skill
+      )
+    ) {
+      return
+    }
     let anim =
       PokemonAnimations[PkmByIndex[pokemon.index]].ability ??
       DEFAULT_POKEMON_ANIMATION_CONFIG.ability
@@ -3039,80 +3050,39 @@ export default class PokemonSprite extends DraggableObject {
   }
 
   addElectricField() {
-    if (!this.electricField) {
-      this.electricField = this.scene.add
-        .sprite(3, 3, "status", "ELECTRIC_FIELD/000.png")
-        .setDepth(DEPTH.BOARD_EFFECT_GROUND_LEVEL)
-        .setScale(1)
-      this.electricField.anims.play("ELECTRIC_FIELD")
-      this.add(this.electricField)
-      this.bringToTop(this.sprite)
-    }
+    this.electricField ??= new TerrainField(this, "electric")
   }
 
   removeElectricField() {
-    if (this.electricField) {
-      this.remove(this.electricField, true)
-      this.electricField = undefined
-    }
+    this.electricField?.destroy()
+    this.electricField = undefined
   }
 
   addGrassField() {
-    if (!this.grassField) {
-      this.grassField = this.scene.add
-        .sprite(0, 10, "status", "GRASSY_FIELD/000.png")
-        .setDepth(DEPTH.BOARD_EFFECT_GROUND_LEVEL)
-        .setScale(2)
-      this.scene.add.existing(this.grassField)
-      this.grassField.anims.play("GRASSY_FIELD")
-      this.add(this.grassField)
-      this.bringToTop(this.sprite)
-    }
+    this.grassField ??= new TerrainField(this, "grass")
   }
 
   removeGrassField() {
-    if (this.grassField) {
-      this.remove(this.grassField, true)
-      this.grassField = undefined
-    }
+    this.grassField?.destroy()
+    this.grassField = undefined
   }
 
   addFairyField() {
-    if (!this.fairyField) {
-      this.fairyField = this.scene.add
-        .sprite(0, 10, "status", "FAIRY_FIELD/000.png")
-        .setDepth(DEPTH.BOARD_EFFECT_GROUND_LEVEL)
-        .setScale(1.5)
-      this.fairyField.anims.play("FAIRY_FIELD")
-      this.add(this.fairyField)
-      this.bringToTop(this.sprite)
-    }
+    this.fairyField ??= new TerrainField(this, "fairy")
   }
 
   removeFairyField() {
-    if (this.fairyField) {
-      this.remove(this.fairyField, true)
-      this.fairyField = undefined
-    }
+    this.fairyField?.destroy()
+    this.fairyField = undefined
   }
 
   addPsychicField() {
-    if (!this.psychicField) {
-      this.psychicField = this.scene.add
-        .sprite(0, 10, "status", "PSYCHIC_FIELD/000.png")
-        .setDepth(DEPTH.BOARD_EFFECT_GROUND_LEVEL)
-        .setScale(1)
-      this.psychicField.anims.play("PSYCHIC_FIELD")
-      this.add(this.psychicField)
-      this.bringToTop(this.sprite)
-    }
+    this.psychicField ??= new TerrainField(this, "psychic")
   }
 
   removePsychicField() {
-    if (this.psychicField) {
-      this.remove(this.psychicField, true)
-      this.psychicField = undefined
-    }
+    this.psychicField?.destroy()
+    this.psychicField = undefined
   }
 
   addRageEffect() {

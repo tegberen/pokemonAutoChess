@@ -1,6 +1,7 @@
 export enum TechnicalTerm {
   ADJACENT = "ADJACENT",
   ADJACENT_IN_THE_SAME_ROW = "ADJACENT_IN_THE_SAME_ROW",
+  ANY_FIELD = "ANY_FIELD",
   BOARD_EFFECT = "BOARD_EFFECT",
   BUNDLE = "BUNDLE",
   CONE = "CONE",
@@ -25,6 +26,7 @@ export const TechnicalTerms = Object.values(TechnicalTerm)
 
 // other forms of a term, shown with its icon and definition
 export const TechnicalTermByWordForm = {
+  ANY_FIELDS: TechnicalTerm.ANY_FIELD,
   BUNDLES: TechnicalTerm.BUNDLE,
   PARTNERS: TechnicalTerm.PARTNER,
   REINFORCES: TechnicalTerm.REINFORCE,

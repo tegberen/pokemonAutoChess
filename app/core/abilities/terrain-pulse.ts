@@ -1,102 +1,104 @@
-import type { IStatus } from "../../types"
+import { TERRAIN_PULSE_BREATH_OUT_MS } from "../../config/game/abilities"
 import { pickRandomIn } from "../../utils/random"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
+import { DelayedCommand } from "../simulation-command"
 import { AbilityStrategy } from "./ability-strategy"
+
+const FIELDS = [
+  "fairyField",
+  "electricField",
+  "grassField",
+  "psychicField"
+] as const
+type Field = (typeof FIELDS)[number]
+
+// the mark of an enemy's Forest's Curse is not a field of its own
+const getFields = (pokemon: PokemonEntity): Field[] =>
+  FIELDS.filter(
+    (field) =>
+      pokemon.status[field] &&
+      !(field === "grassField" && pokemon.forestsCursed)
+  )
+
+const giveField = (pokemon: PokemonEntity, field: Field) => {
+  switch (field) {
+    case "fairyField":
+      return pokemon.status.addFairyField(pokemon)
+    case "electricField":
+      return pokemon.status.addElectricField(pokemon)
+    case "grassField":
+      return pokemon.status.addGrassField(pokemon)
+    case "psychicField":
+      return pokemon.status.addPsychicField(pokemon)
+  }
+}
 
 export class TerrainPulseStrategy extends AbilityStrategy {
   requiresTarget = false
   process(pokemon: PokemonEntity, board: Board, target: null, crit: boolean) {
     super.process(pokemon, board, target, crit)
-    const fieldEffects: (keyof IStatus)[] = [
-      "fairyField",
-      "electricField",
-      "grassField",
-      "psychicField"
-    ] as const
-    type FieldEffect = (typeof fieldEffects)[number]
-    const getFieldEffect = (pkm: PokemonEntity): FieldEffect | null =>
-      fieldEffects.find((field) => pkm.status[field] === true) ?? null
+    // kept by the fight, so a caster KO'd while breathing in still breathes out
+    pokemon.simulation.commands.push(
+      new DelayedCommand(
+        () => this.breatheOut(pokemon, board, crit),
+        TERRAIN_PULSE_BREATH_OUT_MS
+      )
+    )
+  }
 
-    const userField = getFieldEffect(pokemon)
-    if (userField === null) pokemon.status.grassField = true
-
-    const adjacentFieldsByPkm: Map<PokemonEntity, Set<FieldEffect>> = new Map()
-    const pokemonsWithField: Map<PokemonEntity, FieldEffect> = new Map()
-
-    // 1. collect adjacent fields
-    board.forEach((x, y, entity) => {
-      if (!entity) return
-      if (entity.team !== pokemon.team) return
-      const activeField = getFieldEffect(entity)
-      if (activeField) {
-        pokemonsWithField.set(entity, activeField)
-        const adjacentAlliesWithoutField = board
-          .getAdjacentCells(x, y)
-          .map((cell) => cell.value)
-          .filter(
-            (e): e is PokemonEntity =>
-              e != null && e.team === entity.team && getFieldEffect(e) === null
-          )
-        for (const ally of adjacentAlliesWithoutField) {
-          const adjacentFields =
-            adjacentFieldsByPkm.get(ally) ?? new Set<FieldEffect>()
-          adjacentFields.add(activeField)
-          adjacentFieldsByPkm.set(ally, adjacentFields)
-        }
-      }
+  breatheOut(caster: PokemonEntity, board: Board, crit: boolean) {
+    const fieldsByAlly = new Map<PokemonEntity, Field[]>()
+    board.forEach((x, y, ally) => {
+      if (!ally || ally.team !== caster.team) return
+      const fields = getFields(ally)
+      if (fields.length > 0) fieldsByAlly.set(ally, fields)
     })
 
-    // 2. propagate fields
-    adjacentFieldsByPkm.forEach((fields, pkm) => {
+    const casterFields = getFields(caster)
+    if (casterFields.length === 0) casterFields.push("grassField")
+    if (caster.hp > 0 && !fieldsByAlly.has(caster)) {
+      giveField(caster, "grassField")
+      fieldsByAlly.set(caster, casterFields)
+    }
+
+    const spreadFieldsByAlly = new Map<PokemonEntity, Set<Field>>()
+    const sources = new Map(fieldsByAlly).set(caster, casterFields)
+    sources.forEach((fields, source) => {
+      board
+        .getAdjacentCells(source.positionX, source.positionY)
+        .forEach(({ value: ally }) => {
+          if (!ally || ally.team !== caster.team || sources.has(ally)) return
+          const spreadFields = spreadFieldsByAlly.get(ally) ?? new Set<Field>()
+          fields.forEach((field) => spreadFields.add(field))
+          spreadFieldsByAlly.set(ally, spreadFields)
+        })
+    })
+    spreadFieldsByAlly.forEach((fields, ally) => {
       const field = pickRandomIn([...fields])
-      switch (field) {
-        case "fairyField":
-          pkm.status.addFairyField(pkm)
-          break
-        case "electricField":
-          pkm.status.addElectricField(pkm)
-          break
-        case "grassField":
-          pkm.status.addGrassField(pkm)
-          break
-        case "psychicField":
-          pkm.status.addPsychicField(pkm)
-          break
-      }
-      pokemonsWithField.set(pkm, getFieldEffect(pkm)!)
+      giveField(ally, field)
+      fieldsByAlly.set(ally, [field])
     })
 
-    // 3. trigger additional field effects
-    /*
-    Grass field: heal 5/7/10/15% of max HP
-    Electric Field: gain 10/12/15/20 Speed
-    Psychic Field: gain 10/12/15/20 PP
-    Fairy Field: gain 5/7/10/15% of max HP as Shield
-    */
-    pokemonsWithField.forEach((field, pkm) => {
-      switch (field) {
-        case "grassField": {
-          const heal = [0.05, 0.07, 0.1, 0.15][pokemon.stars - 1] ?? 0.15
-          pkm.handleHeal(heal * pkm.maxHP, pokemon, 1, crit)
-          break
+    const percentOfMaxHP = [0.05, 0.07, 0.1, 0.15][caster.stars - 1] ?? 0.15
+    const speedOrPP = [10, 12, 15, 20][caster.stars - 1] ?? 20
+    fieldsByAlly.forEach((fields, ally) => {
+      fields.forEach((field) => {
+        switch (field) {
+          case "grassField":
+            ally.handleHeal(percentOfMaxHP * ally.maxHP, caster, 1, crit)
+            break
+          case "electricField":
+            ally.addSpeed(speedOrPP, caster, 1, crit)
+            break
+          case "psychicField":
+            ally.addPP(speedOrPP, caster, 1, crit)
+            break
+          case "fairyField":
+            ally.addShield(percentOfMaxHP * ally.maxHP, caster, 1, crit)
+            break
         }
-        case "electricField": {
-          const speedBuff = [10, 12, 15, 20][pokemon.stars - 1] ?? 20
-          pkm.addSpeed(speedBuff, pokemon, 1, crit)
-          break
-        }
-        case "psychicField": {
-          const ppGain = [10, 12, 15, 20][pokemon.stars - 1] ?? 20
-          pkm.addPP(ppGain, pokemon, 1, crit)
-          break
-        }
-        case "fairyField": {
-          const shieldPercent = [0.05, 0.07, 0.1, 0.15][pokemon.stars - 1] ?? 0.15
-          pkm.addShield(shieldPercent * pkm.maxHP, pokemon, 1, crit)
-          break
-        }
-      }
+      })
     })
   }
 }

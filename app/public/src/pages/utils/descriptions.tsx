@@ -201,7 +201,9 @@ export function addIconsToDescription(
     const token = matchIcon![i - 1]
     let icon: ReactElement | null = null
     const isAtStartOfSentence =
-      i === 0 || descriptionParts[i - 1].trim().endsWith(".")
+      i === 0 ||
+      (i === 1 && descriptionParts[0].trim() === "") ||
+      descriptionParts[i - 1].trim().endsWith(".")
     const capitalize = (s: string) =>
       isAtStartOfSentence ? s.charAt(0).toUpperCase() + s.slice(1) : s
 

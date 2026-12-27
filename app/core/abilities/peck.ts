@@ -8,13 +8,14 @@ import { AbilityStrategy } from "./ability-strategy"
 export class PeckStrategy extends AbilityStrategy {
   requiresTarget = false
   process(pokemon: PokemonEntity, board: Board, target: null, crit: boolean) {
-    super.process(pokemon, board, target, crit)
+    super.process(pokemon, board, target, crit, true)
     const spearow = PokemonFactory.createPokemonFromName(
       Pkm.SPEAROW,
       pokemon.player
     )
     const coord = pokemon.simulation.getClosestFreeCellToPokemonEntity(pokemon)
     if (!coord) return
+    pokemon.broadcastAbility({ targetX: coord.x, targetY: coord.y })
     const entity = pokemon.simulation.addPokemon(
       spearow,
       coord.x,

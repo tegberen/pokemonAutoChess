@@ -52,9 +52,14 @@ import {
   MYSTICAL_FIRE_CIRCLE_MS,
   MYSTICAL_FIRE_FLAMES,
   MYSTICAL_FIRE_STRIKE_STAGGER_MS,
+  NUZZLE_CONTACT_MS,
+  NUZZLE_WINDUP_MS,
   PHANTOM_ARM_FLIGHT_MS,
   POWER_GEM_BEAM_STAGGER_MS,
   POWER_GEM_FIRST_BEAM_MS,
+  RAZOR_LEAF_BLADES_BY_STAR,
+  RAZOR_LEAF_FLIGHT_MS_PER_CELL,
+  RAZOR_LEAF_WINDUP_MS,
   RISING_VOLTAGE_CHARGE_MS,
   RISING_VOLTAGE_GATHERED_STRIKE_MS,
   RISING_VOLTAGE_ORB_ARRIVAL_MS,
@@ -71,6 +76,7 @@ import {
   TERMINATING_TAIL_FLIGHT_MS,
   TERMINATING_TAIL_FUSE_MS,
   TERMINATING_TAIL_LAUNCH_MS,
+  TERRAIN_PULSE_BREATH_OUT_MS,
   TRICK_ROOM_TILES_MS,
   WATER_SHURIKEN_FLIGHT_MS,
   WATER_SHURIKEN_GIANT_MS_PER_CELL,
@@ -105,7 +111,12 @@ import {
   Team
 } from "../../../../types/enum/Game"
 import { Item, Sweets } from "../../../../types/enum/Item"
-import { Pillars, Pkm, PkmIndex } from "../../../../types/enum/Pokemon"
+import {
+  Pillars,
+  Pkm,
+  PkmByIndex,
+  PkmIndex
+} from "../../../../types/enum/Pokemon"
 import { Synergy } from "../../../../types/enum/Synergy"
 import { range } from "../../../../utils/array"
 import { distanceE, distanceM } from "../../../../utils/distance"
@@ -123,6 +134,8 @@ import { DEPTH } from "../depths"
 import type { DebugScene } from "../scenes/debug-scene"
 import type GameScene from "../scenes/game-scene"
 import PokemonSprite, { loadCompressedAtlas } from "./pokemon"
+import { PokemonAnimations } from "./pokemon-animations"
+import { gatherTerrainEnergy } from "./terrain-field"
 import { gatherThunderStorm, strikeFromThunderStorm } from "./thunder-storm"
 
 /** Fixed base angle (degrees) per feather type so each stat feather has a distinct tilt */
@@ -2859,6 +2872,651 @@ function rockSlideHopAnimation(args: AbilityAnimationArgs) {
   hops.set(stone, () =>
     struck?.active ? { x: struck.x, y: struck.y } : { x, y }
   )
+}
+
+const RAZOR_LEAF_FRAMES = 8
+const RAZOR_LEAF_SCALE = 2
+const RAZOR_LEAF_STAGGER_MS = 48
+const RAZOR_LEAF_FIRST_CELL = 0.2
+const RAZOR_LEAF_SPREAD_CELLS = 0.7
+const RAZOR_LEAF_FADE_MS = 60
+
+function razorLeafAnimation(args: AbilityAnimationArgs) {
+  const { scene, flip, positionX, positionY, targetX, targetY, data } = args
+  const atlas = scene.textures.get("abilities")
+  if (!atlas.has("RAZOR_LEAF/000.png")) return
+  const aimX = data?.aimX ?? Math.sign(targetX - positionX)
+  const aimY = data?.aimY ?? Math.sign(targetY - positionY)
+  const cellsPerAim = Math.max(Math.abs(aimX), Math.abs(aimY))
+  if (cellsPerAim === 0) return
+  const stepX = aimX / cellsPerAim
+  const stepY = aimY / cellsPerAim
+
+  const isOnBoard = (cells: number) => {
+    const x = positionX + stepX * cells
+    const y = positionY + stepY * cells
+    return x >= 0 && x < BOARD_WIDTH && y >= 0 && y < BOARD_HEIGHT
+  }
+  let cellsToEdge = 1
+  while (isOnBoard(cellsToEdge + 1)) cellsToEdge++
+  const flightCells = cellsToEdge + 0.8
+
+  const [startX, startY] = transformEntityCoordinates(
+    positionX,
+    positionY,
+    flip
+  )
+  const [nextX, nextY] = transformEntityCoordinates(
+    positionX + stepX,
+    positionY + stepY,
+    flip
+  )
+  const cellX = nextX - startX
+  const cellY = nextY - startY
+  const cellLength = Math.hypot(cellX, cellY)
+  const sideX = -cellY / cellLength
+  const sideY = cellX / cellLength
+
+  const caster = spriteAt(args.pokemonsOnBoard, positionX, positionY)
+  const fullCount =
+    RAZOR_LEAF_BLADES_BY_STAR[(caster?.pokemon.stars ?? 1) - 1] ??
+    RAZOR_LEAF_BLADES_BY_STAR[RAZOR_LEAF_BLADES_BY_STAR.length - 1]
+  const bladeCount = REDUCED_MOTION ? Math.ceil(fullCount / 2) : fullCount
+  const between = Phaser.Math.FloatBetween
+  // evenly spread lanes in a random order, so no two blades share one
+  const lanes = Phaser.Utils.Array.Shuffle(
+    range(0, bladeCount - 1).map(
+      (lane) => (lane + between(0.2, 0.8)) / bladeCount - 0.5
+    )
+  )
+
+  lanes.forEach((lane, index) => {
+    // the first blade is the one the hits are timed on
+    const isFirst = index === 0
+    const side = lane * RAZOR_LEAF_SPREAD_CELLS * CELL_WIDTH
+    const launchesAt = isFirst
+      ? RAZOR_LEAF_WINDUP_MS
+      : RAZOR_LEAF_WINDUP_MS + index * RAZOR_LEAF_STAGGER_MS + between(-15, 15)
+    const msPerCell =
+      RAZOR_LEAF_FLIGHT_MS_PER_CELL * (isFirst ? 1 : between(0.95, 1.2))
+    const wobblePx = REDUCED_MOTION ? 0 : between(3, 9)
+    const wobblePerCell = between(4, 7)
+    const spinMs = between(38, 60)
+    const firstFrame = Phaser.Math.Between(0, RAZOR_LEAF_FRAMES - 1)
+    const startsAtMs = RAZOR_LEAF_FIRST_CELL * msPerCell
+    const endsAtMs = flightCells * msPerCell
+
+    const blade = scene.add
+      .image(startX, startY, "abilities", "RAZOR_LEAF/000.png")
+      .setScale(RAZOR_LEAF_SCALE)
+      .setDepth(DEPTH.ABILITY)
+      .setVisible(false)
+    scene.abilitiesVfxGroup?.add(blade)
+    scene.tweens.addCounter({
+      from: startsAtMs,
+      to: endsAtMs,
+      delay: launchesAt + startsAtMs,
+      duration: endsAtMs - startsAtMs,
+      onUpdate: (tween) => {
+        if (!blade.active) return
+        const elapsed = tween.getValue() ?? 0
+        const cells = elapsed / msPerCell
+        const spread = Math.min(1, cells / 0.7)
+        const offset =
+          (side + Math.sin(cells * wobblePerCell) * wobblePx) * spread
+        const spins = REDUCED_MOTION ? 0 : Math.floor(elapsed / spinMs)
+        const frame = (firstFrame + spins) % RAZOR_LEAF_FRAMES
+        blade
+          .setVisible(true)
+          .setFrame(`RAZOR_LEAF/00${frame}.png`)
+          .setPosition(
+            snapToUnitPixel(startX + cellX * cells + sideX * offset),
+            snapToUnitPixel(startY + cellY * cells + sideY * offset)
+          )
+          .setAlpha(elapsed > endsAtMs - RAZOR_LEAF_FADE_MS ? 0.5 : 1)
+      },
+      onComplete: () => blade.destroy()
+    })
+  })
+}
+
+const NUZZLE_TOUCH_DISTANCE = 46
+const NUZZLE_HOP_ANIMATION_MS = 667
+const NUZZLE_ARC_HEIGHT = 14
+const NUZZLE_DASH_MS = NUZZLE_CONTACT_MS - NUZZLE_WINDUP_MS
+const NUZZLE_IMPACT_MS = 30
+const NUZZLE_RETURN_MS = 150
+const NUZZLE_RETURN_ARC_HEIGHT = 8
+const NUZZLE_JUMP_PAST_MS = 220
+const NUZZLE_JUMP_PAST_ARC_HEIGHT = 40
+const NUZZLE_KNOCK_PX = 12
+const NUZZLE_KNOCK_MS = 50
+const NUZZLE_KNOCK_RETURN_MS = 130
+// the brightest poses of Shock, for one short burst on impact
+const NUZZLE_SHOCK_POSES = [3, 4, 6]
+const NUZZLE_SHOCK_POSE_MS = 40
+const NUZZLE_SHOCK_MS = NUZZLE_SHOCK_POSES.length * NUZZLE_SHOCK_POSE_MS
+
+function turnToward(
+  unit: PokemonSprite,
+  from: Point,
+  to: Point,
+  flip: boolean
+) {
+  if (from.x === to.x && from.y === to.y) return
+  const eighthTurns = Math.round(
+    Math.atan2(to.y - from.y, to.x - from.x) / (Math.PI / 4)
+  )
+  const drawnOrientation = OrientationArray[(10 - eighthTurns) % 8]
+  unit.orientation = flip ? OrientationFlip[drawnOrientation] : drawnOrientation
+}
+
+function nuzzleAnimation(args: AbilityAnimationArgs) {
+  const { scene, flip, data } = args
+  const caster = findAncientPowerCaster(args)
+  if (!caster || caster.isDashing) return
+  const target = spriteAt(args.pokemonsOnBoard, args.targetX, args.targetY)
+  const cellPosition = (x: number, y: number): Point => {
+    const [worldX, worldY] = transformEntityCoordinates(x, y, flip)
+    return { x: worldX, y: worldY }
+  }
+  const targetCell = cellPosition(args.targetX, args.targetY)
+  const landing = cellPosition(
+    data?.destinationX ?? args.positionX,
+    data?.destinationY ?? args.positionY
+  )
+  const start = { x: caster.x, y: caster.y }
+  const approach = Math.atan2(targetCell.y - start.y, targetCell.x - start.x)
+  const toward = { x: Math.cos(approach), y: Math.sin(approach) }
+  // it often lands behind the target: it hits from the front, then jumps past
+  const landsBehind =
+    (landing.x - targetCell.x) * toward.x +
+      (landing.y - targetCell.y) * toward.y >
+    0
+  const returnMs = landsBehind ? NUZZLE_JUMP_PAST_MS : NUZZLE_RETURN_MS
+  const returnArcHeight = landsBehind
+    ? NUZZLE_JUMP_PAST_ARC_HEIGHT
+    : NUZZLE_RETURN_ARC_HEIGHT
+
+  const { sprite } = caster
+  const restingY = bouncesInProgress.get(sprite)?.restingY ?? sprite.y
+  const struckSprite =
+    target && !REDUCED_MOTION && !bouncesInProgress.has(target.sprite)
+      ? target.sprite
+      : null
+  const struckAt = struckSprite && { x: struckSprite.x, y: struckSprite.y }
+
+  const touchingPoint = (): Point => {
+    const at = target?.active ? target : targetCell
+    return {
+      x: at.x - toward.x * NUZZLE_TOUCH_DISTANCE,
+      y: at.y - toward.y * NUZZLE_TOUCH_DISTANCE
+    }
+  }
+  const moveBetween = (from: Point, to: Point, progress: number) =>
+    caster.setPosition(
+      snapToUnitPixel(Phaser.Math.Linear(from.x, to.x, progress)),
+      snapToUnitPixel(Phaser.Math.Linear(from.y, to.y, progress))
+    )
+  const playLocked = (animation: AnimationType, timeScale = 1) => {
+    caster.animationLocked = false
+    scene.animationManager?.play(caster, animation, {
+      flip,
+      lock: true,
+      repeat: 0,
+      timeScale
+    })
+  }
+  const feetInFrame = ({ y, height }: Phaser.Textures.Frame) => y + height
+  // Hop's frames jump high on their own: that height is taken out of them, and
+  // only the soft arc is left
+  const liftSprite = (progress: number, arcHeight: number) => {
+    const pose = sprite.anims.currentAnim
+    const drawnHeight = pose?.key.includes(`/${AnimationType.Hop}/`)
+      ? (feetInFrame(pose.frames[0].frame) - feetInFrame(sprite.frame)) *
+        sprite.scaleY
+      : 0
+    const arc = Math.sin(progress * Math.PI) * arcHeight
+    sprite.setY(restingY + drawnHeight - snapToUnitPixel(arc))
+  }
+  const showShock = (sinceHit: number) => {
+    const { anims } = sprite
+    if (!anims.currentAnim?.key.includes(`/${AnimationType.Shock}/`)) return
+    const pose =
+      NUZZLE_SHOCK_POSES[Math.floor(sinceHit / NUZZLE_SHOCK_POSE_MS)]
+    const frame = anims.currentAnim.frames[pose]
+    if (!frame) return
+    anims.pause()
+    anims.setCurrentFrame(frame)
+  }
+  const knockTarget = (sinceHit: number) => {
+    if (!struckSprite?.active || !struckAt) return
+    const pushed =
+      sinceHit < NUZZLE_KNOCK_MS
+        ? Phaser.Math.Easing.Quadratic.Out(sinceHit / NUZZLE_KNOCK_MS)
+        : 1 - Math.min(1, (sinceHit - NUZZLE_KNOCK_MS) / NUZZLE_KNOCK_RETURN_MS)
+    struckSprite.setPosition(
+      struckAt.x + snapToUnitPixel(toward.x * pushed * NUZZLE_KNOCK_PX),
+      struckAt.y + snapToUnitPixel(toward.y * pushed * NUZZLE_KNOCK_PX)
+    )
+  }
+  const endDash = () => {
+    caster.isDashing = false
+    if (sprite.active) sprite.setY(restingY)
+    if (struckSprite?.active && struckAt) {
+      struckSprite.setPosition(struckAt.x, struckAt.y)
+    }
+  }
+
+  caster.isDashing = true
+  caster.moveManager.stop()
+  let hasLeapt = false
+  let hasHit = false
+  let hasShocked = false
+  let contact = start
+  const lifetime = NUZZLE_CONTACT_MS + NUZZLE_IMPACT_MS + returnMs
+  const tween = scene.tweens.addCounter({
+    from: 0,
+    to: lifetime,
+    duration: lifetime,
+    onUpdate: () => {
+      if (!caster.active) return tween.stop()
+      const elapsed = tween.getValue() ?? 0
+      if (elapsed < NUZZLE_WINDUP_MS) return
+      if (!hasLeapt) {
+        hasLeapt = true
+        turnToward(caster, start, targetCell, flip)
+        playLocked(AnimationType.Hop, NUZZLE_HOP_ANIMATION_MS / NUZZLE_DASH_MS)
+      }
+      const sinceHit = elapsed - NUZZLE_CONTACT_MS
+      if (sinceHit < 0) {
+        const progress = 1 + sinceHit / NUZZLE_DASH_MS
+        moveBetween(start, touchingPoint(), progress ** 2.2)
+        liftSprite(progress, NUZZLE_ARC_HEIGHT)
+        return
+      }
+      if (!hasHit) {
+        hasHit = true
+        contact = touchingPoint()
+        moveBetween(contact, contact, 1)
+        playLocked(
+          PokemonAnimations[PkmByIndex[caster.pokemon.index]]?.ability ??
+            AnimationType.Shock
+        )
+      }
+      if (sinceHit < NUZZLE_SHOCK_MS) {
+        showShock(sinceHit)
+      } else if (!hasShocked) {
+        hasShocked = true
+        playLocked(AnimationType.Hop, NUZZLE_HOP_ANIMATION_MS / returnMs)
+      }
+      knockTarget(sinceHit)
+      const progress = Math.max(0, sinceHit - NUZZLE_IMPACT_MS) / returnMs
+      moveBetween(
+        contact,
+        cellPosition(caster.positionX, caster.positionY),
+        // at an even speed the jump is high up as it crosses the target
+        landsBehind ? progress : Phaser.Math.Easing.Quadratic.Out(progress)
+      )
+      liftSprite(progress, returnArcHeight)
+    },
+    onStop: endDash,
+    onComplete: () => {
+      endDash()
+      if (!caster.active) return
+      const cell = cellPosition(caster.positionX, caster.positionY)
+      caster.setPosition(cell.x, cell.y)
+      turnToward(caster, cell, targetCell, flip)
+      caster.animationLocked = false
+      scene.animationManager?.animatePokemon(
+        caster,
+        caster.pokemon.action,
+        flip
+      )
+    }
+  })
+}
+
+const AGILITY_STOPS = [
+  { arrivesAt: 160, x: -20, y: -4 },
+  { arrivesAt: 400, x: 20, y: 4 }
+]
+const AGILITY_STOP_JITTER_PX = 2
+const AGILITY_DART_MS = 160
+const AGILITY_DURATION_MS = 620
+const AGILITY_COPY_ALPHAS = [0.8, 0.65, 0.4]
+const AGILITY_COPY_STEP_MS = 80
+const AGILITY_STANDING_POSE = 0
+const AGILITY_RUNNING_POSE = 2
+const dartingUnits = new WeakSet<PokemonSprite>()
+
+function leaveAgilityCopy(
+  scene: AbilityAnimationArgs["scene"],
+  caster: PokemonSprite,
+  offset: Point
+) {
+  const { sprite } = caster
+  const copy = scene.add
+    .sprite(
+      caster.x + sprite.x + offset.x,
+      caster.y + sprite.y + offset.y,
+      sprite.texture.key,
+      sprite.frame.name
+    )
+    .setOrigin(sprite.originX, sprite.originY)
+    .setScale(sprite.scaleX * caster.scaleX, sprite.scaleY * caster.scaleY)
+    .setFlip(sprite.flipX, sprite.flipY)
+    .setAlpha(AGILITY_COPY_ALPHAS[0])
+    .setDepth(caster.depth - 0.1)
+  scene.abilitiesVfxGroup?.add(copy)
+  const lifetime = AGILITY_COPY_ALPHAS.length * AGILITY_COPY_STEP_MS
+  const fade = scene.tweens.addCounter({
+    from: 0,
+    to: lifetime,
+    duration: lifetime,
+    onUpdate: () => {
+      if (!copy.active) return fade.stop()
+      const step = Math.floor((fade.getValue() ?? 0) / AGILITY_COPY_STEP_MS)
+      copy.setAlpha(AGILITY_COPY_ALPHAS[step] ?? 0)
+    },
+    onComplete: () => copy.destroy()
+  })
+}
+
+function agilityAnimation(args: AbilityAnimationArgs) {
+  const { scene, flip } = args
+  const caster = findAncientPowerCaster(args)
+  if (!caster || dartingUnits.has(caster)) return
+  const { sprite, shadow } = caster
+  if (bouncesInProgress.has(sprite)) return
+
+  const sideways = Math.random() < 0.5 ? 1 : -1
+  const jitter = () =>
+    Phaser.Math.Between(-AGILITY_STOP_JITTER_PX, AGILITY_STOP_JITTER_PX)
+  const stops = AGILITY_STOPS.map(({ arrivesAt, x, y }) => ({
+    arrivesAt,
+    x: snapToUnitPixel(x * sideways + jitter()),
+    y: snapToUnitPixel(y + jitter())
+  }))
+  if (REDUCED_MOTION) return leaveAgilityCopy(scene, caster, stops[0])
+
+  const home = { arrivesAt: 0, x: 0, y: 0 }
+  const path = [home, ...stops, { ...home, arrivesAt: AGILITY_DURATION_MS }]
+  const spriteAtRest = { x: sprite.x, y: sprite.y }
+  const shadowAtRest = shadow && { x: shadow.x, y: shadow.y }
+  // only the drawn unit darts: its container, with the life bar, stays on the
+  // cell and keeps following the fight
+  const drawAt = ({ x, y }: Point) => {
+    if (sprite.active) {
+      sprite.setPosition(spriteAtRest.x + x, spriteAtRest.y + y)
+    }
+    if (shadow?.active && shadowAtRest) {
+      shadow.setPosition(shadowAtRest.x + x, shadowAtRest.y + y)
+    }
+  }
+  const isPosing = () =>
+    sprite.anims?.currentAnim?.key.includes(`/${AnimationType.Walk}/`) ?? false
+  const showPose = (pose: number) => {
+    if (!isPosing()) return
+    for (const { anims } of shadow ? [sprite, shadow] : [sprite]) {
+      const frame = anims.currentAnim?.frames[pose]
+      if (!frame) continue
+      anims.pause()
+      anims.setCurrentFrame(frame)
+    }
+  }
+  const endDarts = () => {
+    dartingUnits.delete(caster)
+    drawAt(home)
+  }
+
+  dartingUnits.add(caster)
+  caster.animationLocked = false
+  scene.animationManager?.play(caster, AnimationType.Walk, {
+    flip,
+    lock: true,
+    repeat: 0
+  })
+  let stopsLeft = 0
+  const tween = scene.tweens.addCounter({
+    from: 0,
+    to: AGILITY_DURATION_MS,
+    duration: AGILITY_DURATION_MS,
+    onUpdate: () => {
+      if (!caster.active || caster.pokemon.hp <= 0) return tween.stop()
+      const elapsed = tween.getValue() ?? 0
+      const next = path.findIndex(({ arrivesAt }) => arrivesAt > elapsed)
+      if (next < 1) return
+      const from = path[next - 1]
+      const to = path[next]
+      const sinceLeaving = 1 - (to.arrivesAt - elapsed) / AGILITY_DART_MS
+      if (sinceLeaving < 0) {
+        drawAt(from)
+        showPose(AGILITY_STANDING_POSE)
+        return
+      }
+      const dart = Phaser.Math.Easing.Sine.InOut(sinceLeaving)
+      showPose(AGILITY_RUNNING_POSE)
+      if (stopsLeft < next - 1) {
+        stopsLeft = next - 1
+        drawAt(home)
+        leaveAgilityCopy(scene, caster, from)
+      }
+      drawAt({
+        x: snapToUnitPixel(Phaser.Math.Linear(from.x, to.x, dart)),
+        y: snapToUnitPixel(Phaser.Math.Linear(from.y, to.y, dart))
+      })
+    },
+    onStop: endDarts,
+    onComplete: () => {
+      endDarts()
+      if (!caster.active || !isPosing()) return
+      caster.animationLocked = false
+      scene.animationManager?.animatePokemon(
+        caster,
+        caster.pokemon.action,
+        flip
+      )
+    }
+  })
+}
+
+const PECK_FLIGHT_MS = 460
+const PECK_WAIT_FOR_SPEAROW_MS = 600
+const PECK_START_X = 190
+const PECK_START_Y = 84
+const PECK_ARC_HEIGHT = 30
+const PECK_FLAP_MS = 80
+const PECK_SHADOW_SCALES = [0.4, 0.7, 1]
+
+function peckAnimation(args: AbilityAnimationArgs) {
+  if (REDUCED_MOTION) return
+  const { scene, flip, targetX, targetY } = args
+  // the Spearow reaches the client a moment after the cast that calls it
+  const findSpearow = () =>
+    spriteAt(
+      "battle" in scene && scene.battle
+        ? [...scene.battle.pokemonSprites.values()]
+        : args.pokemonsOnBoard,
+      targetX,
+      targetY
+    )
+  const askedAt = scene.time.now
+  const lookForSpearow = () => {
+    const spearow = findSpearow()
+    if (spearow || scene.time.now - askedAt > PECK_WAIT_FOR_SPEAROW_MS) {
+      scene.events.off(Phaser.Scenes.Events.UPDATE, lookForSpearow)
+    }
+    if (spearow?.pokemon.index === PkmIndex[Pkm.SPEAROW]) {
+      flySpearowIn(scene, spearow, flip)
+    }
+  }
+  scene.events.on(Phaser.Scenes.Events.UPDATE, lookForSpearow)
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+    scene.events.off(Phaser.Scenes.Events.UPDATE, lookForSpearow)
+  )
+}
+
+function flySpearowIn(
+  scene: AbilityAnimationArgs["scene"],
+  spearow: PokemonSprite,
+  flip: boolean
+) {
+  const { sprite, shadow, lifebar } = spearow
+  const [leftEdge] = transformEntityCoordinates(0, 0, flip)
+  const [rightEdge] = transformEntityCoordinates(BOARD_WIDTH - 1, 0, flip)
+  const isRedTeam =
+    "team" in spearow.pokemon && spearow.pokemon.team === Team.RED_TEAM
+  const start = {
+    x: spearow.x < (leftEdge + rightEdge) / 2 ? -PECK_START_X : PECK_START_X,
+    y: isRedTeam === flip ? PECK_START_Y : -PECK_START_Y
+  }
+  const spriteAtRest = { x: sprite.x, y: sprite.y }
+  const shadowScale = shadow?.scale ?? 1
+  const isFlapping = () =>
+    sprite.anims?.currentAnim?.key.includes(`/${AnimationType.Shoot}/`) ?? false
+  const flap = (elapsed: number) => {
+    if (!isFlapping()) {
+      spearow.animationLocked = false
+      scene.animationManager?.play(spearow, AnimationType.Shoot, {
+        flip,
+        lock: true,
+        repeat: 0
+      })
+    }
+    // its sprite sheet can still be loading
+    sprite.setVisible(isFlapping())
+    if (!isFlapping()) return
+    const pose = Math.floor(elapsed / PECK_FLAP_MS) % 2
+    const frame = sprite.anims.currentAnim?.frames[pose]
+    if (!frame) return
+    sprite.anims.pause()
+    sprite.anims.setCurrentFrame(frame)
+  }
+  const land = () => {
+    lifebar?.setVisible(true)
+    if (sprite.active) {
+      sprite.setPosition(spriteAtRest.x, spriteAtRest.y).setVisible(true)
+    }
+    if (shadow?.active) shadow.setScale(shadowScale)
+  }
+
+  turnToward(spearow, start, { x: 0, y: 0 }, flip)
+  lifebar?.setVisible(false)
+  const drawAt = (elapsed: number) => {
+    const progress = elapsed / PECK_FLIGHT_MS
+    const remaining = (1 - progress) ** 1.7
+    const arc = Math.sin(progress * Math.PI) * PECK_ARC_HEIGHT
+    sprite.setPosition(
+      spriteAtRest.x + snapToUnitPixel(start.x * remaining),
+      spriteAtRest.y + snapToUnitPixel(start.y * remaining ** 2 - arc)
+    )
+    const step = Math.floor(progress * PECK_SHADOW_SCALES.length)
+    shadow?.setScale(shadowScale * (PECK_SHADOW_SCALES[step] ?? 1))
+    flap(elapsed)
+  }
+  drawAt(0)
+  const tween = scene.tweens.addCounter({
+    from: 0,
+    to: PECK_FLIGHT_MS,
+    duration: PECK_FLIGHT_MS,
+    onUpdate: () => {
+      if (!spearow.active || spearow.pokemon.hp <= 0) return tween.stop()
+      drawAt(tween.getValue() ?? 0)
+    },
+    onStop: land,
+    onComplete: () => {
+      land()
+      if (!spearow.active) return
+      if ("orientation" in spearow.pokemon) {
+        spearow.orientation = spearow.pokemon.orientation
+      }
+      spearow.animationLocked = false
+      scene.animationManager?.animatePokemon(
+        spearow,
+        spearow.pokemon.action,
+        flip
+      )
+    }
+  })
+}
+
+// Smoliv's cast shakes its head: it bows and stays there instead
+const TERRAIN_PULSE_POSES: { [index: string]: number } = {
+  [PkmIndex[Pkm.SMOLIV]]: 2
+}
+const TERRAIN_PULSE_POSE = 4
+
+function terrainFieldsOf(pokemonSprite: PokemonSprite) {
+  return [
+    pokemonSprite.fairyField,
+    pokemonSprite.electricField,
+    pokemonSprite.grassField,
+    pokemonSprite.psychicField
+  ].filter((field) => field !== undefined)
+}
+
+// a long breath in, a short hold, then the terrains sweep out all at once
+function terrainPulseAnimation(args: AbilityAnimationArgs) {
+  const { scene, flip } = args
+  const caster = findAncientPowerCaster(args)
+  if (!caster) return
+  const ownFields = terrainFieldsOf(caster)
+  if (!REDUCED_MOTION) ownFields.forEach((field) => field.close())
+  const energy = gatherTerrainEnergy(caster, ownFields[0]?.kind ?? "grass")
+
+  const pose =
+    PokemonAnimations[PkmByIndex[caster.pokemon.index]]?.ability ??
+    AnimationType.Charge
+  const isPosing = () =>
+    caster.sprite.anims?.currentAnim?.key.includes(`/${pose}/`) ?? false
+  caster.animationLocked = false
+  scene.animationManager?.play(caster, pose, { flip, lock: true, repeat: 0 })
+  if (isPosing()) {
+    const { anims } = caster.sprite
+    const frames = anims.currentAnim?.frames ?? []
+    const frame =
+      frames[TERRAIN_PULSE_POSES[caster.pokemon.index] ?? TERRAIN_PULSE_POSE] ??
+      frames[frames.length - 1]
+    anims.pause()
+    if (frame) anims.setCurrentFrame(frame)
+  }
+
+  const breatheOut = () => {
+    energy?.clear()
+    ownFields.forEach((field) => field.open())
+  }
+  const breath = scene.tweens.addCounter({
+    from: 0,
+    to: TERRAIN_PULSE_BREATH_OUT_MS,
+    duration: TERRAIN_PULSE_BREATH_OUT_MS,
+    onUpdate: () => {
+      if (!caster.active || caster.pokemon.hp <= 0) return breath.stop()
+      energy?.drawAt(breath.getValue() ?? 0)
+    },
+    onStop: breatheOut,
+    onComplete: () => {
+      breatheOut()
+      args.pokemonsOnBoard
+        .filter(
+          (ally) =>
+            ally !== caster &&
+            ally.active &&
+            "team" in ally.pokemon &&
+            "team" in caster.pokemon &&
+            ally.pokemon.team === caster.pokemon.team
+        )
+        .flatMap(terrainFieldsOf)
+        .forEach((field) => field.swell())
+      if (!caster.active || !isPosing()) return
+      caster.animationLocked = false
+      scene.animationManager?.animatePokemon(
+        caster,
+        caster.pokemon.action,
+        flip
+      )
+    }
+  })
 }
 
 const HEAVY_SLAM_LEAP_MS = 60
@@ -14742,7 +15400,11 @@ export const AbilitiesAnimations: {
       tweenProps: { delay: i * 200 }
     })
   ),
-  [Ability.RAZOR_LEAF]: projectile({ distance: 8, duration: 2000 }),
+  [Ability.AGILITY]: agilityAnimation,
+  [Ability.NUZZLE]: nuzzleAnimation,
+  [Ability.PECK]: peckAnimation,
+  [Ability.RAZOR_LEAF]: razorLeafAnimation,
+  [Ability.TERRAIN_PULSE]: terrainPulseAnimation,
   [Ability.ESPER_WING]: [
     projectile({
       ability: "MAGICAL_LEAF",

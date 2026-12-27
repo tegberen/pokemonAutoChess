@@ -494,7 +494,7 @@ import {
   type IncantationSide
 } from "./ghost-incantations"
 import { PokemonEntity } from "./pokemon-entity"
-import { DelayedCommand } from "./simulation-command"
+import { DelayedCommand, type SimulationCommand } from "./simulation-command"
 import {
   isMegaEvolutionLocked,
   SpecialGameRule
@@ -692,6 +692,7 @@ export default class Simulation extends Schema implements ISimulation {
     fallenMaxHP: number
   }[] = []
   leafStorms: LeafStorm[] = []
+  commands: SimulationCommand[] = []
   // flags each marched-in unit had before, so stop() restores them exactly
   reveilleLockedPokemon = new Map<
     string,
@@ -1449,6 +1450,11 @@ export default class Simulation extends Schema implements ISimulation {
   updateLeafStorms(dt: number) {
     this.leafStorms.forEach((storm) => storm.update(dt, this))
     this.leafStorms = this.leafStorms.filter((storm) => !storm.finished)
+  }
+
+  updateCommands(dt: number) {
+    this.commands.forEach((command) => command.update(dt))
+    this.commands = this.commands.filter((command) => !command.executed)
   }
 
   updateForgottenReinforcements(dt: number) {
@@ -5185,8 +5191,8 @@ export default class Simulation extends Schema implements ISimulation {
 
     const oliveGardenChampion = championOf.get(Blessing.OLIVE_GARDEN)
     if (oliveGardenChampion) {
-      /* one field only: holding several lets terrain-pulse's fixed priority pick
-         which one spreads, so a synergy stone would never take effect */
+      // one field only: Terrain Pulse spreads a random one of several, so a
+      // synergy stone would not always take effect
       const stoneFields = FIELD_STATUS_BY_SYNERGY.filter(
         ([synergy]) =>
           synergy !== Synergy.GRASS && oliveGardenChampion.types.has(synergy)
@@ -6816,6 +6822,7 @@ export default class Simulation extends Schema implements ISimulation {
     if (!this.finished) this.updateForgottenReinforcements(dt)
     if (!this.finished) this.updateReveilleReinforcements(dt)
     if (!this.finished) this.updateLeafStorms(dt)
+    if (!this.finished) this.updateCommands(dt)
 
     this.blueTeam.forEach((pkm, key) => {
       this.blueDpsMeter
@@ -7423,6 +7430,7 @@ export default class Simulation extends Schema implements ISimulation {
     // storms are no longer updated once the fight ends, so none can fade later
     this.leafStorms.forEach((storm) => storm.fade())
     this.leafStorms = []
+    this.commands = []
 
     if (this.blueTeam.size === 0 && this.redTeam.size > 0) {
       this.winnerId = this.redPlayerId

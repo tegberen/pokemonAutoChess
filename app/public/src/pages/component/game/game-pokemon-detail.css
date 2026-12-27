@@ -78,6 +78,17 @@
 .game-pokemon-detail-types {
   display: flex;
   flex-wrap: wrap;
+  align-content: start;
+  position: relative;
+}
+
+/* out of the flow, so the card keeps its size when a field comes or goes */
+.game-pokemon-detail-fields {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  display: flex;
+  gap: 4px;
 }
 
 .game-pokemon-detail-bars {

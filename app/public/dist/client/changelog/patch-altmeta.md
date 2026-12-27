@@ -492,6 +492,14 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 27 December 2026
+
+**Interface**
+- Unit card | shows the active fields of a Pokémon during a fight
+
+**Abilities**
+- Terrain Pulse | fixed Forest's Curse marks counting as GRASS_FIELD, fixed Pokémon with two fields only triggering one
+
 ### 26 December 2026
 
 **Interface**

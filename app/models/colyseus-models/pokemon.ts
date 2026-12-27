@@ -20782,7 +20782,7 @@ export class Smoliv extends Pokemon {
   speed = 42
   def = 2
   speDef = 3
-  maxPP = 90
+  maxPP = 80
   range = 2
   skill = Ability.TERRAIN_PULSE
 }
@@ -20801,7 +20801,7 @@ export class Dolliv extends Pokemon {
   speed = 42
   def = 3
   speDef = 5
-  maxPP = 90
+  maxPP = 80
   range = 2
   skill = Ability.TERRAIN_PULSE
 }
@@ -20819,7 +20819,7 @@ export class Arboliva extends Pokemon {
   speed = 42
   def = 6
   speDef = 8
-  maxPP = 90
+  maxPP = 80
   range = 2
   skill = Ability.TERRAIN_PULSE
 }

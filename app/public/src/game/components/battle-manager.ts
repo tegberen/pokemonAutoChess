@@ -756,6 +756,10 @@ export default class BattleManager {
       } else if (field === "untargettable") {
         pkm.sprite.setAlpha(pokemon.status.untargettable ? 0.5 : 1)
       }
+
+      if (pkm.detail instanceof GamePokemonDetailDOMWrapper) {
+        pkm.detail.updatePokemon(pokemon)
+      }
     }
   }
 
@@ -901,7 +905,7 @@ export default class BattleManager {
               pkmSprite.y = coordinates[1]
               pkmSprite.specialAttackAnimation(pokemon)
               pkmSprite.isTeleporting = false
-            } else if (!pokemon.status.skydiving) {
+            } else if (!pokemon.status.skydiving && !pkmSprite.isDashing) {
               const walkingSpeed =
                 2 *
                 Math.max(1, this.scene.fightSpeed) *

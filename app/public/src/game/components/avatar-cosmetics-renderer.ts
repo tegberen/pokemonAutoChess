@@ -325,7 +325,11 @@ export class AvatarCosmeticsRenderer {
       return
     }
     if (trail === "electric") {
-      avatar.addElectricField()
+      const sparks = this.scene.add
+        .sprite(3, 3, "status", "ELECTRIC_FIELD/000.png")
+        .play("ELECTRIC_FIELD")
+      avatar.add(sparks)
+      avatar.bringToTop(avatar.sprite)
       let electricGlow: Phaser.Filters.Glow | undefined
       if (this.scene.game.renderer.type === Phaser.WEBGL) {
         avatar.sprite.enableFilters()
@@ -339,7 +343,7 @@ export class AvatarCosmeticsRenderer {
       this.activeAuras.set(playerId, {
         avatar,
         trail,
-        sprites: [],
+        sprites: [sparks],
         electricGlow
       })
       return
@@ -571,7 +575,6 @@ export class AvatarCosmeticsRenderer {
     aura.rainbowVeil?.destroy()
     if (aura.avatar.scene) {
       if (aura.trail === "fire") aura.avatar.removeIgniteFlame()
-      if (aura.trail === "electric") aura.avatar.removeElectricField()
     }
     if (aura.electricGlow) {
       const filters = aura.avatar.sprite.filters?.internal

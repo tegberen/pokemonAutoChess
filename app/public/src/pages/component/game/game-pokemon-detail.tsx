@@ -27,6 +27,7 @@ import {
 import { Passive } from "../../../../../types/enum/Passive"
 import { Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
 import { isMegaEvolutionLocked } from "../../../../../types/enum/SpecialGameRule"
+import { Status } from "../../../../../types/enum/Status"
 import { Synergy } from "../../../../../types/enum/Synergy"
 import { getPortraitSrc } from "../../../../../utils/avatar"
 import { roundToNDigits } from "../../../../../utils/number"
@@ -39,6 +40,13 @@ import SynergyIcon from "../icons/synergy-icon"
 import PokemonPortrait from "../pokemon-portrait"
 import { GameTooltipBar } from "./game-tooltip-bar"
 import "./game-pokemon-detail.css"
+
+const FIELD_STATUSES = [
+  { field: "grassField", status: Status.GRASS_FIELD },
+  { field: "electricField", status: Status.ELECTRIC_FIELD },
+  { field: "psychicField", status: Status.PSYCHIC_FIELD },
+  { field: "fairyField", status: Status.FAIRY_FIELD }
+] as const
 
 interface StatInfo {
   stat: Stat
@@ -178,6 +186,10 @@ export function GamePokemonDetail(props: {
     // "simulation" is server-only and never exists on client-side entities
     obj != null && typeof obj === "object" && "status" in obj
   const isInFight = isEntity(props.pokemon)
+  const fightStatus = isEntity(props.pokemon) ? props.pokemon.status : undefined
+  const activeFields = FIELD_STATUSES.filter(
+    ({ field }) => fightStatus?.[field]
+  )
 
   const getStatWithItemBonus = (stat: Stat): number | undefined => {
     return pokemonStats.find((s) => s.stat === stat)?.value
@@ -379,6 +391,20 @@ export function GamePokemonDetail(props: {
         {Array.from(pokemon.types.values()).map((type) => (
           <SynergyIcon type={type} key={type} />
         ))}
+        {activeFields.length > 0 && (
+          <div className="game-pokemon-detail-fields">
+            {activeFields.map(({ status }) => (
+              <img
+                key={status}
+                src={`assets/icons/${status}.svg`}
+                alt={t(`status.${status}`)}
+                title={t(`status.${status}`)}
+                width="22"
+                height="22"
+              />
+            ))}
+          </div>
+        )}
       </div>
       <div className="game-pokemon-detail-bars">
         <GameTooltipBar

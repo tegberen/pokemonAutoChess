@@ -1417,14 +1417,14 @@ export const PokemonAnimations: {
   },
   [Pkm.SPEAROW]: {
     attack: AnimationType.Attack,
-    ability: AnimationType.Attack,
+    ability: AnimationType.Shoot,
     emote: AnimationType.Shoot,
     attackSprite: AttackSprite.NORMAL_MELEE,
     hitSprite: HitSprite.FLYING_HIT
   },
   [Pkm.FEAROW]: {
     attack: AnimationType.Attack,
-    ability: AnimationType.Attack,
+    ability: AnimationType.Shoot,
     emote: AnimationType.Shoot,
     attackSprite: AttackSprite.NORMAL_MELEE,
     hitSprite: HitSprite.FLYING_HIT
