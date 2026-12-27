@@ -735,7 +735,7 @@ export default abstract class PokemonState {
         damage *= 1.2
       }
 
-      // only GRASS Pokémon, as GRASS_FIELD says: FORESTS_CURSE marks others
+      // only GRASS Pokémon, as GRASS_FIELD says: FORESTS_CURSE hits others
       if (
         attacker &&
         attacker.status.grassField &&
@@ -1394,12 +1394,7 @@ export default abstract class PokemonState {
       effectsRemovedList.push(EffectEnum.PSYCHIC_TERRAIN)
     } else if (pokemon.passive === Passive.GRASSY_TERRAIN) {
       board.forEach((x, y, pkm) => {
-        if (
-          pkm &&
-          pkm.team == pokemon.team &&
-          pkm.status.grassField &&
-          !pkm.forestsCursed
-        ) {
+        if (pkm && pkm.team == pokemon.team && pkm.status.grassField) {
           pkm.status.grassField = false
         }
       })

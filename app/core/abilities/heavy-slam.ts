@@ -8,7 +8,7 @@ import type { PokemonEntity } from "../pokemon-entity"
 import { DelayedCommand } from "../simulation-command"
 import { AbilityStrategy } from "./ability-strategy"
 
-const DAMAGE_PER_EXTRA_MAX_HP = 0.5
+const DAMAGE_PER_EXTRA_MAX_HP = 1
 const SECOND_WAVE_EXTRA_MAX_HP = 0.5
 
 export class HeavySlamStrategy extends AbilityStrategy {

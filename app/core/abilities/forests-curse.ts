@@ -35,10 +35,7 @@ export class ForestsCurseStrategy extends AbilityStrategy {
         targetX: cursedTarget.positionX,
         targetY: cursedTarget.positionY
       })
-      // forestsCursed keeps the mark from being stripped by the enemy's own
-      // terrain or spread to its allies as a real field
-      cursedTarget.status.grassField = true
-      cursedTarget.forestsCursed = true
+      cursedTarget.status.addGrassField(cursedTarget)
     }
     pokemon.addPP(5, pokemon, 1, crit)
   }

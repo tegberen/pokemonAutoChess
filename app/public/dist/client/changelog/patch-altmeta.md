@@ -503,9 +503,11 @@ Every balance change on this server, newest first.
 
 **Pokémon**
 - Tweaks to animations | come with small balance changes e.g. the timing of applied damage and status (Razor Leaf / Nuzzle / Agility / Peck / Terrain Pulse / Ancient Power / Rock Slide / Heavy Slam)
+- Smoliv, Dolliv, Arboliva | PP 90 → 85 *Terrain Pulse now takes about 1 second longer because of the animation*
 
 **Abilities**
-- Terrain Pulse | fixed Forest's Curse marks counting as GRASS_FIELD, fixed Pokémon with two fields only triggering one
+- Heavy Slam | increased the bonus damage for every 100% more max HP than the target 50% → 100%
+- Terrain Pulse | fixed Pokémon with two fields only triggering one
 
 ### 26 December 2026
 

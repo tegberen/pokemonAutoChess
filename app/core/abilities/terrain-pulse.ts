@@ -13,13 +13,8 @@ const FIELDS = [
 ] as const
 type Field = (typeof FIELDS)[number]
 
-// the mark of an enemy's Forest's Curse is not a field of its own
 const getFields = (pokemon: PokemonEntity): Field[] =>
-  FIELDS.filter(
-    (field) =>
-      pokemon.status[field] &&
-      !(field === "grassField" && pokemon.forestsCursed)
-  )
+  FIELDS.filter((field) => pokemon.status[field])
 
 const giveField = (pokemon: PokemonEntity, field: Field) => {
   switch (field) {
