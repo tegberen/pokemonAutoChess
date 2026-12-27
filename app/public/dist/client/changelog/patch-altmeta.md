@@ -492,27 +492,11 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
-### 27 December 2026
-
-**Interface**
-- Unit card | shows the active fields of a Pokémon during a fight
-
-**Wishes**
-- Scrappy | increased the MEGA Lopunny Quest 180 → 240 PP
-- El Luchador | now only works in PvP, increased the MEGA Hawlucha Quest 3 → 5 Victory Dances
-
-**Pokémon**
-- Tweaks to animations | come with small balance changes e.g. the timing of applied damage and status (Razor Leaf / Nuzzle / Agility / Peck / Terrain Pulse / Ancient Power / Rock Slide / Heavy Slam)
-- Smoliv, Dolliv, Arboliva | PP 90 → 85 *Terrain Pulse now takes about 1 second longer because of the animation*
-
-**Abilities**
-- Heavy Slam | increased the bonus damage for every 100% more max HP than the target 50% → 100%
-- Terrain Pulse | fixed Pokémon with two fields only triggering one
-
 ### 26 December 2026
 
 **Interface**
 - Elo {{new}} | introduced Elo for the game format Duo Wishes, numbers can be hidden under [Options > Interface](#options/interface). [Elo in the Wiki](#wiki/elo)
+- Unit card | shows the active ANY_FIELDS of a Pokémon during a fight
 
 **Wishes**
 - Hoopa's Help I {{new}} | {{wish:HOOPAS_HELP_I}} *added Duo only Wishes*
@@ -539,13 +523,20 @@ Every balance change on this server, newest first.
 - Watch and Learn {{new}} | {{wish:WATCH_AND_LEARN}}
 - Unique Imbalance {{new}} | {{wish:UNIQUE_IMBALANCE}}
 - Packed Lunch {{new}} | {{wish:PACKED_LUNCH}}
+- Scrappy | increased the MEGA Lopunny Quest 180 → 240 PP
+- El Luchador | now only works in PvP, increased the MEGA Hawlucha Quest 3 → 5 Victory Dances
+
+**Pokémon**
+- Tweaks to animations | come with small timing changes
+- Smoliv, Dolliv, Arboliva | PP 90 → 85 *Terrain Pulse now takes about 1 second longer because of the animation*
 
 **Synergies**
 - GROUND | fixed ghosts losing their hole stats
 
 **Abilities**
-- Heavy Slam | moved the damage to the landing (0.8s after the cast)
 - Rock Slide | up to 1/2/3/4/5 random enemies ADJACENT to the target each have a 50% chance to also be hit for 50% of the damage, no longer deals double damage to FLYING
+- Heavy Slam | bonus damage per 100% more max HP 50% → 100%
+- Terrain Pulse | fixed Pokémon with two fields only triggering one
 
 **Titles**
 - Iridescent {{new}} | [Profile > Title](#profile/titles)
