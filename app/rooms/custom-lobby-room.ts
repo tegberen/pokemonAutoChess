@@ -16,10 +16,8 @@ import {
   INACTIVITY_TIMEOUT,
   MAX_CONCURRENT_PLAYERS_ON_LOBBY,
   MAX_CONCURRENT_PLAYERS_ON_SERVER,
-  RAINBOW_FINALE_LOBBY_CRON,
   TOURNAMENT_CLEANUP_DELAY
 } from "../config"
-import { RAINBOW_FINALE_ROOM_NAME } from "../config/game/rainbow-hours"
 import { SELECTABLE_TOURNAMENT_FORMATS } from "../core/tournament-swiss"
 import Message from "../models/colyseus-models/message"
 import { TournamentSchema } from "../models/colyseus-models/tournament"
@@ -877,14 +875,6 @@ export default class CustomLobbyRoom extends Room {
       start: true
     })
     this.cleanUpCronJobs.push(dailyDuelJob)
-
-    const rainbowFinaleJob = CronJob.from({
-      cronTime: RAINBOW_FINALE_LOBBY_CRON,
-      timeZone: "UTC",
-      onTick: () => this.openRainbowFinaleLobby(),
-      start: true
-    })
-    this.cleanUpCronJobs.push(rainbowFinaleJob)
   }
 
   async openDailyDuelLobby() {
@@ -922,20 +912,5 @@ export default class CustomLobbyRoom extends Room {
 
     logger.info("Reopening the unfinished Daily Duel lobby")
     await this.openDailyDuelLobby()
-  }
-
-  async openRainbowFinaleLobby() {
-    const alreadyWaiting = this.rooms?.some(
-      (room) =>
-        room.metadata?.type === "preparation" &&
-        room.metadata?.rainbowFinale === true &&
-        room.metadata?.gameStartedAt == null
-    )
-    if (alreadyWaiting) return
-    await matchMaker.createRoom("preparation", {
-      gameMode: GameMode.SCRIBBLE,
-      roomName: RAINBOW_FINALE_ROOM_NAME,
-      rainbowFinale: true
-    })
   }
 }

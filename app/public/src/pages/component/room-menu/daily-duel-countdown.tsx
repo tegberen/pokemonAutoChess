@@ -3,9 +3,6 @@ import { useTranslation } from "react-i18next"
 import {
   getNextRainbowHours,
   isRainbowHours,
-  RAINBOW_FINALE_ROOM_NAME,
-  RAINBOW_FINALE_WINNER_BOOSTERS,
-  RAINBOW_FINALE_WONDER_PICKS,
   RAINBOW_HOURS_TICKETS_PER_GAME,
   RAINBOW_HOURS_TICKETS_PER_WIN
 } from "../../../../../config/game/rainbow-hours"
@@ -55,16 +52,13 @@ export function RainbowHoursCountdown() {
   const { t } = useTranslation()
   const now = useMinuteClock()
   if (!isRainbowHours(now)) return null
-  const finale = getNextRainbowHours(now).end
+  const { end } = getNextRainbowHours(now)
   return (
     <EventBanner
       className="rainbow-hours-countdown"
       title={t("rainbow_hours.banner_hint", {
         ticketsPerGame: RAINBOW_HOURS_TICKETS_PER_GAME,
-        ticketsPerWin: RAINBOW_HOURS_TICKETS_PER_WIN,
-        finale: RAINBOW_FINALE_ROOM_NAME,
-        wonderPicks: RAINBOW_FINALE_WONDER_PICKS,
-        boosters: RAINBOW_FINALE_WINNER_BOOSTERS
+        ticketsPerWin: RAINBOW_HOURS_TICKETS_PER_WIN
       })}
     >
       <img
@@ -91,8 +85,8 @@ export function RainbowHoursCountdown() {
         </span>
       </span>
       <span className="daily-duel-countdown-time">
-        {t("rainbow_hours.finale_in", {
-          time: formatTimeUntil(finale.getTime() - now.getTime())
+        {t("rainbow_hours.ends_in", {
+          time: formatTimeUntil(end.getTime() - now.getTime())
         })}
       </span>
     </EventBanner>

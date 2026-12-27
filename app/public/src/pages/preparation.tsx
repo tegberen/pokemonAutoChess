@@ -45,7 +45,6 @@ import {
   setBlessingsEnabled,
   setWhimsy,
   setDailyDuel,
-  setRainbowFinale,
   setTournamentTeams,
   setUser,
   setWhiteList
@@ -71,9 +70,6 @@ export default function Preparation() {
   const gameMode = useAppSelector((state) => state.preparation.gameMode)
   const isTournamentLobby = useAppSelector(
     (state) => state.preparation.tournamentTeams.length > 0
-  )
-  const rainbowFinale = useAppSelector(
-    (state) => state.preparation.rainbowFinale
   )
   const isVictoryRoadLobby =
     getCurrentGameEvent() === GameEvent.VICTORY_ROAD &&
@@ -218,9 +214,6 @@ export default function Preparation() {
         dispatch(setDailyDuel(value))
       })
 
-      $state.listen("rainbowFinale", (value) => {
-        dispatch(setRainbowFinale(value))
-      })
 
       $state.users.onAdd((user) => {
         dispatch(addUser(user))
@@ -421,13 +414,11 @@ export default function Preparation() {
                 </Tab>
               )}
               <Tab
-                disabled={isTournamentLobby || rainbowFinale}
+                disabled={isTournamentLobby}
                 title={
                   isTournamentLobby
                     ? t("tournament.lobby_settings_locked")
-                    : rainbowFinale
-                      ? t("rainbow_hours.settings_locked")
-                      : undefined
+                    : undefined
                 }
               >
                 <img

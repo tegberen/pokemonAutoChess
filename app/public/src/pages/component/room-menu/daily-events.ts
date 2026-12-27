@@ -1,26 +1,18 @@
 import { t } from "i18next"
 import {
   getNextRainbowHours,
-  RAINBOW_FINALE_ROOM_NAME,
-  RAINBOW_FINALE_WINNER_BOOSTERS,
-  RAINBOW_FINALE_WONDER_PICKS,
   RAINBOW_HOURS_TICKETS_PER_GAME,
   RAINBOW_HOURS_TICKETS_PER_WIN,
   RAINBOW_HOURS_WINDOWS_UTC
 } from "../../../../../config/game/rainbow-hours"
 
-export const DAILY_DUEL_HOUR_UTC = 21
+export const DAILY_DUEL_HOUR_UTC = 20
 export const DAILY_DUEL_ICON = "/assets/ui/daily_duel.svg"
 export const VICTORY_ROAD_ICON = "/assets/ui/star_flag.svg"
 export const RAINBOW_HOURS_ICON = "/assets/ui/rainbow_hours.svg"
-export const SMEARGLE_PACK_ICON = "/assets/ui/smeargle_packs.svg"
 
 // one icon per event, wherever its room shows up
-export function getEventRoomIcon(room: {
-  dailyDuel?: boolean
-  rainbowFinale?: boolean
-}) {
-  if (room.rainbowFinale) return SMEARGLE_PACK_ICON
+export function getEventRoomIcon(room: { dailyDuel?: boolean }) {
   if (room.dailyDuel) return DAILY_DUEL_ICON
   return "/assets/icons/fire_week_streak.svg"
 }
@@ -45,8 +37,6 @@ function atUtc(utcDay: number, utcHour: number) {
 const formatUtcHour = (utcHour: number) => formatLocalTime(atUtc(0, utcHour))
 
 const TICKETS_ICON = "/assets/icons/season_poke.svg"
-const WONDER_PICK_ICON = "/assets/ui/pokecard.png"
-const BOOSTER_ICON = "/assets/ui/booster.png"
 
 // written like the banner: an amount and its icon, the winner's after "Win"
 export type RewardPart = {
@@ -61,7 +51,7 @@ export function getSoloFormat(format: string) {
 }
 
 export type DailyEvent = {
-  id: "daily-duel" | "rainbow-hours" | "rainbow-finale"
+  id: "daily-duel" | "rainbow-hours"
   name: string
   icon: string
   start: Date
@@ -107,28 +97,6 @@ export function getDailyEvents(now: Date): DailyEvent[] {
         {
           amount: `+${RAINBOW_HOURS_TICKETS_PER_WIN}`,
           icon: TICKETS_ICON,
-          winnerOnly: true
-        }
-      ]
-    },
-    {
-      id: "rainbow-finale",
-      name: RAINBOW_FINALE_ROOM_NAME,
-      icon: SMEARGLE_PACK_ICON,
-      start: rainbowHours.end,
-      when: `${everyDay} · ${RAINBOW_HOURS_WINDOWS_UTC.map((window) =>
-        formatUtcHour(window.endHour)
-      ).join(", ")}`,
-      format: getSoloFormat(t("random_rule")),
-      reward: t("daily_events.rainbow_finale_reward", {
-        wonderPicks: RAINBOW_FINALE_WONDER_PICKS,
-        boosters: RAINBOW_FINALE_WINNER_BOOSTERS
-      }),
-      rewardParts: [
-        { amount: `+${RAINBOW_FINALE_WONDER_PICKS}`, icon: WONDER_PICK_ICON },
-        {
-          amount: `+${RAINBOW_FINALE_WINNER_BOOSTERS}`,
-          icon: BOOSTER_ICON,
           winnerOnly: true
         }
       ]

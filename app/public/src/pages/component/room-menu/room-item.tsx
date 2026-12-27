@@ -89,11 +89,8 @@ export default function RoomItem(props: {
     : t(`game_modification.${modification}`)
   const isTournament = !!metadata?.tournamentId
   const isScribbleTournament = isTournament && !!metadata?.specialGameRule
-  const isRainbowFinale = metadata?.rainbowFinale === true
-  const isEvent = isDailyDuel || isTournament || isRainbowFinale
-  // the Rainbow Hours finale wears the Scribble tournament's rainbow stripes
-  const hasRainbowStripes = isScribbleTournament || isRainbowFinale
-  const folderRef = useFolderGlowGeometry<HTMLDivElement>(hasRainbowStripes)
+  const isEvent = isDailyDuel || isTournament
+  const folderRef = useFolderGlowGeometry<HTMLDivElement>(isScribbleTournament)
 
   return (
     <div
@@ -101,7 +98,7 @@ export default function RoomItem(props: {
       className={cc("room-folder", {
         "event-folder": isEvent,
         "tournament-folder": isTournament,
-        "scribble-tournament-folder": hasRainbowStripes
+        "scribble-tournament-folder": isScribbleTournament
       })}
       title={title}
     >

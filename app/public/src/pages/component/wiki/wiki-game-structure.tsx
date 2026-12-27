@@ -49,12 +49,13 @@ export default function WikiGameStructure() {
     details: event.reward
   }))
   const dailyDuel = dailyEvents.filter(({ id }) => id === "daily-duel")
-  const rainbowFinale = dailyEvents.filter(({ id }) => id === "rainbow-finale")
   const rainbowHours = dailyEvents.filter(({ id }) => id === "rainbow-hours")
   const victoryRoad = {
     name: t("victory_road.title"),
     icon: VICTORY_ROAD_ICON,
-    when: t("daily_events.full_lobby"),
+    when: `${t("wiki.game_structure.every_2_months")} · ${t(
+      "daily_events.full_lobby"
+    )}`,
     details: t("wiki.game_structure.victory_road_reward")
   }
 
@@ -78,7 +79,7 @@ export default function WikiGameStructure() {
         },
         {
           modification: GameModification.SCRIBBLE,
-          events: [...rainbowFinale]
+          events: []
         }
       ]
     },

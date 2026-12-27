@@ -774,7 +774,6 @@ export interface IPreparationMetadata {
   blessingsEnabled: boolean
   specialGameRule: SpecialGameRule | null
   dailyDuel: boolean
-  rainbowFinale: boolean
   tournamentFinal?: boolean
   // when the lobby starts by itself, so staff can show a countdown
   autoStartAt: string | null
@@ -788,7 +787,6 @@ export interface IGameMetadata {
   blessingsEnabled: boolean
   specialGameRule: SpecialGameRule | null
   dailyDuel: boolean
-  rainbowFinale?: boolean
   playerIds: string[]
   playersInfo: string[]
   stageLevel: number

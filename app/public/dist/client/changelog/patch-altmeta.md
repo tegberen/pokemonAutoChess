@@ -492,6 +492,14 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 27 December 2026
+
+**Events**
+- Daily Duel | 21:00 → 20:00 UTC
+- Rainbow Hours | evening window 21:00–24:00 → 20:00–23:00 UTC
+- Scribble for a Pack | removed, Rainbow Hours no longer end with an extra lobby
+- Victory Road | runs every 2 months instead of every month, back in February
+
 ### 26 December 2026
 
 **Interface**

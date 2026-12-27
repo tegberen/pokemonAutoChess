@@ -457,7 +457,6 @@ export class OnGameStartRequestCommand extends Command<
           bracketId: this.room.metadata?.bracketId,
           guideSynergy: this.state.guideSynergy,
           dailyDuel: this.room.metadata?.dailyDuel ?? false,
-          rainbowFinale: this.room.metadata?.rainbowFinale ?? false,
           tournamentFinal: this.room.metadata?.tournamentFinal ?? false
         })
 

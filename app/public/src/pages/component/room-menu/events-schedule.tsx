@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { getCurrentGameEvent } from "../../../../../config"
+import { GameEvent } from "../../../../../types/events"
 import { formatTimeUntil, useMinuteClock } from "./daily-duel-countdown"
 import {
   getDailyEvents,
@@ -97,36 +99,38 @@ export function EventsSchedule() {
                 </li>
               )
             })}
-            <li key="training">
-              <img
-                className="events-schedule-icon"
-                src={VICTORY_ROAD_ICON}
-                width={36}
-                height={36}
-                alt=""
-              />
-              <b>{t("victory_road.title")}</b>
-              <span className="events-schedule-countdown">
-                <span className="events-schedule-live">
-                  {t("daily_events.live")}
+            {getCurrentGameEvent(now) === GameEvent.VICTORY_ROAD && (
+              <li key="training">
+                <img
+                  className="events-schedule-icon"
+                  src={VICTORY_ROAD_ICON}
+                  width={36}
+                  height={36}
+                  alt=""
+                />
+                <b>{t("victory_road.title")}</b>
+                <span className="events-schedule-countdown">
+                  <span className="events-schedule-live">
+                    {t("daily_events.live")}
+                  </span>
                 </span>
-              </span>
-              <EventFormatLine
-                format={`${t("new_game_solo")}, ${t("new_game_duo")} · ${t(
-                  "game_modification.WISHES"
-                )}`}
-              />
-              <p>
-                <img src="/assets/ui/calendar.svg" alt="" />
-                {t("daily_events.full_lobby")}
-              </p>
-              <p>
-                <img src="/assets/ui/reward.svg" alt="" />
-                <span className="events-schedule-reward">
-                  {t("daily_events.points")}
-                </span>
-              </p>
-            </li>
+                <EventFormatLine
+                  format={`${t("new_game_solo")}, ${t("new_game_duo")} · ${t(
+                    "game_modification.WISHES"
+                  )}`}
+                />
+                <p>
+                  <img src="/assets/ui/calendar.svg" alt="" />
+                  {t("daily_events.full_lobby")}
+                </p>
+                <p>
+                  <img src="/assets/ui/reward.svg" alt="" />
+                  <span className="events-schedule-reward">
+                    {t("daily_events.points")}
+                  </span>
+                </p>
+              </li>
+            )}
           </ul>
         </div>
       )}

@@ -123,7 +123,6 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
     whimsy?: boolean
     guideSynergy?: Synergy
     dailyDuel?: boolean
-    rainbowFinale?: boolean
     tournamentFinal?: boolean
   }) {
     logger.info("create Preparation ", this.roomId)
@@ -158,7 +157,6 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
       blessingsEnabled: this.state.blessingsEnabled,
       specialGameRule: this.state.specialGameRule,
       dailyDuel: options.dailyDuel ?? false,
-      rainbowFinale: options.rainbowFinale ?? false,
       tournamentFinal: options.tournamentFinal ?? false,
       autoStartAt: options.autoStartDelayInSeconds
         ? new Date(
@@ -170,8 +168,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
     if (
       options.gameMode === GameMode.TOURNAMENT ||
       options.tournamentId ||
-      options.dailyDuel ||
-      options.rainbowFinale
+      options.dailyDuel
     ) {
       this.autoDispose = false
     }

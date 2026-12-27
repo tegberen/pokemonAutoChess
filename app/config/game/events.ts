@@ -47,8 +47,7 @@ export function getGameEventResetDate(): Date {
   return resetDate
 }
 
-export function getCurrentGameEvent(): GameEvent {
-  // Implementation for determining the current event
-  const month = new Date().getUTCMonth()
+export function getCurrentGameEvent(date = new Date()): GameEvent | null {
+  const month = date.getUTCMonth()
   return GameEvents[month % GameEvents.length]
 }

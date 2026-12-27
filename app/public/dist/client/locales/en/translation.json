@@ -4692,13 +4692,8 @@
 	"daily_duel_in": "in {{time}}",
 	"rainbow_hours": {
 		"title": "Rainbow Hours",
-		"finale_in": "Finale in {{time}}",
-		"banner_hint": "Live now: every game pays {{ticketsPerGame}} tickets, a win {{ticketsPerWin}} more. Then {{finale}}: everyone gets {{wonderPicks}} Wonder Pick, the winner {{boosters}} booster.",
-		"settings_locked": "Event lobbies use fixed settings",
-		"everyone_gets": "Everyone who plays gets {{count}}",
-		"winner_gets": "the winner {{count}}",
-		"wonder_pick": "Wonder Pick",
-		"booster": "booster"
+		"ends_in": "Ends in {{time}}",
+		"banner_hint": "Live now: every game pays {{ticketsPerGame}} tickets, a win {{ticketsPerWin}} more."
 	},
 	"daily_events": {
 		"live": "Live",
@@ -4709,7 +4704,6 @@
 		"podium": "Podium",
 		"win": "Win",
 		"rainbow_hours_reward": "Every game pays {{ticketsPerGame}} Tickets, a win {{ticketsPerWin}} more.",
-		"rainbow_finale_reward": "Everyone gets {{wonderPicks}} Wonder Pick, the winner {{boosters}} booster.",
 		"daily_duel_reward": "The top 3 take the town podium."
 	},
 	"players_one": "{{count}} player",
@@ -8353,6 +8347,7 @@
 			"game_mode": "Game Mode",
 			"event": "Event",
 			"every_month": "Every month",
+			"every_2_months": "Every 2 months",
 			"monthly_tournament": "Monthly Tournament",
 			"duo_tournament_reward": "Duo Podium",
 			"victory_road_reward": "Titles for the top 10 of the month",

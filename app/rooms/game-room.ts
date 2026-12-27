@@ -273,9 +273,8 @@ export default class GameRoom extends Room<{ state: GameState }> {
   dailyDuel = false
   // a Wishes tournament final records its champions' runs
   tournamentFinal = false
-  rainbowFinale = false
   // games started in the window pay their Rainbow Hours Tickets even if they
-  // end after midnight
+  // end after it
   startedInRainbowHours = false
   private dailyDuelPodiumUids: string[] = []
   private dailyDuelPodiumSave: Promise<void> = Promise.resolve()
@@ -314,7 +313,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
     bracketId,
     guideSynergy,
     dailyDuel,
-    rainbowFinale,
     tournamentFinal,
     isTestLab
   }: {
@@ -332,14 +330,12 @@ export default class GameRoom extends Room<{ state: GameState }> {
     bracketId: string | null
     guideSynergy?: Synergy | null
     dailyDuel?: boolean
-    rainbowFinale?: boolean
     tournamentFinal?: boolean
     isTestLab?: boolean
   }) {
     logger.info("Create Game ", this.roomId)
     this.dailyDuel = dailyDuel ?? false
     this.tournamentFinal = tournamentFinal ?? false
-    this.rainbowFinale = rainbowFinale ?? false
     this.startedInRainbowHours = isRainbowHours()
 
     this.onRoomDeleted = this.onRoomDeleted.bind(this)
@@ -359,7 +355,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
       gameMode,
       whimsy: whimsy ?? false,
       dailyDuel: this.dailyDuel,
-      rainbowFinale: this.rainbowFinale,
       playerIds: Object.keys(users).filter((id) => users[id].isBot === false),
       playersInfo: Object.keys(users).map((u) => users[u].name),
       stageLevel: 0,
@@ -1809,7 +1804,6 @@ export default class GameRoom extends Room<{ state: GameState }> {
           specialGameRule: this.state.specialGameRule,
           dailyDuel: this.dailyDuel,
           tournament: !!this.metadata?.tournamentId,
-          rainbowFinale: this.rainbowFinale,
           regions: player.regions,
           blessings: player.blessings ?? [],
           ...(this.state.gameMode === GameMode.DOUBLE_UP && {
@@ -2012,11 +2006,10 @@ export default class GameRoom extends Room<{ state: GameState }> {
         countsAsAGame &&
         this.state.players.size >= 2 &&
         stageReached >= SEASON_MIN_STAGE_FOR_CHALLENGES &&
-        (this.startedInRainbowHours || this.rainbowFinale)
+        this.startedInRainbowHours
       ) {
         await grantRainbowHoursRewards(player.id, {
           rank,
-          isFinale: this.rainbowFinale,
           gameStartedAt: this.state.startTime
         }).catch((error) =>
           logger.error("Error granting Rainbow Hours rewards", error)

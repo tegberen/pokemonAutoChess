@@ -237,7 +237,9 @@ async function resetEventScores() {
   try {
     logger.info("[CRON] Starting event scores reset...")
 
-    if (getCurrentGameEvent() === GameEvent.VICTORY_ROAD) {
+    // this runs as the new month starts, so the event that ended is yesterday's
+    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000)
+    if (getCurrentGameEvent(yesterday) === GameEvent.VICTORY_ROAD) {
       // a failed award must not keep last month's points alive
       await getSoloVictoryRoadTopRanked()
         .then((topRanked) =>

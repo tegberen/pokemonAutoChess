@@ -3,4 +3,5 @@ export enum GameEvent {
   EXPEDITIONS = "EXPEDITIONS"
 }
 
-export const GameEvents: GameEvent[] = [GameEvent.VICTORY_ROAD]
+// one entry per month from January, repeating: null is a month without event
+export const GameEvents: (GameEvent | null)[] = [null, GameEvent.VICTORY_ROAD]
