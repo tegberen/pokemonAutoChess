@@ -525,7 +525,7 @@ Every balance change on this server, newest first.
 - Packed Lunch {{new}} | {{wish:PACKED_LUNCH}}
 - Scrappy | increased the MEGA Lopunny Quest 180 → 240 PP
 - El Luchador | now only works in PvP, increased the MEGA Hawlucha Quest 3 → 5 Victory Dances
-- Prismatic Spoon | Teleport now comes 1 second after the ability instead of on the next attack
+- Prismatic Spoon | Teleport now comes 1 second after the ability instead of on the next attack, MEGA Alakazam Quest 100 → 40 Teleports
 
 **Pokémon**
 - Tweaks to animations | come with small timing changes
