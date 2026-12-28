@@ -334,7 +334,7 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
     })
   }
   const showFinalBoard = () => {
-    getGameScene()?.board?.exitVictoryMode()
+    getGameScene()?.board?.exitVictoryMode(gameContainer.player!)
     setVictoryScene(false)
     spectateTillTheEnd()
   }
@@ -857,12 +857,15 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
             gameContainer.spectate = false
             if (gameContainer.gameScene) gameContainer.gameScene.spectate = false
             playerClick(selfId)
-          } else if (
-            !playerIds.includes(store.getState().game.playerIdSpectated)
-          ) {
-            playerClick(playerIds[0])
+          } else {
+            // playerClick only changes board for someone who is spectating
+            gameContainer.spectate = true
+            if (gameContainer.gameScene) gameContainer.gameScene.spectate = true
+            if (!playerIds.includes(store.getState().game.playerIdSpectated)) {
+              playerClick(playerIds[0])
+            }
           }
-          getGameScene()?.board?.startFinale()
+          getGameScene()?.board?.startFinale(gameContainer.player!)
           if (gameContainer.player) {
             getGameScene()?.itemsContainer?.render(gameContainer.player.items)
           }
@@ -871,10 +874,10 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
       room.onMessage(Transfer.FINALE_END, () => {
         setCanRequestFinale(false)
         playDoubleUpVictory(victoryWinnerIds.current)
-        window.setTimeout(() => {
-          setFinalRankVisibility(FinalRankVisibility.VISIBLE)
-          setWinnerWaitingForVictory(false)
-        }, VICTORY_SCENE_DURATION_MS)
+        window.setTimeout(
+          () => setWinnerWaitingForVictory(false),
+          VICTORY_SCENE_DURATION_MS
+        )
       })
 
       room.onMessage(Transfer.FINAL_RANK, (finalRank) => {
@@ -1198,9 +1201,6 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
 
       room.onReconnect(() => {
         dispatch(setConnectionStatus(ConnectionStatus.CONNECTED))
-      })
-
-      room.onLeave((code) => {
         // each reconnection hands out a new token, which Colyseus sets on the
         // room only after this callback
         setTimeout(() => {
@@ -1210,6 +1210,9 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
           const watchedPlayerId = store.getState().game.playerIdSpectated
           if (watchedPlayerId) room.send(Transfer.SPECTATE, watchedPlayerId)
         }, 0)
+      })
+
+      room.onLeave((code) => {
         if (isTestLab) {
           if (code === CloseCode.CONSENTED) return
           if (canReloadTestLab()) reloadOnceServerIsBack()
@@ -1903,31 +1906,30 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
               finalRankVisibility === FinalRankVisibility.VISIBLE
             }
           />
-          {isVictoryScene &&
-            finalRankVisibility === FinalRankVisibility.VISIBLE && (
-              <div className="victory-actions">
-                <button className="bubbly blue" onClick={showFinalBoard}>
-                  <img src="assets/ui/team-builder.svg" alt="" />
-                  {t("double_up_victory_show_board")}
+          {isVictoryScene && !isWinnerWaitingForVictory && (
+            <div className="victory-actions">
+              <button className="bubbly blue" onClick={showFinalBoard}>
+                <img src="assets/ui/team-builder.svg" alt="" />
+                {t("double_up_victory_show_board")}
+              </button>
+              {canRequestFinale && (
+                <button
+                  className="bubbly green"
+                  onClick={requestFinale}
+                  disabled={isFinaleRequested}
+                >
+                  <img src="/assets/icons/FINALE.svg" alt="" />
+                  {isFinaleRequested
+                    ? t("double_up_finale_waiting")
+                    : t("double_up_finale")}
                 </button>
-                {canRequestFinale && (
-                  <button
-                    className="bubbly green"
-                    onClick={requestFinale}
-                    disabled={isFinaleRequested}
-                  >
-                    <img src="/assets/icons/FINALE.svg" alt="" />
-                    {isFinaleRequested
-                      ? t("double_up_finale_waiting")
-                      : t("double_up_finale")}
-                  </button>
-                )}
-                <button className="bubbly red" onClick={leave}>
-                  <img src="assets/ui/exit-door.svg" alt="" />
-                  {t("double_up_victory_leave")}
-                </button>
-              </div>
-            )}
+              )}
+              <button className="bubbly red" onClick={leave}>
+                <img src="assets/ui/exit-door.svg" alt="" />
+                {t("double_up_victory_leave")}
+              </button>
+            </div>
+          )}
           {!isVictoryScene &&
             (spectate ? <GameSpectatePlayerInfo /> : <GameShop />)}
           {!isVictoryScene && <GameStageInfo />}

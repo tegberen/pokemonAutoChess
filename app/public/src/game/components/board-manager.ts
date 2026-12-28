@@ -634,6 +634,11 @@ export default class BoardManager {
     )
   }
 
+  // a knocked out player keeps their board but is in no fight that draws it
+  get hasFight() {
+    return this.state.simulations.has(this.player.simulationId)
+  }
+
   renderBoard(phaseJustChanged: boolean) {
     this.clearBoard()
     if (this.mode === BoardMode.VICTORY) return
@@ -652,8 +657,11 @@ export default class BoardManager {
       this.showTreasureTrailHighlight()
     }
 
+    const isWholeBoardShown =
+      this.mode === BoardMode.PICK ||
+      (this.mode === BoardMode.BATTLE && !this.hasFight)
     this.player.board.forEach((pokemon) => {
-      if (this.mode === BoardMode.PICK || isOnBench(pokemon)) {
+      if (isWholeBoardShown || isOnBench(pokemon)) {
         this.addPokemonSprite(pokemon)
       }
     })
@@ -2093,12 +2101,21 @@ export default class BoardManager {
     this.hideScribbleShapes()
     // the bench slots stay marked through the fight, unlike the board shapes
     this.refreshReveilleSlots()
-    if (!phaseJustChanged) this.removePokemonsOnBoard() // remove immediately board sprites if arriving in battle mode
+    if (!this.hasFight) {
+      // clears the PvE preview, which only a fight takes off the board
+      if (phaseJustChanged) this.renderBoard(false)
+    } else if (!phaseJustChanged) {
+      this.removePokemonsOnBoard() // remove immediately board sprites if arriving in battle mode
+    }
     this.stepLoneBossOntoItsCell()
     this.mirrorWorldScene?.startFight()
     this.scene.closeTooltips()
     this.scene.input.setDragState(this.scene.input.activePointer, 0)
     setTimeout(() => {
+      if (!this.hasFight) {
+        this.updateOpponentAvatar(null, null)
+        return
+      }
       const gameState = store.getState().game
       const spectatedPlayer = gameState.players.find(
         (p) => p.id === gameState.playerIdSpectated
@@ -2240,8 +2257,10 @@ export default class BoardManager {
     this.removeVictoryScene = victoryScene.show(this.scene)
   }
 
-  exitVictoryMode() {
+  exitVictoryMode(watchedPlayer: Player) {
     if (this.mode !== BoardMode.VICTORY) return
+    // setPlayer is ignored during the victory scene, so catch up here
+    this.player = watchedPlayer
     this.removeVictoryScene?.()
     this.removeVictoryScene = null
     this.scene.minigameManager?.dispose()
@@ -2249,8 +2268,8 @@ export default class BoardManager {
     this.pickMode(false)
   }
 
-  startFinale() {
-    if (this.mode === BoardMode.VICTORY) this.exitVictoryMode()
+  startFinale(watchedPlayer: Player) {
+    if (this.mode === BoardMode.VICTORY) this.exitVictoryMode(watchedPlayer)
     else this.renderBoard(false)
     const regionMusic = RegionDetails[this.player.map].music
     if (this.scene.cache.audio.has("music_" + regionMusic)) {
@@ -2344,8 +2363,8 @@ export default class BoardManager {
         player.simulationId
       )
       this.updateOpponentAvatar(
-        this.player.opponentId,
-        this.player.opponentAvatar,
+        this.hasFight ? this.player.opponentId : null,
+        this.hasFight ? this.player.opponentAvatar : null,
         simulation?.isGhostBattle
       )
       this.updateScoutingAvatars(true)

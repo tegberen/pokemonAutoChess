@@ -96,7 +96,10 @@ class GameContainer {
 
   resetSimulation() {
     this.simulation = undefined
-    this.gameScene?.battle?.clear()
+    const battle = this.gameScene?.battle
+    if (!battle) return
+    battle.simulation = undefined
+    battle.clear()
   }
 
   initializeSimulation(simulation: Simulation) {
@@ -974,6 +977,10 @@ class GameContainer {
 
   setPlayer(player: Player) {
     this.player = player
+    // a knocked out player has no fight: the one watched before must not stay
+    if (!this.room.state.simulations.has(player.simulationId)) {
+      this.resetSimulation()
+    }
     if (this.room.state.phase !== GamePhaseState.TOWN) {
       this.gameScene?.setMap(player.map)
     }
