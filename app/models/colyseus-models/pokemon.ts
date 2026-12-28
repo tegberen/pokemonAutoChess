@@ -4813,11 +4813,11 @@ export class MegaSceptile extends Pokemon {
   ])
   rarity = Rarity.UNCOMMON
   stars = 4
-  hp = 340
+  hp = 300
   atk = 36
   speed = 76
   def = 8
-  speDef = 8
+  speDef = 10
   maxPP = 100
   range = 2
   skill = Ability.LEAF_BLADE
