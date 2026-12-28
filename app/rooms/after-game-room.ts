@@ -7,6 +7,7 @@ import type { IAfterGamePlayer } from "../types"
 import type { Blessing } from "../types/enum/Blessing"
 import type { GameMode } from "../types/enum/Game"
 import type { Synergy } from "../types/enum/Synergy"
+import { logConnectionDrop } from "../utils/connection-diagnostics"
 import { logger } from "../utils/logger"
 import AfterGameState from "./states/after-game-state"
 
@@ -80,6 +81,7 @@ export default class AfterGameRoom extends Room<{ state: AfterGameState }> {
   }
 
   async onDrop(client: Client, code: number) {
+    logConnectionDrop(this, code)
     try {
       // allow disconnected client to reconnect into this room until 20 seconds
       await this.allowReconnection(client, 20)

@@ -204,6 +204,7 @@ import {
   getFreeSpaceOnBench,
   getBenchSize
 } from "../utils/board"
+import { logConnectionDrop } from "../utils/connection-diagnostics"
 import { isValidDate } from "../utils/date"
 import { logger } from "../utils/logger"
 import { cleanProfanity } from "../utils/profanity-filter"
@@ -1291,6 +1292,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
 
   async onDrop(client: Client, code: number) {
     if (this.testLab) return // the page opens a new lab with its saved setup
+    logConnectionDrop(this, code)
     if (client?.auth && !this.state.players.has(client.auth.uid)) {
       // a spectator leaves the count at once, onReconnect adds them back
       this.removeSpectator(client)

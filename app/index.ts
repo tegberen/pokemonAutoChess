@@ -24,6 +24,7 @@ import {
 } from "./services/sprite-gap-scanner"
 import { refreshTwitchBlacklist, refreshTwitchStreams } from "./services/twitch"
 import { MaintenanceOrder } from "./types/enum/MaintenanceOrder"
+import { startFreezeMonitor } from "./utils/connection-diagnostics"
 
 /*
 Changed buffer size to 512kb to avoid warnings from colyseus. We need to scale down the amount of data we're sending so it gets sent in multiple packets or increase the buffer size even more.
@@ -32,6 +33,7 @@ I think the buffer size is a bit of a sanity check, the only time I've really se
 Encoder.BUFFER_SIZE = 512 * 1024
 
 async function main() {
+  startFreezeMonitor()
   if (process.env.NODE_APP_INSTANCE) {
     // multiple threads config
     const processNumber = Number(process.env.NODE_APP_INSTANCE ?? "0")

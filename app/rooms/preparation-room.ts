@@ -20,6 +20,7 @@ import {
 } from "../types/enum/Game"
 import type { Synergy } from "../types/enum/Synergy"
 import type { IBot } from "../types/models/bot-v2"
+import { logConnectionDrop } from "../utils/connection-diagnostics"
 import { logger } from "../utils/logger"
 import { schemaValues } from "../utils/schemas"
 import {
@@ -561,6 +562,7 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
   }
 
   async onDrop(client: Client, code: number) {
+    logConnectionDrop(this, code)
     try {
       /*if (client.auth && client.auth.displayName) {
         logger.info(

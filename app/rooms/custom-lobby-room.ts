@@ -37,6 +37,7 @@ import type { Language } from "../types/enum/Language"
 import { MaintenanceOrder } from "../types/enum/MaintenanceOrder"
 import type { TournamentFormat } from "../types/interfaces/Tournament"
 import type { IUserMetadataMongo } from "../types/interfaces/UserMetadata"
+import { logConnectionDrop } from "../utils/connection-diagnostics"
 import { logger } from "../utils/logger"
 import { hasModeratorRights } from "../utils/roles"
 import {
@@ -706,6 +707,7 @@ export default class CustomLobbyRoom extends Room {
   }
 
   async onDrop(client: Client, code: number) {
+    logConnectionDrop(this, code)
     try {
       // allow reconnection for 30 seconds
       await this.allowReconnection(client, 30)
