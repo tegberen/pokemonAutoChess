@@ -223,6 +223,7 @@ import {
   getTeamSlots,
   isWishMega,
   LUMBERJACK_CRIT_POWER_PER_TREE,
+  LUMBERJACK_MAX_HP_PER_TREE,
   isBlessingSelectionStage,
   JIRACHI_WISH_SELECTION_STAGE,
   PRISMATIC_REROLL_CHANCE,
@@ -2333,6 +2334,7 @@ export class OnChopBerryTreeCommand extends Command<
     player.berryTreesStages[berryIndex] = getBerryTreeStageOnceEmptied(player)
     // kept on the board unit, so evolving, dojo and Prison Bottle carry it over
     lumberjack.addCritPower(LUMBERJACK_CRIT_POWER_PER_TREE)
+    lumberjack.addMaxHP(LUMBERJACK_MAX_HP_PER_TREE)
     player.addExperience(GRASS_BERRY_HARVEST_EXPERIENCE)
     player.advanceMegaQuest(Blessing.LUMBERJACK)
   }

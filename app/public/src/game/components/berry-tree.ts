@@ -6,7 +6,8 @@ import { getSynergyTier } from "../../../../models/colyseus-models/synergies"
 import { Transfer } from "../../../../types"
 import {
   Blessing,
-  LUMBERJACK_CRIT_POWER_PER_TREE
+  LUMBERJACK_CRIT_POWER_PER_TREE,
+  LUMBERJACK_MAX_HP_PER_TREE
 } from "../../../../types/enum/Blessing"
 import { Pkm, PkmFamily } from "../../../../types/enum/Pokemon"
 import { Synergy } from "../../../../types/enum/Synergy"
@@ -176,7 +177,10 @@ export class BerryTree extends GameObjects.Container {
     this.manager.displayText(
       this.x,
       this.y,
-      t("tree_chopped", { critPower: LUMBERJACK_CRIT_POWER_PER_TREE }),
+      t("tree_chopped", {
+        maxHP: LUMBERJACK_MAX_HP_PER_TREE,
+        critPower: LUMBERJACK_CRIT_POWER_PER_TREE
+      }),
       true
     )
     this.sprite.play("CROP")

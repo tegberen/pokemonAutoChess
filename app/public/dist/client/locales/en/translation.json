@@ -4597,8 +4597,8 @@
 			"SKARMORY": "Deal 1000 TRUE with SPIKES to gain SKARMORITE.",
 			"MAWILE": "KO 20 enemies under CHARM to gain MAWILITE.",
 			"GLALIE": "KO 10 enemies under FREEZE to gain GLALITITE.",
-			"SCEPTILE": "Chop 12 berry trees to gain SCEPTILITE.",
-			"SHARPEDO": "KO 20 enemies with WOUND to gain SHARPEDONITE.",
+			"SCEPTILE": "Chop 10 berry trees to gain SCEPTILITE.",
+			"SHARPEDO": "KO 25 enemies with WOUND to gain SHARPEDONITE.",
 			"GARDEVOIR": "Have both Gardevoir and Gallade to gain GARDEVOIRITE and GALLADITE.",
 			"DARKRAI": "Put enemies to SLEEP 13 times with Darkrai to gain DARKRANITE.",
 			"DRAGONITE": "Gain 50 permanent AP with Dratini to gain DRAGONINITE.",
@@ -6860,7 +6860,7 @@
 		},
 		"LUMBERJACK": {
 			"name": "Lumberjack",
-			"description": "Ripe berry trees can be chopped instead of harvested, permanently giving your STRONGEST Treecko 10 CRIT_POWER. Unlock the MEGA Sceptile Quest. Gain a Treecko."
+			"description": "Ripe berry trees can be chopped instead of harvested, permanently giving your STRONGEST Treecko 10 HP and 10 CRIT_POWER. Unlock the MEGA Sceptile Quest. Gain a Treecko."
 		},
 		"FROZEN_MAW": {
 			"name": "Frozen Maw",
@@ -7763,7 +7763,7 @@
 	"change": "Change",
 	"berry_gained": "+1 BERRY !",
 	"berry_unripe": "NOT YET !",
-	"tree_chopped": "+{{critPower}} CRIT POWER !",
+	"tree_chopped": "+{{maxHP}} HP, +{{critPower}} CRIT POWER !",
 	"chop": "Chop",
 	"harvest": "Harvest",
 	"full": "FULL",
