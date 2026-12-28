@@ -71,7 +71,14 @@ import {
   useAppDispatch,
   useAppSelector
 } from "../hooks"
-import { authenticateUser, client, joinGame, rooms } from "../network"
+import {
+  authenticateUser,
+  client,
+  IN_GAME_RECONNECTION_TOKEN_EXPIRATION_IN_SECONDS,
+  joinGame,
+  rooms,
+  storeGameReconnectionToken
+} from "../network"
 import store from "../stores"
 import {
   addDpsMeter,
@@ -392,7 +399,7 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
         client
           .reconnect<GameState>(cachedReconnectionToken)
           .then((room: Room) => {
-            joinGame(room, 60 * 60) // once in game, reconnection token is valid for 1 hour
+            joinGame(room, IN_GAME_RECONNECTION_TOKEN_EXPIRATION_IN_SECONDS)
             connected.current = true
             connecting.current = false
             dispatch(setConnectionStatus(ConnectionStatus.CONNECTED))
@@ -615,6 +622,14 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
     ) {
       logger.debug("initializing game")
       initialized.current = true
+      const keepReconnectionToken = () => {
+        if (isTestLab) return
+        storeGameReconnectionToken(
+          room,
+          IN_GAME_RECONNECTION_TOKEN_EXPIRATION_IN_SECONDS
+        )
+      }
+      keepReconnectionToken()
 
       gameContainer = new GameContainer(container.current, uid, room)
 
@@ -1186,6 +1201,15 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
       })
 
       room.onLeave((code) => {
+        // each reconnection hands out a new token, which Colyseus sets on the
+        // room only after this callback
+        setTimeout(() => {
+          keepReconnectionToken()
+          // the server forgot which board was watched, and with it whose
+          // fight effects to send
+          const watchedPlayerId = store.getState().game.playerIdSpectated
+          if (watchedPlayerId) room.send(Transfer.SPECTATE, watchedPlayerId)
+        }, 0)
         if (isTestLab) {
           if (code === CloseCode.CONSENTED) return
           if (canReloadTestLab()) reloadOnceServerIsBack()

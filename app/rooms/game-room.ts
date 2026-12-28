@@ -32,6 +32,7 @@ import {
   PARTNER_MESSAGE_MAX_LENGTH,
   SCHOLAR_FINISHES_PER_SYNERGY,
   SCHOLAR_HUMANS_REQUIRED,
+  SPECTATOR_RECONNECTION_TIME,
   STARTING_ELO,
   THEME_BY_TITLE,
   TITLES_UNLOCKING_THEMES
@@ -1279,20 +1280,25 @@ export default class GameRoom extends Room<{ state: GameState }> {
     // }
   }
 
+  removeSpectator(client: Client) {
+    const isWatchingFromElsewhere = this.clients.some(
+      (other) => other !== client && other.auth?.uid === client.auth.uid
+    )
+    if (!isWatchingFromElsewhere) {
+      this.state.spectators.delete(client.auth.uid)
+    }
+  }
+
   async onDrop(client: Client, code: number) {
     if (this.testLab) return // the page opens a new lab with its saved setup
-    /*if (client && client.auth && client.auth.displayName) {
-      logger.info(`${client.auth.displayName} has been disconnected`)
-    }*/
-    if (
-      client?.auth &&
-      this.state.spectators.has(client.auth.uid) &&
-      !this.state.players.has(client.auth.uid)
-    ) {
-      // a spectator disconnected: they have no game to reconnect to, so remove
-      // them from the spectators set immediately instead of holding a 5-minute
-      // reconnection window (which would keep the spectator count stale)
-      this.state.spectators.delete(client.auth.uid)
+    if (client?.auth && !this.state.players.has(client.auth.uid)) {
+      // a spectator leaves the count at once, onReconnect adds them back
+      this.removeSpectator(client)
+      try {
+        await this.allowReconnection(client, SPECTATOR_RECONNECTION_TIME)
+      } catch (e) {
+        // the spectator did not come back
+      }
       return
     }
     try {
@@ -1308,7 +1314,10 @@ export default class GameRoom extends Room<{ state: GameState }> {
 
   async onReconnect(client: Client) {
     // if the user reconnects, we clear the pending game and recall the OnJoinCommand
-    clearPendingGame(this.presence, client.auth.uid)
+    // a spectator's pending game is another match, which they can still rejoin
+    if (this.state.players.has(client.auth.uid)) {
+      clearPendingGame(this.presence, client.auth.uid)
+    }
     this.dispatcher.dispatch(new OnJoinCommand(), { client })
   }
 
@@ -1316,14 +1325,9 @@ export default class GameRoom extends Room<{ state: GameState }> {
     if (this.testLab) return
     const consented = code === CloseCode.CONSENTED
 
-    if (
-      client &&
-      client.auth &&
-      this.state.spectators.has(client.auth.uid) &&
-      !this.state.players.has(client.auth.uid)
-    ) {
+    if (client?.auth && !this.state.players.has(client.auth.uid)) {
       // a spectator (not one of the players) left the game
-      this.state.spectators.delete(client.auth.uid)
+      this.removeSpectator(client)
       return
     }
 

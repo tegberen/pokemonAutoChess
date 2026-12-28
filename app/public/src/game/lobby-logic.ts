@@ -57,6 +57,31 @@ import {
 } from "../stores/NetworkStore"
 import { resetPreparation } from "../stores/PreparationStore"
 
+const LOBBY_RECONNECTION_TIMEOUT_MS = 10_000
+
+// without a limit, a request that is never answered keeps the lobby loading
+function reconnectToLobby(reconnectionToken: string) {
+  const reconnection = client.reconnect<LobbyState>(reconnectionToken)
+  return new Promise<Awaited<typeof reconnection>>((resolve, reject) => {
+    let hasTimedOut = false
+    const timeout = setTimeout(() => {
+      hasTimedOut = true
+      reject(new Error("Lobby reconnection timed out"))
+    }, LOBBY_RECONNECTION_TIMEOUT_MS)
+    reconnection.then(
+      (room) => {
+        clearTimeout(timeout)
+        if (hasTimedOut) room.leave()
+        else resolve(room)
+      },
+      (error) => {
+        clearTimeout(timeout)
+        reject(error)
+      }
+    )
+  })
+}
+
 export async function joinLobbyRoom(
   dispatch: AppDispatch,
   navigate: NavigateFunction
@@ -78,7 +103,7 @@ export async function joinLobbyRoom(
           if (reconnectToken) {
             try {
               // if a reconnect token is found, try to reconnect to the lobby room
-              room = await client.reconnect<LobbyState>(reconnectToken)
+              room = await reconnectToLobby(reconnectToken)
             } catch (error) {
               localStore.delete(LocalStoreKeys.RECONNECTION_LOBBY)
             }

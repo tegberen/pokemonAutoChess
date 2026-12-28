@@ -168,13 +168,22 @@ export function joinGame(
   leaveRoom("game", true)
   leaveAllRooms()
   rooms.game = room
+  storeGameReconnectionToken(room, reconnectionTokenExpirationTimeInSeconds)
+}
+
+export const IN_GAME_RECONNECTION_TOKEN_EXPIRATION_IN_SECONDS = 60 * 60
+
+export function storeGameReconnectionToken(
+  room: Room<GameState>,
+  expirationTimeInSeconds?: number
+) {
   localStore.set(
     LocalStoreKeys.RECONNECTION_GAME,
     {
       reconnectionToken: room.reconnectionToken,
       roomId: room.roomId
     },
-    reconnectionTokenExpirationTimeInSeconds
+    expirationTimeInSeconds
   )
 }
 

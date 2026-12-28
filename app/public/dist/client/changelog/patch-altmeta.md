@@ -492,6 +492,11 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 28 December 2026
+
+**Interface**
+- Reconnecting | fixed a reload after a disconnect leading to the lobby instead of the match
+
 ### 27 December 2026
 
 **Events**

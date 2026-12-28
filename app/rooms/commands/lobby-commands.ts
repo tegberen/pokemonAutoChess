@@ -166,7 +166,10 @@ export class OnLeaveCommand extends Command<
     try {
       if (client && client.auth && client.auth.displayName && client.auth.uid) {
         //logger.info(`${client.auth.displayName} ${client.id} leave lobby`)
-        this.room.users.delete(client.auth.uid)
+        const isConnectedElsewhere = this.room.clients.some(
+          (other) => other !== client && other.auth?.uid === client.auth.uid
+        )
+        if (!isConnectedElsewhere) this.room.users.delete(client.auth.uid)
       }
     } catch (error) {
       logger.error(error)
