@@ -494,6 +494,9 @@ Every balance change on this server, newest first.
 
 ### 28 December 2026
 
+**Game Mode**
+- Hatch Bundle | removed the Golden Egg chance
+
 **Interface**
 - Reconnecting | fixed a reload after a disconnect leading to the lobby instead of the match
 - Spectating | fixed the empty board of a knocked out player, added the Board button to the victory scene for every spectator, a Double Up Finale now moves spectators to a finalist's board and region

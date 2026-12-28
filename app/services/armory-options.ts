@@ -1,7 +1,6 @@
 import { SetSchema } from "@colyseus/schema"
 import { EvolutionTime, getBaseAltForm, PkmsWithAltForms } from "../config"
 import { hasBlessingInPair } from "../core/duo-wishes"
-import { giveRandomEgg } from "../core/eggs"
 import { EvolutionManager } from "../core/evolution-logic/evolution-manager"
 import Player from "../models/colyseus-models/player"
 import { PlayerChoice } from "../models/colyseus-models/player-choice"
@@ -140,37 +139,26 @@ const giftAmountOfPokemon = (toPlayer: Player, amount: number, pokemon: Pkm): bo
     return true
 }
 
-const giftHatchPokemon = (
-    toPlayer: Player,
-    amount: number,
-    state: GameState
-): boolean => {
+const giftHatchPokemon = (toPlayer: Player, amount: number): boolean => {
     const spaceInBench = getFreeSpaceOnBench(toPlayer.board, getBenchSize(toPlayer.blessings))
     if (spaceInBench < amount) return false
 
-    var d = Math.random() // 1% chance of getting a golden egg
-    if (d > 0.01) {
-        const hatchList = PRECOMPUTED_POKEMONS_PER_RARITY.HATCH.filter((p) => getPokemonData(p).stars === 1)
-    
-        let randomHatches = pickNRandomIn(hatchList, amount)
-    
-        randomHatches.forEach((pkm) => {
-            const replacement = PokemonFactory.createPokemonFromName(getPokemonData(pkm).name, toPlayer)
-            const freeCellX = getFirstAvailablePositionInBench(toPlayer.board, getBenchSize(toPlayer.blessings))
-        
-            if (freeCellX === null) return false
-            replacement.stacksRequired = EvolutionTime.EVOLVE_HATCH
-            replacement.positionX = freeCellX
-            replacement.positionY = 0
-            replacement.addMaxHP(50)
-            replacement.addAttack(5)
-            replacement.addAbilityPower(15)
-            toPlayer.board.set(replacement.id, replacement)
-            replacement.onAcquired(toPlayer)
-        })
-    } else {
-        giveRandomEgg(toPlayer, true, state)
-    }
+    const hatchList = PRECOMPUTED_POKEMONS_PER_RARITY.HATCH.filter((p) => getPokemonData(p).stars === 1)
+
+    pickNRandomIn(hatchList, amount).forEach((pkm) => {
+        const replacement = PokemonFactory.createPokemonFromName(getPokemonData(pkm).name, toPlayer)
+        const freeCellX = getFirstAvailablePositionInBench(toPlayer.board, getBenchSize(toPlayer.blessings))
+
+        if (freeCellX === null) return
+        replacement.stacksRequired = EvolutionTime.EVOLVE_HATCH
+        replacement.positionX = freeCellX
+        replacement.positionY = 0
+        replacement.addMaxHP(50)
+        replacement.addAttack(5)
+        replacement.addAbilityPower(15)
+        toPlayer.board.set(replacement.id, replacement)
+        replacement.onAcquired(toPlayer)
+    })
 
     return true
 }
@@ -293,8 +281,7 @@ export const armoryGiftService: {
     [FreeOptions.BERRYBUNDLE]: (toPlayer: Player, fromPlayer: Player) => giftAmountOfItem(toPlayer, 7, "BERRIES"),
     [FreeOptions.SWEETSBUNDLE]: (toPlayer: Player, fromPlayer: Player) => giftAmountOfItem(toPlayer, 7, "SWEETS"),
     [FreeOptions.TICKETBUNDLE] : (toPlayer: Player, fromPlayer: Player) => giftSetOfItems(toPlayer, "TICKETS"),
-    [FreeOptions.HATCHBUNDLE]: (toPlayer: Player, fromPlayer: Player, state: GameState) =>
-        giftHatchPokemon(toPlayer, 2, state),
+    [FreeOptions.HATCHBUNDLE]: (toPlayer: Player, fromPlayer: Player) => giftHatchPokemon(toPlayer, 2),
     [FreeOptions.REGIONBUNDLE] : (toPlayer: Player, fromPlayer: Player) => giftSetOfItems(toPlayer, "REGION"),
     [FreeOptions.COOKINGBUNDLE] : (toPlayer: Player, fromPlayer: Player) => giftFoodAndPicnic(toPlayer),
     

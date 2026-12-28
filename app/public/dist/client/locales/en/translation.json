@@ -3260,7 +3260,7 @@
 		"TOOL_BUNDLE": "Send 3 random tools to your PARTNER.",
 		"BERRY_BUNDLE": "Send 7 random $t(item.BERRIES) to your PARTNER. Wouldn't be a problem if you used the koffing berries.",
 		"SWEETS_BUNDLE": "Send 7 random $t(item.SWEETS) to your PARTNER.",
-		"HATCH_BUNDLE": "Send 2 random HATCH Pokémon to your PARTNER. Trained in the Dojo from a young age. 1% chance to receive a Golden Egg instead.",
+		"HATCH_BUNDLE": "Send 2 random HATCH Pokémon to your PARTNER. Trained in the Dojo from a young age.",
 		"TICKET_BUNDLE": "Send an EXCHANGE_TICKET, a RECYCLE_TICKET and a BRONZE_DOJO_TICKET to your PARTNER.",
 		"DITTO_BUNDLE": "Send a Ditto to your PARTNER.",
 		"GEMS_BUNDLE": "Send 3 synergy gems to your PARTNER.",
