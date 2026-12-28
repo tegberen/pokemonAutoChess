@@ -6160,7 +6160,7 @@
 		},
 		"PARK_BENCH": {
 			"name": "Park Bench by the River",
-			"description": "Gain 3 random 1 STAR COMMON WATER Pokémon and a 9th bench slot for the rest of the game. At the start of each round, gain 2 XP if your bench is full."
+			"description": "Gain 3 random 1 STAR COMMON WATER Pokémon and a 9th bench slot for the rest of the game. When a fight ends, gain 2 XP if all 9 bench slots are full. The Pokémon you fish up next does not count."
 		},
 		"STAR_GUARD": {
 			"name": "Star Guard",
