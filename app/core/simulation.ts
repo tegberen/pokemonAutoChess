@@ -822,14 +822,14 @@ export default class Simulation extends Schema implements ISimulation {
     }
 
     this.bluePlayer.board.forEach((pokemon) => {
-      if (!isOnBench(pokemon) && !pokemon.truffleCottagePet) {
+      if (!isOnBench(pokemon)) {
         this.addPokemon(pokemon, pokemon.positionX, pokemon.positionY - 1, Team.BLUE_TEAM)
       }
     })
 
     const redBoard = this.redPlayer ? this.redPlayer.board : redPlayer.board
     redBoard.forEach((pokemon) => {
-      if (!isOnBench(pokemon) && !pokemon.truffleCottagePet) {
+      if (!isOnBench(pokemon)) {
         this.addPokemon(pokemon, pokemon.positionX, 5 - (pokemon.positionY - 1), Team.RED_TEAM)
       }
     })
@@ -837,7 +837,7 @@ export default class Simulation extends Schema implements ISimulation {
     // Double Up shared PVE fight: the partner board joins the blue side,
     // shifted to the closest free cell if their usual spot is already taken
     this.bluePartnerPlayer?.board.forEach((pokemon) => {
-      if (!isOnBench(pokemon) && !pokemon.truffleCottagePet) {
+      if (!isOnBench(pokemon)) {
         const coord = this.getClosestFreeCellTo(
           pokemon.positionX,
           pokemon.positionY - 1,
@@ -7435,7 +7435,10 @@ export default class Simulation extends Schema implements ISimulation {
     ).length
     const team = sideId === this.bluePlayerId ? this.blueTeam : this.redTeam
     const survivors = schemaValues(team).filter(
-      (entity) => !entity.isSpawn && entity.player?.id === player.id
+      (entity) =>
+        !entity.isSpawn &&
+        entity.player?.id === player.id &&
+        !entity.refToBoardPokemon.truffleCottagePet
     ).length
     if (fielded > 0 && survivors >= Math.ceil(fielded / 2)) {
       player.addBlessingGold(ALL_ABOARD_GOLD)

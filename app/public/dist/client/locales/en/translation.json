@@ -7248,7 +7248,7 @@
 		},
 		"TRUFFLE_COTTAGE": {
 			"name": "Truffle Cottage",
-			"description": "A Lechonk wearing a CHEF_HAT joins your board. It does not count toward board size and cannot be sold or have its items changed. A second one joins at stage 20."
+			"description": "A Lechonk with a CHEF_HAT and a keen nose joins your board. It does not count toward board size and cannot be sold or have its items changed. A second one joins at stage 20."
 		},
 		"EPIC_REVENGE": {
 			"name": "Epic Revenge",

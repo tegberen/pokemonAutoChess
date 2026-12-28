@@ -6,6 +6,18 @@ import { Pkm } from "../types/enum/Pokemon"
 import { isIn } from "./array"
 import { pickNRandomIn, randomWeighted } from "./random"
 
+const MUSHROOM_WEIGHTS = {
+  [Item.TINY_MUSHROOM]: 77,
+  [Item.BIG_MUSHROOM]: 20,
+  [Item.BALM_MUSHROOM]: 3
+}
+
+const TRUFFLE_COTTAGE_MUSHROOM_WEIGHTS = {
+  [Item.TINY_MUSHROOM]: 60,
+  [Item.BIG_MUSHROOM]: 30,
+  [Item.BALM_MUSHROOM]: 10
+}
+
 export function getChefDish(chef: IPokemon): Item | null | undefined {
   if (chef.items.has(Item.COOKING_POT)) return Item.HEARTY_STEW
   if (
@@ -42,11 +54,11 @@ export function rollCookedDishes(
     return Array.from(
       { length: count },
       () =>
-        randomWeighted({
-          [Item.TINY_MUSHROOM]: 77,
-          [Item.BIG_MUSHROOM]: 20,
-          [Item.BALM_MUSHROOM]: 3
-        }) ?? Item.TINY_MUSHROOM
+        randomWeighted(
+          chef.truffleCottagePet
+            ? TRUFFLE_COTTAGE_MUSHROOM_WEIGHTS
+            : MUSHROOM_WEIGHTS
+        ) ?? Item.TINY_MUSHROOM
     )
   }
   if (dish === Item.SWEETS) return pickNRandomIn(Sweets, count)

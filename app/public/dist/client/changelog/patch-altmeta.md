@@ -497,6 +497,9 @@ Every balance change on this server, newest first.
 **Game Mode**
 - Hatch Bundle | removed the Golden Egg chance
 
+**Wishes**
+- Truffle Cottage | fixed the Lechonks vanishing in fights, they now fight too (increased odds for better mushrooms)
+
 **Abilities**
 - Hyper Beam | the user stays in place 1.1 seconds longer, until the beam is over
 
