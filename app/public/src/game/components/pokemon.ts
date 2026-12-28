@@ -72,6 +72,7 @@ import {
 import DraggableObject from "./draggable-object"
 import { EmoteBubble } from "./emote-bubble"
 import type { GameDialog } from "./game-dialog"
+import { HYPER_BEAM_POSES } from "./hyper-beam"
 import ItemsContainer from "./items-container"
 import Lifebar from "./life-bar"
 import {
@@ -2366,7 +2367,9 @@ export default class PokemonSprite extends DraggableObject {
     if (
       [Ability.NUZZLE, Ability.AGILITY, Ability.TERRAIN_PULSE].includes(
         pokemon.skill
-      )
+      ) ||
+      (pokemon.skill === Ability.HYPER_BEAM &&
+        HYPER_BEAM_POSES[pokemon.index])
     ) {
       return
     }

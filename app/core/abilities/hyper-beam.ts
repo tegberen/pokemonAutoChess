@@ -1,3 +1,7 @@
+import {
+  HYPER_BEAM_CHARGE_MS,
+  HYPER_BEAM_RECOVERY_MS
+} from "../../config/game/abilities"
 import { Ability } from "../../types/enum/Ability"
 import { AttackType } from "../../types/enum/Game"
 import { Passive } from "../../types/enum/Passive"
@@ -42,7 +46,7 @@ export class HyperBeamStrategy extends AbilityStrategy {
     crit: boolean
   ) {
     super.process(pokemon, board, target, crit, true)
-    pokemon.cooldown = 1000
+    pokemon.cooldown = HYPER_BEAM_CHARGE_MS
     pokemon.broadcastAbility({
       skill: "HYPER_BEAM_CHARGE",
       positionX: pokemon.positionX,
@@ -68,11 +72,13 @@ export class HyperBeamStrategy extends AbilityStrategy {
             )
           }
         })
+        // after the damage: a target that revives resets this cooldown
+        pokemon.cooldown = Math.max(pokemon.cooldown, HYPER_BEAM_RECOVERY_MS)
         pokemon.status.triggerFatigue(5000, pokemon, pokemon)
         if (pokemon.passive === Passive.MEGA_DRAGONITE && pokemon.hp > 0) {
           castTwisterFromDragonFlyingAllies(pokemon, board, target)
         }
-      }, 1000)
+      }, HYPER_BEAM_CHARGE_MS)
     )
   }
 }

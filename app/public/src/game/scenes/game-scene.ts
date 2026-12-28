@@ -75,6 +75,7 @@ import LoadingManager from "../components/loading-manager"
 import MinigameManager from "../components/minigame-manager"
 import PokemonSprite, { resetSpriteCounts } from "../components/pokemon"
 import { SellZone } from "../components/sell-zone"
+import { prepareHyperBeam } from "../components/hyper-beam"
 import { prepareTerrainSheet } from "../components/terrain-field"
 import WanderersManager from "../components/wanderers-manager"
 import WeatherManager from "../components/weather-manager"
@@ -198,6 +199,7 @@ export default class GameScene extends Scene {
       this.abilitiesVfxGroup = this.add.group()
       this.animationManager = new AnimationManager(this)
       prepareAncientPowerSheet(this)
+      prepareHyperBeam(this)
       prepareTerrainSheet(this)
       this.minigameManager = new MinigameManager(
         this,

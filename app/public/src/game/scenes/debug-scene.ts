@@ -5,6 +5,7 @@ import {
   RegionDetails
 } from "../../../../config"
 import {
+  HYPER_BEAM_CHARGE_MS,
   THUNDER_MAX_STRIKES,
   THUNDER_STORM_GATHER_MS,
   THUNDER_STRIKE_STAGGER_MS
@@ -13,6 +14,7 @@ import type { DesignTiled } from "../../../../core/design"
 import PokemonFactory from "../../../../models/pokemon-factory"
 import { AnimationType } from "../../../../types/Animation"
 import delays from "../../../../types/delays.json"
+import { Ability } from "../../../../types/enum/Ability"
 import type { DungeonPMDO } from "../../../../types/enum/Dungeon"
 import { Orientation, Stat } from "../../../../types/enum/Game"
 import type { Item } from "../../../../types/enum/Item"
@@ -53,6 +55,7 @@ import { DEPTH } from "../depths"
 
 const MEGA_EVOLUTION_LEAD_IN_MS = 800
 const MEGA_EVOLUTION_REPLAY_MS = 6500
+const HYPER_BEAM_REPLAY_MS = 2600
 
 type Boost =
   | "BOOST/ATK"
@@ -652,8 +655,9 @@ export class DebugScene extends Phaser.Scene {
   }
 
   addAbilityAnim() {
-    const showAbilityAnim = () => {
-      const ability = this.effectOverride || this.pokemonSprite!.pokemon.skill
+    const showAbilityAnim = (part?: string) => {
+      const ability =
+        part ?? (this.effectOverride || this.pokemonSprite!.pokemon.skill)
       if (this.pokemonSprite!.pokemon.name === Pkm.MEGA_AMPHAROS) {
         return this.showThunderStorm()
       }
@@ -682,10 +686,21 @@ export class DebugScene extends Phaser.Scene {
         waveSynergies: isTidalWave ? this.waveProperties : undefined
       })
     }
-    showAbilityAnim()
+    // the server sends the charge on its own, before the shot
+    const isHyperBeam =
+      (this.effectOverride || this.pokemonSprite!.pokemon.skill) ===
+      Ability.HYPER_BEAM
+    const showCast = () => {
+      if (!isHyperBeam) return showAbilityAnim()
+      showAbilityAnim("HYPER_BEAM_CHARGE")
+      this.time.delayedCall(HYPER_BEAM_CHARGE_MS, () => {
+        if (this.pokemonSprite?.active) showAbilityAnim()
+      })
+    }
+    showCast()
     this.attackAnimInterval = setInterval(
-      showAbilityAnim,
-      2000 / this.replayTimeScale
+      showCast,
+      (isHyperBeam ? HYPER_BEAM_REPLAY_MS : 2000) / this.replayTimeScale
     )
   }
 

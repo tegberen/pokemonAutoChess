@@ -133,6 +133,7 @@ import { transformEntityCoordinates } from "../../pages/utils/utils"
 import { DEPTH } from "../depths"
 import type { DebugScene } from "../scenes/debug-scene"
 import type GameScene from "../scenes/game-scene"
+import { hyperBeamAnimation, hyperBeamChargeAnimation } from "./hyper-beam"
 import PokemonSprite, { loadCompressedAtlas } from "./pokemon"
 import { PokemonAnimations } from "./pokemon-animations"
 import { gatherTerrainEnergy } from "./terrain-field"
@@ -11896,7 +11897,7 @@ function playDerivedAnimation(
   return image
 }
 
-function readFramePixels(
+export function readFramePixels(
   scene: AbilityAnimationArgs["scene"],
   textureKey: string,
   frameName: string
@@ -13912,15 +13913,8 @@ export const AbilitiesAnimations: {
     origin: [0.5, 0],
     scale: [1, 2]
   }),
-  [Ability.HYPER_BEAM]: onCaster({
-    ability: Ability.PSYBEAM,
-    oriented: true,
-    rotation: -Math.PI / 2,
-    origin: [0.5, 0],
-    scale: [2, 2],
-    tint: 0xffffa0
-  }),
-  ["HYPER_BEAM_CHARGE"]: onCasterScale2,
+  [Ability.HYPER_BEAM]: hyperBeamAnimation,
+  ["HYPER_BEAM_CHARGE"]: hyperBeamChargeAnimation,
   [Ability.THUNDER_SHOCK]: onTarget({
     ability: Ability.THUNDER,
     scale: 2,

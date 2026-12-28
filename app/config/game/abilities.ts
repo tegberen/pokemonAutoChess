@@ -12,6 +12,11 @@ export const MUD_BUBBLE_HOP_MS = 300
 // Light of Ruin fires once the user has charged it
 export const LIGHT_OF_RUIN_CHARGE_MS = 1000
 
+// Hyper Beam gathers its energy ball, then hits the whole line at once
+export const HYPER_BEAM_CHARGE_MS = 1000
+// the user stays in place until the beam and its ball are gone
+export const HYPER_BEAM_RECOVERY_MS = 1100
+
 // each Water Shuriken hits on arrival; the next one leaves a moment later
 export const WATER_SHURIKEN_FLIGHT_MS = 260
 export const WATER_SHURIKEN_STAGGER_MS = 110

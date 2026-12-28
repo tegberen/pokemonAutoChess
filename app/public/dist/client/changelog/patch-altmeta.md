@@ -497,6 +497,9 @@ Every balance change on this server, newest first.
 **Game Mode**
 - Hatch Bundle | removed the Golden Egg chance
 
+**Abilities**
+- Hyper Beam | the user stays in place 1.1 seconds longer, until the beam is over
+
 **Interface**
 - Reconnecting | fixed a reload after a disconnect leading to the lobby instead of the match
 - Spectating | fixed the empty board of a knocked out player, added the Board button to the victory scene for every spectator, a Double Up Finale now moves spectators to a finalist's board and region

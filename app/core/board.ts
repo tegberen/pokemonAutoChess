@@ -7,6 +7,7 @@ import { type BoardEffect, EffectEnum } from "../types/enum/Effect"
 import { Orientation, OrientationKnockback, Team } from "../types/enum/Game"
 import { Item } from "../types/enum/Item"
 import { distanceC, distanceM } from "../utils/distance"
+import { getCoordinatesOnLine, getEndOfLineThrough } from "../utils/line"
 import { logger } from "../utils/logger"
 import { OrientationArray, OrientationVector } from "../utils/orientation"
 import { pickRandomIn } from "../utils/random"
@@ -333,48 +334,10 @@ export class Board {
     return pokemonCoordinates
   }
 
-  getCellsBetween(x0: number, y0: number, x1: number, y1: number) {
-    /* Supercover line algorithm from https://www.redblobgames.com/grids/line-drawing.html */
-    const cells: Cell[] = []
-    if (this.isOnBoard(x0, y0)) {
-      cells.push({
-        x: x0,
-        y: y0,
-        value: this.cells[this.columns * y0 + x0]
-      })
-    }
-    const dx = x1 - x0,
-      dy = y1 - y0
-    const nx = Math.abs(dx),
-      ny = Math.abs(dy)
-    const sign_x = Math.sign(dx),
-      sign_y = Math.sign(dy)
-
-    let x = x0,
-      y = y0
-    for (let ix = 0, iy = 0; ix < nx || iy < ny; ) {
-      const decision = (1 + 2 * ix) * ny - (1 + 2 * iy) * nx
-      if (decision === 0) {
-        // next step is diagonal
-        x += sign_x
-        y += sign_y
-        ix++
-        iy++
-      } else if (decision < 0) {
-        // next step is horizontal
-        x += sign_x
-        ix++
-      } else {
-        // next step is vertical
-        y += sign_y
-        iy++
-      }
-      if (this.isOnBoard(x, y)) {
-        cells.push({ x, y, value: this.cells[this.columns * y + x] })
-      }
-    }
-
-    return cells
+  getCellsBetween(x0: number, y0: number, x1: number, y1: number): Cell[] {
+    return getCoordinatesOnLine(x0, y0, x1, y1)
+      .filter(({ x, y }) => this.isOnBoard(x, y))
+      .map(({ x, y }) => ({ x, y, value: this.cells[this.columns * y + x] }))
   }
 
   getTeleportationCell(x: number, y: number, boardSide: Team) {
@@ -1000,18 +963,11 @@ export function effectInLine(
   target: PokemonEntity,
   effect: (cell: Cell) => void
 ) {
-  const angleToTarget = Math.atan2(
-    target.positionY - pokemon.positionY,
-    target.positionX - pokemon.positionX
-  )
-  const distance = 12 // sufficiently large to cover the whole board in diagonal
-  const finalX = Math.round(
-    pokemon.positionX + distance * Math.cos(angleToTarget)
-  )
-  const finalY = Math.round(
-    pokemon.positionY + distance * Math.sin(angleToTarget)
+  const end = getEndOfLineThrough(
+    { x: pokemon.positionX, y: pokemon.positionY },
+    { x: target.positionX, y: target.positionY }
   )
   board
-    .getCellsBetween(pokemon.positionX, pokemon.positionY, finalX, finalY)
+    .getCellsBetween(pokemon.positionX, pokemon.positionY, end.x, end.y)
     .forEach(effect)
 }
