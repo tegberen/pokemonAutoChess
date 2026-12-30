@@ -505,6 +505,8 @@ Every balance change on this server, newest first.
 - Earthen Barrier | bonus stats from dug holes 100% → 50%
 - Unstable Volcano | AP per second while above 50% HP 5 → 10, PP per second while below 5 → 10
 - Pack Attack | MEGA Houndoom Quest 5 → 4 ADJACENT Houndour or Houndoom
+- Eelevation | Gold → Prismatic
+- Tooth and Nail, Sucker Crunch | Silver → Gold
 
 **Items**
 - PUNCHING_GLOVE | bonus damage 10% → 8% of the target's max HP

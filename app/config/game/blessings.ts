@@ -2577,7 +2577,7 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     grantsPokemonImmediately: true
   },
   [Blessing.REGROWING_FANGS]: {
-    tier: BlessingTier.SILVER,
+    tier: BlessingTier.GOLD,
     availableAtStages: [4, 12],
     icon: "regrowing_fangs",
     grantsPokemonImmediately: true,
@@ -2597,7 +2597,7 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     grantsPokemonImmediately: true
   },
   [Blessing.EELEVATION]: {
-    tier: BlessingTier.GOLD,
+    tier: BlessingTier.PRISMATIC,
     availableAtStages: [4],
     icon: "eelevation",
     grantsPokemonImmediately: true
@@ -2615,7 +2615,7 @@ export const Blessings: { [blessing in Blessing]: BlessingDefinition } = {
     grantsPokemonImmediately: false
   },
   [Blessing.SUCKER_CRUNCH]: {
-    tier: BlessingTier.SILVER,
+    tier: BlessingTier.GOLD,
     availableAtStages: [4],
     icon: "sucker_crunch",
     grantsPokemonImmediately: false
