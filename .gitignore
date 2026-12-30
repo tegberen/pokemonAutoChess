@@ -14,6 +14,8 @@ app/public/dist/client/index*.js.map
 app/public/dist/client/index*.css
 app/public/dist/client/index*.css.map
 app/public/dist/client/*.worker.js
+app/public/dist/client/portraits-*.json
+app/public/dist/client/assets-manifest.json
 app/public/dist/client/assets
 app/public/src/assets/musics
 *.code-workspace

@@ -16,6 +16,7 @@ import { preloadMusic } from "../../pages/utils/audio"
 import { SYNTHETIC_DPS_DISPLAY } from "../../pages/component/game/synthetic-dps"
 import GameScene from "../scenes/game-scene"
 import { loadCompressedAtlas } from "./pokemon"
+import { PORTRAIT_PACK_URL } from "./portrait-pack-url"
 import {
   SURFBOARD_FRAME_HEIGHT,
   SURFBOARD_FRAME_WIDTH,
@@ -253,12 +254,43 @@ export function loadEnvironmentMultiAtlas(scene: Phaser.Scene) {
   )
 }
 
+const PORTRAIT_PACK_KEY = "portrait-pack"
+const PORTRAIT_PACK_TIMEOUT_MS = 30_000
+
+// one file holds every default portrait, only the looks this player picked are
+// downloaded on their own
 export function preloadPortraits(scene: Phaser.Scene, player: Player) {
-  Object.values(PkmIndex).forEach((index) => {
-    const pokemonCustom = getPkmWithCustom(index, player.pokemonCustoms)
-    scene.load.image(
-      `portrait-${index}`,
-      getCustomPortraitSrc(index, pokemonCustom)
-    )
+  const loadPortraits = (packedPortraits: Record<string, string>) => {
+    Object.values(PkmIndex).forEach((index) => {
+      const src = getCustomPortraitSrc(
+        index,
+        getPkmWithCustom(index, player.pokemonCustoms)
+      )
+      const packedPortrait = packedPortraits[src]
+      scene.load.image(
+        `portrait-${index}`,
+        packedPortrait ? `data:image/png;base64,${packedPortrait}` : src
+      )
+    })
+  }
+
+  if (!PORTRAIT_PACK_URL) return loadPortraits({})
+
+  const onPackLoaded = (_key: string, _type: string, pack: any) => {
+    scene.load.off("loaderror", onPackError)
+    scene.cache.json.remove(PORTRAIT_PACK_KEY)
+    loadPortraits(pack)
+  }
+  const onPackError = (file: Phaser.Loader.File) => {
+    if (file.key !== PORTRAIT_PACK_KEY) return
+    scene.load.off("loaderror", onPackError)
+    scene.load.off(`filecomplete-json-${PORTRAIT_PACK_KEY}`, onPackLoaded)
+    loadPortraits({})
+  }
+  scene.load.once(`filecomplete-json-${PORTRAIT_PACK_KEY}`, onPackLoaded)
+  scene.load.on("loaderror", onPackError)
+  scene.load.json(PORTRAIT_PACK_KEY, PORTRAIT_PACK_URL, undefined, {
+    responseType: "text",
+    timeout: PORTRAIT_PACK_TIMEOUT_MS
   })
 }

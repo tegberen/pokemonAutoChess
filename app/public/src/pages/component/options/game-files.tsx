@@ -40,7 +40,7 @@ export default function GameFiles() {
   }, [])
 
   async function deleteCache() {
-    caches.delete(`CACHE v${version}`)
+    caches.delete("assets") // CACHE_NAME in sw.js
     setCached(false)
   }
 
