@@ -455,7 +455,11 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
           role: p.role,
           pokemons: new Array<IPokemonRecord>(),
           synergies: new Array<{ name: Synergy; value: number }>(),
-          gameStats: p.gameStats
+          gameStats: p.gameStats,
+          wishes: [
+            ...(room?.state.blessingsByPlayerId.get(p.id)?.blessings ?? [])
+          ],
+          bundles: [...p.doubleUpGifts]
         }
 
         const allSynergies = new Array<{ name: Synergy; value: number }>()

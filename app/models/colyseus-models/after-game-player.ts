@@ -1,5 +1,7 @@
 import { ArraySchema, Schema, type } from "@colyseus/schema"
 import type { IAfterGamePlayer, Role, Title } from "../../types"
+import type { ArmoryOptions } from "../../types/enum/ArmoryOptions"
+import type { Blessing } from "../../types/enum/Blessing"
 import type { Synergy } from "../../types/enum/Synergy"
 import type { GameStats } from "../../types/interfaces/GameStats"
 import { type IPokemonRecord, PokemonRecord } from "./game-record"
@@ -33,6 +35,8 @@ export default class AfterGamePlayer
     value: number
   }>()
   @type(GameStatsSchema) gameStats = new GameStatsSchema()
+  @type(["string"]) wishes = new ArraySchema<Blessing>()
+  @type(["string"]) bundles = new ArraySchema<ArmoryOptions>()
 
   constructor(
     id: string,
@@ -46,7 +50,9 @@ export default class AfterGamePlayer
       | Array<{ name: Synergy; value: number }>
       | ArraySchema<{ name: Synergy; value: number }>,
     games: number,
-    gameStats: GameStats
+    gameStats: GameStats,
+    wishes: Blessing[] | ArraySchema<Blessing> = [],
+    bundles: ArmoryOptions[] | ArraySchema<ArmoryOptions> = []
   ) {
     super()
     this.id = id
@@ -57,6 +63,12 @@ export default class AfterGamePlayer
     this.role = role
     this.games = games
     this.gameStats = new GameStatsSchema(gameStats)
+    wishes.forEach((wish) => {
+      this.wishes.push(wish)
+    })
+    bundles.forEach((bundle) => {
+      this.bundles.push(bundle)
+    })
     pokemons.forEach((pkm) => {
       this.pokemons.push(new PokemonRecord(pkm))
     })

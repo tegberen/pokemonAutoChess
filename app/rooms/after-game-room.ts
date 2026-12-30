@@ -46,7 +46,9 @@ export default class AfterGameRoom extends Room<{ state: AfterGameState }> {
           plyr.role,
           plyr.synergies,
           plyr.games,
-          plyr.gameStats
+          plyr.gameStats,
+          plyr.wishes,
+          plyr.bundles
         )
         this.state.players.set(player.id, player)
       })

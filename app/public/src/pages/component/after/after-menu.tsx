@@ -6,6 +6,7 @@ import { ExpPlace, SynergyTiersThresholds } from "../../../../../config"
 import type { IAfterGamePlayer } from "../../../../../types"
 import { GameMode } from "../../../../../types/enum/Game"
 import type { Synergy } from "../../../../../types/enum/Synergy"
+import { BundleDetailTooltip } from "../../../game/components/bundle-detail"
 import { ItemDetailTooltip } from "../../../game/components/item-detail"
 import { useAppSelector } from "../../../hooks"
 import { usePreference } from "../../../preferences"
@@ -18,7 +19,8 @@ import SynergyIcon from "../icons/synergy-icon"
 import { Avatar } from "../profile/avatar"
 import { DuoEloBadge } from "../profile/duo-elo-badge"
 import { VICTORY_ROAD_ICON } from "../room-menu/daily-events"
-import { WishCardTooltip } from "../season/wish-tile"
+import { WISH_CARD_TOOLTIP_ID, WishCardTooltip } from "../season/wish-tile"
+import { BlessingIcon } from "../synergy/blessing-tooltip-card"
 import { NewWishes } from "./new-wishes"
 import Team from "./team"
 import "./after-menu.css"
@@ -46,6 +48,8 @@ export default function AfterMenu() {
   const currentPlayerId: string = useAppSelector((state) => state.network.uid)
   const currentPlayer = players.find((p) => p.id === currentPlayerId)
   const playerRank = currentPlayer ? currentPlayer.rank : null
+  const hasWishes = players.some((player) => player.wishes.length > 0)
+  const hasBundles = players.some((player) => player.bundles.length > 0)
 
   return (
     <div className="after-menu">
@@ -109,13 +113,23 @@ export default function AfterMenu() {
                 <th>{t("player")}</th>
                 <th>{t("stats")}</th>
                 <th>{t("team")}</th>
+                {hasWishes && <th>{t("blessings")}</th>}
+                {hasBundles && <th>{t("bundles")}</th>}
                 <th>{t("synergies")}</th>
               </tr>
             </thead>
             <tbody>
-              {players.map((player) => {
+              {players.map((player, index) => {
+                // partners share their rank and sit next to each other
+                const startsNextTeam =
+                  gameMode === GameMode.DOUBLE_UP &&
+                  index > 0 &&
+                  players[index - 1].rank !== player.rank
                 return (
-                  <tr key={player.id}>
+                  <tr
+                    key={player.id}
+                    className={cc({ "next-team": startsNextTeam })}
+                  >
                     <td>{player.rank}</td>
                     <td>
                       <Avatar
@@ -161,6 +175,34 @@ export default function AfterMenu() {
                     <td>
                       <Team team={player.pokemons} />
                     </td>
+                    {hasWishes && (
+                      <td>
+                        <div className="player-wishes">
+                          {[...player.wishes].map((wish, i) => (
+                            <BlessingIcon
+                              key={i}
+                              blessing={wish}
+                              tooltipId={WISH_CARD_TOOLTIP_ID}
+                            />
+                          ))}
+                        </div>
+                      </td>
+                    )}
+                    {hasBundles && (
+                      <td>
+                        <div className="player-bundles">
+                          {[...player.bundles].map((bundle) => (
+                            <img
+                              key={bundle}
+                              src={`/assets/item/${bundle}.png`}
+                              alt=""
+                              data-tooltip-id="bundle-detail-tooltip"
+                              data-tooltip-content={bundle}
+                            />
+                          ))}
+                        </div>
+                      </td>
+                    )}
                     <td>
                       <ul className="player-team-synergies">
                         {player.synergies.filter(isActive).map((s) => (
@@ -181,6 +223,7 @@ export default function AfterMenu() {
       <GamePokemonDetailTooltip origin="after" />
       <ItemDetailTooltip />
       <WishCardTooltip />
+      <BundleDetailTooltip />
     </div>
   )
 }

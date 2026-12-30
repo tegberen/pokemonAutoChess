@@ -517,6 +517,7 @@ Every balance change on this server, newest first.
 
 **Interface**
 - Croagunk | shows a swap sign to both partners when an item is offered
+- Final screen | shows everyone's Wishes and sent BUNDLES
 - FPS limit {{new}} | added under [Options > Interface](#options/interface), saves battery
 
 ### 28 December 2026

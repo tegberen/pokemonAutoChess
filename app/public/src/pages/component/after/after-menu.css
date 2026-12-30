@@ -121,6 +121,35 @@
   margin-left: 0.5em;
 }
 
+.after-menu table tr.next-team td {
+  padding-top: 24px;
+}
+
+.after-menu .player-wishes {
+  display: grid;
+  grid-template-columns: repeat(2, 34px);
+  justify-content: center;
+  gap: 4px;
+}
+
+.after-menu .player-wishes .blessing-panel-icon {
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+}
+
+.after-menu .player-bundles {
+  display: grid;
+  grid-template-columns: repeat(3, 26px);
+  justify-content: center;
+  gap: 2px;
+}
+
+.after-menu .player-bundles img {
+  width: 26px;
+  height: 26px;
+}
+
 .player-team-pokemons {
   display: flex;
   flex-wrap: wrap;

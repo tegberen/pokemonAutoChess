@@ -267,6 +267,8 @@ export interface ISimplePlayer {
 
 export interface IAfterGamePlayer extends ISimplePlayer {
   gameStats: GameStats
+  wishes: Blessing[] | ArraySchema<Blessing>
+  bundles: ArmoryOptions[] | ArraySchema<ArmoryOptions>
 }
 
 export interface IGameHistorySimplePlayer extends ISimplePlayer {
