@@ -822,12 +822,12 @@ function sendPokemonToPartner(
 }
 
 function offerTradeItem(state: GameState, player: Player, item: Item) {
-  if (state.finale) return
-  if (!canOfferForTrade(state, player, item)) return
+  if (state.finale) return false
+  if (!canOfferForTrade(state, player, item)) return false
   const croagunk = [...player.wanderers.values()].find(
     (w) => w.type === WandererType.CROAGUNK_TRADE
   )
-  if (!croagunk) return
+  if (!croagunk) return false
   // If already offered, refund previous item before accepting new one
   if (player.doubleUpTradeOffer) {
     player.items.push(player.doubleUpTradeOffer as Item)
@@ -838,7 +838,7 @@ function offerTradeItem(state: GameState, player: Player, item: Item) {
   player.doubleUpTradeOffer = item
   croagunk.data = item
   const partner = state.players.get(player.doubleUpPartnerId)
-  if (!partner?.alive || !partner.doubleUpTradeOffer) return
+  if (!partner?.alive || !partner.doubleUpTradeOffer) return true
   // Both offered — check compatibility before swapping
   const partnerItem = partner.doubleUpTradeOffer as Item
   if (!areTradeOffersCompatible(state, player, item, partnerItem)) {
@@ -852,7 +852,7 @@ function offerTradeItem(state: GameState, player: Player, item: Item) {
       (w) => w.type === WandererType.CROAGUNK_TRADE
     )
     if (partnerCroagunk) partnerCroagunk.data = ""
-    return
+    return false
   }
   // Compatible — execute swap
   player.items.push(partnerItem)
@@ -870,6 +870,7 @@ function offerTradeItem(state: GameState, player: Player, item: Item) {
     (w) => w.type === WandererType.CROAGUNK_TRADE
   )
   if (partnerCroagunk) partnerCroagunk.data = ""
+  return true
 }
 export class OnCancelTradeOfferCommand extends Command<
   GameRoom,
@@ -1609,7 +1610,13 @@ export class OnDragDropItemCommand extends Command<
         this.state.gameMode === GameMode.DOUBLE_UP &&
         this.state.phase === GamePhaseState.PICK
       ) {
-        offerTradeItem(this.state, player, item)
+        if (offerTradeItem(this.state, player, item)) {
+          this.room.clients
+            .filter((cli) =>
+              [player.id, player.doubleUpPartnerId].includes(cli.auth?.uid)
+            )
+            .forEach((cli) => cli.send(Transfer.TRADE_OFFER_ACCEPTED))
+        }
       } else {
         client.send(Transfer.DRAG_DROP_CANCEL, message)
         return

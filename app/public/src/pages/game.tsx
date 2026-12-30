@@ -1163,6 +1163,9 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
           room.send(Transfer.SPECTATE, partnerPlayerId)
         }
       )
+      room.onMessage(Transfer.TRADE_OFFER_ACCEPTED, () =>
+        getGameScene()?.wandererManager?.showCroagunkSwapSign()
+      )
       room.onMessage(Transfer.DRAG_DROP_CANCEL, (message) =>
         gameContainer.handleDragDropCancel(message)
       )

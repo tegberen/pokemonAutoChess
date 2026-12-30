@@ -516,6 +516,7 @@ Every balance change on this server, newest first.
 - Oshawott Line, Hisuian Samurott | AQUATIC → WATER
 
 **Interface**
+- Croagunk | shows a swap sign to both partners when an item is offered
 - FPS limit {{new}} | added under [Options > Interface](#options/interface), saves battery
 
 ### 28 December 2026

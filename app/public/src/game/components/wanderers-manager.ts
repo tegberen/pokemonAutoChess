@@ -29,6 +29,7 @@ import type GameScene from "../scenes/game-scene"
 import { BoardMode } from "./board-manager"
 import PokemonSprite from "./pokemon"
 import PokemonSpecial from "./pokemon-special"
+import { EmoteBubble, SWAP_SIGN_EMOTE } from "./emote-bubble"
 import { playSound, SOUNDS } from "../../pages/utils/audio"
 import { transformBoardCoordinates } from "../../pages/utils/utils"
 
@@ -66,6 +67,7 @@ List of wanderers:
 export default class WanderersManager {
   scene: GameScene
   croagunkSprite: PokemonSpecial | null = null
+  croagunkSwapSign: EmoteBubble | null = null
   tinkatonSprite: PokemonSpecial | null = null
   tinkatonRestText: Phaser.GameObjects.Text | null = null
   tinkatonDropZone: Phaser.GameObjects.Zone | null = null
@@ -461,6 +463,23 @@ export default class WanderersManager {
         this.scene.room?.send(Transfer.CANCEL_TRADE_OFFER)
       }
     })
+  }
+
+  showCroagunkSwapSign() {
+    const uid = this.scene.uid!
+    const boardPlayerId = this.scene.board?.player.id
+    const partnerId =
+      this.scene.room?.state.players.get(uid)?.doubleUpPartnerId
+    if (boardPlayerId !== uid && boardPlayerId !== partnerId) return
+    if (!this.croagunkSprite) return
+    this.croagunkSwapSign?.destroy()
+    const sign = new EmoteBubble(this.scene, SWAP_SIGN_EMOTE, false)
+    this.croagunkSwapSign = sign
+    this.croagunkSprite.add(sign)
+    sign.setPosition(30, -90)
+    setTimeout(() => {
+      if (sign.scene) sign.destroy()
+    }, 3000)
   }
 
   removeCroagunkTrader() {
