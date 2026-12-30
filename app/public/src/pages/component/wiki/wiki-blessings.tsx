@@ -17,6 +17,7 @@ import { cc } from "../../utils/jsx"
 import SynergyIcon from "../icons/synergy-icon"
 import { SearchInput } from "../search-input/search-input"
 import { compareBlessingsBySynergy } from "../tier-list/blessing-short-label"
+import { DrawNearScreen } from "./draw-near-screen"
 import "./wiki-blessings.css"
 
 const TIER_ORDER = [
@@ -476,9 +477,13 @@ export default function WikiBlessings() {
   }
 
   const scrollToTier = (tier: BlessingTier) => {
-    document
-      .getElementById(`wiki-blessing-tier-${tier.toLowerCase()}`)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" })
+    const heading = document.getElementById(
+      `wiki-blessing-tier-${tier.toLowerCase()}`
+    )
+    // no smooth scroll: cards drawn on the way change the distance and the
+    // scroll would stop beside the tier
+    heading?.scrollIntoView({ block: "start" })
+    setTimeout(() => heading?.scrollIntoView({ block: "start" }), 100)
   }
 
   const blessingsByTier = useMemo(() => {
@@ -607,6 +612,8 @@ export default function WikiBlessings() {
             </h2>
 
             {CATEGORY_ORDER.map((category) => {
+              const isFirstCategory =
+                tier === TIER_ORDER[0] && category === CATEGORY_ORDER[0]
               const members = blessings
                 .filter(
                   (blessing) =>
@@ -685,7 +692,12 @@ export default function WikiBlessings() {
                       />
                     ))}
                     {members.map((blessing) => (
-                      <WikiBlessingCard key={blessing} blessing={blessing} />
+                      <DrawNearScreen
+                        key={blessing}
+                        isDrawnAtOnce={isFirstCategory}
+                      >
+                        <WikiBlessingCard blessing={blessing} />
+                      </DrawNearScreen>
                     ))}
                   </ul>
                   {combos.length > 0 && (
@@ -694,10 +706,9 @@ export default function WikiBlessings() {
                       <p>{t("wiki.blessings.combos_hint")}</p>
                       <ul className="wiki-blessings-list">
                         {combos.map((blessing) => (
-                          <WikiBlessingCard
-                            key={blessing}
-                            blessing={blessing}
-                          />
+                          <DrawNearScreen key={blessing}>
+                            <WikiBlessingCard blessing={blessing} />
+                          </DrawNearScreen>
                         ))}
                       </ul>
                     </section>

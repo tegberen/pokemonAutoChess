@@ -94,7 +94,9 @@ export function filterPokemonsAccordingToPreferences(
   includesNonPkm = false,
   includesPkm = true
 ) {
-  const data = pokemons.map((p) => getPokemonData(p))
+  const data = preferences.showEvolutions
+    ? []
+    : pokemons.map((p) => getPokemonData(p))
   return pokemons.filter((p) => {
     if (NonPkm.includes(p)) {
       if (!includesNonPkm) return false

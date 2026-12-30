@@ -8,23 +8,37 @@ import { Passive } from "../../../../../types/enum/Passive"
 import { Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
 import { values } from "../../../../../utils/object"
 import { cc } from "../../utils/jsx"
+import { sortByText } from "../../utils/sort-by-text"
 import PokemonPortrait from "../pokemon-portrait"
 import { SearchInput } from "../search-input/search-input"
 import "./pokemon-typeahead.css"
 
 const MAX_SUGGESTIONS = 40
 
-function listPokemonOptions(pokemonName: (pkm: Pkm) => string) {
-  return values(Pkm)
-    .filter((p) => {
-      const pokemon = getPokemonData(p)
-      return (
-        (pokemon.skill !== Ability.DEFAULT ||
-          pokemon.passive !== Passive.NONE) &&
-        PkmAltForms.includes(pokemon.name as Pkm) === false
-      )
-    })
-    .sort((a, b) => pokemonName(a).localeCompare(pokemonName(b)))
+type NamedPokemon = { pkm: Pkm; name: string }
+
+// kept between visits: naming and sorting them all takes a noticeable moment
+let allPokemonOptions: { language: string; options: NamedPokemon[] } | null =
+  null
+
+function listPokemonOptions(
+  language: string,
+  pokemonName: (pkm: Pkm) => string
+): NamedPokemon[] {
+  if (allPokemonOptions?.language === language) return allPokemonOptions.options
+  const pokemons = values(Pkm).filter((p) => {
+    const pokemon = getPokemonData(p)
+    return (
+      (pokemon.skill !== Ability.DEFAULT || pokemon.passive !== Passive.NONE) &&
+      PkmAltForms.includes(pokemon.name as Pkm) === false
+    )
+  })
+  const options = sortByText(
+    pokemons.map((pkm) => ({ pkm, name: pokemonName(pkm) })),
+    ({ name }) => name
+  )
+  allPokemonOptions = { language, options }
+  return options
 }
 
 export function PokemonTypeahead({
@@ -36,9 +50,10 @@ export function PokemonTypeahead({
   options?: Pkm[]
   onChange: (value: Pkm | "") => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const pokemonOptions =
-    options || listPokemonOptions((pkm) => t(`pkm.${pkm}`))
+    options?.map((pkm) => ({ pkm, name: t(`pkm.${pkm}`) })) ??
+    listPokemonOptions(i18n.language, (pkm) => t(`pkm.${pkm}`))
 
   return (
     <select
@@ -50,9 +65,9 @@ export function PokemonTypeahead({
         {t("search_pokemon")}
       </option>
       <option value="">{t("all")}</option>
-      {pokemonOptions.map((p) => (
-        <option key={p} value={p}>
-          {t(`pkm.${p}`)}
+      {pokemonOptions.map(({ pkm, name }) => (
+        <option key={pkm} value={pkm}>
+          {name}
         </option>
       ))}
     </select>
@@ -68,7 +83,7 @@ export function PokemonSearch({
   options?: Pkm[]
   onChange: (value: Pkm | "") => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [text, setText] = useState("")
   const [isOpen, setIsOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -76,10 +91,9 @@ export function PokemonSearch({
 
   const namedOptions = useMemo(
     () =>
-      (options ?? listPokemonOptions((pkm) => t(`pkm.${pkm}`))).map(
-        (pkm) => ({ pkm, name: t(`pkm.${pkm}`) })
-      ),
-    [options, t]
+      options?.map((pkm) => ({ pkm, name: t(`pkm.${pkm}`) })) ??
+      listPokemonOptions(i18n.language, (pkm) => t(`pkm.${pkm}`)),
+    [options, t, i18n.language]
   )
 
   const suggestions = useMemo(() => {

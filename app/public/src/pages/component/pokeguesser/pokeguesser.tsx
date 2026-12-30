@@ -12,16 +12,15 @@ import {
   PkmAltForms,
   PkmAltFormsByPkm
 } from "../../../../../config"
-import type { Pokemon } from "../../../../../models/colyseus-models/pokemon"
 import { precomputedPokemonsImplemented } from "../../../../../models/precomputed/precomputed-pokemons"
 import { Stat } from "../../../../../types/enum/Game"
 import { NonPkm, Pkm, PkmFamily } from "../../../../../types/enum/Pokemon"
 import { isMegaWithoutWish } from "../../../../../types/enum/SpecialGameRule"
+import type { IPrecomputedPokemon } from "../../../../../types/interfaces/PokemonData"
 import { isIn } from "../../../../../utils/array"
 import { getPortraitSrc } from "../../../../../utils/avatar"
 import { clamp } from "../../../../../utils/number"
 import { pickRandomIn } from "../../../../../utils/random"
-import { schemaValues } from "../../../../../utils/schemas"
 import { cc } from "../../utils/jsx"
 import SynergyIcon from "../icons/synergy-icon"
 import { Modal } from "../modal/modal"
@@ -45,10 +44,10 @@ export default function Pokeguesser(props: {
 }) {
   const { t } = useTranslation()
 
-  const [pokemonToGuess, setPokemonToGuess] = useState<Pokemon>(
+  const [pokemonToGuess, setPokemonToGuess] = useState<IPrecomputedPokemon>(
     pickRandomIn(listPokemonsToGuess)
   )
-  const [attempts, setAttempts] = useState<Pokemon[]>([])
+  const [attempts, setAttempts] = useState<IPrecomputedPokemon[]>([])
   const [value, setValue] = useState<Pkm | "">("")
   const [found, setFound] = useState(false)
   const [difficulty, setDifficulty] = useState<"easy" | "normal" | "hard">(
@@ -297,8 +296,8 @@ export function PokemonAttempt({
   index,
   difficulty
 }: {
-  pokemon: Pokemon
-  solution: Pokemon
+  pokemon: IPrecomputedPokemon
+  solution: IPrecomputedPokemon
   index: number
   difficulty: "easy" | "normal" | "hard"
 }) {
@@ -366,10 +365,10 @@ export function PokemonAttempt({
           )}
         </span>
       )}
-      {schemaValues(pokemon.types).map((type, i) => (
+      {pokemon.types.map((type, i) => (
         <span
           key={i}
-          className={cc("type", type, { valid: solution.types.has(type) })}
+          className={cc("type", type, { valid: solution.types.includes(type) })}
         >
           <SynergyIcon type={type} /> {t(`synergy.${type}`)}
         </span>

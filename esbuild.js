@@ -1,5 +1,6 @@
 const fs = require("fs")
-const { context } = require("esbuild")
+const { execFileSync } = require("child_process")
+const { buildSync, context } = require("esbuild")
 const dotenv = require("dotenv")
 
 dotenv.config()
@@ -30,6 +31,63 @@ let hashIndexPlugin = {
   }
 }
 
+// works out the base values of every Pokemon once here instead of in every
+// browser: building them there took about half a second on each page load
+let precomputedPokemonListPlugin = {
+  name: "precomputed-pokemon-list-plugin",
+  setup(build) {
+    let cachedResult = null
+    let cachedSignature = ""
+    const signatureOf = (files) =>
+      files
+        .map((file) => fs.statSync(file, { throwIfNoEntry: false })?.mtimeMs)
+        .join()
+
+    build.onLoad({ filter: /precomputed-pokemon-list\.ts$/ }, ({ path }) => {
+      if (
+        cachedResult &&
+        signatureOf(cachedResult.watchFiles) === cachedSignature
+      ) {
+        return cachedResult
+      }
+      const { outputFiles, metafile } = buildSync({
+        stdin: {
+          contents: `
+            import { PRECOMPUTED_POKEMON_LIST } from ${JSON.stringify(path)}
+            process.stdout.write(
+              "\\n" + JSON.stringify(PRECOMPUTED_POKEMON_LIST),
+              () => process.exit(0)
+            )`,
+          resolveDir: __dirname
+        },
+        bundle: true,
+        platform: "node",
+        packages: "external",
+        metafile: true,
+        write: false
+      })
+      const watchFiles = Object.keys(metafile.inputs)
+        .filter((file) => file !== "<stdin>")
+        .map((file) => require("path").join(__dirname, file))
+      const signature = signatureOf(watchFiles)
+      const output = execFileSync(process.execPath, ["-"], {
+        cwd: __dirname,
+        input: outputFiles[0].text,
+        encoding: "utf8",
+        maxBuffer: 64 * 1024 * 1024
+      })
+      const list = output.slice(output.lastIndexOf("\n") + 1)
+      cachedSignature = signature
+      cachedResult = {
+        contents: `export const PRECOMPUTED_POKEMON_LIST = JSON.parse(${JSON.stringify(list)})`,
+        loader: "js",
+        watchFiles
+      }
+      return cachedResult
+    })
+  }
+}
+
 context({
   entryPoints: ["./app/public/src/index.tsx"],
   entryNames: "[dir]/[name]-[hash]",
@@ -44,7 +102,7 @@ context({
   minifySyntax: true,
   minifyIdentifiers: isProdBuild,
   sourcemap: isProdBuild,
-  plugins: [hashIndexPlugin],
+  plugins: [hashIndexPlugin, precomputedPokemonListPlugin],
   target: "es2016",
   define: {
     "process.env.FIREBASE_API_KEY": `"${process.env.FIREBASE_API_KEY}"`,

@@ -20,6 +20,7 @@ import { getPortraitSrc } from "../../../../../utils/avatar"
 import { ItemDetailTooltip } from "../../../game/components/item-detail"
 import { addIconsToDescription } from "../../utils/descriptions"
 import jsxTextContent, { cc } from "../../utils/jsx"
+import { sortByText } from "../../utils/sort-by-text"
 import { GamePokemonDetailTooltip } from "../game/game-pokemon-detail"
 import { SearchInput } from "../search-input/search-input"
 
@@ -73,20 +74,39 @@ export default function WikiAbility() {
     []
   )
 
-  const filteredAbilities = (Object.keys(Ability) as Ability[])
-    .filter(
-      (a) =>
-        a !== Ability.DEFAULT &&
-        (!searchQuery.trim() ||
-          jsxTextContent(
-            addIconsToDescription(
-              `${t(`ability.${a}`)} ${t(`ability_description.${a}`)}`
-            )
+  const sortedAbilities = useMemo(
+    () =>
+      sortByText(
+        (Object.keys(Ability) as Ability[]).filter((a) => a !== Ability.DEFAULT),
+        (a) => t(`ability.${a}`)
+      ),
+    [t]
+  )
+
+  const query = searchQuery.trim().toLowerCase()
+  const isSearching = query !== ""
+  const searchTextPerAbility = useMemo(
+    () =>
+      isSearching
+        ? new Map(
+            sortedAbilities.map((a) => [
+              a,
+              jsxTextContent(
+                addIconsToDescription(
+                  `${t(`ability.${a}`)} ${t(`ability_description.${a}`)}`
+                )
+              ).toLowerCase()
+            ])
           )
-            .toLowerCase()
-            .includes(searchQuery.trim().toLowerCase()))
-    )
-    .sort((a, b) => t(`ability.${a}`).localeCompare(t(`ability.${b}`)))
+        : null,
+    [isSearching, sortedAbilities, t]
+  )
+
+  const filteredAbilities = searchTextPerAbility
+    ? sortedAbilities.filter((a) =>
+        searchTextPerAbility.get(a)!.includes(query)
+      )
+    : sortedAbilities
 
   const dynamicRowHeight = useDynamicRowHeight({
     defaultRowHeight: ROW_HEIGHT,

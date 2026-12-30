@@ -3,10 +3,8 @@ import { Rarity } from "../../types/enum/Game"
 import { Passive } from "../../types/enum/Passive"
 import { Pkm, PkmFamily, PkmIndex } from "../../types/enum/Pokemon"
 import { isMegaEvolutionLocked } from "../../types/enum/SpecialGameRule"
-import type { Synergy } from "../../types/enum/Synergy"
 import type { IPokemonData } from "../../types/interfaces/PokemonData"
 import { mapToObj } from "../../utils/map"
-import { schemaValues } from "../../utils/schemas"
 import { precomputedPokemons } from "./precomputed-pokemons"
 
 console.time("precompute-pokemon-data")
@@ -46,7 +44,7 @@ precomputedPokemons.forEach((pokemon) => {
     pp: pokemon.maxPP,
     speed: pokemon.speed,
     range: pokemon.range,
-    types: schemaValues(pokemon.types) as Synergy[],
+    types: pokemon.types,
     evolution: pokemon.evolution === Pkm.DEFAULT ? null : pokemon.evolution,
     evolutions: pokemon.evolutions,
     // -Infinity when nobody in the family has a skill yet, same as before

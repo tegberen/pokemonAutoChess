@@ -15,6 +15,7 @@ import {
   PkmFamily,
   PkmIndex
 } from "../../../../../types/enum/Pokemon"
+import { sortByText } from "../../utils/sort-by-text"
 import { GamePokemonDetailTooltip } from "../game/game-pokemon-detail"
 import SynergyIcon from "../icons/synergy-icon"
 import PokemonPortrait from "../pokemon-portrait"
@@ -57,12 +58,11 @@ export default function WikiRegions() {
   }, [])
 
   const regionalMons = useMemo(() => {
-    return [...new Set(Object.values(pokemonsPerRegion).flat() as Pkm[])].sort(
-      (a, b) => {
-        return t(`pkm.${a}`).localeCompare(t(`pkm.${b}`))
-      }
+    return sortByText(
+      [...new Set(Object.values(pokemonsPerRegion).flat() as Pkm[])],
+      (pkm) => t(`pkm.${pkm}`)
     )
-  }, [pokemonsPerRegion])
+  }, [pokemonsPerRegion, t])
   const filteredRegions = useMemo(() => {
     const regions = Object.keys(DungeonPMDO) as DungeonPMDO[]
     if (!selectedPkm) return regions
@@ -72,10 +72,7 @@ export default function WikiRegions() {
   }, [selectedPkm, pokemonsPerRegion])
 
   const sortedRegions = useMemo(
-    () =>
-      filteredRegions.sort((a, b) =>
-        t(`map.${a}`).localeCompare(t(`map.${b}`))
-      ),
+    () => sortByText(filteredRegions, (region) => t(`map.${region}`)),
     [filteredRegions, t]
   )
 
