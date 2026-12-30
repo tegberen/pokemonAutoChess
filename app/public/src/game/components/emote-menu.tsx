@@ -27,7 +27,7 @@ export function EmoteMenuComponent(props: {
       {emotions.length === 0 ? (
         <div>{t("no_emotions_available")}</div>
       ) : (
-        <ul>
+        <ul className="faces">
           {emotions.map((emotion, i) => {
             const unlocked = store
               .getState()
@@ -46,6 +46,7 @@ export function EmoteMenuComponent(props: {
           })}
           <li
             key={Item.PRISON_BOTTLE}
+            className="bottle"
             onClick={() => props.sendItemEmote(Item.PRISON_BOTTLE)}
           >
             <img
@@ -67,16 +68,7 @@ export function EmoteMenuComponent(props: {
       <ul className="text-emotes">
         {["ME", "YOU", "FREE ⛶", "⇌ ?", "✗", "OK"].map((text) => (
           <li key={text} onClick={() => props.sendTextEmote(text)}>
-            <span
-              style={{
-                fontSize: "1.5em",
-                fontWeight: "bold",
-                padding: "4px 8px",
-                cursor: "pointer"
-              }}
-            >
-              {text}
-            </span>
+            <span>{text}</span>
           </li>
         ))}
       </ul>

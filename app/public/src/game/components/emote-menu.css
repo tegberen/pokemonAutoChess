@@ -19,7 +19,7 @@
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(5, 1fr);
   gap: 4px;
 }
 
@@ -69,49 +69,92 @@
     inset 0 0 0 3px #d8d8e080,
     2px 3px 4px #00000080;
 }
-.emote-menu .item-emotes {
-  background-color: var(--color-bg-primary);
+.game-emote-menu {
+  padding: 8px;
 }
 
-.emote-menu .text-emotes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  margin-top: 4px;
+.game-emote-menu ul {
+  gap: 6px;
 }
 
-.emote-menu .text-emotes li {
+.game-emote-menu ul + ul {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: var(--divider);
+  border-top-color: var(--color-bg-secondary);
+}
+
+.game-emote-menu .faces li img,
+.game-emote-menu .item-emotes li,
+.game-emote-menu .text-emotes li {
+  box-sizing: border-box;
+  border: var(--border-thin);
+  border-radius: 8px;
+  box-shadow: var(--shadow-clickable);
+  background-color: var(--color-bg-secondary);
+}
+
+.game-emote-menu .faces li img {
+  display: block;
+}
+
+.game-emote-menu .faces li img:not(.locked):hover {
+  filter: none;
+  border-color: var(--color-bg-accent);
+  box-shadow: var(--shadow-clickable);
+}
+
+.game-emote-menu .faces li img.locked {
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+.game-emote-menu .faces li.bottle img {
+  padding: 8px;
+}
+
+.game-emote-menu .faces li.bottle img:not(.locked):hover {
+  border-color: black;
+  background-color: var(--color-bg-accent);
+}
+
+.game-emote-menu .item-emotes li {
   display: flex;
   justify-content: center;
   align-items: center;
-  border: 1px solid #000000;
-  border-radius: 4px;
-  box-shadow: 2px 2px #00000060;
+  width: 80px;
+  height: 80px;
   cursor: var(--cursor-hover);
-  background-color: var(--color-bg-secondary);
-  min-height: 48px;
-  transition:
-    background-color 100ms ease-out,
-    box-shadow 100ms ease-out;
 }
 
-.emote-menu .text-emotes li:hover {
-  background-color: color-mix(in srgb, var(--color-bg-secondary) 82%, #d8d8e0);
-  box-shadow:
-    inset 0 0 0 2px #d8d8e060,
-    2px 3px 4px #00000080;
+.game-emote-menu .item-emotes li img,
+.game-emote-menu .item-emotes li img:not(.locked):hover {
+  width: 60px;
+  height: 60px;
+  border: 0;
+  box-shadow: none;
+  filter: none;
 }
 
-.emote-menu .text-emotes li span {
-  color: white;
-  text-shadow: 1px 1px 2px black;
-  font-size: 1.8em;
+.game-emote-menu .text-emotes {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.game-emote-menu .text-emotes li {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  cursor: var(--cursor-hover);
+}
+
+.game-emote-menu .item-emotes li:hover,
+.game-emote-menu .text-emotes li:hover {
+  background-color: var(--color-bg-accent);
+}
+
+.game-emote-menu .text-emotes li span {
+  font-size: 1.4em;
   font-weight: bold;
-}
-.emote-menu ul {
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
-  gap: 4px;
+  text-shadow: 1px 1px 2px black;
 }
