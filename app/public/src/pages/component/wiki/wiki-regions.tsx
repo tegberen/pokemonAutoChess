@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { AutoSizer } from "react-virtualized-auto-sizer"
 import { List, useDynamicRowHeight } from "react-window"
 import { RegionDetails } from "../../../../../config"
-import { PokemonClasses } from "../../../../../models/colyseus-models/pokemon"
+import { getPokemonForLookup } from "../../../../../models/colyseus-models/pokemon"
 import {
   getPokemonData,
   PRECOMPUTED_REGIONAL_MONS
@@ -35,7 +35,7 @@ export default function WikiRegions() {
       setPokemonsPerRegion(
         Object.keys(DungeonPMDO).reduce((o, region) => {
           const regionalMons = PRECOMPUTED_REGIONAL_MONS.filter((p) =>
-            new PokemonClasses[p](p).isInRegion(region as DungeonPMDO)
+            getPokemonForLookup(p).isInRegion(region as DungeonPMDO)
           ).filter((p, index, array) => {
             const evolution = getPokemonData(PkmFamily[p]).evolution
             return (

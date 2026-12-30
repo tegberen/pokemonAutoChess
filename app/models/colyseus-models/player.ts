@@ -149,7 +149,7 @@ import ExperienceManager from "./experience-manager"
 import { GameStatsSchema } from "./game-stats"
 import HistoryItem from "./history-item"
 import { PlayerChoice } from "./player-choice"
-import { Pokemon, PokemonClasses } from "./pokemon"
+import { getPokemonForLookup, Pokemon } from "./pokemon"
 import { PokemonCustoms } from "./pokemon-customs"
 import Synergies, {
   addSynergiesGivenByItems,
@@ -1951,7 +1951,7 @@ export default class Player extends Schema implements IPlayer {
     pickedBlessings: Blessing[] = []
   ): boolean {
     if (this.map === "town") return false
-    if (new PokemonClasses[pkm](pkm).isInRegion(this.map, state!)) return true
+    if (getPokemonForLookup(pkm).isInRegion(this.map, state)) return true
     const blessings = [...this.blessings, ...pickedBlessings]
     if (isHeroFamilyFoundEverywhere(pkm, blessings)) return true
     // the two Shellos have mutually exclusive region gates, so only

@@ -115,7 +115,7 @@ import {
   PlayerChoice,
   type PlayerChoiceType
 } from "./colyseus-models/player-choice"
-import { type Pokemon, PokemonClasses } from "./colyseus-models/pokemon"
+import { getPokemonForLookup, type Pokemon } from "./colyseus-models/pokemon"
 import { getSynergyTier, getWildChance } from "./colyseus-models/synergies"
 import { getPokemonBaseline } from "./pokemon-factory"
 import {
@@ -1011,7 +1011,7 @@ export default class Shop {
       if (
         pkm in PkmRegionalVariants &&
         PkmRegionalVariants[pkm]?.some((p) => {
-          const variant = new PokemonClasses[p](p)
+          const variant = getPokemonForLookup(p)
           const lostTypes = types.filter((type) => !variant.types.has(type))
           return (
             variant.isInRegion(player.map) &&
@@ -1063,7 +1063,7 @@ export default class Shop {
 
       if (selected in PkmRegionalVariants) {
         const regionalVariants = PkmRegionalVariants[selected]!.filter((p) =>
-          new PokemonClasses[p](p).isInRegion(player.map)
+          getPokemonForLookup(p).isInRegion(player.map)
         )
         if (regionalVariants.length > 0)
           selected = pickRandomIn(regionalVariants)

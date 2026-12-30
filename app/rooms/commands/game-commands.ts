@@ -178,8 +178,8 @@ import {
   type PlayerChoiceType
 } from "../../models/colyseus-models/player-choice"
 import {
-  type Pokemon,
-  PokemonClasses
+  getPokemonForLookup,
+  type Pokemon
 } from "../../models/colyseus-models/pokemon"
 import Synergies, {
   computeSynergies,
@@ -3266,7 +3266,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
               // Base form will still be added to the pool for all players
               const regionalVariants = (PkmRegionalVariants[p] ?? []).filter(
                 (pkm) =>
-                  new PokemonClasses[pkm](pkm).isInRegion(
+                  getPokemonForLookup(pkm).isInRegion(
                     player.map === "town" ? DungeonPMDO.AmpPlains : player.map
                   )
               )

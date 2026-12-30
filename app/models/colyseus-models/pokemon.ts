@@ -345,9 +345,7 @@ export class Pokemon extends Schema implements IPokemon {
 
     let originalVariant: Pokemon | null = null
     if (originalVariantPkm) {
-      originalVariant = new PokemonClasses[originalVariantPkm](
-        originalVariantPkm
-      )
+      originalVariant = getPokemonForLookup(originalVariantPkm)
 
       if (
         originalVariant?.additional === true &&
@@ -24068,3 +24066,17 @@ export const PokemonClasses: Record<
 // required if schema class doesnt have a @type decorator
 // see https://discord.com/channels/525739117951320081/1341559052299407412/1342631038152868072
 Object.values(PokemonClasses).forEach((pokemonClass) => entity(pokemonClass))
+
+const pokemonsForLookup = new Map<Pkm, Pokemon>()
+
+// building a Pokemon is slow (it is a synced schema), so lookups share one per
+// species: never change it or put it on a board
+export function getPokemonForLookup(pkm: Pkm): Pokemon {
+  let pokemon = pokemonsForLookup.get(pkm)
+  if (!pokemon) {
+    pokemon = new PokemonClasses[pkm](pkm)
+    pokemon.postConstructor()
+    pokemonsForLookup.set(pkm, pokemon)
+  }
+  return pokemon
+}
