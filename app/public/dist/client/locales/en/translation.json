@@ -8012,6 +8012,8 @@
 		"game_full": "This group is full",
 		"game_already_started": "Game has already started",
 		"room_is_private": "This room is private. Enter password",
+		"creating_room": "Creating room...",
+		"room_creation_failed": "The room could not be created. Please try again.",
 		"blacklisted": "You have been kicked from this match",
 		"ranked_mode_locked": "Ranked mode is locked. You need to reach level {{requiredLevel}} to unlock it."
 	},

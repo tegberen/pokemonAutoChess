@@ -409,6 +409,11 @@ export async function joinExistingPreparationRoom(
       dispatch(setErrorAlertMessage(t(`errors.${errorMessage}`)))
     } else {
       logger.error(error)
+      dispatch(
+        setErrorAlertMessage(
+          t("errors.UNKNOWN_ERROR", { error: error?.message ?? error })
+        )
+      )
     }
   }
 }

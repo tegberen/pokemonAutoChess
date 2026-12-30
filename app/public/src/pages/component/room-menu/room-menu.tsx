@@ -1,15 +1,16 @@
 import type { RoomAvailable } from "@colyseus/sdk"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router"
 import { Tab, TabList, TabPanel, Tabs } from "react-tabs"
 import { type IPreparationMetadata, Role, Transfer } from "../../../../../types"
 import { GameMode, type RoomRequest } from "../../../../../types/enum/Game"
-import { block, throttle } from "../../../../../utils/function"
+import { block } from "../../../../../utils/function"
 import { hasModeratorRights } from "../../../../../utils/roles"
 import { joinExistingPreparationRoom } from "../../../game/lobby-logic"
 import { useAppDispatch, useAppSelector } from "../../../hooks"
 import { rooms } from "../../../network"
+import { setErrorAlertMessage } from "../../../stores/NetworkStore"
 import { IngameRoomsList } from "./game-rooms-menu"
 import RoomItem from "./room-item"
 import {
@@ -19,6 +20,9 @@ import {
 import { EventsSchedule } from "./events-schedule"
 import { RoomSelectionMenu } from "./room-selection-menu"
 import "./room-menu.css"
+
+const LOBBY_CONNECTION_CHECK_INTERVAL_MS = 100
+const ROOM_REQUEST_TIMEOUT_MS = 15_000
 
 export default function RoomMenu() {
   const dispatch = useAppDispatch()
@@ -37,12 +41,37 @@ export default function RoomMenu() {
   const [showRoomSelectionMenu, setShowRoomSelectionMenu] =
     useState<boolean>(false)
 
-  const requestRoom = throttle(async function (gameMode: RoomRequest) {
-    if (rooms.lobby) {
-      rooms.lobby.send(Transfer.REQUEST_ROOM, gameMode)
-      setShowRoomSelectionMenu(false)
+  const [requestedRoom, setRequestedRoom] = useState<RoomRequest | null>(null)
+  const errorMessage = useAppSelector((state) => state.network.error)
+
+  // the menu shows up before the lobby is connected: a click made by then is
+  // kept and sent as soon as it can be
+  useEffect(() => {
+    if (requestedRoom === null) return
+    let isSent = false
+    const sendOnceConnected = () => {
+      if (isSent || !rooms.lobby?.connection.isOpen) return
+      rooms.lobby.send(Transfer.REQUEST_ROOM, requestedRoom)
+      isSent = true
     }
-  }, 1000)
+    sendOnceConnected()
+    const interval = setInterval(
+      sendOnceConnected,
+      LOBBY_CONNECTION_CHECK_INTERVAL_MS
+    )
+    const timeout = setTimeout(() => {
+      setRequestedRoom(null)
+      dispatch(setErrorAlertMessage(t("room_menu.room_creation_failed")))
+    }, ROOM_REQUEST_TIMEOUT_MS)
+    return () => {
+      clearInterval(interval)
+      clearTimeout(timeout)
+    }
+  }, [requestedRoom, dispatch, t])
+
+  useEffect(() => {
+    if (errorMessage) setRequestedRoom(null)
+  }, [errorMessage])
 
   const requestJoiningExistingRoom = block(async function join(
     selectedRoom: RoomAvailable<IPreparationMetadata>
@@ -153,8 +182,12 @@ export default function RoomMenu() {
 
       <RoomSelectionMenu
         show={showRoomSelectionMenu}
-        onClose={() => setShowRoomSelectionMenu(false)}
-        onSelectMode={(mode) => requestRoom(mode)}
+        requestedRoom={requestedRoom}
+        onClose={() => {
+          setShowRoomSelectionMenu(false)
+          setRequestedRoom(null)
+        }}
+        onSelectMode={setRequestedRoom}
       />
       <button
         onClick={() => setShowRoomSelectionMenu(true)}
