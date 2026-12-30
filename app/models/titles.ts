@@ -157,8 +157,9 @@ export function updatePlayerTitlesAfterFight(
 
 export function updatePlayerTitlesAfterGame(
   player: IPlayer,
-  usr: IUserMetadataMongo,
-  rank: number
+  usr: Omit<IUserMetadataMongo, "pokemonCollection">,
+  rank: number,
+  hasPlayedPokemon: (index: string) => boolean
 ) {
   player.titles.add(Title.NOVICE)
   if (usr.level >= 10) {
@@ -212,12 +213,7 @@ export function updatePlayerTitlesAfterGame(
                 ...PkmAltFormsByPkm[baseForm as keyof typeof PkmAltFormsByPkm]
               ]
             : [baseForm]
-        return accepted.some((form) => {
-          const pokemonCollectionItem = usr.pokemonCollection.get(
-            PkmIndex[form]
-          )
-          return pokemonCollectionItem && pokemonCollectionItem.played > 0
-        })
+        return accepted.some((form) => hasPlayedPokemon(PkmIndex[form]))
       })
   ) {
     player.titles.add(Title.COLLECTOR)

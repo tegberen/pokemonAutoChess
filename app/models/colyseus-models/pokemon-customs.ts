@@ -28,7 +28,10 @@ export class PokemonCustoms extends MapSchema<number> {
         item.selectedEmotion ?? Emotion.NORMAL
       )
       if (emotionIndex === -1) emotionIndex = 0
-      this.set(index, (shiny ? 0b10000000 : 0) | emotionIndex)
+      const custom = (shiny ? 0b10000000 : 0) | emotionIndex
+      // most of a collection keeps its default look, which is what a missing
+      // entry means: every client would download it for every player
+      if (custom !== 0) this.set(index, custom)
     })
   }
 }
@@ -37,12 +40,12 @@ export function getPkmWithCustom(
   index: string,
   customs?: PokemonCustoms
 ): PkmWithCustom {
-  const custom =
-    customs && index in customs
+  const custom: number =
+    (customs && index in customs
       ? customs[index.toString()]
       : customs && "get" in customs
         ? customs.get(index.toString())
-        : 0
+        : 0) ?? 0
   const shiny = custom >= 0b10000000
   const emotionIndex = custom & 0b01111111
   const seasonPortraitId =

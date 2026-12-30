@@ -110,6 +110,10 @@ import {
 import { PRECOMPUTED_POKEMONS_PER_RARITY } from "../models/precomputed/precomputed-rarity"
 import { getSellPrice } from "../models/shop"
 import { updatePlayerTitlesAfterGame } from "../models/titles"
+import {
+  countPokemonsPlayed,
+  loadPokemonPlayCounts
+} from "../services/collection"
 import { applyDuoEloChange } from "../services/duo-elo"
 import {
   fetchEloLeaderboard,
@@ -1260,7 +1264,10 @@ export default class GameRoom extends Room<{ state: GameState }> {
   }
 
   async onJoin(client: Client) {
-    const userProfile = await UserMetadata.findOne({ uid: client.auth.uid })
+    const userProfile = await UserMetadata.findOne(
+      { uid: client.auth.uid },
+      "banned level titles unlockedAvatarCosmetics"
+    ).lean()
     if (userProfile?.banned) {
       throw "Account banned"
     }
@@ -1567,7 +1574,11 @@ export default class GameRoom extends Room<{ state: GameState }> {
     const rank = player.rank
     const exp = ExpPlace[rank - 1]
 
-    const usr = await UserMetadata.findOne({ uid: player.id })
+    // building a document out of a whole collection stops the server for 70 ms
+    const [usr, playCounts] = await Promise.all([
+      UserMetadata.findOne({ uid: player.id }, "-pokemonCollection"),
+      loadPokemonPlayCounts(player.id)
+    ])
     if (usr) {
       if (eligibleToXP) {
         giveUserExp(usr, exp)
@@ -1823,25 +1834,9 @@ export default class GameRoom extends Room<{ state: GameState }> {
         })
       }
 
-      // update all pokemons played count
-      player.pokemonsPlayed.forEach((pkm) => {
-        const index = PkmIndex[pkm]
-        const pokemonCollectionItem = usr.pokemonCollection.get(index)
-        if (pokemonCollectionItem) {
-          pokemonCollectionItem.played = pokemonCollectionItem.played + 1
-          usr.markModified(`pokemonCollection.${index}.played`)
-        } else {
-          const newConfig: IPokemonCollectionItemMongo = {
-            dust: 0,
-            id: index,
-            unlocked: Buffer.alloc(5, 0),
-            selectedEmotion: null,
-            selectedShiny: false,
-            played: 1
-          }
-          usr.pokemonCollection.set(index, newConfig)
-        }
-      })
+      const indexesPlayed = [...player.pokemonsPlayed].map(
+        (pkm) => PkmIndex[pkm]
+      )
 
       if (
         getCurrentGameEvent() === GameEvent.EXPEDITIONS &&
@@ -1921,7 +1916,13 @@ export default class GameRoom extends Room<{ state: GameState }> {
       )
       if (hasSentEveryProperty) player.titles.add(Title.BEACH_BUM)
 
-      updatePlayerTitlesAfterGame(player, usr, rank)
+      updatePlayerTitlesAfterGame(
+        player,
+        usr,
+        rank,
+        (index) =>
+          (playCounts.get(index) ?? 0) > 0 || indexesPlayed.includes(index)
+      )
 
       if (usr.titles === undefined) {
         usr.titles = []
@@ -1956,6 +1957,7 @@ export default class GameRoom extends Room<{ state: GameState }> {
       //logger.debug(usr);
       //usr.markModified('metadata');
       await usr.save()
+      await countPokemonsPlayed(player.id, indexesPlayed, playCounts)
 
       await syncLevelRewards(player.id).catch((error) =>
         logger.error("Error syncing level rewards", error)
@@ -2868,7 +2870,10 @@ export default class GameRoom extends Room<{ state: GameState }> {
     if (player.isBot || player.titles.has(Title.ARTIST)) return
     player.titles.add(Title.ARTIST)
     try {
-      const usr = await UserMetadata.findOne({ uid: player.id })
+      const usr = await UserMetadata.findOne(
+        { uid: player.id },
+        "titles level"
+      )
       if (!usr || usr.titles?.includes(Title.ARTIST)) return
       usr.titles = [...(usr.titles ?? []), Title.ARTIST]
       notificationsService.addNotification(player.id, "new_title", Title.ARTIST)

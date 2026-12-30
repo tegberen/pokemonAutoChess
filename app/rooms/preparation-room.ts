@@ -492,8 +492,10 @@ export default class PreparationRoom extends Room<{ state: PreparationState }> {
   async onAuth(client: Client, options, context) {
     try {
       const token = await admin.auth().verifyIdToken(options.idToken)
-      const user = await admin.auth().getUser(token.uid)
-      const userProfile = await UserMetadata.findOne({ uid: user.uid })
+      const [user, userProfile] = await Promise.all([
+        admin.auth().getUser(token.uid),
+        UserMetadata.findOne({ uid: token.uid }, "role banned").lean()
+      ])
       const isAdmin = userProfile?.role === Role.ADMIN
 
       // Check password protection - room owner, admins and moderators bypass password protection

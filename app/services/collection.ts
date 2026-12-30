@@ -6,6 +6,7 @@ import { Emotion } from "../types"
 import { PkmByIndex, PkmIndex } from "../types/enum/Pokemon"
 import type {
   IPokemonCollectionItemMongo,
+  IUserMetadataLean,
   IUserMetadataMongo
 } from "../types/interfaces/UserMetadata"
 
@@ -41,6 +42,46 @@ function ensureUnlockedCollectionItem(
     mongoUser.pokemonCollection.set(index, item)
   }
   return item
+}
+
+export async function loadPokemonPlayCounts(
+  uid: string
+): Promise<Map<string, number>> {
+  const user = await UserMetadata.findOne(
+    { uid },
+    "pokemonCollection"
+  ).lean<IUserMetadataLean>()
+  return new Map(
+    Object.entries(user?.pokemonCollection ?? {}).map(([index, item]) => [
+      index,
+      item.played ?? 0
+    ])
+  )
+}
+
+export async function countPokemonsPlayed(
+  uid: string,
+  indexesPlayed: string[],
+  playCountsBefore: Map<string, number>
+) {
+  const gamesToAdd: Record<string, number> = {}
+  const newItems: Record<string, IPokemonCollectionItemMongo> = {}
+  indexesPlayed.forEach((index) => {
+    const path = `pokemonCollection.${index}`
+    if (playCountsBefore.has(index)) {
+      gamesToAdd[`${path}.played`] = (gamesToAdd[`${path}.played`] ?? 0) + 1
+    } else {
+      newItems[path] = {
+        dust: 0,
+        id: index,
+        unlocked: Buffer.alloc(5, 0),
+        selectedEmotion: null,
+        selectedShiny: false,
+        played: (newItems[path]?.played ?? 0) + 1
+      }
+    }
+  })
+  await UserMetadata.updateOne({ uid }, { $inc: gamesToAdd, $set: newItems })
 }
 
 export async function changeSelectedEmotionForUser(

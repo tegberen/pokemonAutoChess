@@ -289,6 +289,7 @@ userMetadataSchema.index(
   { displayName: 1 },
   { collation: { locale: "en", strength: 2 } }
 )
+userMetadataSchema.index({ uid: 1 })
 userMetadataSchema.index({ titles: 1 })
 userMetadataSchema.index({ eventPoints: -1 })
 userMetadataSchema.index({ duoEventPoints: -1 })

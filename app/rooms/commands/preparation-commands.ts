@@ -168,7 +168,10 @@ export class OnJoinCommand extends Command<
         this.state.ownerId = auth.uid
       }
 
-      const u = await UserMetadata.findOne({ uid: auth.uid })
+      const u = await UserMetadata.findOne(
+        { uid: auth.uid },
+        "-pokemonCollection"
+      ).lean()
       if (!u) {
         client.leave(CloseCodes.USER_NOT_AUTHENTICATED)
         return
@@ -597,7 +600,10 @@ export class OnRoomChangeSpecialRule extends Command<
 > {
   async execute({ client, specialRule }) {
     try {
-      const u = await UserMetadata.findOne({ uid: client.auth?.uid })
+      const u = await UserMetadata.findOne(
+        { uid: client.auth?.uid },
+        "role"
+      ).lean()
       if (!u) {
         client.leave(CloseCodes.USER_NOT_AUTHENTICATED)
         return
