@@ -4833,6 +4833,8 @@
 		"disable_camera_shake": "No camera shake or flashes",
 		"walking_avatar": "Click to walk your avatar around",
 		"antialiasing": "Enable anti-aliasing",
+		"fps_limit": "FPS limit in a match",
+		"fps_limit_none": "No limit",
 		"colorblind_mode": "Colorblind mode",
 		"hide_elo_numbers": "Hide Elo numbers",
 		"renderer": "Renderer",

@@ -69,6 +69,20 @@ import GameScene from "./scenes/game-scene"
 
 const UNFEZANT_FORMS = [Pkm.UNFEZANT, Pkm.UNFEZANT_FEMALE]
 
+// Phaser only reads its limit when a game starts: the loop is restarted so a
+// change in the options applies to the running match too
+function limitFps(loop: Phaser.Core.TimeStep, fpsLimit: number) {
+  if (loop.fpsLimit === fpsLimit) return
+  Object.assign(loop, {
+    fpsLimit,
+    hasFpsLimit: fpsLimit > 0,
+    _limitRate: fpsLimit > 0 ? 1000 / fpsLimit : 0
+  })
+  if (!loop.running) return
+  loop.sleep()
+  loop.wake()
+}
+
 class GameContainer {
   room: Room<GameState>
   $: SchemaCallbackProxy<GameState>
@@ -367,7 +381,8 @@ class GameContainer {
       this.game.plugins.install("rexOutline", OutlinePlugin, true)
     }
     const unsubscribeToPreferences = subscribeToPreferences(
-      ({ antialiasing }) => {
+      ({ antialiasing, fpsLimit }) => {
+        if (this.game?.loop) limitFps(this.game.loop, fpsLimit)
         if (!this.game?.canvas) return
         this.game.canvas.style.imageRendering = antialiasing ? "" : "pixelated"
       },

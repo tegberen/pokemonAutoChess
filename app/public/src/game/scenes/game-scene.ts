@@ -33,7 +33,7 @@ import { isProtectedFromSelling } from "../../../../core/guide/guide-lesson"
 import { GuideLessons } from "../../../../core/guide/lessons"
 import { getLevelUpCost } from "../../../../models/colyseus-models/experience-manager"
 import type Player from "../../../../models/colyseus-models/player"
-import { PokemonClasses } from "../../../../models/colyseus-models/pokemon"
+import { getPokemonForLookup } from "../../../../models/colyseus-models/pokemon"
 import type GameState from "../../../../rooms/states/game-state"
 import {
   type IDragDropCombineMessage,
@@ -684,7 +684,7 @@ export default class GameScene extends Scene {
       isTideGuardianSlotUnlocked(
         this.room?.state.players.get(this.uid!)?.synergies
       ) &&
-      new PokemonClasses[pkm](pkm).canBeBenched &&
+      getPokemonForLookup(pkm).canBeBenched &&
       pokemonSprite.supportiveSoul !== true &&
       pokemonSprite.wildCardLeader !== true &&
       pokemonSprite.truffleCottagePet !== true
@@ -913,7 +913,7 @@ export default class GameScene extends Scene {
         g.y = dragY
         if (g && this.pokemonDragged != null) {
           const pkm = <Pkm>this.pokemonDragged!.name
-          const pokemon = new PokemonClasses[pkm](pkm)
+          const pokemon = getPokemonForLookup(pkm)
 
           this.dropSpots.forEach((spot) => {
             const inBench = spot.getData("y") === 0

@@ -556,6 +556,8 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
       videoBg.style.display = "none"
     }
 
+    const gameElement = container.current
+
     return () => {
       if (videoBg) {
         // blocked until the user has interacted with the page; a background
@@ -564,6 +566,10 @@ export default function Game({ isTestLab = false }: { isTestLab?: boolean }) {
         videoBg.style.display = "block"
       }
       window.removeEventListener("popstate", confirmLeave)
+      // a kick or a deleted room leaves this page without destroying the game,
+      // which then kept running behind the lobby. StrictMode's remount in dev
+      // keeps the element
+      if (!gameElement?.isConnected) gameContainer?.game?.destroy(true)
     }
   }, [])
 

@@ -7,7 +7,7 @@ import { GADGETS } from "../../../../../config/game/gadgets"
 import { Language } from "../../../../../types/enum/Language"
 import { LanguageNames } from "../../../../dist/client/locales"
 import { useAppDispatch, useAppSelector } from "../../../hooks"
-import { usePreferences } from "../../../preferences"
+import { FPS_LIMITS, usePreferences } from "../../../preferences"
 import { selectLanguage } from "../../../stores/NetworkStore"
 import { resetAvatar } from "../../../network"
 import { getGameScene } from "../../game"
@@ -156,6 +156,25 @@ export default function GameOptionsModal(props: {
               </label>
             </div>
           )}
+
+          <div className="interface-options__field">
+            <label>
+              <span>{t("options.fps_limit")}</span>
+              <select
+                className="is-light"
+                value={preferences.fpsLimit}
+                onChange={(e) =>
+                  setPreferences({ fpsLimit: Number(e.target.value) })
+                }
+              >
+                {FPS_LIMITS.map((limit) => (
+                  <option key={limit} value={limit}>
+                    {limit === 0 ? t("options.fps_limit_none") : limit}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           </div>
 
           <div className="interface-options__toggles">

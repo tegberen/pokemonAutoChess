@@ -64,6 +64,7 @@ export interface IPreferencesState {
   keybindings: Keybindings
   renderer: number
   antialiasing: boolean
+  fpsLimit: number
   colorblindMode: boolean
   hideEloNumbers: boolean
   theme: string
@@ -76,6 +77,9 @@ export interface IPreferencesState {
 }
 
 export type PreferenceKey = keyof IPreferencesState
+
+// 0 is no limit
+export const FPS_LIMITS = [0, 120, 60, 30] as const
 
 const defaultPreferences: IPreferencesState = {
   musicVolume: 30,
@@ -105,6 +109,7 @@ const defaultPreferences: IPreferencesState = {
   avatarCosmetic: "none",
   renderer: Phaser.AUTO,
   antialiasing: true,
+  fpsLimit: 0,
   colorblindMode: false,
   hideEloNumbers: false,
   theme: FORCED_THEME,

@@ -513,6 +513,9 @@ Every balance change on this server, newest first.
 - Spheal Line | ICE / AQUATIC / WATER → ICE / AQUATIC
 - Oshawott Line, Hisuian Samurott | AQUATIC → WATER
 
+**Interface**
+- FPS limit {{new}} | added under [Options > Interface](#options/interface), saves battery
+
 ### 28 December 2026
 
 **Game Mode**
