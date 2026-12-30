@@ -629,7 +629,10 @@ export class OnSearchByIdCommand extends Command<
 > {
   async execute({ client, uid }: { client: Client; uid: string }) {
     try {
-      const user = await UserMetadata.findOne({ uid: uid })
+      const user = await UserMetadata.findOne(
+        { uid },
+        "-pokemonCollection"
+      )
       if (user) {
         client.send(Transfer.USER, user)
       }
