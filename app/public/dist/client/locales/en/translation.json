@@ -2322,7 +2322,7 @@
 		"GLAIVE_RUSH": "A reckless charge aimed at the target's backline. The user hits all enemies in the target's column. User and enemies hit get ARMOR_BREAK for 6 seconds, then enemies hit receive [50,100,200,400,SP] SPECIAL.",
 		"FOUL_PLAY": "Deal [2,4,6,12,SP,ND=1] x the target's ATK as SPECIAL to the target.",
 		"DOUBLE_IRON_BASH": "The user rotates, centering the hex nut in its chest, striking with its arms twice in a row for [150,150,150,300,SP]% of its ATK as PHYSICAL for each hit. This causes the target to FLINCH for 3 seconds.",
-		"STONE_EDGE": "For [5,8,10,10,SP] seconds, inflict the user with SILENCE, gain 2 RANGE, [20,SP] CRIT_CHANCE and apply [100,100,200,400,SP]% of its DEF as PHYSICAL on attacks.",
+		"STONE_EDGE": "For [5,8,10,10,SP] seconds, inflict the user with SILENCE, gain 2 RANGE, [20,SP] CRIT_CHANCE and apply [100,100,200,400,SP]% of its DEF as PHYSICAL ON_ATTACK.",
 		"ROAR": "Blow away the target. If they hit a wall, deal [20,40,80,100,200,SP] SPECIAL. If they hit another Pokémon, both are dealt SPECIAL.",
 		"INFESTATION": "Deal [10,10,10,20,SP] SPECIAL to the target for each allied BUG Pokémon on the battlefield. Once per combat, move the STRONGEST BUG Pokémon on the allied player's bench to the battlefield.",
 		"IVY_CUDGEL": "Deal [50,75,100,200,SP] SPECIAL to the target.",
@@ -2664,7 +2664,7 @@
 		"TRANSCENDENCE": "+120 AP. Get a Unown shop and a free shop reroll after every fight and every 10 shop rerolls.",
 		"HONE_CLAWS": "Gain +30% CRIT_CHANCE and +30% CRIT_POWER. Leave behind a 25% max HP Substitute that draws enemy attacks. The substitute will KO early when the leaped target or its owner is KO.",
 		"ASSURANCE": "Gain +40% CRIT_CHANCE and +50% CRIT_POWER. When the substitute is KO'd, BLINDED all ADJACENT enemies for 2 seconds.",
-		"BEAT_UP": "Gain +50% CRIT_CHANCE and +80% CRIT_POWER. On attacks, DARK allies deal 10% more damage to BLINDED enemies.",
+		"BEAT_UP": "Gain +50% CRIT_CHANCE and +80% CRIT_POWER. DARK allies deal 10% more damage to BLINDED enemies.",
 		"FALSE_SURRENDER": "When the leaped target is KO'd, the assassin melts into the shadows, becoming untargetable for 1.5 seconds.",
 		"STEEL_SURGE": "Deal 33% of ATK as TRUE",
 		"STEEL_SPIKE": "Deal 66% of ATK as TRUE",
@@ -3287,7 +3287,7 @@
 		"BINDING_BAND": "+10 LUCK",
 		"SOOTHE_BELL": "Grant the lowest HP ally 30 SHIELD every 3 seconds. Has a [30,LK]% chance to convert that ally’s remaining SHIELD into max HP.",
 		"EXP_CHARM": "The holder gains 2 PP after getting hit by an attack. [30,LK]% chance to increase that PP gain by 1 after each received hit (max 10 stacks). When the holder is KO, gain 1 XP.",
-		"FAIRY_FEATHER": "Attacks deal 30% of the users current DEF as additional SPECIAL on attack. [30, LK]% chance to reduce the targets ATK by 2 ON_ATTACK",
+		"FAIRY_FEATHER": "Attacks deal 30% of the users current DEF as additional SPECIAL ON_ATTACK. [30, LK]% chance to reduce the targets ATK by 2 ON_ATTACK",
 		"CLEAR_AMULET": "The first time the holder is affected by a NEGATIVE_STATUS, clear it and gain RUNE_PROTECT for 10 seconds. On the next attack, apply that status to all ADJACENT enemies for 5 seconds.",
 		"DESTINY_KNOT": "Once the holder is KO, the STRONGEST ally gains the users current LUCK and base ATK for the rest of the fight.",
 		"LUCKY_PUNCH": "If the target has an ally directly behind it, the attack knocks a random held item from the target to that ally. When an item is knocked off, [30, LK]% chance to inflict CONFUSION for 2 seconds.",
@@ -3335,7 +3335,7 @@
 		"RAZOR_FANG": "Attacks apply ARMOR_BREAK for 2 seconds ON_HIT.",
 		"PROTECTIVE_PADS": "Holder deals double damage against units with  SHIELD, and is protected from recoil damage and retaliation effects.",
 		"LOADED_DICE": "Attacks have [50,LK]% chance to also hit the lowest health enemy ADJACENT to target for 75% of the damage, which also trigger ON_HIT effects.",
-		"PUNCHING_GLOVE": "Attacks deal 10 % of target max HP as additional PHYSICAL",
+		"PUNCHING_GLOVE": "Attacks deal 8% of target max HP as additional PHYSICAL",
 		"MUSCLE_BAND": "When the holder takes damage, gain 1 stack. Every 2 stacks, the holder gains +2 DEF, +1 ATK and +5 SPEED (max 20 stacks)",
 		"WONDER_BOX": "At the beginning of each battle, WONDER_BOX is replaced by 2 temporary items (max 3 items held)",
 		"ABILITY_SHIELD": "At the start of combat, the holder and allies ADJACENT_IN_THE_SAME_ROW gain SHIELD equal to 20% of their max HP and RUNE_PROTECT for 5 seconds. Each of them gains 30 AP when its SHIELD breaks.",
@@ -3980,7 +3980,7 @@
 		"AURA": "Cloaking itself in aura, [10,LK] % chance to dodge attacks. Each time it dodges an attack, gain +3 ATK and +10 AP.",
 		"ABOMASNOW": "Abomasnow or Obamasnow. Think about it.",
 		"PRESENT": "The gifts draw a crowd. Has a [30,LK]% chance to attract a ICE Pokémon when casting Present.",
-		"MEGA_ALAKAZAM": "Bends a spoon to distract the target on hit. Has a [30,LK]% chance to BLINDED them for 2 seconds",
+		"MEGA_ALAKAZAM": "Bends a spoon to distract the target ON_HIT. Has a [30,LK]% chance to BLINDED them for 2 seconds",
 		"MEGA_MAWILE": "Attacks and abilities hit up to 2 enemies within RANGE.",
 		"MEGA_GLALIE": "Crunch inflicts FREEZE for 2 seconds and executes enemies already under FREEZE.",
 		"MEGA_SCEPTILE": "Every 3rd Leaf Blade instead launches its tail at the largest group of enemies for a guaranteed critical hit of [100,SP]% ATK as TRUE.",
@@ -4590,8 +4590,8 @@
 			"DRAGALGE": "KO 25 enemies affected by POISONNED to gain DRAGALGITE.",
 			"EELEKTROSS": "Reach 200 AP or 200 SPEED in one fight with Tynamo to gain EELEKTROSSITE.",
 			"SABLEYE": "Have a Sableye with 6 synergies to gain SABLENITE.",
-			"HOUNDOOM": "KO an enemy while 5 Houndour or Houndoom are ADJACENT to it to gain HOUNDOOMINITE.",
-			"AMPHAROS": "Light up 30 Pokémon to gain AMPHAROSITE.",
+			"HOUNDOOM": "KO an enemy while 4 Houndour or Houndoom are ADJACENT to it to gain HOUNDOOMINITE.",
+			"AMPHAROS": "Light up 33 Pokémon to gain AMPHAROSITE.",
 			"MEDICHAM": "Reach 150 ATK with Meditite to gain MEDICHAMITE.",
 			"LOPUNNY": "Steal 240 PP in one fight with Buneary to gain LOPUNNITE.",
 			"SKARMORY": "Deal 1000 TRUE with SPIKES to gain SKARMORITE.",
@@ -5504,7 +5504,7 @@
 		},
 		"FROZEN_OCEAN": {
 			"name": "Frozen Ocean",
-			"description": "Gain an ICE_STONE and a SURFBOARD. When hit by a TIDAL_WAVE, allies with both AQUATIC and ICE cast Deep Freeze at their own STAR level, restore all their PP and double their SPE_DEF."
+			"description": "Gain an ICE_STONE and a SURFBOARD. When hit by a TIDAL_WAVE, allies with both AQUATIC and ICE cast Deep Freeze at their own STAR level, restore all their PP and gain 150% of their base SPE_DEF."
 		},
 		"MAGICAL_METAL": {
 			"name": "Magic Metals",
@@ -5528,7 +5528,7 @@
 		},
 		"EARTHEN_BARRIER": {
 			"name": "Earthen Barrier",
-			"description": "Gain an EXPLORER_KIT and a FRIEND_BOW. Pokemon with both GROUND and NORMAL synergy holding a scarf item gain 100% more stats from dug holes. Gain a SILK_SCARF for each fully dug row."
+			"description": "Gain an EXPLORER_KIT and a FRIEND_BOW. Pokemon with both GROUND and NORMAL synergy holding a scarf item gain 50% more stats from dug holes. Gain a SILK_SCARF for each fully dug row."
 		},
 		"MIND_RUSH": {
 			"name": "Mind Rush",
@@ -6164,7 +6164,7 @@
 		},
 		"STAR_GUARD": {
 			"name": "Star Guard",
-			"description": "At the start of combat, your Pokémon gain 1 DEF, 1 SPE_DEF and 4 SHIELD for each STAR on your board."
+			"description": "At the start of combat, your Pokémon gain 1 DEF, 1 SPE_DEF and 2 SHIELD for each STAR on your board."
 		},
 		"MACHINE_RESIDUE": {
 			"name": "Machine Residue",
@@ -6824,7 +6824,7 @@
 		},
 		"UNSTABLE_VOLCANO": {
 			"name": "Unstable Volcano",
-			"description": "You can find Numel in every region. Your STRONGEST Numel gains 5 AP per second while above 50% HP and 5 PP per second while below. Unlock the MEGA Camerupt Quest. Gain a Numel."
+			"description": "You can find Numel in every region. Your STRONGEST Numel gains 10 AP per second while above 50% HP and 10 PP per second while below. Unlock the MEGA Camerupt Quest. Gain a Numel."
 		},
 		"KELP_FOREST": {
 			"name": "Kelp Forest",
@@ -6864,7 +6864,7 @@
 		},
 		"FROZEN_MAW": {
 			"name": "Frozen Maw",
-			"description": "Your Glalie turns corporeal, swapping GHOST for MONSTER. Your STRONGEST Glalie's RANGE is set to 1 and its ability is replaced with Crunch. It gains 50 HP, 5 PP on attack, and its attacks have [15,LK]% chance to FREEZE for 2 seconds. Unlock the MEGA Glalie Quest. Gain a Snorunt."
+			"description": "Your Glalie turns corporeal, swapping GHOST for MONSTER. Your STRONGEST Glalie's RANGE is set to 1 and its ability is replaced with Crunch. It gains 50 HP, 5 DEF, 5 SPE_DEF, 5 PP ON_ATTACK, and its attacks have [15,LK]% chance to FREEZE for 2 seconds. Unlock the MEGA Glalie Quest. Gain a Snorunt."
 		},
 		"THE_KNIGHT_AND_THE_PRINCESS": {
 			"name": "The Knight and the Princess",
@@ -6924,7 +6924,7 @@
 		},
 		"LIGHT_OF_OLIVINE": {
 			"name": "Light of Olivine",
-			"description": "Your STRONGEST Mareep's ability is replaced with Thunder. When it KO's an enemy with its ability, it gains your LIGHT spot's effects. If it already has them, your STRONGEST ally without them gains them instead. Unlock the MEGA Ampharos Quest. Gain a Flaaffy."
+			"description": "Your STRONGEST Mareep's ability is replaced with Thunder and set to 110 PP. When it KO's an enemy with its ability, it gains your LIGHT spot's effects. If it already has them, your STRONGEST ally without them gains them instead. Unlock the MEGA Ampharos Quest. Gain a Mareep."
 		},
 		"UNSEALED_GOLEMANCY": {
 			"name": "Unsealed Golemancy",

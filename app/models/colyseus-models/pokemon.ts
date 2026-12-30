@@ -2104,7 +2104,7 @@ export class AegislashBlade extends Pokemon {
 
 export class Oshawott extends Pokemon {
   types = new SetSchema<Synergy>([
-    Synergy.AQUATIC,
+    Synergy.WATER,
     Synergy.FIELD,
     Synergy.FIGHTING
   ])
@@ -2123,7 +2123,7 @@ export class Oshawott extends Pokemon {
 
 export class Dewott extends Pokemon {
   types = new SetSchema<Synergy>([
-    Synergy.AQUATIC,
+    Synergy.WATER,
     Synergy.FIELD,
     Synergy.FIGHTING
   ])
@@ -2151,7 +2151,7 @@ export class Dewott extends Pokemon {
 
 export class Samurott extends Pokemon {
   types = new SetSchema<Synergy>([
-    Synergy.AQUATIC,
+    Synergy.WATER,
     Synergy.FIELD,
     Synergy.FIGHTING
   ])
@@ -2168,7 +2168,7 @@ export class Samurott extends Pokemon {
 }
 
 export class HisuiSamurott extends Pokemon {
-  types = new SetSchema<Synergy>([Synergy.AQUATIC, Synergy.FIELD, Synergy.DARK])
+  types = new SetSchema<Synergy>([Synergy.WATER, Synergy.FIELD, Synergy.DARK])
   rarity = Rarity.EPIC
   stars = 3
   hp = 280
@@ -4329,7 +4329,7 @@ export class Scolipede extends Pokemon {
 }
 
 export class Spheal extends Pokemon {
-  types = new SetSchema<Synergy>([Synergy.ICE, Synergy.AQUATIC, Synergy.WATER])
+  types = new SetSchema<Synergy>([Synergy.ICE, Synergy.AQUATIC])
   rarity = Rarity.EPIC
   stars = 1
   evolution = Pkm.SEALEO
@@ -4345,7 +4345,7 @@ export class Spheal extends Pokemon {
 }
 
 export class Sealeo extends Pokemon {
-  types = new SetSchema<Synergy>([Synergy.ICE, Synergy.AQUATIC, Synergy.WATER])
+  types = new SetSchema<Synergy>([Synergy.ICE, Synergy.AQUATIC])
   rarity = Rarity.EPIC
   stars = 2
   evolution = Pkm.WALREIN
@@ -4361,7 +4361,7 @@ export class Sealeo extends Pokemon {
 }
 
 export class Walrein extends Pokemon {
-  types = new SetSchema<Synergy>([Synergy.ICE, Synergy.AQUATIC, Synergy.WATER])
+  types = new SetSchema<Synergy>([Synergy.ICE, Synergy.AQUATIC])
   rarity = Rarity.EPIC
   stars = 3
   hp = 500

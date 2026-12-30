@@ -350,8 +350,8 @@ At the beginning of each battle, TIGHT_BELT is replaced by 2 random items. The h
 - Escavalier: Additional pool
 - Corviknight: regular pool
 - Kilowattrel: has AQUATIC
-- Samurott: the Oshawott line is AQUATIC / FIELD / FIGHTING
-- Walrein: the Spheal line is ICE / WATER, filling the WATER tank role
+- Samurott: the Oshawott line is WATER / FIELD / FIGHTING
+- Walrein: the Spheal line is ICE / AQUATIC
 - Exeggutor: has GOURMET, COCONUT_MILK
 - Alolan Exeggutor: has GOURMET, COCONUT_MALASADA.
 - Tsareena: {{ability:TROP_KICK}}
@@ -491,6 +491,27 @@ Smeargle Scribbles do not change your Elo.
 ## Patch Log
 
 Every balance change on this server, newest first.
+
+### 30 December 2026
+
+**Synergies**
+- DARK (7) | damage bonus against BLINDED enemies 20% → 10%
+
+**Wishes**
+- Light of Olivine | PP 100 → 110, gain a Mareep instead of a Flaaffy, MEGA Ampharos Quest 30 → 33 Pokémon lit up
+- Frozen Maw | also gives your STRONGEST Glalie 5 DEF and 5 SPE_DEF
+- Frozen Ocean | gives 150% of base SPE_DEF instead of doubling current SPE_DEF
+- Star Guard | SHIELD per STAR 4 → 2
+- Earthen Barrier | bonus stats from dug holes 100% → 50%
+- Unstable Volcano | AP per second while above 50% HP 5 → 10, PP per second while below 5 → 10
+- Pack Attack | MEGA Houndoom Quest 5 → 4 ADJACENT Houndour or Houndoom
+
+**Items**
+- PUNCHING_GLOVE | bonus damage 10% → 8% of the target's max HP
+
+**Pokémon**
+- Spheal Line | ICE / AQUATIC / WATER → ICE / AQUATIC
+- Oshawott Line, Hisuian Samurott | AQUATIC → WATER
 
 ### 28 December 2026
 

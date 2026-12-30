@@ -447,7 +447,7 @@ export default abstract class PokemonState {
         )
       }
       if (isAttackSuccessful && pokemon.items.has(Item.PUNCHING_GLOVE)) {
-        physicalDamage += Math.round(0.1 * target.maxHP)
+        physicalDamage += Math.round(0.08 * target.maxHP)
       }
       if (pokemon.items.has(Item.FAIRY_FEATHER)) {
         const fairyFeatherDamage = (pokemon.def * 0.3)
@@ -802,7 +802,7 @@ export default abstract class PokemonState {
 
       // dark pokemon do more damage to BLINDED status
       if (attacker && pokemon.status.blinded && (attacker.effects.has(EffectEnum.BEAT_UP) || attacker.effects.has(EffectEnum.FALSE_SURRENDER))) {
-        damage *= 1.2
+        damage *= 1.1
       }
 
       if (

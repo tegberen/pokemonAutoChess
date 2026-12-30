@@ -187,6 +187,7 @@ import {
   STONE_SADDLE_MAX_PP,
   SHUTTLE_BUS_MAX_PP,
   LUNARIAN_MAX_PP,
+  LIGHT_OF_OLIVINE_MAX_PP,
   HYDRATED_CELLS_WATER_PP_RATIO,
   WATER_PP_PER_SECOND_BY_TIER,
   POTENTIAL_ENERGY_SHIELD,
@@ -5852,6 +5853,7 @@ export default class Simulation extends Schema implements ISimulation {
     const lightOfOlivineChampion = championOf.get(Blessing.LIGHT_OF_OLIVINE)
     if (lightOfOlivineChampion) {
       lightOfOlivineChampion.skill = Ability.THUNDER
+      lightOfOlivineChampion.maxPP = LIGHT_OF_OLIVINE_MAX_PP
       lightOfOlivineChampion.effectsSet.add(
         new OnKillEffect(({ attacker, board }) => {
           if (!attacker.isProcessingAbility) return
@@ -8506,7 +8508,7 @@ export default class Simulation extends Schema implements ISimulation {
       pokemon.pp = ppBeforeCast
     }
     pokemon.addPP(pokemon.maxPP - pokemon.pp, pokemon, 0, false)
-    pokemon.addSpecialDefense(pokemon.speDef, pokemon, 0, false)
+    pokemon.addSpecialDefense(1.5 * pokemon.baseSpeDef, pokemon, 0, false)
   }
 
   triggerTidalWave(

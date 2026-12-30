@@ -1,5 +1,6 @@
 import { Ability } from "../types/enum/Ability"
 import {
+  FROZEN_MAW_DEF_AND_SPE_DEF,
   FROZEN_MAW_FREEZE_CHANCE,
   FROZEN_MAW_FREEZE_DURATION,
   FROZEN_MAW_HP,
@@ -9,14 +10,18 @@ import { chance } from "../utils/random"
 import { OnAttackEffect, OnHitEffect, OnRevivedEffect } from "./effects/effect"
 import type { PokemonEntity } from "./pokemon-entity"
 
-function addFrozenMawHP(glalie: PokemonEntity) {
+function addFrozenMawStats(glalie: PokemonEntity) {
   glalie.maxHP += FROZEN_MAW_HP
   glalie.hp += FROZEN_MAW_HP
+  glalie.def += FROZEN_MAW_DEF_AND_SPE_DEF
+  glalie.speDef += FROZEN_MAW_DEF_AND_SPE_DEF
 }
 
 export function applyFrozenMaw(glalie: PokemonEntity) {
-  addFrozenMawHP(glalie)
+  addFrozenMawStats(glalie)
   glalie.baseHP += FROZEN_MAW_HP
+  glalie.baseDef += FROZEN_MAW_DEF_AND_SPE_DEF
+  glalie.baseSpeDef += FROZEN_MAW_DEF_AND_SPE_DEF
   glalie.skill = Ability.CRUNCH
 
   glalie.effectsSet.add(
@@ -37,6 +42,6 @@ export function applyFrozenMaw(glalie: PokemonEntity) {
   )
   // resurrect() rebuilds stats from the board unit
   glalie.effectsSet.add(
-    new OnRevivedEffect(({ pokemon }) => addFrozenMawHP(pokemon))
+    new OnRevivedEffect(({ pokemon }) => addFrozenMawStats(pokemon))
   )
 }
