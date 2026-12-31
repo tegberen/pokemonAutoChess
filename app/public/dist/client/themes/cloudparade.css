@@ -1,0 +1,87 @@
+:root {
+  --color-bg-primary: #2b5573;
+  --color-bg-secondary: #1d3e59;
+  --color-bg-tertiary: #142c41;
+  --color-bg-accent: #f3d27a;
+  --color-fg-secondary: #d3e6f4;
+
+  --theme-button: linear-gradient(
+    180deg,
+    #8fb4d8 0 20%,
+    #24507d 20% 58%,
+    #173a5e 58% 100%
+  );
+  --theme-button-hover: linear-gradient(
+    180deg,
+    #a9c9e8 0 20%,
+    #2d6196 20% 58%,
+    #1e4872 58% 100%
+  );
+  --theme-ready: linear-gradient(
+    180deg,
+    #fffbe6 0 20%,
+    #ffe39a 20% 58%,
+    #e8bd52 58% 100%
+  );
+  --theme-ready-hover: linear-gradient(
+    180deg,
+    #ffffff 0 20%,
+    #ffebb3 20% 58%,
+    #eeca6e 58% 100%
+  );
+  --theme-button-text: #ffffff;
+  --theme-button-text-shadow: 1px 1px 0 #00000080;
+}
+
+/* the gold Ready button is too light for the white button text */
+:root[data-themed-buttons] .preparation-page .ready-button.bubbly.green {
+  color: #10222f;
+  text-shadow: 1px 1px 0 #ffffff80;
+}
+
+/* the card art is an inline style, only !important can swap it */
+.room-selection-menu .room-choice-art.solo-art {
+  background-image: url("/assets/theme/cloudparade/solo_card.webp") !important;
+  background-size: cover;
+  background-position: center;
+}
+
+.room-selection-menu .room-choice-art.duo-art {
+  background-image: url("/assets/theme/cloudparade/duo_card.webp") !important;
+  background-size: cover;
+  background-position: center;
+}
+
+body,
+.custom-bg {
+  background-image: url("/assets/theme/cloudparade/custombg.webp");
+  background-size: cover;
+  background-position: center 75%;
+  background-attachment: fixed;
+}
+
+/* the light gold accent needs dark text: white and the red or green token
+   labels wash out on it */
+.game-incantation-option:hover,
+.game-incantation-option.selected {
+  color: #10222f;
+}
+
+.game-incantation-option:hover
+  :is(.status-label, .stat-label, .item-label, .technical-term-label),
+.game-incantation-option.selected
+  :is(.status-label, .stat-label, .item-label, .technical-term-label) {
+  color: inherit;
+}
+
+.game-incantation-option:hover .ability-value,
+.game-incantation-option:hover .ability-value .active,
+.game-incantation-option.selected .ability-value,
+.game-incantation-option.selected .ability-value .active {
+  color: inherit;
+}
+
+.game-incantation-option:hover .ability-value > :not(.active),
+.game-incantation-option.selected .ability-value > :not(.active) {
+  opacity: 0.6;
+}

@@ -454,6 +454,11 @@ const PATCH_LOG_COVERS: {
     credit?: string
   }
 } = {
+  "1 January 2027": {
+    name: "Mega Bonds",
+    theme: "cloudparade",
+    focus: "50% 38%"
+  },
   "27 November 2026": {
     name: "Sunny Shores",
     theme: "sunnyshores",

@@ -492,6 +492,11 @@ Smeargle Scribbles do not change your Elo.
 
 Every balance change on this server, newest first.
 
+### 1 January 2027
+
+**Interface**
+- Cloud Parade theme {{new}} | pick it under [Options > Interface](#options/interface)
+
 ### 30 December 2026
 
 **Synergies**
