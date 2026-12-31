@@ -55,6 +55,7 @@ interface IUserMetadata {
   shinyTickets?: number
   wonderPicks?: number
   unlockedThemes?: Theme[]
+  unlockedDuoBadge?: boolean
   seasonPortraits?: string[]
   holoIndexes?: string[]
   wonderPickDraw?: IWonderPickDraw

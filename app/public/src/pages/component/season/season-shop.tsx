@@ -11,11 +11,12 @@ import type { Theme } from "../../../../../config/game/theme"
 import type { SeasonBoosterCard } from "../../../../../types/Booster"
 import { PkmIndex } from "../../../../../types/enum/Pokemon"
 import { getPortraitSrc } from "../../../../../utils/avatar"
-import { useAppDispatch } from "../../../hooks"
+import { useAppDispatch, useAppSelector } from "../../../hooks"
 import { buySeasonOffer, openSeasonBooster } from "../../../network"
 import { savePreferences } from "../../../preferences"
 import { setErrorAlertMessage } from "../../../stores/NetworkStore"
 import { cc } from "../../utils/jsx"
+import { DuoBadge } from "../preparation/duo-badge"
 import SeasonCard, {
   SHINY_LANDING_MS,
   SPECIAL_CARD_PALETTES
@@ -59,10 +60,15 @@ export default function SeasonShop(props: { season: SeasonState }) {
   >([])
   const [isMysteryGiftFlipped, setIsMysteryGiftFlipped] = useState(false)
   const [revealedTheme, setRevealedTheme] = useState<Theme>()
+  const [isBadgeRevealed, setIsBadgeRevealed] = useState(false)
+  const avatar = useAppSelector((state) => state.network.profile?.avatar)
   const isMysteryGiftOpen = revealedPortraits.length > 0
   const isMysteryThemeOpen = revealedTheme !== undefined
   const isRevealing =
-    openedCards.length > 0 || isMysteryGiftOpen || isMysteryThemeOpen
+    openedCards.length > 0 ||
+    isMysteryGiftOpen ||
+    isMysteryThemeOpen ||
+    isBadgeRevealed
   const areAllCardsFlipped = flippedCards.every((flipped) => flipped)
   // Open turns these over at once; a shiny or holo keeps its own reveal
   const faceDownPlainCardIndexes = openedCards.flatMap((card, i) =>
@@ -84,7 +90,7 @@ export default function SeasonShop(props: { season: SeasonState }) {
   }
 
   function getOfferArt(offer: SeasonShopOffer) {
-    if (offer.item === "portrait") {
+    if (offer.item === "portrait" || offer.item === "duo-badge") {
       return "assets/icons/season_mystery_gift.svg"
     }
     if (offer.item === "theme") return "assets/icons/season_palette.svg"
@@ -113,6 +119,7 @@ export default function SeasonShop(props: { season: SeasonState }) {
     if (!result) return
     setRevealedPortraits([])
     setRevealedTheme(undefined)
+    setIsBadgeRevealed(false)
     setOpenedCards(result.cards)
     setOpenedBoosterCount((previous) => previous + 1)
     setFlippedCards(new Array(result.cards.length).fill(false))
@@ -149,6 +156,12 @@ export default function SeasonShop(props: { season: SeasonState }) {
     setConfirmingOfferId(undefined)
     const result = await runServerAction(() => buySeasonOffer(offer.id))
     if (!result) return
+    if (offer.item === "duo-badge") {
+      setOpenedCards([])
+      setRevealedPortraits([])
+      setRevealedTheme(undefined)
+      setIsBadgeRevealed(true)
+    }
     if (offer.portraitIds) {
       setOpenedCards([])
       setRevealedTheme(undefined)
@@ -169,6 +182,7 @@ export default function SeasonShop(props: { season: SeasonState }) {
     setFlippedCards([])
     setRevealedPortraits([])
     setRevealedTheme(undefined)
+    setIsBadgeRevealed(false)
   }
 
   function onClickOpen() {
@@ -183,7 +197,17 @@ export default function SeasonShop(props: { season: SeasonState }) {
 
   return (
     <div className="season-shop">
-      {revealedTheme !== undefined ? (
+      {isBadgeRevealed ? (
+        <div className="season-booster-stage">
+          <div className="season-badge-reveal">
+            <DuoBadge leftAvatar={avatar} rightAvatar={avatar} />
+            <SeasonSparkles delayMs={SPARKLE_AFTER_FLIP_MS} />
+          </div>
+          <div className="season-theme-reveal-footer">
+            <span>Duo Badge</span>
+          </div>
+        </div>
+      ) : revealedTheme !== undefined ? (
         <div className="season-booster-stage">
           <div className="season-theme-reveal">
             <img

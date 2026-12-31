@@ -157,6 +157,10 @@ const userMetadataSchema = new Schema({
     default: 0
   },
   unlockedThemes: [{ type: String, enum: THEMES }],
+  unlockedDuoBadge: {
+    type: Boolean,
+    default: false
+  },
   seasonPortraits: [{ type: String }],
   holoIndexes: [{ type: String }],
   casualPick: {

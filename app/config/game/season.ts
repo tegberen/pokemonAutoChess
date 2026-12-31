@@ -77,6 +77,60 @@ const WASHED_SPINDA_PORTRAITS: SeasonPortrait[] = WASHED_SPINDA_EMOTIONS.map(
   })
 )
 
+const MEGA_BONDS_EMOTIONS: Emotion[] = [
+  Emotion.NORMAL,
+  Emotion.HAPPY,
+  Emotion.PAIN,
+  Emotion.ANGRY,
+  Emotion.WORRIED,
+  Emotion.SAD,
+  Emotion.CRYING,
+  Emotion.SHOUTING,
+  Emotion.TEARY_EYED,
+  Emotion.DETERMINED,
+  Emotion.JOYOUS,
+  Emotion.INSPIRED,
+  Emotion.SURPRISED,
+  Emotion.DIZZY,
+  Emotion.SIGH,
+  Emotion.STUNNED
+]
+
+function createNamedPortraits(
+  slug: string,
+  pokemon: Pkm,
+  label: string,
+  expressions: string[]
+): SeasonPortrait[] {
+  return expressions.map((expression) => ({
+    id: `${slug}-${expression}`,
+    pokemon,
+    label: `${label} ${expression}`,
+    src: `assets/season/${slug}-${expression}.png`
+  }))
+}
+
+const MEGA_BONDS_EXPRESSIONS = MEGA_BONDS_EMOTIONS.map((emotion) =>
+  emotion.toLowerCase()
+)
+
+const MEGA_BONDS_PORTRAITS: SeasonPortrait[] = [
+  ...createNamedPortraits("bowtie-kecleon", Pkm.KECLEON, "Bowtie Kecleon", [
+    ...MEGA_BONDS_EXPRESSIONS,
+    "special0",
+    "special1"
+  ]),
+  ...createNamedPortraits("fancy-glaceon", Pkm.GLACEON, "Fancy Glaceon", [
+    "normal"
+  ]),
+  ...createNamedPortraits("scarf-altaria", Pkm.ALTARIA, "Scarf Altaria", [
+    ...MEGA_BONDS_EXPRESSIONS,
+    "special0"
+  ])
+]
+
+// only append: a portrait's place in this list is what gets synced, and
+// PokemonCustoms has room for 64
 export const SEASON_PORTRAITS: SeasonPortrait[] = [
   {
     id: "ancient-mew",
@@ -91,7 +145,8 @@ export const SEASON_PORTRAITS: SeasonPortrait[] = [
     src: "assets/season/ancient-mew-special.png"
   },
   ...SUNGLASSES_PORTRAITS,
-  ...WASHED_SPINDA_PORTRAITS
+  ...WASHED_SPINDA_PORTRAITS,
+  ...MEGA_BONDS_PORTRAITS
 ]
 
 export function getSeasonPortrait(id: string) {
@@ -102,6 +157,7 @@ export type SeasonCurrency = "poke" | "ticket"
 
 export type SeasonShopItem =
   | "portrait"
+  | "duo-badge"
   | "theme"
   | "wonder-pick"
   | "booster"
@@ -373,6 +429,9 @@ export interface SeasonGameResult {
   gymLeadersTeam: GymLeadersTeam | null
 }
 
+// Sunny Shores closed a day early so this opens with the patch's restart
+const MEGA_BONDS_STARTS_AT = Date.UTC(2026, 11, 31)
+
 const DEFAULT_STEP_REWARDS: SeasonReward[] = [
   { kind: "poke", amount: 50 },
   { kind: "booster", amount: 1 },
@@ -430,7 +489,7 @@ export const SEASONS: SeasonDefinition[] = [
     mascot: Pkm.PIKACHU_SURFER,
     bannerSrc: "/assets/theme/sunnyshores/custombg.webp",
     startsAt: Date.UTC(2026, 10, 27),
-    endsAt: Date.UTC(2027, 0, 1),
+    endsAt: MEGA_BONDS_STARTS_AT,
     stepRewards: DEFAULT_STEP_REWARDS,
     exclusiveOffers: [
       createPortraitSetOffer(
@@ -443,6 +502,31 @@ export const SEASONS: SeasonDefinition[] = [
         "washed-spinda-set",
         "Mystery Gift",
         WASHED_SPINDA_PORTRAITS,
+        5
+      )
+    ]
+  },
+  {
+    id: "2027-01",
+    name: "Mega Bonds",
+    mascot: Pkm.DRAGONITE,
+    bannerSrc: "/assets/theme/cloudparade/custombg.webp",
+    startsAt: MEGA_BONDS_STARTS_AT,
+    endsAt: Date.UTC(2027, 1, 1),
+    stepRewards: DEFAULT_STEP_REWARDS,
+    exclusiveOffers: [
+      {
+        id: "duo-badge",
+        item: "duo-badge",
+        label: "Mystery Gift",
+        price: { currency: "ticket", amount: 10 },
+        oneTime: true,
+        seasonExclusive: true
+      },
+      createPortraitSetOffer(
+        "mega-bonds-set",
+        "Mystery Gift",
+        MEGA_BONDS_PORTRAITS,
         5
       )
     ]

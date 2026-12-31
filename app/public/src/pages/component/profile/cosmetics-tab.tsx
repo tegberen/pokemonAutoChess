@@ -101,6 +101,29 @@ export function CosmeticsTab() {
           </section>
         )
       })}
+      {profile?.unlockedDuoBadge && (
+        <section className="cosmetics-group">
+          <h4>Duo</h4>
+          <ul className="cosmetics-list">
+            <li className="cosmetics-row">
+              <div className="cosmetics-details">
+                <h4>Duo Badge</h4>
+                <p>Duo Team customization</p>
+              </div>
+              <button
+                type="button"
+                className="bubbly"
+                aria-label={`${preferences.showDuoBadge ? "Unequip" : "Equip"}: Duo Badge`}
+                onClick={() =>
+                  setPreferences({ showDuoBadge: !preferences.showDuoBadge })
+                }
+              >
+                {preferences.showDuoBadge ? "Unequip" : "Equip"}
+              </button>
+            </li>
+          </ul>
+        </section>
+      )}
     </section>
   )
 }

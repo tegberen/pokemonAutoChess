@@ -1,6 +1,5 @@
 import Phaser from "phaser"
 import { useCallback, useEffect, useState } from "react"
-import { getSeasonById } from "../../config/game/season"
 import { isChristmasThemeSeason, THEMES } from "../../config/game/theme"
 import { isHalloweenGhostSeason } from "../../config/game/town-encounters"
 import { removeInArray } from "../../utils/array"
@@ -26,14 +25,11 @@ export type Keybindings = {
   chat: string
 }
 // changing it switches every player to it once, then they can pick again
-const SUNNY_SHORES_STARTS_AT = getSeasonById("2026-12")?.startsAt ?? 0
 const FORCED_THEME = isHalloweenGhostSeason()
   ? "halloween"
   : isChristmasThemeSeason()
     ? "christmas"
-    : Date.now() >= SUNNY_SHORES_STARTS_AT
-      ? "sunnyshores"
-      : "newjourney"
+    : "cloudparade"
 
 export interface IPreferencesState {
   musicVolume: number
@@ -58,6 +54,7 @@ export interface IPreferencesState {
   filterAvailableAddsAndRegionals: boolean
   disableAnimatedTilemap: boolean
   disableCameraShake: boolean
+  showDuoBadge: boolean
   cameraLocked: boolean
   walkingAvatar: boolean
   avatarCosmetic: AvatarCosmeticId
@@ -104,6 +101,7 @@ const defaultPreferences: IPreferencesState = {
   filterAvailableAddsAndRegionals: false,
   disableAnimatedTilemap: false,
   disableCameraShake: true,
+  showDuoBadge: true,
   cameraLocked: false,
   walkingAvatar: false,
   avatarCosmetic: "none",

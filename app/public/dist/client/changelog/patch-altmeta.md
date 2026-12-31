@@ -494,8 +494,17 @@ Every balance change on this server, newest first.
 
 ### 1 January 2027
 
+*Most of this patch is already out, so you have probably played it by now.
+January will be themed around Duo and the return of the Megas as Heroes. I
+finally added the Duo-specific Wishes. Duo is just the mode we all like to play
+the most, so I decided to do a clean Elo reset and adjust it toward Duo Wishes.
+I have been watching the Meta Report and did some balancing as well. So we can
+now play our official tournament formats not in Classic, but with Wishes!*
+
+*I wish everyone a happy new year, and I hope your resolutions work out!*
+
 **Interface**
-- Cloud Parade theme {{new}} | pick it under [Options > Interface](#options/interface)
+- Duo Elo | shared ranks no longer skip a rank badge
 
 ### 30 December 2026
 

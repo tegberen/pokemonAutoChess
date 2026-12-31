@@ -401,11 +401,18 @@ export async function buySeasonOffer(uid: string, offerId: unknown) {
     }
   }
 
+  const unlocks: Record<string, unknown> = {}
+  if (offer.item === "duo-badge") {
+    filter.unlockedDuoBadge = { $ne: true }
+    unlocks.unlockedDuoBadge = true
+  }
+
   if (offer.item === "booster") grant("booster")
   else if (offer.item === "wonder-pick") grant("wonderPicks")
 
   const update: Record<string, unknown> = { $inc: increments }
   if (Object.keys(addToSet).length > 0) update.$addToSet = addToSet
+  if (Object.keys(unlocks).length > 0) update.$set = unlocks
   return UserMetadata.findOneAndUpdate(filter, update, {
     returnDocument: "after"
   })

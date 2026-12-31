@@ -1,0 +1,76 @@
+.duo-badge {
+  --duo-badge-width: 9em;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--duo-badge-width);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.duo-badge > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.duo-badge-mirror {
+  position: absolute;
+  top: 21.8%;
+  left: 25.7%;
+  width: 47.2%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* each half shows the middle of its portrait, which is twice as wide */
+.duo-badge-mirror > span {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background-position: center;
+  background-size: 200% 100%;
+  image-rendering: pixelated;
+}
+
+.duo-badge-mirror > span.left {
+  left: 0;
+  border-right: 1px solid rgb(38 24 16);
+}
+
+.duo-badge-mirror > span.right {
+  right: 0;
+  border-left: 1px solid rgb(38 24 16);
+}
+
+.double-up-pair {
+  position: relative;
+}
+
+/* room for the badge, which sits between the two seats */
+.double-up-pair:has(> .duo-badge) > .preparation-menu-user:first-child {
+  padding-right: 5em;
+}
+
+.double-up-pair:has(> .duo-badge) > .preparation-menu-user:nth-child(2),
+.double-up-pair.unpaired:has(> .duo-badge)::after {
+  padding-left: 5em;
+}
+
+/* the last badge hangs below its row and the list would cut it off */
+.preparation-menu-users.double-up:has(.duo-badge) {
+  padding-bottom: 2em;
+}
+
+.season-badge-reveal {
+  position: relative;
+  width: 16em;
+  aspect-ratio: 458 / 301;
+}
+
+.season-badge-reveal > .duo-badge {
+  --duo-badge-width: 100%;
+}

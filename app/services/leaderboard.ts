@@ -87,10 +87,12 @@ export async function fetchEloLeaderboard() {
     { limit: 100, sort: { duoElo: -1 } }
   ).lean()
 
+  const distinctElos = [...new Set(users.map((user) => user.duoElo))]
   eloLeaderboard = users.map((user) => ({
     name: user.displayName,
-    // partners and other tied players share a rank
-    rank: users.findIndex((other) => other.duoElo === user.duoElo) + 1,
+    // partners and other tied players share a rank, and no rank is skipped so
+    // that each top badge has a holder
+    rank: distinctElos.indexOf(user.duoElo) + 1,
     avatar: user.avatar,
     value: user.duoElo ?? 0,
     id: user.uid,

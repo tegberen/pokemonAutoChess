@@ -33,6 +33,8 @@ import {
   GameModificationIcon,
   useGameModificationLabel
 } from "./game-modification-banner"
+import { usePreference } from "../../../preferences"
+import { DuoBadge } from "./duo-badge"
 import PreparationMenuUser from "./preparation-menu-user"
 import "./preparation-menu.css"
 
@@ -131,6 +133,15 @@ export default function PreparationMenu() {
       }
     }
   }, 1000)
+
+  const [isDuoBadgeEnabled] = usePreference("showDuoBadge")
+  const ownsDuoBadge = useAppSelector(
+    (state) => state.network.profile?.unlockedDuoBadge
+  )
+  const showsDuoBadges = isDuoBadgeEnabled && ownsDuoBadge
+
+  const avatarOf = (playerId: string) =>
+    users.find((u) => u.uid === playerId)?.avatar
 
   const headerMessage = dailyDuel ? (
     <div className="rule-banner event-banner my-box">
@@ -351,7 +362,15 @@ export default function PreparationMenu() {
               return gameMode === GameMode.DOUBLE_UP ? (
                 <Fragment key={team.playersId.join()}>
                   <DoubleUpTeamName teamIndex={teamIndex} />
-                  <div className="double-up-pair paired">{seats}</div>
+                  <div className="double-up-pair paired">
+                    {seats}
+                    {showsDuoBadges && (
+                      <DuoBadge
+                        leftAvatar={avatarOf(team.playersId[0])}
+                        rightAvatar={avatarOf(team.playersId[1])}
+                      />
+                    )}
+                  </div>
                 </Fragment>
               ) : (
                 seats
@@ -392,6 +411,12 @@ export default function PreparationMenu() {
                         ownerId={ownerId}
                       />
                     ))}
+                    {showsDuoBadges && (
+                      <DuoBadge
+                        leftAvatar={group[0].avatar}
+                        rightAvatar={group[1]?.avatar}
+                      />
+                    )}
                   </div>
                 </Fragment>
               ))
