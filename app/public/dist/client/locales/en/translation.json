@@ -4836,7 +4836,7 @@
 		"fps_limit": "FPS limit in a match",
 		"fps_limit_none": "No limit",
 		"colorblind_mode": "Colorblind mode",
-		"hide_elo_numbers": "Hide Elo numbers",
+		"hide_elo_numbers": "Hide Elo",
 		"renderer": "Renderer",
 		"renderer_info": "WebGL is faster but may cause visual glitches on some devices. Canvas is slower but more compatible.",
 		"theme": "Theme",

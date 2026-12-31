@@ -30,9 +30,9 @@ export default function PlayerBox(props: {
   const { t } = useTranslation()
   const role = useAppSelector((state) => state.network.profile?.role)
   const eloRank = useEloRank(props.user.uid)
-  const isTopRank = isEloTopRank(eloRank)
   const elo = props.user.duoElo ?? STARTING_ELO
-  const [hideEloNumbers] = usePreference("hideEloNumbers")
+  const [hideElo] = usePreference("hideEloNumbers")
+  const isTopRank = !hideElo && isEloTopRank(eloRank)
 
   const pokemons: Pkm[] = []
   const [favoritePokemons, setFavoritePokemons] = useState<Pkm[]>([])
@@ -122,10 +122,14 @@ export default function PlayerBox(props: {
               </p>
             </div>
           </div>
-          <div className={cc("player-elo", `elo-${getEloBadge(elo, eloRank)}`)}>
-            <DuoEloBadge elo={elo} rank={eloRank} />
-            {!hideEloNumbers && <strong>{elo}</strong>}
-          </div>
+          {!hideElo && (
+            <div
+              className={cc("player-elo", `elo-${getEloBadge(elo, eloRank)}`)}
+            >
+              <DuoEloBadge elo={elo} rank={eloRank} />
+              <strong>{elo}</strong>
+            </div>
+          )}
         </div>
         <div
           style={{

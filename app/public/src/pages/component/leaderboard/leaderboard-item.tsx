@@ -15,7 +15,7 @@ export default function LeaderboardItem(props: {
   isElo?: boolean
 }) {
   const { t } = useTranslation()
-  const [hideEloNumbers] = usePreference("hideEloNumbers")
+  const [hideElo] = usePreference("hideEloNumbers")
   const player = props.item as ILeaderboardInfo
   const twitchUrl = player.twitchLogin
     ? `https://www.twitch.tv/${player.twitchLogin}`
@@ -92,10 +92,12 @@ export default function LeaderboardItem(props: {
         )}
       </span>
       {props.isElo ? (
-        <div className="leaderboard-elo">
-          <DuoEloBadge elo={props.item.value} rank={props.item.rank} />
-          {!hideEloNumbers && <span>{props.item.value}</span>}
-        </div>
+        !hideElo && (
+          <div className="leaderboard-elo">
+            <DuoEloBadge elo={props.item.value} rank={props.item.rank} />
+            <span>{props.item.value}</span>
+          </div>
+        )
       ) : (
         <div style={{ width: "8ch", textAlign: "end" }}>
           {props.item.value}

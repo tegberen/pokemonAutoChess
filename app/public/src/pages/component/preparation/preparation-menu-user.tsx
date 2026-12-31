@@ -22,6 +22,7 @@ export default function PreparationMenuUser(props: {
   ownerId: string
 }) {
   const { t, i18n } = useTranslation()
+  const [hideElo] = usePreference("hideEloNumbers")
   const user = useAppSelector((state) => state.preparation.user)
   const isReplayBot = isChampionBotId(props.user.uid)
   const [replayRun, setReplayRun] = useState<ChampionBot | null>(null)
@@ -91,7 +92,9 @@ return (
           {props.user.elo}
         </span>
       )}
-      {props.user.eloBadge && <DuoEloBadgeImage badge={props.user.eloBadge} />}
+      {props.user.eloBadge && !hideElo && (
+        <DuoEloBadgeImage badge={props.user.eloBadge} />
+      )}
       <InlineAvatar
         avatar={props.user?.avatar}
         name={props.user?.name}
