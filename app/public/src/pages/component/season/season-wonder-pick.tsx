@@ -12,8 +12,8 @@ import SeasonCard, {
 import SeasonSparkles, { SeasonSparkleBurst } from "./season-sparkles"
 
 const CARD_COUNT = 5
-const CARD_BACK_SRC = "assets/ui/pokecard.png"
-const SHINY_CARD_BACK_SRC = "assets/ui/pokecard-prismatic.png"
+const CARD_BACK_SRC = "assets/ui/pokecard.webp"
+const SHINY_CARD_BACK_SRC = "assets/ui/pokecard-prismatic.webp"
 const FLIP_DURATION_MS = 450
 // a shiny or holo pick waits for the screen to dim before it flips
 const SPOTLIGHT_LEAD_MS = 250

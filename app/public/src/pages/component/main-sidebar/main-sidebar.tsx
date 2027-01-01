@@ -34,9 +34,8 @@ import { usePatchVersion } from "../patchnotes/usePatchVersion"
 import PokeGuesser from "../pokeguesser/pokeguesser"
 import WishQuiz from "../wish-quiz/wish-quiz"
 import Profile from "../profile/profile"
+import { onOpenGuild } from "../season/guild-modal-events"
 import Season from "../season/season"
-import KangaskhanStorageHeader from "../season/kangaskhan-storage-header"
-import SeasonCollection from "../season/season-collection"
 import ServersList from "../servers/servers-list"
 import SpriteTrackerModal from "../sprite-tracker/sprite-tracker-modal"
 import SynergyWheelModal from "../synergy-wheel/synergy-wheel"
@@ -100,6 +99,8 @@ export function MainSidebar(props: MainSidebarProps) {
   }, [])
 
   useEffect(() => onEditInTeamPlanner(() => setModal("team-builder")), [])
+
+  useEffect(() => onOpenGuild(() => setModal("season")), [])
 
   useEffect(() => {
     const handleKeydown = (e: KeyboardEvent) => {
@@ -194,17 +195,6 @@ export function MainSidebar(props: MainSidebarProps) {
         {(page === "main_lobby" || page === "preparation") && (
           <NavLink location="profile" svg="profile" handleClick={changeModal}>
             {t("profile.title")}
-          </NavLink>
-        )}
-
-        {page === "main_lobby" && (
-          <NavLink
-            location="season"
-            svg="season"
-            className="blue season-nav"
-            handleClick={changeModal}
-          >
-            Guild
           </NavLink>
         )}
 
@@ -629,19 +619,11 @@ function Modals({
       </Modal>
       <Modal
         onClose={closeModal}
-        show={modal === "collection"}
-        header={<KangaskhanStorageHeader />}
-        className="anchor-top season-modal"
-      >
-        <SeasonCollection onOpenGuild={() => setModal("season")} />
-      </Modal>
-      <Modal
-        onClose={closeModal}
-        show={modal === "season"}
+        show={modal === "season" || modal === "collection"}
         header="Guild"
         className="anchor-top season-modal"
       >
-        <Season onOpenStorage={() => setModal("collection")} />
+        <Season initialTab={modal === "collection" ? "storage" : "pass"} />
       </Modal>
       <Modal
         onClose={closeModal}

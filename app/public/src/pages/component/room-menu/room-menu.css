@@ -21,9 +21,112 @@
   flex: 1;
 }
 
-.room-menu .play-button {
+/* Guild and New Game: one slanted pair. Each shape is a black frame around
+   its button, both cut by the same polygon, which also bounds the click */
+.room-menu .lobby-actions {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
   margin: 0.5em auto;
-  min-width: 10em;
+  filter: drop-shadow(0 5px 0 #08060b);
+}
+
+.room-menu .guild-half {
+  position: relative;
+  margin-bottom: 2px;
+}
+
+.room-menu .split-shape {
+  box-sizing: border-box;
+  padding: 3px;
+  background: #08060b;
+}
+
+.room-menu .split-shape > .bubbly {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  clip-path: inherit;
+  border: none;
+  border-radius: 0;
+  font-weight: bold;
+  /* flat with a darker foot: outranks every theme's bevel */
+  box-shadow: inset 0 -13px 0 0 #00000030 !important;
+}
+
+/* the clip hides the focus outline */
+.room-menu .split-shape > .bubbly:focus-visible {
+  filter: brightness(1.25);
+}
+
+.room-menu .guild-shape {
+  width: 164px;
+  height: 57px;
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    calc(100% - 24px) 100%,
+    10px 100%,
+    0 calc(100% - 10px),
+    0 10px
+  );
+}
+
+.room-menu .play-shape {
+  width: 230px;
+  height: 63px;
+  margin-left: -19px;
+  clip-path: polygon(
+    28px 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0 100%
+  );
+}
+
+.room-menu .split-shape > .guild-button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 0 2px 15px;
+  font-size: 23px;
+}
+
+/* outranks .bubbly > img:first-child, which forces a height */
+.room-menu .guild-button > img:first-child {
+  width: 48px;
+  height: auto;
+  margin: 0;
+}
+
+.room-menu .split-shape > .play-button {
+  padding: 0 0 4px 16px;
+  font-size: 28px;
+}
+
+.room-menu .guild-claim-marker {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-content: center;
+  border: 2px solid #08060b;
+  border-radius: 50%;
+  background: var(--color-fg-red);
+  color: white;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+@container (width <= 460px) {
+  .room-menu .lobby-actions {
+    zoom: 0.75;
+  }
 }
 
 .room-menu .rank.icon {

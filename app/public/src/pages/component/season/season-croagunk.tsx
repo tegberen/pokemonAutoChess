@@ -23,8 +23,8 @@ const ITEM_ART: Record<
   string
 > = {
   "shiny-ticket": "assets/icons/season_ticket.svg",
-  booster: "assets/ui/booster.png",
-  "casual-pick": "assets/ui/pokecard.png"
+  booster: "assets/ui/booster.webp",
+  "casual-pick": "assets/ui/pokecard.webp"
 }
 
 function formatTimeLeft(msLeft: number) {

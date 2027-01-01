@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { useTranslation } from "react-i18next"
 import { getAvailableEmotions } from "../../../../../models/precomputed/precomputed-emotions"
 import { Emotion } from "../../../../../types/enum/Emotion"
 import { Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
@@ -18,7 +17,7 @@ const REACTION_EMOTIONS: Record<StorageReaction, Emotion[]> = {
   favorite: [Emotion.INSPIRED, Emotion.HAPPY]
 }
 
-// the storage window's header sits outside the storage itself, so the
+// the Storage tab's portrait sits outside the storage itself, so the
 // storage tells it what happened through this small listener list
 const reactionListeners = new Set<(reaction: StorageReaction) => void>()
 
@@ -41,8 +40,7 @@ function getReactionEmotion(reaction: StorageReaction) {
   )
 }
 
-export default function KangaskhanStorageHeader() {
-  const { t } = useTranslation()
+export default function KangaskhanStorageTab() {
   const [restingEmotion] = useState(getRestingEmotion)
   const [reactionEmotion, setReactionEmotion] = useState<Emotion>()
 
@@ -62,7 +60,7 @@ export default function KangaskhanStorageHeader() {
   }, [reactionEmotion])
 
   return (
-    <span className="kangaskhan-storage-header">
+    <>
       <img
         className="season-tab-portrait"
         src={getPortraitSrc(
@@ -70,11 +68,11 @@ export default function KangaskhanStorageHeader() {
           false,
           reactionEmotion ?? restingEmotion
         )}
-        width={28}
-        height={28}
+        width={32}
+        height={32}
         alt=""
       />
-      {t("collection.title")}
-    </span>
+      Storage
+    </>
   )
 }

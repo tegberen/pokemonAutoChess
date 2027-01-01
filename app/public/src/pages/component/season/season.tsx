@@ -34,6 +34,8 @@ import {
 import { setErrorAlertMessage } from "../../../stores/NetworkStore"
 import { cc } from "../../utils/jsx"
 import SynergyIcon from "../icons/synergy-icon"
+import KangaskhanStorageTab from "./kangaskhan-storage-header"
+import SeasonCollection from "./season-collection"
 import SeasonCroagunk from "./season-croagunk"
 import SeasonPelipper from "./season-pelipper"
 import SeasonCommunityGoal from "./season-community-goal"
@@ -53,7 +55,7 @@ import SeasonWonderPick, {
 import "./season.css"
 
 const REWARD_ICONS: Record<SeasonRewardKind, string> = {
-  booster: "assets/ui/booster.png",
+  booster: "assets/ui/booster.webp",
   poke: "assets/icons/season_poke.svg",
   ticket: "assets/icons/season_ticket.svg"
 }
@@ -115,7 +117,7 @@ async function pickShinyCard(): Promise<WonderPickResult> {
   }
 }
 
-export default function Season(props: { onOpenStorage?: () => void }) {
+export default function Season(props: { initialTab?: "pass" | "storage" }) {
   const profile = useAppSelector((state) => state.network.profile)
   const [now, setNow] = useState(Date.now())
 
@@ -127,6 +129,16 @@ export default function Season(props: { onOpenStorage?: () => void }) {
 
   const season = profile ? getSeasonView(profile, now) : null
   if (!profile || !season) {
+    // the Storage stays reachable between seasons
+    if (profile && props.initialTab === "storage") {
+      return (
+        <div className="season-page">
+          <section className="season-frame season-storage-alone">
+            <SeasonCollection />
+          </section>
+        </div>
+      )
+    }
     return (
       <div className="season-page">
         <section className="season-frame season-empty">
@@ -140,7 +152,7 @@ export default function Season(props: { onOpenStorage?: () => void }) {
       season={season}
       profile={profile}
       now={now}
-      onOpenStorage={props.onOpenStorage}
+      initialTab={props.initialTab}
     />
   )
 }
@@ -162,7 +174,7 @@ function SeasonGuild(props: {
   season: SeasonState
   profile: IUserMetadataUnpacked
   now: number
-  onOpenStorage?: () => void
+  initialTab?: "pass" | "storage"
 }) {
   const { season, profile, now } = props
   const dispatch = useAppDispatch()
@@ -186,8 +198,14 @@ function SeasonGuild(props: {
     nextStepIndex > lastStepIndex ? bonusStepIndex : nextStepIndex
   )
   const [trackTab, setTrackTab] = useState<
-    "pass" | "wonder-pick" | "croagunk" | "spinda" | "shop" | "pelipper"
-  >("pass")
+    | "pass"
+    | "wonder-pick"
+    | "croagunk"
+    | "spinda"
+    | "shop"
+    | "storage"
+    | "pelipper"
+  >(props.initialTab ?? "pass")
   // the café's free dish of the day is still on the table
   // or one of the weekend's guests is ready to be claimed
   const canClaimAnySpindaGuest = SPINDA_GUEST_SLOTS.some((slot) =>
@@ -229,14 +247,17 @@ function SeasonGuild(props: {
     })
   }
 
+  const isPassShown = trackTab === "pass"
+  // opened on Storage, the track has no size until the Pass shows
   useEffect(() => {
+    if (!isPassShown) return
     trackRef.current
       ?.querySelector(".season-step.current")
       ?.scrollIntoView({ block: "nearest", inline: "center" })
     updateTrackOverflow()
     window.addEventListener("resize", updateTrackOverflow)
     return () => window.removeEventListener("resize", updateTrackOverflow)
-  }, [])
+  }, [isPassShown])
 
   const msUntilSeasonEnds = Math.max(0, new Date(season.endsAt).getTime() - now)
   const msUntilNextCasualPick = getNextCasualPickChargeAt(now) - now
@@ -367,19 +388,14 @@ function SeasonGuild(props: {
             <SeasonTabPortrait pokemon={Pkm.KECLEON} />
             Shop
           </button>
-          {props.onOpenStorage && (
-            // a shortcut, not a panel: it opens the storage window
-            <button
-              className="season-tab"
-              data-no-hover-sound
-              title="Kangaskhan Storage"
-              onClick={props.onOpenStorage}
-            >
-              <SeasonTabPortrait pokemon={Pkm.KANGASKHAN} />
-              Storage
-              <span className="season-arrow-icon right season-tab-leave" />
-            </button>
-          )}
+          <button
+            className={cc("season-tab", { active: trackTab === "storage" })}
+            data-no-hover-sound
+            title="Kangaskhan Storage"
+            onClick={() => setTrackTab("storage")}
+          >
+            <KangaskhanStorageTab />
+          </button>
           {isPelipperShown && (
             <button
               className={cc("season-tab", { active: trackTab === "pelipper" })}
@@ -403,6 +419,11 @@ function SeasonGuild(props: {
           </div>
         </div>
         <div className="season-stage-panels">
+          {trackTab === "storage" && (
+            <div className="season-stage-panel">
+              <SeasonCollection />
+            </div>
+          )}
           <div
             className="season-stage-panel"
             hidden={trackTab !== "pass"}
@@ -540,7 +561,7 @@ function SeasonGuild(props: {
                     onClick={claimWonderPickGift}
                   >
                     <img
-                      src="assets/ui/pokecard-prismatic.png"
+                      src="assets/ui/pokecard-prismatic.webp"
                       width={40}
                       height={40}
                       alt=""
@@ -627,7 +648,7 @@ function SeasonGuild(props: {
                     (_, i) => (
                       <img
                         key={i}
-                        src="assets/ui/pokecard.png"
+                        src="assets/ui/pokecard.webp"
                         className={cc({ filled: i < casualPicks })}
                         alt=""
                       />
@@ -651,7 +672,7 @@ function SeasonGuild(props: {
               <div className="season-wonder-status">
                 <img
                   className="season-wonder-shiny-icon"
-                  src="assets/ui/pokecard-prismatic.png"
+                  src="assets/ui/pokecard-prismatic.webp"
                   alt=""
                 />
                 <span
@@ -780,7 +801,7 @@ function SeasonGuild(props: {
               title={`${pluralize(casualPicks, "Wonder Pick")} ready`}
               className={cc({ empty: casualPicks === 0 })}
             >
-              <img src="assets/ui/pokecard.png" width={40} height={40} alt="" />
+              <img src="assets/ui/pokecard.webp" width={40} height={40} alt="" />
               <span className="season-shop-owned-count">{casualPicks}</span>
             </li>
             <li
@@ -788,7 +809,7 @@ function SeasonGuild(props: {
               className={cc({ empty: season.extraWonderPicks === 0 })}
             >
               <img
-                src="assets/ui/pokecard-prismatic.png"
+                src="assets/ui/pokecard-prismatic.webp"
                 width={40}
                 height={40}
                 alt=""
@@ -833,7 +854,7 @@ function SeasonGuild(props: {
                 <span className="season-chip">
                   +1
                   <img
-                    src="assets/ui/pokecard-prismatic.png"
+                    src="assets/ui/pokecard-prismatic.webp"
                     width={24}
                     height={24}
                     alt="Shiny Wonder Pick"

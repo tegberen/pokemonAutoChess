@@ -93,7 +93,7 @@ export default function GameSmearglePack(props: {
             {t("player_choices.smeargle_pack_reveal")}
           </button>
           <span className="booster-count">{packsLeft}</span>
-          <img src="/assets/ui/booster.png" alt="" />
+          <img src="/assets/ui/booster.webp" alt="" />
         </div>
       </div>
     </div>

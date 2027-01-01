@@ -516,6 +516,7 @@ now play our official tournament formats not in Classic, but with Wishes!*
 **Interface**
 - Duo Elo | shared ranks no longer skip a rank badge
 - Rune Protect | renamed to Safeguard
+- Guild | moved next to New Game, Kangaskhan Storage is now one of its tabs
 
 ### 30 December 2026
 

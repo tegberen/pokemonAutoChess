@@ -840,18 +840,6 @@
   filter: brightness(0) invert(1);
 }
 
-/* this tab opens another window, so it ends with the » of the other links */
-.season-tab-leave {
-  width: 14px;
-  height: 14px;
-}
-
-.kangaskhan-storage-header {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-}
-
 .season-shop {
   display: flex;
   align-items: center;
@@ -2561,19 +2549,23 @@
   }
 }
 
-.season-collection .season-tabs {
-  align-items: flex-end;
-}
-
-/* its text tabs as tall as the Guild shortcut with its portrait */
-.season-collection .season-tab {
-  align-self: stretch;
-}
-
 .season-collection-total {
   align-self: center;
   margin-left: 1em;
   color: var(--color-fg-secondary);
+}
+
+.season-collection-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.season-collection-filters {
+  display: flex;
+  gap: 0.5em;
+  margin-left: 1em;
 }
 
 .season-collection-controls {
@@ -2581,10 +2573,10 @@
   align-items: center;
   gap: 0.5em;
   margin-left: auto;
-  padding-bottom: 6px;
 }
 
-/* the Wishes tab has nothing to sort or pick, but the row keeps its size */
+/* Wishes have nothing to filter, sort or pick, but the row keeps its size */
+.season-collection-filters.unused,
 .season-collection-controls.unused {
   visibility: hidden;
 }
@@ -2626,8 +2618,8 @@
   }
 }
 
-.season-collection-body {
-  padding: 0.35em 1em 1em;
+.season-storage-alone {
+  padding: 1em;
 }
 
 .season-collection-synergies {
@@ -2674,6 +2666,11 @@
 
 .season-collection-grid {
   height: calc(90vh - 170px);
+}
+
+/* the Guild's own tabs sit above it */
+.season-stage .season-collection-grid {
+  height: calc(90vh - 260px);
 }
 
 .season-collection-grid.showcase {
@@ -2996,14 +2993,6 @@
   right: 10px;
   bottom: 9px;
   image-rendering: pixelated;
-}
-
-.menu-item.season-nav a.ps-menu-button {
-  background: var(--color-bg-accent);
-}
-
-.menu-item.season-nav a.ps-menu-button:hover {
-  background: var(--color-fg-accent);
 }
 
 .bubbly.season-collection-reset-all {

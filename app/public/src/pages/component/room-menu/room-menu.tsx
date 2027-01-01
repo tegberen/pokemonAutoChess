@@ -18,6 +18,7 @@ import {
   RainbowHoursCountdown
 } from "./daily-duel-countdown"
 import { EventsSchedule } from "./events-schedule"
+import { GuildButton } from "./guild-button"
 import { RoomSelectionMenu } from "./room-selection-menu"
 import "./room-menu.css"
 
@@ -189,12 +190,17 @@ export default function RoomMenu() {
         }}
         onSelectMode={setRequestedRoom}
       />
-      <button
-        onClick={() => setShowRoomSelectionMenu(true)}
-        className="bubbly green play-button"
-      >
-        {t("new_game")}
-      </button>
+      <div className="lobby-actions">
+        <GuildButton />
+        <div className="split-shape play-shape">
+          <button
+            onClick={() => setShowRoomSelectionMenu(true)}
+            className="bubbly green play-button"
+          >
+            {t("new_game")}
+          </button>
+        </div>
+      </div>
     </Tabs>
   )
 }

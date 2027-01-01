@@ -457,7 +457,7 @@ export default function SeasonCard(props: {
       >
         <img
           className="season-booster-card-back"
-          src={props.backSrc ?? "assets/ui/pokecard.png"}
+          src={props.backSrc ?? "assets/ui/pokecard.webp"}
           alt=""
         />
         <span className="season-booster-card-front">

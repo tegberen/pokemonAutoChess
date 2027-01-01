@@ -149,7 +149,7 @@ export default function SeasonPelipper(props: {
               <SeasonCard
                 pokemon={arrivedGuest.name}
                 shiny
-                backSrc="assets/ui/pokecard-prismatic.png"
+                backSrc="assets/ui/pokecard-prismatic.webp"
                 sheenDelayMs={SHINY_LANDING_MS + SHINY_SHEEN_AFTER_LANDING_MS}
                 synergyIconSize="22px"
               >
@@ -214,7 +214,7 @@ export default function SeasonPelipper(props: {
                 pokemon={guest || Pkm.PELIPPER}
                 shiny
                 isFaceUp={guest !== ""}
-                backSrc="assets/ui/pokecard-prismatic.png"
+                backSrc="assets/ui/pokecard-prismatic.webp"
                 synergyIconSize="22px"
               />
             </div>

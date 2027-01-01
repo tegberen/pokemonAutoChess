@@ -95,9 +95,9 @@ export default function SeasonShop(props: { season: SeasonState }) {
     }
     if (offer.item === "theme") return "assets/icons/season_palette.svg"
     if (offer.item === "wonder-pick") {
-      return "assets/ui/pokecard-prismatic.png"
+      return "assets/ui/pokecard-prismatic.webp"
     }
-    return "assets/ui/booster.png"
+    return "assets/ui/booster.webp"
   }
 
   async function runServerAction<T>(action: () => Promise<T>) {
@@ -437,7 +437,7 @@ export default function SeasonShop(props: { season: SeasonState }) {
 
       <div className="season-shop-dock">
         <span className="season-shop-dock-booster">
-          <img src="assets/ui/booster.png" width={56} height={56} alt="" />
+          <img src="assets/ui/booster.webp" width={56} height={56} alt="" />
           <span className="season-shop-owned-count">
             {season.boosterBalance}
           </span>

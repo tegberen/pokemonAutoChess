@@ -169,7 +169,7 @@ export function NotificationModal({
         }
         return `/assets/notifications/tournament_finish.svg`
       case "level_up":
-        return "/assets/ui/booster.png"
+        return "/assets/ui/booster.webp"
       case "info":
       default:
         return null
