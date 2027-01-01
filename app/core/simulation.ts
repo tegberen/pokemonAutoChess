@@ -1103,17 +1103,17 @@ export default class Simulation extends Schema implements ISimulation {
             this.consumeDishes(entity, team)
             boardPokemon.action = PokemonActionState.IDLE
           }
-          const nbUtilityUmbrellas =
-            entity.player && this.weather !== Weather.NEUTRAL
-              ? count(entity.player.items, Item.UTILITY_UMBRELLA)
-              : 0
-          if (nbUtilityUmbrellas > 0) {
-            entity.status.triggerRuneProtect(1000 * entity.stars, entity, entity)
-            entity.addShield(
-              10 * entity.stars * nbUtilityUmbrellas,
+          if (
+            this.weather !== Weather.NEUTRAL &&
+            entity.player?.items.includes(Item.UTILITY_UMBRELLA)
+          ) {
+            const starsOnBoard = schemaValues(entity.player.board)
+              .filter((p) => !isOnBenchOutsideTideGuardianSlot(p))
+              .reduce((stars, p) => stars + p.stars, 0)
+            entity.status.triggerRuneProtect(
+              1000 * starsOnBoard,
               entity,
-              0,
-              false
+              entity
             )
           }
           entity.getEffects(OnSimulationStartEffect).forEach((effect) => {
@@ -2308,6 +2308,7 @@ export default class Simulation extends Schema implements ISimulation {
               if (value.def > pokemon.def) pokemon.def = value.def
               if (value.speDef > pokemon.speDef) pokemon.speDef = value.speDef
               if (value.ap > pokemon.ap) pokemon.ap = value.ap
+              if (value.speed > pokemon.speed) pokemon.speed = value.speed
             }
           })
         }

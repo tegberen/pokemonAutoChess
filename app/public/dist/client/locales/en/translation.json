@@ -2764,7 +2764,7 @@
 		"LINK_CABLE": "Gain +5% base ATK, AP and max HP as SHIELD per held item. Get another tool.",
 		"GOOGLE_SPECS": "Gain +10% base ATK, AP and max HP as SHIELD per held item. Get another tool.",
 		"HATCHER": "Each BABY has a [10,LK]% chance to find an EGG_FOR_SELL.",
-		"BREEDER": "Get at least one EGG_FOR_SELL after each defeat against a player. Eggs hatch 1 stage earlier.",
+		"BREEDER": "Get at least one EGG_FOR_SELL after each defeat against a player. Eggs hatch after 1 round.",
 		"GRASSY_TERRAIN": "Increase damage dealt by 20% (Grass only)",
 		"PSYCHIC_TERRAIN": "Increase damage dealt by 20% (Psychic only)",
 		"ELECTRIC_TERRAIN": "Increase damage dealt by 20% (Electric only)",
@@ -3399,7 +3399,7 @@
 		"REVEAL_GLASS": "Gives AMORPHOUS synergy. The holder can't gain SPEED. Bonus SPEED is converted into HP (10 SPEED: 30 HP).",
 		"WISE_GLASSES": "Gives HUMAN synergy, but not the ability to learn TMs. The holder gains +1 RANGE, and its basic attacks deal SPECIAL and scale with AP.",
 		"TERRAIN_EXTENDER": "At the start of the fight, holder gains either ELECTRIC_FIELD, GRASS_FIELD, PSYCHIC_FIELD or FAIRY_FIELD based on its synergies. When casting its ability, spread the ANY_FIELD to all allies sharing its synergy.",
-		"EXP_SHARE": "Get the best ATK, AP, DEF and SPE_DEF values of allies ADJACENT_IN_THE_SAME_ROW.",
+		"EXP_SHARE": "Get the best ATK, AP, DEF, SPE_DEF and SPEED values of allies ADJACENT_IN_THE_SAME_ROW.",
 		"POKERUS_VIAL": "Gives POISON synergy. Infects the holder with POKERUS, gaining 1 ATK and 10 AP every 2.5 seconds and transmitting to allies.",
 		"SPELL_TAG": "Gives GHOST synergy. When the holder is KO, CURSE its attacker to be KO'd after 10 seconds",
 		"SHED_SHELL": "Gives BUG synergy but reduce the holder's max HP by 50% when cloned.",
@@ -3455,7 +3455,7 @@
 		"PEAT_BLOCK": "Counts as 3 towards TERRAIN. Under TERRAIN, your team retaliates against ADJACENT enemies. [5,LK]% chance to slow their SPEED by 3 when hit.",
 		"BLOSSOM_SHARD": "Counts as 3 towards BLOSSOM. Under BLOSSOM, each time an enemy spawns within a 2-tile radius of one of your units, gain SHIELD equal to 5% of its max HP.",
 		"ZEN_BALL": "Counts as 3 towards ZEN_ZONE. Under ZEN_ZONE, your team gains 4 DEF.",
-		"UTILITY_UMBRELLA": "If a weather is active, your Pokémon start the fight with 1 second of RUNE_PROTECT and 10 SHIELD per STAR.",
+		"UTILITY_UMBRELLA": "If a weather is active, your Pokémon start the fight with 1 second of RUNE_PROTECT per STAR on your board.",
 		"NORMAL_GEM": "+1 to NORMAL synergy",
 		"GRASS_GEM": "+1 to GRASS synergy",
 		"FIRE_GEM": "+1 to FIRE synergy",
@@ -4071,7 +4071,7 @@
 		"FEAR": "Fear",
 		"FLINCH": "Flinch",
 		"CURSE": "Curse",
-		"RUNE_PROTECT": "Rune Protect",
+		"RUNE_PROTECT": "Safeguard",
 		"ELECTRIC_FIELD": "Electric Field",
 		"PSYCHIC_FIELD": "Psychic Field",
 		"GRASS_FIELD": "Grass Field",
@@ -7574,6 +7574,10 @@
 			"REROLL": {
 				"name": "Reroll",
 				"condition": "Reroll the shop 50 times"
+			},
+			"LINE_UP": {
+				"name": "Line Up",
+				"condition": "Start a fight with 6 Pokémon side by side in a row"
 			}
 		}
 	},

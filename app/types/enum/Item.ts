@@ -850,7 +850,6 @@ export const Tools = [
   Item.MAGMARIZER,
   Item.POKERUS_VIAL,
   Item.MAX_ELIXIR,
-  Item.EXP_SHARE,
   Item.TERRAIN_EXTENDER,
   Item.WISE_GLASSES,
   Item.WHITE_FLUTE,
@@ -897,7 +896,8 @@ export const ShinyItems = [
   Item.REPEAT_BALL,
   Item.GOLD_BOW,
   Item.RED_SCALE,
-  Item.BOOSTER_ENERGY
+  Item.BOOSTER_ENERGY,
+  Item.EXP_SHARE
 ] satisfies Item[]
 
 export type ShinyItem = (typeof ShinyItems)[number]
@@ -1047,7 +1047,6 @@ export const ToolsBuried: Tool[] = [
   Item.ELECTIRIZER,
   Item.MAGMARIZER,
   Item.MAX_ELIXIR,
-  Item.EXP_SHARE,
   Item.DRAGON_SCALE
 ]
 

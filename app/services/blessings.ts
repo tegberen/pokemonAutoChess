@@ -1,4 +1,5 @@
 import {
+  BOARD_SIDE_HEIGHT,
   BOARD_WIDTH,
   FAIRY_WANDS_BY_SYNERGY_LEVEL,
   getHighestSynergyTier,
@@ -2574,6 +2575,24 @@ export function updatePrismaticQuests(player: Player) {
     player.experienceManager.level
   )
   player.trackPrismaticBoardQuests()
+}
+
+export function recordLineUpQuest(player: Player) {
+  if (!player.hasPrismaticQuests()) return
+  const occupied = new Set(
+    schemaValues(player.board)
+      .filter((pokemon) => pokemon.positionY > 0)
+      .map((pokemon) => `${pokemon.positionX},${pokemon.positionY}`)
+  )
+  let longest = 0
+  for (let y = 1; y < BOARD_SIDE_HEIGHT; y++) {
+    let sideBySide = 0
+    for (let x = 0; x < BOARD_WIDTH; x++) {
+      sideBySide = occupied.has(`${x},${y}`) ? sideBySide + 1 : 0
+      longest = Math.max(longest, sideBySide)
+    }
+  }
+  player.recordPrismaticQuestBest(PrismaticQuest.LINE_UP, longest)
 }
 
 // a synergy counts once its final tier has been reached at any point, so the

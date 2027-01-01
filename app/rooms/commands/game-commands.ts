@@ -75,6 +75,7 @@ import {
   checkBlessingQuests,
   checkFullSpectrumReward,
   checkIndecisionSynergies,
+  recordLineUpQuest,
   updatePrismaticQuests,
   absorbFertileSoil,
   forgeSilverSpoons,
@@ -4355,6 +4356,7 @@ export class OnUpdatePhaseCommand extends Command<GameRoom> {
         checkFullSpectrumReward(player, this.state)
         checkIndecisionSynergies(player)
         updatePrismaticQuests(player)
+        recordLineUpQuest(player)
         sendTeddiursasExploring(player, this.state.stageLevel)
         if (player.blessings.includes(Blessing.SEASONAL_HERD)) {
           unlockNextSeasonalHerdDeerling(player, this.state)

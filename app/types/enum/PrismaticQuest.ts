@@ -12,7 +12,8 @@ export enum PrismaticQuest {
   REVIVE = "REVIVE",
   MATURE = "MATURE",
   PILLAGE = "PILLAGE",
-  REROLL = "REROLL"
+  REROLL = "REROLL",
+  LINE_UP = "LINE_UP"
 }
 
 export interface PrismaticQuestDefinition {
@@ -89,6 +90,12 @@ export const PrismaticQuestDefinitions: {
     target: 50,
     reward: Item.REPEAT_BALL,
     icon: "reroll_quest"
+  },
+  [PrismaticQuest.LINE_UP]: {
+    target: 6,
+    reward: Item.EXP_SHARE,
+    icon: "line_up_quest",
+    tracksBest: true
   }
 }
 

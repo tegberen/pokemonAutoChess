@@ -503,8 +503,19 @@ now play our official tournament formats not in Classic, but with Wishes!*
 
 *I wish everyone a happy new year, and I hope your resolutions work out!*
 
+**Synergies**
+- BABY (5) | egg hatch time 3 → 1 round
+
+**Items**
+- EXP_SHARE | moved from Tools to the Shiny items, also shares SPEED
+- UTILITY_UMBRELLA | removed the SHIELD, RUNE_PROTECT per own STAR → per STAR on your board
+
+**Wishes**
+- Prismatic Quest, Quest Board | added a Line Up quest for EXP_SHARE
+
 **Interface**
 - Duo Elo | shared ranks no longer skip a rank badge
+- Rune Protect | renamed to Safeguard
 
 ### 30 December 2026
 

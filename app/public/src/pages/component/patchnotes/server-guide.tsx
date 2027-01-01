@@ -200,7 +200,8 @@ function listPatchLogWishes(): PatchLogWish[] {
       { name: "Quest: Evolve II", icon: "evolve_two_quest" },
       { name: "Quest: Mature", icon: "evolve_two_quest" },
       { name: "Quest: Pillage", icon: "pillage_quest" },
-      { name: "Quest: Reroll", icon: "reroll_quest" }
+      { name: "Quest: Reroll", icon: "reroll_quest" },
+      { name: "Quest: Line Up", icon: "line_up_quest" }
     ].map((quest) => ({ ...quest, tier: BlessingTier.PRISMATIC }))
   ]
 }

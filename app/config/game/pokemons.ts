@@ -4,6 +4,8 @@ import { Synergy } from "../../types/enum/Synergy"
 
 export const EvolutionTime = {
   EGG_HATCH: 5,
+  // a new egg already counts the round it was found in
+  EGG_HATCH_BREEDER: 2,
   EVOLVE_HATCH: 5
 }
 
