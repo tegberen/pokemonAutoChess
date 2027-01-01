@@ -58,6 +58,7 @@ import {
   transformBoardCoordinates,
   transformEntityCoordinates
 } from "../../pages/utils/utils"
+import { AWAKENING_FRAME_TONES } from "../../pages/utils/awakening-frame"
 import { preference } from "../../preferences"
 import { getSpriteTint } from "../animation-manager"
 import { DEPTH } from "../depths"
@@ -67,7 +68,8 @@ import type GameScene from "../scenes/game-scene"
 import {
   addAbilitySprite,
   displayAbility,
-  displayBoost
+  displayBoost,
+  displayCrystallisation
 } from "./abilities-animations"
 import DraggableObject from "./draggable-object"
 import { EmoteBubble } from "./emote-bubble"
@@ -1640,13 +1642,28 @@ export default class PokemonSprite extends DraggableObject {
     })
   }
 
+  displayCrystal(
+    baseKey: "CRYSTALLISE" | "CRYSTALLISE_SHATTER",
+    stone: string | undefined
+  ) {
+    const scene = this.scene as GameScene | undefined
+    if (!scene?.textures || !stone) return
+    displayCrystallisation(scene, this, baseKey, stone)
+  }
+
   crystalliseAnimation(withEmote = false) {
-    this.displayAnimation("CRYSTALLISE")
+    this.displayCrystal(
+      "CRYSTALLISE",
+      "awakeningRock" in this.pokemon ? this.pokemon.awakeningRock : undefined
+    )
     if (withEmote) this.emoteIfIdle()
   }
 
   crystalliseShatterAnimation() {
-    this.displayAnimation("CRYSTALLISE_SHATTER")
+    this.displayCrystal(
+      "CRYSTALLISE_SHATTER",
+      "awakening" in this.pokemon ? this.pokemon.awakening : undefined
+    )
     this.emoteIfIdle()  
   }
   emoteIfIdle() {
@@ -1659,32 +1676,6 @@ export default class PokemonSprite extends DraggableObject {
   }
 
   static readonly CRYSTALLISE_COLOR = 0xd694de
-
-  static readonly AWAKENING_COLORS: Partial<Record<Item, number>> = {
-    [Item.SUN_STONE]: 0xdd9a61, 
-    [Item.HEAT_ROCK]: 0xfc8e26,
-    [Item.DAMP_ROCK]: 0x2d9ef6,
-    [Item.ICY_ROCK]: 0x78aeb5,
-    [Item.SMOOTH_ROCK]: 0xffdd66,
-    [Item.FLOAT_STONE]: 0xb2e9ff,
-    [Item.ELECTRIC_QUARTZ]: 0xf0f047,
-    [Item.MIST_STONE]: 0xed94b6,
-    [Item.BLOOD_STONE]: 0xa92434,
-    [Item.SMELLY_CLAY]: 0xbdff5e,
-    [Item.ODD_KEYSTONE]: 0x866cab,
-    [Item.BLACK_AUGURITE]: 0x734b6e,
-    [Item.METAL_ALLOY]: 0x3cb4e5,
-    [Item.STICKY_GLOB]: 0xfdfc66,
-    [Item.ECLIPSE_STONE]: 0xb955d2,
-    [Item.PEARL_STONE]: 0x14c8c8,
-    [Item.ELDER_CRYSTAL]: 0xbb6584,
-    [Item.DISTORTION_SLATE]: 0xe7e7e7,
-    [Item.FOSSIL_FRAGMENT]: 0xc5c657,
-    [Item.CLOUD_ORB]: 0xb380c2,
-    [Item.PEAT_BLOCK]: 0x978e89,
-    [Item.BLOSSOM_SHARD]: 0xebbcd5,
-    [Item.ZEN_BALL]: 0x5fa88f
-  }
 
   // GEM_HARVEST shortens crystallisation, so the bar has one segment less
   setAwakening(
@@ -1712,7 +1703,17 @@ export default class PokemonSprite extends DraggableObject {
     }
     this.removeAwakenedCrystalShell()
     const level = Math.max(0, Math.min(segments, charge))
-    const color = PokemonSprite.CRYSTALLISE_COLOR
+    const tones =
+      AWAKENING_FRAME_TONES[rock as keyof typeof AWAKENING_FRAME_TONES]
+    const [, , glowTone, brightTone] = tones ?? []
+    const color = glowTone
+      ? parseInt(glowTone.slice(1), 16)
+      : PokemonSprite.CRYSTALLISE_COLOR
+    // a near black fill is invisible on the bar's dark background
+    const barColor =
+      rock === Item.BLACK_AUGURITE && brightTone
+        ? parseInt(brightTone.slice(1), 16)
+        : color
 
     /* glow scaled by progress rather than raw charge, so a shorter
        crystallisation still peaks just as bright */
@@ -1732,7 +1733,7 @@ export default class PokemonSprite extends DraggableObject {
       this.bringToTop(this.awakeningCrystal)
       this.startAwakeningRockAnim(rockScale)
     }
-    this.drawAwakeningBar(level, color, segments)
+    this.drawAwakeningBar(level, barColor, segments)
   }
 
   showAwakeningGlow(color: number, outerStrength: number, scale: number) {
@@ -1794,21 +1795,6 @@ export default class PokemonSprite extends DraggableObject {
         }
       })
     }
-  }
-
-  // these rocks' glow colors turn olive, dull or washed out as crystal, so
-  // they get a hand-picked gem color
-  static readonly AWAKENED_CRYSTAL_COLORS: Partial<Record<Item, number>> = {
-    [Item.SMOOTH_ROCK]: 0xffbb55,
-    [Item.ELECTRIC_QUARTZ]: 0xfff38a,
-    [Item.SMELLY_CLAY]: 0x7fd320,
-    [Item.METAL_ALLOY]: 0x5b8fd9,
-    [Item.STICKY_GLOB]: 0xe8b000,
-    [Item.DISTORTION_SLATE]: 0x7d6e9e,
-    [Item.FOSSIL_FRAGMENT]: 0xd9741a,
-    [Item.BLOSSOM_SHARD]: 0xff7fb5,
-    [Item.HEAT_ROCK]: 0xff5a1f,
-    [Item.CLOUD_ORB]: 0x9d8cff
   }
 
   // drawn from userweak666's normal type Terastal sprite, lit from top left:
@@ -1914,10 +1900,15 @@ export default class PokemonSprite extends DraggableObject {
   static readonly AWAKENED_CROWN_GLOW_MARGIN = 8
 
   static awakenedCrystalTones(awakening: Item) {
+    const stoneTone =
+      AWAKENING_FRAME_TONES[
+        awakening as string as keyof typeof AWAKENING_FRAME_TONES
+      ]?.[2]
+    // its own near black would turn the whole body into a silhouette
     const gem = Phaser.Display.Color.IntegerToColor(
-      PokemonSprite.AWAKENED_CRYSTAL_COLORS[awakening] ??
-        PokemonSprite.AWAKENING_COLORS[awakening] ??
-        0x8ef6ff
+      awakening === Item.BLACK_AUGURITE
+        ? 0x55525c
+        : parseInt(stoneTone?.slice(1) ?? "8ef6ff", 16)
     )
     const mixToward = (target: number, amount: number) =>
       Phaser.Display.Color.GetColor(

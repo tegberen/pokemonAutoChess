@@ -1,6 +1,9 @@
 import { useTranslation } from "react-i18next"
 import { WeatherRock, WeatherRocks } from "../../../../../types/enum/Item"
-import { ItemDetailTooltip } from "../../../game/components/item-detail"
+import {
+  AwakeningPassive,
+  ItemDetailTooltip
+} from "../../../game/components/item-detail"
 import { addIconsToDescription } from "../../utils/descriptions"
 
 export function AwakeningCard({ rock }: { rock: WeatherRock }) {
@@ -17,13 +20,13 @@ export function AwakeningCard({ rock }: { rock: WeatherRock }) {
           <h3>{t(`item.${rock}`)}</h3>
           <span className="wiki-awakening-card-tag">
             <img src="/assets/icons/AWAKENING.svg" alt="" aria-hidden="true" />
-            {t("wiki.weather.awakenings", { defaultValue: "Awakening" })}
+            {t("awakening.heading")}
           </span>
         </div>
       </div>
-      <p className="description">
-        {addIconsToDescription(t(`effect_description.CRYSTALLISE_${rock}`))}
-      </p>
+      <div className="description">
+        <AwakeningPassive rock={rock} />
+      </div>
     </div>
   )
 }
@@ -38,7 +41,7 @@ export default function WikiAwakening({
     <div id="wiki-awakening">
       <div className="my-box">
         <div className="wiki-awakening-heading">
-          <h2>{t("wiki.weather.awakenings", { defaultValue: "Awakening" })}</h2>
+          <h2>{t("awakening.heading")}</h2>
           {onGoToWeather && (
             <button type="button" className="bubbly blue" onClick={onGoToWeather}>
               <img

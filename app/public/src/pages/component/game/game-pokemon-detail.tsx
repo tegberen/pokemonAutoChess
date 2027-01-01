@@ -33,6 +33,7 @@ import { getPortraitSrc } from "../../../../../utils/avatar"
 import { roundToNDigits } from "../../../../../utils/number"
 import { schemaValues } from "../../../../../utils/schemas"
 import { getGameScene } from "../../game"
+import { getAwakeningFrameStyle } from "../../utils/awakening-frame"
 import { addIconsToDescription } from "../../utils/descriptions"
 import { cc } from "../../utils/jsx"
 import { AbilityTooltip } from "../ability/ability-tooltip"
@@ -512,13 +513,25 @@ export function GamePokemonDetail(props: {
       {/* Awakened effect — shown both on the prep board and during the fight
           (the entity carries `awakening` too). */}
       {pokemon.awakening !== Awakening.NONE && (
-        <div className="game-pokemon-detail-passive">
-          <p>
-            {addIconsToDescription(
-              t(`effect_description.CRYSTALLISE_${pokemon.awakening}`),
-              { ap: pokemon.ap, luck: pokemon.luck, stars: pokemon.stars }
-            )}
-          </p>
+        <div
+          className="awakening-frame game-pokemon-detail-awakened"
+          style={getAwakeningFrameStyle(pokemon.awakening)}
+        >
+          <div className="awakening-frame-text">
+            <img
+              src={`assets/item/${pokemon.awakening}.png`}
+              alt={t(`item.${pokemon.awakening}`)}
+              title={t(`item.${pokemon.awakening}`)}
+              width="40"
+              height="40"
+            />
+            <p>
+              {addIconsToDescription(
+                t(`effect_description.CRYSTALLISE_${pokemon.awakening}`),
+                { ap: pokemon.ap, luck: pokemon.luck, stars: pokemon.stars }
+              )}
+            </p>
+          </div>
         </div>
       )}
 

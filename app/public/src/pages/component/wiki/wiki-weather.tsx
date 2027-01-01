@@ -61,7 +61,7 @@ export default function WikiWeather({
             style={{ marginLeft: "auto" }}
           >
             <img src="/assets/icons/AWAKENING.svg" alt="" aria-hidden="true" />
-            {t("wiki.weather.awakenings", { defaultValue: "Awakening" })}
+            {t("awakening.heading")}
           </button>
         )}
       </div>

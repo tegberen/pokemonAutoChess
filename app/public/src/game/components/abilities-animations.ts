@@ -129,6 +129,7 @@ import {
   OrientationVector
 } from "../../../../utils/orientation"
 import { pickRandomIn, randomBetween } from "../../../../utils/random"
+import { AWAKENING_FRAME_TONES } from "../../pages/utils/awakening-frame"
 import { transformEntityCoordinates } from "../../pages/utils/utils"
 import { DEPTH } from "../depths"
 import type { DebugScene } from "../scenes/debug-scene"
@@ -9318,6 +9319,97 @@ function grandIgnitionBlazeAnimation(args: AbilityAnimationArgs) {
   scene.shakeCamera({ duration: 2200, intensity: 0.004 })
 }
 
+// the crystal's widest pose, in art pixels, relative to the frame centre
+const CRYSTAL_ART = { width: 26, height: 27, centerX: -1, bottom: 14 }
+// pink is recoloured to the stone, the shatter's blue shards with it
+const CRYSTAL_TONE_BY_ART_COLOR: Record<string, number> = {
+  "255,255,255": 3,
+  "214,148,222": 2,
+  "173,107,181": 1,
+  "140,222,255": 2,
+  "24,156,231": 1
+}
+
+function crystalAnimationKey(
+  scene: AbilityAnimationArgs["scene"],
+  baseKey: "CRYSTALLISE" | "CRYSTALLISE_SHATTER",
+  stone: string
+) {
+  const key = `${baseKey}-${stone}`
+  if (scene.anims.exists(key)) return key
+  const base = scene.anims.get(baseKey)
+  const tones: string[] | undefined =
+    AWAKENING_FRAME_TONES[stone as keyof typeof AWAKENING_FRAME_TONES]
+  if (!base || !tones) return null
+  const images = base.frames.map((frame) =>
+    readFramePixels(scene, "abilities", String(frame.textureFrame))
+  )
+  const { width, height } = images[0] ?? { width: 0, height: 0 }
+  const texture = scene.textures.createCanvas(key, width * images.length, height)
+  if (!texture) return null
+  images.forEach((image, index) => {
+    if (!image) return
+    for (let i = 0; i < image.data.length; i += 4) {
+      const tone =
+        CRYSTAL_TONE_BY_ART_COLOR[image.data.subarray(i, i + 3).join(",")]
+      if (tone === undefined || image.data[i + 3] === 0) continue
+      const hex = parseInt(tones[tone].slice(1), 16)
+      image.data.set([hex >> 16, (hex >> 8) & 255, hex & 255], i)
+    }
+    texture.context.putImageData(image, index * width, 0)
+    texture.add(String(index), 0, index * width, 0, width, height)
+  })
+  texture.refresh()
+  scene.anims.create({
+    key,
+    frames: images.map((_, index) => ({ key, frame: String(index) })),
+    frameRate: base.frameRate
+  })
+  return key
+}
+
+export function displayCrystallisation(
+  scene: AbilityAnimationArgs["scene"],
+  holder: PokemonSprite,
+  baseKey: "CRYSTALLISE" | "CRYSTALLISE_SHATTER",
+  stone: string
+) {
+  const key = crystalAnimationKey(scene, baseKey, stone)
+  if (!key) return
+  const { sprite: unit } = holder
+  const frame = unit.frame
+  const unitScale = unit.scaleX * holder.scaleX
+  const unitWidth = frame.cutWidth * unitScale
+  const unitHeight = frame.cutHeight * unitScale
+  const unitCenterX =
+    unit.x * holder.scaleX +
+    (frame.x + frame.cutWidth / 2 - frame.realWidth * unit.originX) * unitScale
+  const feetY =
+    unit.y * holder.scaleY +
+    (frame.y + frame.cutHeight - frame.realHeight * unit.originY) * unitScale
+
+  let scale = 3
+  while (
+    scale < 8 &&
+    (CRYSTAL_ART.width * scale < unitWidth + 8 ||
+      CRYSTAL_ART.height * scale < unitHeight + 12)
+  ) {
+    scale++
+  }
+  const position = () => ({
+    x: holder.x + unitCenterX - CRYSTAL_ART.centerX * scale,
+    y: holder.y + feetY + 2 * scale - CRYSTAL_ART.bottom * scale
+  })
+  const crystal = addAbilitySprite(
+    scene,
+    key,
+    0,
+    [position().x, position().y],
+    { scale, textureKey: key, frame: "0" }
+  )
+  if (crystal) followEveryFrame(scene, crystal, position)
+}
+
 export function addAbilitySprite(
   scene: GameScene | DebugScene,
   ability: Ability | string,
@@ -14147,16 +14239,6 @@ export const AbilitiesAnimations: {
   ],
   [Ability.COUNTER]: onCasterScale2,
   ["ROCK_EXPLOSION"]: onCasterScale4,
-  ["CRYSTALLISE"]:  onCaster({
-    scale: 4,
-    positionOffset: [+7, -15],
-    depth: DEPTH.ABILITY_BELOW_POKEMON
-  }),
-  ["CRYSTALLISE_SHATTER"]: onCaster({
-    scale: 4,
-    positionOffset: [+7, -15],
-    depth: DEPTH.ABILITY_BELOW_POKEMON
-  }),
   // poison rework sprites
   ["CORROSION"]: onCasterScale4,
   ["TOXIC_BURST"]: onCaster({

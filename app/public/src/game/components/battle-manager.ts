@@ -1323,7 +1323,9 @@ export default class BattleManager {
     if (this.simulation?.id === args.id && args.skill) {
       displayAbility({
         scene: this.scene,
-        pokemonsOnBoard: this.group.getChildren() as PokemonSprite[],
+        pokemonsOnBoard: this.group
+          .getChildren()
+          .filter((child) => child instanceof PokemonSprite),
         ability: args.skill,
         ap: args.ap ?? 0,
         orientation: args.orientation,

@@ -4,8 +4,13 @@ import React, { useMemo } from "react"
 import ReactDOM from "react-dom/client"
 import { useTranslation } from "react-i18next"
 import { Tooltip } from "../../pages/component/tooltip/tooltip"
-import { ItemStats } from "../../../../config"
 import { OneTimeGuildBounties } from "../../../../config/game/guild"
+import { ItemStats, SynergyTiersThresholds } from "../../../../config"
+import {
+  Awakening,
+  AwakeningTypes,
+  ROCK_AWAKENING_TIER
+} from "../../../../types/enum/Awakening"
 import { Stat } from "../../../../types/enum/Game"
 import {
   ConsumableItems,
@@ -15,12 +20,51 @@ import {
   RemovableItems,
   ShinyItems,
   UnholdableItems,
+  WeatherByWeatherRocks,
+  WeatherRock,
   WeatherRocks
 } from "../../../../types/enum/Item"
+import { Synergy } from "../../../../types/enum/Synergy"
 import { isIn } from "../../../../utils/array"
 import { entries } from "../../../../utils/object"
+import { getAwakeningFrameStyle } from "../../pages/utils/awakening-frame"
 import { addIconsToDescription } from "../../pages/utils/descriptions"
 import "./item-detail.css"
+
+export function AwakeningPassive({ rock }: { rock: WeatherRock }) {
+  const { t } = useTranslation()
+  const awakening = rock as string as Exclude<Awakening, Awakening.NONE>
+  const useKey =
+    rock === Item.ELDER_CRYSTAL ? "awakening.use_elder" : "awakening.use"
+
+  return (
+    <>
+      <div className="game-item-detail-awakening-label">
+        <img src="/assets/icons/AWAKENING.svg" alt="" aria-hidden="true" />
+        {t("awakening.heading")}
+      </div>
+      <p className="game-item-detail-awakening-requirement">
+        {addIconsToDescription(
+          t("awakening.requirement", {
+            count: SynergyTiersThresholds[Synergy.ROCK][ROCK_AWAKENING_TIER - 1]
+          })
+        )}
+      </p>
+      <p className="game-item-detail-awakening-use">
+        {addIconsToDescription(
+          t(useKey, { type: AwakeningTypes[awakening] })
+        )}
+      </p>
+      <div className="awakening-frame" style={getAwakeningFrameStyle(awakening)}>
+        <div className="awakening-frame-text">
+          <p>
+            {addIconsToDescription(t(`effect_description.CRYSTALLISE_${rock}`))}
+          </p>
+        </div>
+      </div>
+    </>
+  )
+}
 
 export function ItemDetailTooltipContent({
   item,
@@ -109,6 +153,15 @@ export function ItemDetailTooltipContent({
         ))}
       </div>
       <p className="game-item-detail-description">
+        {isIn(WeatherRocks, item) && (
+          <span className="game-item-detail-awakening-label">
+            <img
+              src={`assets/icons/weather/${WeatherByWeatherRocks.get(item as WeatherRock)!.toLowerCase()}.svg`}
+              alt=""
+            />
+            {t("awakening.weather_rock")}
+          </span>
+        )}
         {addIconsToDescription(
           claimedBountyPortrait && isIn(OneTimeGuildBounties, item)
             ? t(`guild.claimed_bounty.${item}`)
@@ -117,11 +170,7 @@ export function ItemDetailTooltipContent({
       </p>
       {showAwakening && isIn(WeatherRocks, item) && (
         <div className="game-item-detail-awakening">
-          <div className="game-item-detail-awakening-label">
-            <img src="/assets/icons/AWAKENING.svg" alt="" aria-hidden="true" />
-            {t("wiki.weather.awakenings", { defaultValue: "Awakening" })}
-          </div>
-          {addIconsToDescription(t(`effect_description.CRYSTALLISE_${item}`))}
+          <AwakeningPassive rock={item as WeatherRock} />
         </div>
       )}
       {recipes.length > 0 && showItemCombinationsTooltip && (

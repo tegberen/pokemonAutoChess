@@ -305,6 +305,11 @@
   border-top: var(--divider);
 }
 
+.game-pokemon-detail-awakened {
+  grid-column: span 3;
+  margin: 3px 0 4px;
+}
+
 .game-pokemon-detail-passive-bar {
   grid-column: span 3;
   display: grid;

@@ -14,12 +14,12 @@ import {
   hasMegaEvolutionAnimation
 } from "../game/components/mega-evolution-animation"
 import { AbilitiesAnimations } from "../game/components/abilities-animations"
-import PokemonSprite from "../game/components/pokemon"
 import { Checkbox } from "./component/checkbox/checkbox"
 import DebugScene from "./component/debug/debug-scene"
 import { MainSidebar } from "./component/main-sidebar/main-sidebar"
 import { PokemonTypeahead } from "./component/typeahead/pokemon-typeahead"
 import { cc } from "./utils/jsx"
+import { AWAKENING_FRAME_TONES } from "./utils/awakening-frame"
 import "./sprite-viewer.css"
 
 const REPLAY_SPEEDS = [1, 0.5, 0.25]
@@ -306,7 +306,7 @@ export function SpriteDebug() {
             onChange={(e) => setAwakening(e.currentTarget.value as Item | "")}
           >
             <option value="">None</option>
-            {(Object.keys(PokemonSprite.AWAKENING_COLORS) as Item[]).map(
+            {(Object.keys(AWAKENING_FRAME_TONES) as Item[]).map(
               (rock) => (
                 <option value={rock} key={rock}>
                   {t(`item.${rock}`)}

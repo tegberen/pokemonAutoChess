@@ -120,6 +120,19 @@
   object-fit: contain;
 }
 
+.game-item-detail-awakening-requirement {
+  margin: 0;
+  font-weight: 600;
+}
+
+.game-item-detail-awakening-use {
+  margin: 0 0 0.4em;
+}
+
+.awakening-frame-text > p {
+  margin: 0;
+}
+
 .game-item-detail-combinations {
   display: flex;
   justify-content: space-between;
