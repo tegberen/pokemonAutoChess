@@ -25,7 +25,10 @@ export default function LeaderboardMenu() {
 
   const [savedTabOrder, saveTabOrder] = usePreference("communityTabOrder")
   const [openedTab, setOpenedTab] = usePreference("openedCommunityTab")
-  const tabOrder = completeTabOrder(COMMUNITY_TABS, savedTabOrder)
+  const [hideElo] = usePreference("hideEloNumbers")
+  const tabOrder = completeTabOrder(COMMUNITY_TABS, savedTabOrder).filter(
+    (tab) => !(hideElo && tab === "elo")
+  )
   // the front tab opens until the player has clicked another one
   const selectedIndex = Math.max(
     0,
