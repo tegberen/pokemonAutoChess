@@ -4,17 +4,13 @@ Ten new items before you can have fun? It sounds like a lot, but they all follow
 
 ## Design & Motivation
 
-With the introduction of BINDING_BAND, my goal was not to shy new players away and overcomplicate an already working system. We have to dig a little deeper into this. Once you understand the motivation and the reasoning behind why I designed and introduced the BINDING_BAND items, it will be much easier for you to learn the items.
+It's one new component, and I designed every item to be easy and intuitive to learn.
 
-Upfront, if you are a person that does not like to learn, I encourage you to change that mindset. It's good to step out of your comfort zone. Not just as a player about to learn the changes from PAC to JAC, but as a person in general. Being willing to learn and experience keeps your mind young and fresh. As you grow older, you should cherish any opportunity to broaden your horizon. It is okay to feel overwhelmed, but there is negative and positive confusion. Confusion is your body's response to things it is not familiar with. It's an initial state that will go away. You are learning. Don't be afraid to learn.
+If you know the recipes by heart, you've noticed that every stat has a component except one: LUCK. LUCK affects everything based on chance, like Rhydon's execute, the chance to poison from synergies or the FAIRY wands.
 
-First of all, let's scope the effort. We have a new component, that makes 10 new items. That's it. Just 10 items. It's not that much. Compare it to learning a new language where you have to learn thousands of new words and grammatical concepts. Or learning a new game with completely new rules. This is nothing. All the BINDING_BAND designs I have thoughtfully crafted so they are easy and intuitive to learn. So what was the motivation in the first place?
+BINDING_BAND fills that gap. Every item built with it takes the chance from the band and the other half from the component you add. Combine it with CHARCOAL and you get something chance-related and something attack-related.
 
-If you have played PAC for a while and you know all the recipes by heart, you noticed every single stat in the game is represented, but one: LUCK. BINDING_BAND covers that lacking design space. LUCK itself affects all in-game stats related to chance. I assume you already understand the purpose of LUCK, because this is something that is an integral part of the main server. But as a repetition: anything related to chance. Chances in abilities, like Rhydon execute. Chances in synergies, like the chance to poison a Pokémon. Chances to proc certain effects, like the FAIRY wands.
-
-The BINDING_BAND covers that exact stat which was missing! Every item you build with it takes one half of its effect from the band — the chance — and the other half from the component you add. For example, combine it with CHARCOAL and you get something chance-related and something attack-related. Easy!
-
-Let’s go through each item and the reasoning behind its design.
+Let's go through each item and the reasoning behind its design.
 
 ## Everstone: Binding Band + Fossil Stone
 
