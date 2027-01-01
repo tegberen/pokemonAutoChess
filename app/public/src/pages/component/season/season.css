@@ -579,19 +579,24 @@
   scale: 1.2;
 }
 
-.season-step .season-step-claim {
-  --plate-fill: var(--theme-button, var(--season-accent));
-  pointer-events: none;
-}
-
-.season-step:has(.season-step-card:hover) .season-step-claim {
-  --plate-fill: var(--theme-button-hover, var(--season-accent));
+.season-step-claim {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 2px solid #08060b;
+  border-radius: 50%;
+  background-color: var(--color-fg-red);
 }
 
 .season-step-claim > img {
-  width: 14px;
-  height: 14px;
-  filter: brightness(0);
+  width: 12px;
+  height: 12px;
+  filter: brightness(0) invert(1);
 }
 
 .season-step.bonus .season-step-card {
@@ -635,10 +640,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.5em;
-}
-
-.season-challenges .season-elite-duo-heading {
-  margin-top: 0.8em;
 }
 
 .season-challenges li {
@@ -1477,6 +1478,14 @@
   border-radius: 12px;
   background-color: var(--season-surface-deep);
   text-shadow: none;
+}
+
+.season-croagunk-offer.season-croagunk-emotes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  width: auto;
 }
 
 /* a used deal looks spent until the next one, like a claimed step */

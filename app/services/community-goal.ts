@@ -1,6 +1,6 @@
 import {
   COMMUNITY_GOAL_MIN_PERSONAL_GAMES,
-  COMMUNITY_GOAL_REWARD_TICKETS,
+  COMMUNITY_GOAL_REWARD_BOOSTERS,
   getCommunityGoalGames,
   isCommunityGoalWeekday,
   type ICommunityGoalStatus
@@ -118,7 +118,7 @@ export async function claimCommunityGoal(uid: string, now = Date.now()) {
     },
     {
       $set: { "communityGoal.claimed": true },
-      $inc: { seasonTickets: COMMUNITY_GOAL_REWARD_TICKETS }
+      $inc: { booster: COMMUNITY_GOAL_REWARD_BOOSTERS }
     },
     { returnDocument: "after" }
   )

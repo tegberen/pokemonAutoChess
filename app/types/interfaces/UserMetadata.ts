@@ -73,6 +73,13 @@ export interface ICroagunkTrade {
   chosenAt: number
   expiresAt: number
   purchasedAt?: number
+  // only for the Emote Bundle deal
+  emotes?: ICroagunkEmote[]
+}
+
+export interface ICroagunkEmote {
+  index: string
+  emotion: Emotion
 }
 
 // the games this player added to the weekly community goal

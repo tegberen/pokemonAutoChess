@@ -1,7 +1,12 @@
+import { t } from "i18next"
 import { useEffect, useRef, useState } from "react"
 import type { SeasonCroagunkTradeItem } from "../../../../../config/game/season"
 import { getAvailableEmotions } from "../../../../../models/precomputed/precomputed-emotions"
-import { Pkm, PkmIndex } from "../../../../../types/enum/Pokemon"
+import {
+  Pkm,
+  PkmByIndex,
+  PkmIndex
+} from "../../../../../types/enum/Pokemon"
 import { getPortraitSrc } from "../../../../../utils/avatar"
 import { useAppDispatch } from "../../../hooks"
 import { buyCroagunkTrade, openCroagunkTrade } from "../../../network"
@@ -13,7 +18,10 @@ const MS_PER_HOUR = 3_600_000
 const MS_PER_MINUTE = 60_000
 const CROAGUNK_EMOTIONS = getAvailableEmotions(PkmIndex[Pkm.CROAGUNK], false)
 
-const ITEM_ART: Record<SeasonCroagunkTradeItem, string> = {
+const ITEM_ART: Record<
+  Exclude<SeasonCroagunkTradeItem, "emote-bundle">,
+  string
+> = {
   "shiny-ticket": "assets/icons/season_ticket.svg",
   booster: "assets/ui/booster.png",
   "casual-pick": "assets/ui/pokecard.png"
@@ -113,17 +121,32 @@ export default function SeasonCroagunk(props: {
                 : "Meh-heh-heh... Want to swap?"}
             </span>
             <div className="season-croagunk-details">
-              <span className="season-croagunk-offer">
-                <img
-                  src={ITEM_ART[offer.item]}
-                  width={64}
-                  height={64}
-                  alt=""
-                />
-                <span className="season-croagunk-amount">
-                  ×{offer.amount}
+              {offer.item === "emote-bundle" ? (
+                <span className="season-croagunk-offer season-croagunk-emotes">
+                  {trade?.emotes?.map(({ index, emotion }) => (
+                    <img
+                      key={`${index}-${emotion}`}
+                      src={getPortraitSrc(index, false, emotion)}
+                      width={40}
+                      height={40}
+                      alt={`${emotion} ${t(`pkm.${PkmByIndex[index]}`)}`}
+                      title={`${emotion} ${t(`pkm.${PkmByIndex[index]}`)}`}
+                    />
+                  ))}
                 </span>
-              </span>
+              ) : (
+                <span className="season-croagunk-offer">
+                  <img
+                    src={ITEM_ART[offer.item]}
+                    width={64}
+                    height={64}
+                    alt=""
+                  />
+                  <span className="season-croagunk-amount">
+                    ×{offer.amount}
+                  </span>
+                </span>
+              )}
               <span className="season-croagunk-name">{offer.label}</span>
               <span className="season-croagunk-price">
                 {offer.price}

@@ -41,9 +41,10 @@ import { Emotion } from "../types"
 import type { SeasonBoosterCard } from "../types/Booster"
 import { Ability } from "../types/enum/Ability"
 import { Rarity } from "../types/enum/Game"
-import { type Pkm, PkmIndex, Unowns } from "../types/enum/Pokemon"
+import { type Pkm, PkmByIndex, PkmIndex, Unowns } from "../types/enum/Pokemon"
 import type {
   ICasualPick,
+  ICroagunkEmote,
   IPokemonCollectionItemLean,
   IPokemonCollectionItemMongo,
   IUserMetadataLean,
@@ -976,6 +977,101 @@ async function pickCasualPickNow(uid: string, now: number) {
     if (userDoc) {
       await checkTitlesAfterUnlocks(userDoc, [card])
       return { userDoc, card }
+    }
+  }
+  return null
+}
+
+// one entry per emote a family sharing its unlocks would gain
+export function getMissingEmotesOfUnlockedPokemons(user: IUserMetadataLean) {
+  const draft = new CollectionDraft(user)
+  const missing = new Map<string, ICroagunkEmote>()
+  for (const [index, item] of Object.entries(user.pokemonCollection ?? {})) {
+    const pokemon = PkmByIndex[index]
+    const isUnlocked = toBuffer(item.unlocked)?.some((byte) => byte !== 0)
+    if (!pokemon || !isUnlocked || Unowns.includes(pokemon)) continue
+    for (const emotion of getAvailableEmotions(index, false)) {
+      if (draft.owns(pokemon, emotion, false)) continue
+      const forms = getFormsReachedBy(pokemon, emotion, false)
+      missing.set(`${forms.join()}:${emotion}`, { index, emotion })
+    }
+  }
+  return [...missing.values()]
+}
+
+export function ownsAnyEmote(
+  user: IUserMetadataLean,
+  emotes: ICroagunkEmote[]
+) {
+  const draft = new CollectionDraft(user)
+  return emotes.some(({ index, emotion }) =>
+    draft.owns(PkmByIndex[index], emotion, false)
+  )
+}
+
+export function buyCroagunkEmotes(
+  uid: string,
+  price: number,
+  nextExpiry: number
+) {
+  return queueCollectionUpdate(uid, () =>
+    buyCroagunkEmotesNow(uid, price, nextExpiry)
+  )
+}
+
+async function buyCroagunkEmotesNow(
+  uid: string,
+  price: number,
+  nextExpiry: number,
+  now = Date.now()
+) {
+  for (let attempt = 0; attempt < MAX_COLLECTION_UPDATE_ATTEMPTS; attempt++) {
+    const user = await UserMetadata.findOne({
+      uid,
+      seasonTickets: { $gte: price }
+    }).lean<IUserMetadataLean>()
+    const trade = user?.croagunkTrade
+    if (!user || !trade?.emotes?.length || trade.purchasedAt != null) {
+      return null
+    }
+
+    const draft = new CollectionDraft(user)
+    const unlocked = trade.emotes.map(({ index, emotion }) => ({
+      name: PkmByIndex[index],
+      emotion,
+      shiny: false
+    }))
+    for (const { name, emotion } of unlocked) {
+      draft.unlock(name, emotion, false)
+      if (hasEmotion(name, Emotion.NORMAL, false)) {
+        draft.unlock(name, Emotion.NORMAL, false)
+      }
+    }
+
+    const update = draft.toUpdate({ seasonTickets: -price })
+    const userDoc = await UserMetadata.findOneAndUpdate(
+      {
+        uid,
+        seasonTickets: { $gte: price },
+        "croagunkTrade.chosenAt": trade.chosenAt,
+        "croagunkTrade.purchasedAt": { $exists: false },
+        "croagunkTrade.expiresAt": { $gt: now },
+        ...draft.getGuards()
+      },
+      {
+        ...update,
+        $set: {
+          ...(update.$set as object),
+          "croagunkTrade.purchasedAt": now,
+          "croagunkTrade.expiresAt": nextExpiry
+        }
+      },
+      { returnDocument: "after" }
+    )
+    if (userDoc) {
+      checkTitlesAfterEmotionUnlocked(userDoc, unlocked)
+      await userDoc.save()
+      return userDoc
     }
   }
   return null

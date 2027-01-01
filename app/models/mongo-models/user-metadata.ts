@@ -196,7 +196,11 @@ const userMetadataSchema = new Schema({
         offerId: { type: String, required: true },
         chosenAt: { type: Number, required: true },
         expiresAt: { type: Number, required: true },
-        purchasedAt: { type: Number }
+        purchasedAt: { type: Number },
+        emotes: {
+          type: [{ _id: false, index: String, emotion: String }],
+          default: undefined
+        }
       },
       { _id: false }
     )

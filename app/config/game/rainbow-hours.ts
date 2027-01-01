@@ -1,5 +1,5 @@
-export const RAINBOW_HOURS_TICKETS_PER_GAME = 20
-export const RAINBOW_HOURS_TICKETS_PER_WIN = 30
+export const RAINBOW_HOURS_TICKETS_PER_GAME = 50
+export const RAINBOW_HOURS_TICKETS_PER_WIN = 100
 
 // every day, UTC: the evening one opens with the Daily Duel
 export const RAINBOW_HOURS_WINDOWS_UTC = [

@@ -545,19 +545,11 @@ function SeasonGuild(props: {
                       height={40}
                       alt=""
                     />
+                    {wonderPickGiftStatus === "claimable" && <ClaimMarker />}
                   </button>
-                  {wonderPickGiftStatus === "claimable" ? (
-                    <span
-                      className="season-step-node season-step-claim"
-                      aria-hidden
-                    >
-                      <img src="assets/ui/exclamationmark.svg" alt="" />
-                    </span>
-                  ) : (
-                    // reached together with the last step, so it shares no
-                    // number with it
-                    <span className="season-step-node">★</span>
-                  )}
+                  {/* reached together with the last step, so it shares no
+                      number with it */}
+                  <span className="season-step-node">★</span>
                 </li>
                 <li
                   className={cc("season-step bonus", {
@@ -761,26 +753,14 @@ function SeasonGuild(props: {
             </span>
           </h3>
           <ul>
-            {season.challenges
-              .filter((challenge) => challenge.period !== "gym")
-              .map((challenge) => (
-                <ChallengeRow key={challenge.id} challenge={challenge} />
-              ))}
+            {season.challenges.map((challenge) => (
+              <ChallengeRow key={challenge.id} challenge={challenge} />
+            ))}
             <SeasonCommunityGoal
               profile={profile}
               now={now}
-              rewardIcon={POKE_ICON}
+              rewardIcon={REWARD_ICONS.booster}
             />
-          </ul>
-          <h3 className="season-heading season-elite-duo-heading">
-            Elite Duo Challenge
-          </h3>
-          <ul>
-            {season.challenges
-              .filter((challenge) => challenge.period === "gym")
-              .map((challenge) => (
-                <ChallengeRow key={challenge.id} challenge={challenge} />
-              ))}
           </ul>
         </section>
 
@@ -907,15 +887,18 @@ function SeasonStepTile(props: {
         {badge !== undefined && (
           <span className="season-step-badge">{badge}</span>
         )}
+        {status === "claimable" && <ClaimMarker />}
       </button>
-      {status === "claimable" ? (
-        <span className="season-step-node season-step-claim" aria-hidden>
-          <img src="assets/ui/exclamationmark.svg" alt="" />
-        </span>
-      ) : (
-        <span className="season-step-node">{step.index}</span>
-      )}
+      <span className="season-step-node">{step.index}</span>
     </li>
+  )
+}
+
+function ClaimMarker() {
+  return (
+    <span className="season-step-claim" aria-hidden>
+      <img src="assets/ui/exclamationmark.svg" alt="" />
+    </span>
   )
 }
 
@@ -945,16 +928,6 @@ function LearnGoalLabel({ goal }: { goal: SeasonLearnGoal }) {
 
 function ChallengeLabel({ challenge }: { challenge: SeasonChallenge }) {
   if (challenge.learnGoal) return <LearnGoalLabel goal={challenge.learnGoal} />
-  if (challenge.gymLeaders) {
-    return (
-      <>
-        Win a Duo game with{" "}
-        <SynergyIcon type={challenge.gymLeaders.pair[0]} size="20px" />{" "}
-        <SynergyIcon type={challenge.gymLeaders.pair[1]} size="20px" /> or your
-        partner's pair
-      </>
-    )
-  }
   if (challenge.id === "weekly-three-stars") {
     return (
       <>
@@ -968,8 +941,7 @@ function ChallengeLabel({ challenge }: { challenge: SeasonChallenge }) {
 
 const CHALLENGE_PERIOD_LABELS: Record<SeasonChallenge["period"], string> = {
   daily: "Daily",
-  weekly: "Weekly",
-  gym: "Daily"
+  weekly: "Weekly"
 }
 
 function ChallengeRow({ challenge }: { challenge: SeasonChallenge }) {
@@ -992,16 +964,6 @@ function ChallengeRow({ challenge }: { challenge: SeasonChallenge }) {
         <span className="season-challenge-label" title={challenge.label}>
           <ChallengeLabel challenge={challenge} />
         </span>
-        {challenge.gymLeaders && (
-          <span
-            className="season-wonder-info"
-            tabIndex={0}
-            title={challenge.gymLeaders.info}
-            aria-label={challenge.gymLeaders.info}
-          >
-            <img src="assets/ui/help.svg" width={16} height={16} alt="" />
-          </span>
-        )}
         <span className="season-chip">
           +{challenge.reward.amount}
           <img

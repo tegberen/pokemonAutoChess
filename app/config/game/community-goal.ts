@@ -4,7 +4,7 @@ import { getUtcWeekKey } from "./season"
 export const COMMUNITY_GOAL_FIRST_WEEK_GAMES = 2500
 export const COMMUNITY_GOAL_MIN_GAMES = 1500
 export const COMMUNITY_GOAL_GROWTH_FACTOR = 1.05
-export const COMMUNITY_GOAL_REWARD_TICKETS = 100
+export const COMMUNITY_GOAL_REWARD_BOOSTERS = 5
 export const COMMUNITY_GOAL_MIN_PERSONAL_GAMES = 1
 export const COMMUNITY_GOAL_SEGMENTS = 10
 

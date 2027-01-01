@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import {
   canClaimCommunityGoal,
-  COMMUNITY_GOAL_REWARD_TICKETS,
+  COMMUNITY_GOAL_REWARD_BOOSTERS,
   COMMUNITY_GOAL_SEGMENTS,
   type ICommunityGoalStatus
 } from "../../../../../config/game/community-goal"
@@ -74,8 +74,8 @@ export default function SeasonCommunityGoal(props: {
           Play together
         </span>
         <span className="season-chip">
-          +{COMMUNITY_GOAL_REWARD_TICKETS}
-          <img src={rewardIcon} width={16} height={16} alt="Tickets" />
+          +{COMMUNITY_GOAL_REWARD_BOOSTERS}
+          <img src={rewardIcon} width={16} height={16} alt="Boosters" />
         </span>
       </div>
       <div className="season-challenge-progress">

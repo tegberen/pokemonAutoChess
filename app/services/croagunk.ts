@@ -4,6 +4,7 @@ import {
   SEASON_CASUAL_PICK_INTERVAL_MS,
   SEASON_CROAGUNK_OFFERS,
   SEASON_CROAGUNK_TRADE_INTERVAL_MS,
+  SEASON_EMOTE_BUNDLE_SIZE,
   type SeasonCroagunkTradeItem
 } from "../config/game/season"
 import UserMetadata from "../models/mongo-models/user-metadata"
@@ -11,33 +12,53 @@ import type {
   ICroagunkTrade,
   IUserMetadataLean
 } from "../types/interfaces/UserMetadata"
+import { pickNRandomIn, pickRandomIn } from "../utils/random"
+import {
+  buyCroagunkEmotes,
+  getMissingEmotesOfUnlockedPokemons,
+  ownsAnyEmote
+} from "./season-shop"
 
 const MAX_ATTEMPTS = 3
 
 const PROFILE_FIELD_BY_ITEM: Record<SeasonCroagunkTradeItem, string | null> = {
   "shiny-ticket": "shinyTickets",
   booster: "booster",
-  "casual-pick": null
-}
-
-function pickOffer(previousOfferId: string | undefined) {
-  const pool = SEASON_CROAGUNK_OFFERS.filter(
-    (offer) => offer.id !== previousOfferId
-  )
-  const offers = pool.length > 0 ? pool : SEASON_CROAGUNK_OFFERS
-  return offers[Math.floor(Math.random() * offers.length)]
+  "casual-pick": null,
+  "emote-bundle": null
 }
 
 function createTrade(
-  now: number,
-  previousOfferId: string | undefined
+  user: IUserMetadataLean,
+  now: number
 ): ICroagunkTrade {
-  const offer = pickOffer(previousOfferId)
+  const missingEmotes = getMissingEmotesOfUnlockedPokemons(user)
+  const canFillBundle = missingEmotes.length >= SEASON_EMOTE_BUNDLE_SIZE
+  const offer = pickRandomIn(
+    SEASON_CROAGUNK_OFFERS.filter(
+      (offer) =>
+        offer.id !== user.croagunkTrade?.offerId &&
+        (offer.item !== "emote-bundle" || canFillBundle)
+    )
+  )
   return {
     offerId: offer.id,
     chosenAt: now,
-    expiresAt: now + SEASON_CROAGUNK_TRADE_INTERVAL_MS
+    expiresAt: now + SEASON_CROAGUNK_TRADE_INTERVAL_MS,
+    ...(offer.item === "emote-bundle"
+      ? { emotes: pickNRandomIn(missingEmotes, SEASON_EMOTE_BUNDLE_SIZE) }
+      : {})
   }
+}
+
+// an unbought bundle holding an emote the player found since is drawn again
+function isBundleOutdated(user: IUserMetadataLean) {
+  const trade = user.croagunkTrade
+  return (
+    trade?.emotes != null &&
+    trade.purchasedAt == null &&
+    ownsAnyEmote(user, trade.emotes)
+  )
 }
 
 export async function getOrCreateCroagunkTrade(
@@ -48,11 +69,23 @@ export async function getOrCreateCroagunkTrade(
   if (!user) return null
   const trade = user.croagunkTrade
   const currentOffer = getCroagunkTradeOffer(trade?.offerId)
-  if (trade && currentOffer && trade.expiresAt > now) {
+  const isOutdated = isBundleOutdated(user)
+  if (trade && currentOffer && trade.expiresAt > now && !isOutdated) {
     return UserMetadata.findOne({ uid })
   }
 
-  const next = createTrade(now, trade?.offerId)
+  const next = createTrade(user, now)
+  if (isOutdated) {
+    await UserMetadata.updateOne(
+      {
+        uid,
+        "croagunkTrade.chosenAt": trade!.chosenAt,
+        "croagunkTrade.purchasedAt": { $exists: false }
+      },
+      { $set: { croagunkTrade: next } }
+    )
+    return UserMetadata.findOne({ uid })
+  }
   const updatedUser = await UserMetadata.findOneAndUpdate(
     {
       uid,
@@ -98,6 +131,15 @@ export async function buyCroagunkTrade(uid: string, now = Date.now()) {
       continue
     }
     if ((user.seasonTickets ?? 0) < offer.price) return null
+    if (offer.item === "emote-bundle") {
+      // nothing is charged: the player gets a fresh deal to look at instead
+      if (isBundleOutdated(user)) return getOrCreateCroagunkTrade(uid, now)
+      return buyCroagunkEmotes(
+        uid,
+        offer.price,
+        now + SEASON_CROAGUNK_TRADE_INTERVAL_MS
+      )
+    }
 
     const isCasualPick = offer.item === "casual-pick"
     const profileField = PROFILE_FIELD_BY_ITEM[offer.item]
