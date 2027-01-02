@@ -1,8 +1,10 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import { calcAngleDegrees } from "../../utils/number"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { getPiercingFlightMs, hitOnImpact } from "./hit-on-impact"
 
 export class SurfStrategy extends AbilityStrategy {
   requiresTarget = false
@@ -31,38 +33,47 @@ export class SurfStrategy extends AbilityStrategy {
         farthestCoordinate.x,
         farthestCoordinate.y
       )
+      const surfAngle = calcAngleDegrees(
+        farthestCoordinate.x - pokemon.positionX,
+        farthestCoordinate.y - pokemon.positionY
+      )
+      const surfTiming = {
+        duration: PROJECTILE_TIMINGS.SURF.duration,
+        tiles: Math.hypot(
+          farthestCoordinate.x - pokemon.positionX,
+          farthestCoordinate.y - pokemon.positionY
+        )
+      }
       cells.forEach((cell) => {
-        if (cell.value && cell.value.team != pokemon.team) {
-          targetsHit.add(cell.value)
-          cell.value.handleSpecialDamage(
+        const enemy = cell.value
+        if (!enemy || enemy.team === pokemon.team) return
+        targetsHit.add(enemy)
+        const targetAngle = calcAngleDegrees(
+          enemy.positionX - pokemon.positionX,
+          enemy.positionY - pokemon.positionY
+        )
+        // Push targets back 1 tile horizontally
+        const dx =
+          (surfAngle > 180 ? -1 : 1) * (targetAngle < surfAngle ? +1 : -1)
+        const flightMs = getPiercingFlightMs(pokemon, enemy, surfTiming)
+        hitOnImpact(pokemon, flightMs, () => {
+          if (enemy.hp <= 0) return
+          enemy.handleSpecialDamage(
             damage,
             board,
             AttackType.SPECIAL,
             pokemon,
             crit
           )
-          // Push targets back 1 tile horizontally
-          const surfAngle = calcAngleDegrees(
-            farthestCoordinate.x - pokemon.positionX,
-            farthestCoordinate.y - pokemon.positionY
-          )
-          const targetAngle = calcAngleDegrees(
-            cell.value.positionX - pokemon.positionX,
-            cell.value.positionY - pokemon.positionY
-          )
-
-          const dx =
-            (surfAngle > 180 ? -1 : 1) * (targetAngle < surfAngle ? +1 : -1)
-
-          const newX = cell.x + dx
+          const newX = enemy.positionX + dx
           if (
-            board.isOnBoard(newX, cell.y) &&
-            board.getEntityOnCell(newX, cell.y) === undefined
+            board.isOnBoard(newX, enemy.positionY) &&
+            board.getEntityOnCell(newX, enemy.positionY) === undefined
           ) {
-            cell.value.moveTo(newX, cell.y, board, true)
-            cell.value.cooldown = 500
+            enemy.moveTo(newX, enemy.positionY, board, true)
+            enemy.cooldown = 500
           }
-        }
+        })
       })
 
       pokemon.moveTo(farthestCoordinate.x, farthestCoordinate.y, board, false)
@@ -70,13 +81,17 @@ export class SurfStrategy extends AbilityStrategy {
 
     if (targetsHit.size === 0 && farthestCoordinate?.target) {
       // ensure to at least hit the farthest target
-      farthestCoordinate.target.handleSpecialDamage(
-        damage,
-        board,
-        AttackType.SPECIAL,
-        pokemon,
-        crit
-      )
+      const farthestTarget = farthestCoordinate.target
+      hitOnImpact(pokemon, PROJECTILE_TIMINGS.SURF.duration, () => {
+        if (farthestTarget.hp <= 0) return
+        farthestTarget.handleSpecialDamage(
+          damage,
+          board,
+          AttackType.SPECIAL,
+          pokemon,
+          crit
+        )
+      })
     }
   }
 }

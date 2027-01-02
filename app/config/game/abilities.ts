@@ -244,5 +244,15 @@ export const PROJECTILE_TIMINGS = {
   BLEAKWIND_STORM: { duration: 2000, tiles: 12 },
   SANDSEAR_STORM: { duration: 2000, tiles: 12 },
   SPRINGTIDE_STORM: { duration: 2000, tiles: 12 },
-  WILDBOLT_STORM: { duration: 2000, tiles: 12 }
+  WILDBOLT_STORM: { duration: 2000, tiles: 12 },
+  WAVE_SPLASH: { duration: 600, tiles: 2 },
+  OCTAZOOKA: { duration: 500 },
+  SHADOW_BALL: { duration: 600 },
+  POLTERGEIST: { duration: 750 },
+  ACROBATICS: { duration: 300 },
+  EGG_BOMB: { duration: 800 },
+  AURA_WHEEL: { duration: 500 },
+  SURF: { duration: 600 },
+  STRENGTH: { duration: 450 },
+  GRAV_APPLE: { duration: 400 }
 } as const

@@ -1,3 +1,4 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import {
   Blessing,
   ICEBREAKER_LUCK_ON_KO,
@@ -7,6 +8,7 @@ import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { getPiercingFlightMs, hitOnImpact } from "./hit-on-impact"
 
 export class WaveSplashStrategy extends AbilityStrategy {
   process(
@@ -22,17 +24,27 @@ export class WaveSplashStrategy extends AbilityStrategy {
     pokemon.addShield(shieldAmount, pokemon, 1, crit)
     const isBlessed = pokemon.heroBlessings?.has(Blessing.ICEBREAKER)
     const damage = Math.round(pokemon.maxHP * shieldPercent)
-    const { death } = target.handleSpecialDamage(
-      isBlessed && target.status.freeze ? 9999 : damage,
-      board,
-      isBlessed && target.status.freeze ? AttackType.TRUE : AttackType.SPECIAL,
+    const flightMs = getPiercingFlightMs(
       pokemon,
-      crit
+      target,
+      PROJECTILE_TIMINGS.WAVE_SPLASH
     )
-    if (isBlessed && death) {
-      pokemon.addShield(shieldAmount, pokemon, 1, crit)
-      pokemon.addLuck(ICEBREAKER_LUCK_ON_KO, pokemon, 0, false)
-      pokemon.addSpeed(ICEBREAKER_SPEED_ON_KO, pokemon, 0, false)
-    }
+    hitOnImpact(pokemon, flightMs, () => {
+      if (target.hp <= 0) return
+      const { death } = target.handleSpecialDamage(
+        isBlessed && target.status.freeze ? 9999 : damage,
+        board,
+        isBlessed && target.status.freeze
+          ? AttackType.TRUE
+          : AttackType.SPECIAL,
+        pokemon,
+        crit
+      )
+      if (isBlessed && death) {
+        pokemon.addShield(shieldAmount, pokemon, 1, crit)
+        pokemon.addLuck(ICEBREAKER_LUCK_ON_KO, pokemon, 0, false)
+        pokemon.addSpeed(ICEBREAKER_SPEED_ON_KO, pokemon, 0, false)
+      }
+    })
   }
 }

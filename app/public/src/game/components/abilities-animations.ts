@@ -14544,8 +14544,8 @@ export const AbilitiesAnimations: {
   [Ability.PSYBLADE]: onTarget({ ability: Ability.SLASHING_CLAW }),
 
   [Ability.WAVE_SPLASH]: projectile({
-    distance: 2,
-    duration: 600,
+    distance: PROJECTILE_TIMINGS.WAVE_SPLASH.tiles,
+    duration: PROJECTILE_TIMINGS.WAVE_SPLASH.duration,
     oriented: true,
     rotation: -Math.PI / 2,
     scale: 3,
@@ -14575,6 +14575,7 @@ export const AbilitiesAnimations: {
     shakeCamera({ duration: 350 })
   ],
   [Ability.OCTAZOOKA]: projectile({
+    duration: PROJECTILE_TIMINGS.OCTAZOOKA.duration,
     ability: Ability.ARMOR_CANNON,
     scale: 1,
     tint: 0x303030,
@@ -14800,7 +14801,7 @@ export const AbilitiesAnimations: {
     tweenProps: { yoyo: true }
   }),
   [Ability.SHADOW_BALL]: projectile({
-    duration: 1000,
+    duration: PROJECTILE_TIMINGS.SHADOW_BALL.duration,
     scale: 2
   }),
   [Ability.TRICK_ROOM]: trickRoomCastAnimation(),
@@ -14910,7 +14911,7 @@ export const AbilitiesAnimations: {
     })(args),
   [Ability.POLTERGEIST]: projectile({
     scale: 3,
-    duration: 750,
+    duration: PROJECTILE_TIMINGS.POLTERGEIST.duration,
     animOptions: { repeat: -1 },
     startPositionOffset: [0, -50]
   }),
@@ -14972,7 +14973,7 @@ export const AbilitiesAnimations: {
   [Ability.ACROBATICS]: (args) =>
     projectile({
       startCoords: [args.targetX + 1, args.targetY + 1],
-      duration: 300
+      duration: PROJECTILE_TIMINGS.ACROBATICS.duration
     })(args),
   [Ability.ROLLOUT]: projectile({
     duration: PROJECTILE_TIMINGS.ROLLOUT.duration
@@ -15001,7 +15002,7 @@ export const AbilitiesAnimations: {
   [Ability.GRAV_APPLE]: skyfall({
     ability: Ability.NUTRIENTS,
     scale: 3,
-    duration: 400,
+    duration: PROJECTILE_TIMINGS.GRAV_APPLE.duration,
     hitAnim: onTarget({ ability: "PUFF_RED" })
   }),
   [Ability.NUTRIENTS]: projectile({
@@ -15031,7 +15032,10 @@ export const AbilitiesAnimations: {
   [Ability.PSYSTRIKE]: projectile({
     duration: PROJECTILE_TIMINGS.PSYSTRIKE.duration
   }),
-  [Ability.EGG_BOMB]: projectile({ duration: 800, scale: 3 }),
+  [Ability.EGG_BOMB]: projectile({
+    duration: PROJECTILE_TIMINGS.EGG_BOMB.duration,
+    scale: 3
+  }),
   [Ability.SPARK]: projectile({ duration: 250 }),
   [Ability.SUCTION_HEAL]: suctionHealAnimation,
   [Ability.HORN_LEECH]: [
@@ -15106,7 +15110,10 @@ export const AbilitiesAnimations: {
       }
     })(args)
   },
-  [Ability.AURA_WHEEL]: projectile({ scale: 1 }),
+  [Ability.AURA_WHEEL]: projectile({
+    duration: PROJECTILE_TIMINGS.AURA_WHEEL.duration,
+    scale: 1
+  }),
   [Ability.PSYCHIC]: projectile({
     duration: PROJECTILE_TIMINGS.PSYCHIC.duration,
     scale: 2
@@ -15335,7 +15342,7 @@ export const AbilitiesAnimations: {
     })(args)
   },
   [Ability.SURF]: projectile({
-    duration: 600,
+    duration: PROJECTILE_TIMINGS.SURF.duration,
     oriented: true,
     rotation: -(3 / 4) * Math.PI
   }),
@@ -15361,7 +15368,7 @@ export const AbilitiesAnimations: {
     duration: PROJECTILE_TIMINGS.BURNING_JEALOUSY.duration
   }),
   [Ability.STRENGTH]: projectile({
-    duration: 450,
+    duration: PROJECTILE_TIMINGS.STRENGTH.duration,
     startCoords: "target",
     startPositionOffset: [0, -150],
     ease: Phaser.Math.Easing.Quadratic.In

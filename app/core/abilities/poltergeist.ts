@@ -1,9 +1,11 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import { Tools } from "../../types/enum/Item"
 import { isIn } from "../../utils/array"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class PoltergeistStrategy extends AbilityStrategy {
   process(
@@ -15,6 +17,15 @@ export class PoltergeistStrategy extends AbilityStrategy {
     super.process(pokemon, board, target, crit)
     let damage = [30, 60, 120, 240][pokemon.stars - 1] ?? 240
     target.items.forEach((item) => (damage += isIn(Tools, item) ? 40 : 20))
-    target.handleSpecialDamage(damage, board, AttackType.SPECIAL, pokemon, crit)
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.POLTERGEIST.duration, () => {
+      if (target.hp <= 0) return
+      target.handleSpecialDamage(
+        damage,
+        board,
+        AttackType.SPECIAL,
+        pokemon,
+        crit
+      )
+    })
   }
 }

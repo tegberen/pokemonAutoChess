@@ -83,6 +83,18 @@ const REVIEW_BATCHES = {
     Ability.PSYCHO_SHIFT,
     Ability.SYRUP_BOMB
   ],
+  PASS_2: [
+    Ability.WAVE_SPLASH,
+    Ability.OCTAZOOKA,
+    Ability.SHADOW_BALL,
+    Ability.POLTERGEIST,
+    Ability.ACROBATICS,
+    Ability.EGG_BOMB,
+    Ability.AURA_WHEEL,
+    Ability.SURF,
+    Ability.STRENGTH,
+    Ability.GRAV_APPLE
+  ],
   LEGENDARY: [
     Ability.ACID_SPRAY,
     Ability.BLEAKWIND_STORM,
@@ -151,7 +163,7 @@ export function TestLabReview({
       <div className="test-lab-list">
         {Object.entries(REVIEW_BATCHES).map(([rarity, abilities]) => (
           <div className="test-lab-review-batch" key={rarity}>
-            <h4>{t(`rarity.${rarity}`)}</h4>
+            <h4>{rarity === "PASS_2" ? "Pass 2" : t(`rarity.${rarity}`)}</h4>
             {abilities.map((ability) => (
               <button
                 key={ability}
