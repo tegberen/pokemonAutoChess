@@ -178,36 +178,42 @@ type IgniteFlameLayer = {
   alpha: number
   add?: boolean
 }
+// the first charge is a plain rim round the body, the flames come after.
+// crownHeight is the one tall tongue over the middle of the body
 const KI_AURA_CLOAK_PHASES = [
-  { from: 0.1, reach: 1.5, tipHeight: 0, hasShadeBand: false },
-  { from: 0.4, reach: 3, tipHeight: 4, hasShadeBand: false },
-  { from: 0.7, reach: 3.6, tipHeight: 9, hasShadeBand: true }
+  { from: 0.1, reach: 1.5, tipHeight: 0, crownHeight: 0 },
+  { from: 0.4, reach: 3, tipHeight: 4, crownHeight: 7 },
+  { from: 0.7, reach: 3.6, tipHeight: 9, crownHeight: 15 }
 ]
 type KiAuraCloakPhase = (typeof KI_AURA_CLOAK_PHASES)[number]
 const KI_AURA_PALETTES = {
   FIGHTING: {
-    edge: 0x1f6b4f,
-    shade: 0x3e9e78,
-    main: 0x73cda5,
-    light: 0xd2f7e3
+    glow: 0x5ae1a5,
+    edge: 0x96e8be,
+    main: 0xbef6d8,
+    light: 0xe0ffee,
+    core: 0xfffff0
   },
   [Item.REGIGIGAS_BOUNTY]: {
-    edge: 0x5c1010,
-    shade: 0xa02418,
-    main: 0xe0482c,
-    light: 0xffc48a
+    glow: 0xf2603c,
+    edge: 0xff8c68,
+    main: 0xff9a78,
+    light: 0xffd0b8,
+    core: 0xfff6ee
   },
   [Item.MEWTWO_BOUNTY]: {
-    edge: 0x4a1a63,
-    shade: 0x84399f,
-    main: 0xb56ad6,
-    light: 0xf0d2ff
+    glow: 0xb56ad6,
+    edge: 0xcb8ce8,
+    main: 0xd6a4ee,
+    light: 0xf0d2ff,
+    core: 0xfdf4ff
   },
   [Item.URSHIFU_BOUNTY]: {
-    edge: 0x12306b,
-    shade: 0x1f62b8,
-    main: 0x3d9cf0,
-    light: 0xc8ecff
+    glow: 0x3d9cf0,
+    edge: 0x6ab8f8,
+    main: 0x8fcbff,
+    light: 0xc8ecff,
+    core: 0xf4fbff
   }
 }
 type KiAuraPaletteName = keyof typeof KI_AURA_PALETTES
@@ -230,13 +236,19 @@ const STONE_SADDLE_RIDER_ANIMATION_ROLES = [
 const KI_AURA_SHOW_DURATION = 300
 const KI_AURA_RELEASE_DURATION = 300
 const KI_AURA_RELEASE_STRETCH = 1.5
-const KI_AURA_CLOAK_LIGHT_RIM = 1.5
+const KI_AURA_CLOAK_CORE_RIM = 1
+const KI_AURA_CLOAK_LIGHT_RIM = 2.3
+const KI_AURA_CLOAK_CROWN_HALF_WIDTH = 8
+const KI_AURA_CLOAK_LOOSE_PIXELS = 3
+const KI_AURA_CLOAK_GLOW_ALPHA = 150
 const KI_AURA_CLOAK_SIDE_PADDING = 6
-const KI_AURA_CLOAK_TOP_PADDING = 16
+const KI_AURA_CLOAK_TOP_PADDING = 22
 const KI_AURA_CLOAK_TIP_SPACING = 3
 const KI_AURA_CLOAK_TEXTURE_LIMIT = 1024
-const KI_AURA_FLAMES_FRAMES = 3
+const KI_AURA_FLAMES_FRAMES = 6
 const KI_AURA_FLAMES_FRAME_DURATION = 110
+// the quicker flicker is the cue that the throw is next
+const KI_AURA_CHARGED_FRAME_DURATION = 65
 const KI_AURA_FLAMES_GROUND_Y = IGNITE_FLAME_GROUND_Y - 14
 const IGNITE_SPARKS_X_OFFSET = -3
 const IGNITE_SPARKS_Y_OFFSET = 18
@@ -1593,6 +1605,10 @@ export default class PokemonSprite extends DraggableObject {
       delay: KI_AURA_FLAMES_FRAME_DURATION,
       loop: true,
       callback: () => {
+        this.kiAuraFlickerTimer!.timeScale =
+          this.kiAuraDrawnPhase === KI_AURA_CLOAK_PHASES.length
+            ? KI_AURA_FLAMES_FRAME_DURATION / KI_AURA_CHARGED_FRAME_DURATION
+            : 1
         if (!REDUCED_MOTION) {
           this.kiAuraCloakWobble =
             (this.kiAuraCloakWobble + 1) % KI_AURA_FLAMES_FRAMES
@@ -3542,7 +3558,7 @@ function rememberKiAuraCloakTexture(scene: Phaser.Scene, key: string) {
 
 // one texture per sprite frame, charge step and wobble step, at most
 // KI_AURA_CLOAK_TEXTURE_LIMIT at once: the body mask is grown by a few
-// pixels, with a wobbling edge and flame tips
+// pixels, with a wavy edge and flame tongues
 function getKiAuraCloakTexture(
   scene: Phaser.Scene,
   frame: Phaser.Textures.Frame,
@@ -3554,14 +3570,14 @@ function getKiAuraCloakTexture(
   const {
     reach,
     tipHeight: maxTipHeight,
-    hasShadeBand
+    crownHeight
   }: KiAuraCloakPhase = KI_AURA_CLOAK_PHASES[phase - 1]
   const key = [
     "ki-aura-cloak",
     frame.texture.key,
     frame.name,
     phase,
-    wobble,
+    maxTipHeight === 0 ? 0 : wobble,
     paletteName
   ].join("/")
   if (scene.textures.exists(key)) {
@@ -3618,32 +3634,42 @@ function getKiAuraCloakTexture(
       if (x > 0 && y < height - 1) relax(pixel, pixel + width - 1, Math.SQRT2)
     }
   }
+  const beat = wobble / KI_AURA_FLAMES_FRAMES
+  const isPlainRim = maxTipHeight === 0
   const inCloak = new Uint8Array(width * height)
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const pixel = y * width + x
-      const distance = distanceToBody[pixel]
-      if (distance > reach + 1) continue
-      const bulge =
-        kiAuraNoise(
-          Math.floor(x / 2) * 7 + Math.floor(y / 2) * 131 + wobble * 977
-        ) > 0.55
-          ? 1
-          : 0
-      if (distance <= reach + bulge) inCloak[pixel] = 1
+      // waves climbing the sides, half a beat apart
+      const wave = Math.sin(
+        y * 0.7 + beat * Math.PI * 2 + (x > width / 2 ? 2 : 0)
+      )
+      const swell = isPlainRim ? 0 : 1.2 * wave
+      if (distanceToBody[pixel] <= reach + swell) inCloak[pixel] = 1
     }
   }
   const tipPeaks = Array.from(
     { length: Math.ceil(width / KI_AURA_CLOAK_TIP_SPACING) },
     (_, tip) => {
-      const roll = kiAuraNoise(tip * 53 + wobble * 311 + 1)
+      const roll = kiAuraNoise(tip * 53 + 1)
       if (roll <= 0.45 || maxTipHeight === 0) return 0
       const strength = (roll - 0.45) / 0.55
-      return Math.round(2 + strength * (maxTipHeight - 2))
+      // each tongue grows, then sinks back, at its own moment
+      const growth = (beat + kiAuraNoise(tip * 311)) % 1
+      return Math.round(
+        (2 + strength * (maxTipHeight - 2)) *
+          (0.35 + 1.05 * Math.sin(Math.PI * growth))
+      )
     }
   )
+  const bodyMiddle = bodyLeft + (frame.cutWidth - 1) / 2
+  const crown =
+    crownHeight && crownHeight + 1.5 * Math.sin(beat * Math.PI * 2)
   for (let x = 0; x < width; x++) {
-    let tipHeight = 0
+    const fromMiddle =
+      Math.abs(x - bodyMiddle) / KI_AURA_CLOAK_CROWN_HALF_WIDTH
+    let tipHeight =
+      fromMiddle < 1 ? Math.round(crown * (1 - fromMiddle) ** 1.25) : 0
     tipPeaks.forEach((peak, tip) => {
       const tipCenterX =
         tip * KI_AURA_CLOAK_TIP_SPACING +
@@ -3657,53 +3683,93 @@ function getKiAuraCloakTexture(
       inCloak[(top - rise) * width + x] = 1
     }
   }
+  removeLoosePixels(inCloak, distanceToBody, width)
   const isCloakAt = (x: number, y: number) =>
     x >= 0 && y >= 0 && x < width && y < height && inCloak[y * width + x] === 1
-  const isEdge = new Uint8Array(width * height)
+  const image = new ImageData(width, height)
+  // a solid, still rim at first, then flames that brighten inwards inside a
+  // see-through outer pixel
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      if (!inCloak[y * width + x]) continue
-      const touchesOutside =
+      const pixel = y * width + x
+      const isEdge =
         !isCloakAt(x - 1, y) ||
         !isCloakAt(x + 1, y) ||
         !isCloakAt(x, y - 1) ||
         !isCloakAt(x, y + 1)
-      if (touchesOutside) isEdge[y * width + x] = 1
-    }
-  }
-  const isEdgeAt = (x: number, y: number) =>
-    x >= 0 && y >= 0 && x < width && y < height && isEdge[y * width + x] === 1
-  const image = new ImageData(width, height)
-  // dark edge outside, light rim against the body, mid tone in between; the
-  // full cloak adds a shade band inside its edge
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const pixel = y * width + x
-      if (!inCloak[pixel]) continue
-      const isShadeBand =
-        hasShadeBand &&
-        !isEdge[pixel] &&
-        (isEdgeAt(x - 1, y) ||
-          isEdgeAt(x + 1, y) ||
-          isEdgeAt(x, y - 1) ||
-          isEdgeAt(x, y + 1))
-      const tone = isEdge[pixel]
-        ? palette.edge
-        : distanceToBody[pixel] <= KI_AURA_CLOAK_LIGHT_RIM
-          ? palette.light
-          : isShadeBand
-            ? palette.shade
-            : palette.main
+      const isGlow =
+        !inCloak[pixel] &&
+        (isCloakAt(x - 1, y) ||
+          isCloakAt(x + 1, y) ||
+          isCloakAt(x, y - 1) ||
+          isCloakAt(x, y + 1))
+      if (!inCloak[pixel] && !isGlow) continue
+      const tone = isPlainRim
+        ? isGlow
+          ? palette.main
+          : palette.core
+        : isGlow
+          ? palette.glow
+          : isEdge
+            ? palette.edge
+            : distanceToBody[pixel] <= KI_AURA_CLOAK_CORE_RIM
+              ? palette.core
+              : distanceToBody[pixel] <= KI_AURA_CLOAK_LIGHT_RIM
+                ? palette.light
+                : palette.main
       image.data[pixel * 4] = (tone >> 16) & 0xff
       image.data[pixel * 4 + 1] = (tone >> 8) & 0xff
       image.data[pixel * 4 + 2] = tone & 0xff
-      image.data[pixel * 4 + 3] = 255
+      image.data[pixel * 4 + 3] =
+        isGlow && !isPlainRim ? KI_AURA_CLOAK_GLOW_ALPHA : 255
     }
   }
   texture.getContext().putImageData(image, 0, 0)
   texture.refresh()
   texture.setFilter(Phaser.Textures.FilterMode.NEAREST)
   return key
+}
+
+// no lone pixels, one pixel hairs, notches or specks showing past the body
+function removeLoosePixels(
+  inCloak: Uint8Array,
+  distanceToBody: Float32Array,
+  width: number
+) {
+  const around = [-1, 1, -width, width]
+  const neighbours = (pixel: number) =>
+    around.reduce((count, step) => count + (inCloak[pixel + step] ?? 0), 0)
+  let removed = true
+  while (removed) {
+    removed = false
+    for (let pixel = 0; pixel < inCloak.length; pixel++) {
+      if (inCloak[pixel] && neighbours(pixel) <= 1) {
+        inCloak[pixel] = 0
+        removed = true
+      }
+    }
+  }
+  for (let pixel = 0; pixel < inCloak.length; pixel++) {
+    if (!inCloak[pixel] && neighbours(pixel) >= 3) inCloak[pixel] = 1
+  }
+  const isShowing = (pixel: number) =>
+    inCloak[pixel] === 1 && distanceToBody[pixel] > 0
+  const seen = new Uint8Array(inCloak.length)
+  for (let start = 0; start < inCloak.length; start++) {
+    if (seen[start] || !isShowing(start)) continue
+    const speck = [start]
+    seen[start] = 1
+    for (let index = 0; index < speck.length; index++) {
+      for (const step of around) {
+        const next = speck[index]! + step
+        if (seen[next] || !isShowing(next)) continue
+        seen[next] = 1
+        speck.push(next)
+      }
+    }
+    if (speck.length > KI_AURA_CLOAK_LOOSE_PIXELS) continue
+    for (const pixel of speck) inCloak[pixel] = 0
+  }
 }
 
 // reading a frame back from a GPU canvas stalls for milliseconds, so each
