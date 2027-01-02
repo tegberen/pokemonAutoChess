@@ -1,10 +1,12 @@
 import { getBaseAltForm } from "../../config"
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import { Pkm } from "../../types/enum/Pokemon"
 import { schemaValues } from "../../utils/schemas"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class OrderUpStrategy extends AbilityStrategy {
   process(
@@ -15,7 +17,16 @@ export class OrderUpStrategy extends AbilityStrategy {
   ) {
     super.process(pokemon, board, target, crit)
     const damage = [30, 60, 100, 200][pokemon.stars - 1] ?? 200
-    target.handleSpecialDamage(damage, board, AttackType.SPECIAL, pokemon, crit)
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.ORDER_UP.duration, () => {
+      if (target.hp <= 0) return
+      target.handleSpecialDamage(
+        damage,
+        board,
+        AttackType.SPECIAL,
+        pokemon,
+        crit
+      )
+    })
     if (pokemon.player) {
       const tatsugiriOnBoard = schemaValues(pokemon.player.board).find(
         (e) => e && getBaseAltForm(e.name) === Pkm.TATSUGIRI_CURLY

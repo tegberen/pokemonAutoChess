@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class TripleKickStrategy extends AbilityStrategy {
   process(
@@ -19,14 +21,19 @@ export class TripleKickStrategy extends AbilityStrategy {
       if (cell.value && pokemon.team !== cell.value.team) {
         count++
         if (count <= 3) {
-          cell.value.handleSpecialDamage(
-            damage,
-            board,
-            AttackType.SPECIAL,
-            pokemon,
-            crit,
-            true
-          )
+          const enemy = cell.value
+          const { duration, interval } = PROJECTILE_TIMINGS.TRIPLE_KICK
+          hitOnImpact(pokemon, duration + (count - 1) * interval, () => {
+            if (enemy.hp <= 0) return
+            enemy.handleSpecialDamage(
+              damage,
+              board,
+              AttackType.SPECIAL,
+              pokemon,
+              crit,
+              true
+            )
+          })
         }
       }
     })

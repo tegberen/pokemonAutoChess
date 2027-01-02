@@ -1,3 +1,4 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { Ability } from "../../types/enum/Ability"
 import { AttackType } from "../../types/enum/Game"
 import { clamp } from "../../utils/number"
@@ -5,6 +6,7 @@ import { chance } from "../../utils/random"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class ArmThrustStrategy extends AbilityStrategy {
   process(
@@ -28,13 +30,17 @@ export class ArmThrustStrategy extends AbilityStrategy {
       delay: nbHits
     })
     for (let i = 0; i < nbHits; i++) {
-      target.handleSpecialDamage(
-        damage,
-        board,
-        AttackType.PHYSICAL,
-        pokemon,
-        chance(pokemon.critChance / 100, pokemon)
-      )
+      const { duration, interval } = PROJECTILE_TIMINGS.ARM_THRUST
+      hitOnImpact(pokemon, duration + i * interval, () => {
+        if (target.hp <= 0) return
+        target.handleSpecialDamage(
+          damage,
+          board,
+          AttackType.PHYSICAL,
+          pokemon,
+          chance(pokemon.critChance / 100, pokemon)
+        )
+      })
     }
   }
 }

@@ -6296,7 +6296,10 @@ function galvanicRainThrowAnimation(args: AbilityAnimationArgs) {
 const SHOCKWAVE_ORIGIN: [number, number] = [49 / 96, 43.5 / 80]
 const SHOCKWAVE_FEET_OFFSET = 8
 const SHOCKWAVE_CHARGE_OFFSET = -4
-const SHOCKWAVE_HIT_DELAYS = [200, 300]
+const SHOCKWAVE_HIT_DELAYS = [
+  PROJECTILE_TIMINGS.SHOCKWAVE.adjacent,
+  PROJECTILE_TIMINGS.SHOCKWAVE.farther
+]
 const SHOCKWAVE_RANGE = 2
 
 const SHOCKWAVE_BLASTS = [
@@ -10649,8 +10652,9 @@ const FLAMETHROWER_EMBER_TINT = 0xffc65a
 /** slight multiply tint, just enough to stop the flame reading as pale pink */
 const FLAMETHROWER_JET_TINT = 0xffd9a0
 /** eruptions trail the flame front instead of landing on the cast frame */
-const FLAMETHROWER_ERUPT_DELAY = 150
-const FLAMETHROWER_ERUPT_DELAY_PER_CELL = 30
+const FLAMETHROWER_ERUPT_DELAY = PROJECTILE_TIMINGS.FLAMETHROWER.delay
+const FLAMETHROWER_ERUPT_DELAY_PER_CELL =
+  PROJECTILE_TIMINGS.FLAMETHROWER.delayPerTile
 
 function flamethrowerEmber(
   scene: GameScene | DebugScene,
@@ -12986,15 +12990,15 @@ const ironTailAnimation: AbilityAnimation = (args) => {
 
 // the sphere grows at the paw, then pierces the line, squashing on each
 // enemy it passes and waiting a beat on the first one
-const AURA_SPHERE_CHARGE_MS = 420
-const AURA_SPHERE_PAW_OFFSET = 30
+const AURA_SPHERE_CHARGE_MS = PROJECTILE_TIMINGS.AURASPHERE.charge
+const AURA_SPHERE_PAW_OFFSET = PROJECTILE_TIMINGS.AURASPHERE.pawPx
 const AURA_SPHERE_CHARGE_START_SCALE = 0.5
 const AURA_SPHERE_LAUNCH_SCALE = 2
 const AURA_SPHERE_FLIGHT_GROWTH = 1
 const AURA_SPHERE_GROWTH_DISTANCE = 400
-const AURA_SPHERE_SPEED_PX_PER_MS = 0.6
+const AURA_SPHERE_SPEED_PX_PER_MS = PROJECTILE_TIMINGS.AURASPHERE.pxPerMs
 const AURA_SPHERE_RANGE_CELLS = 8
-const AURA_SPHERE_FIRST_HIT_HOLD_MS = 90
+const AURA_SPHERE_FIRST_HIT_HOLD_MS = PROJECTILE_TIMINGS.AURASPHERE.firstHitHold
 const AURA_SPHERE_PIERCE_SQUASH = 0.35
 const AURA_SPHERE_PIERCE_MS = 260
 const AURA_SPHERE_PIERCE_REACH = 40
@@ -13150,8 +13154,8 @@ const SUCTION_HEAL_ORB_FRAMES = [0, 2, 4].map(
 )
 const SUCTION_HEAL_ORBS = 3
 const SUCTION_HEAL_ORB_SCALE = 2
-const SUCTION_HEAL_CIRCLE_MS = 420
-const SUCTION_HEAL_PULL_MS = 420
+const SUCTION_HEAL_CIRCLE_MS = PROJECTILE_TIMINGS.SUCTION_HEAL.duration
+const SUCTION_HEAL_PULL_MS = PROJECTILE_TIMINGS.SUCTION_HEAL.returnDuration
 // the ring closes over the circle's last beat, merging the orbs into one ball
 const SUCTION_HEAL_MERGE_MS = 140
 const SUCTION_HEAL_MERGED_SCALE = 2.6
@@ -14938,7 +14942,11 @@ export const AbilitiesAnimations: {
       ease: Phaser.Math.Easing.Bounce.Out,
       duration: 1000
     }),
-    onTarget({ ability: Ability.HEAVY_SLAM, scale: 1, delay: 300 })
+    onTarget({
+      ability: Ability.HEAVY_SLAM,
+      scale: 1,
+      delay: PROJECTILE_TIMINGS.ORDER_UP.duration
+    })
   ],
   [Ability.SUNSTEEL_STRIKE]: skyfall({ hitAnim: shakeCamera({}), scale: 1 }),
   [Ability.EXPLOSION_Y]: skyfall({
@@ -15062,7 +15070,7 @@ export const AbilitiesAnimations: {
     tweenProps: { scale: 0.5 }
   }),
   [Ability.MAGICAL_LEAF]: [
-    projectile({}),
+    projectile({ duration: PROJECTILE_TIMINGS.MAGICAL_LEAF.duration }),
     onCaster({ ability: "MAGICAL_LEAF_CHARGE" })
   ],
   [Ability.NATURAL_GIFT]: projectile({
@@ -15216,7 +15224,7 @@ export const AbilitiesAnimations: {
       scale: 1.5,
       maxScale: 2,
       duration: 250,
-      delay: 200,
+      delay: PROJECTILE_TIMINGS.TRIPLE_KICK.interval,
       startPositionOffset: [-25, 43],
       startCoords: "target"
     }),
@@ -15225,7 +15233,7 @@ export const AbilitiesAnimations: {
       scale: 1.5,
       maxScale: 2,
       duration: 250,
-      delay: 400,
+      delay: 2 * PROJECTILE_TIMINGS.TRIPLE_KICK.interval,
       startPositionOffset: [-25, -43],
       startCoords: "target"
     })
@@ -16165,7 +16173,8 @@ export const AbilitiesAnimations: {
         ability: Ability.BRICK_BREAK,
         startCoords: "target",
         startPositionOffset: [randomBetween(-30, 30), randomBetween(-30, 30)],
-        tweenProps: { alpha: 0, delay: i * 250 }
+        delay: i * PROJECTILE_TIMINGS.ARM_THRUST.interval,
+        tweenProps: { alpha: 0 }
       })(args)
     }
   },

@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { getPiercingFlightMs, hitOnImpact } from "./hit-on-impact"
 
 export class MagicalLeafStrategy extends AbilityStrategy {
   process(
@@ -29,15 +31,26 @@ export class MagicalLeafStrategy extends AbilityStrategy {
     })
 
     if (targetsHit.size === 0) targetsHit.add(target) // guarantee at least the target is hit
-    targetsHit.forEach((enemy) => {
-      enemy.status.triggerArmorReduction(3000, enemy)
-      enemy.handleSpecialDamage(
-        damage,
-        board,
-        AttackType.SPECIAL,
-        pokemon,
-        crit
+    const leafTiming = {
+      duration: PROJECTILE_TIMINGS.MAGICAL_LEAF.duration,
+      tiles: Math.hypot(
+        farthestTarget.positionX - pokemon.positionX,
+        farthestTarget.positionY - pokemon.positionY
       )
+    }
+    targetsHit.forEach((enemy) => {
+      const flightMs = getPiercingFlightMs(pokemon, enemy, leafTiming)
+      hitOnImpact(pokemon, flightMs, () => {
+        if (enemy.hp <= 0) return
+        enemy.status.triggerArmorReduction(3000, enemy)
+        enemy.handleSpecialDamage(
+          damage,
+          board,
+          AttackType.SPECIAL,
+          pokemon,
+          crit
+        )
+      })
     })
   }
 }

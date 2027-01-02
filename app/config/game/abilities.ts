@@ -254,5 +254,20 @@ export const PROJECTILE_TIMINGS = {
   AURA_WHEEL: { duration: 500 },
   SURF: { duration: 600 },
   STRENGTH: { duration: 450 },
-  GRAV_APPLE: { duration: 400 }
+  GRAV_APPLE: { duration: 400 },
+  // popping fist or foot, most of its size reached by then
+  FIGHTING_ICON: { duration: 200 },
+  TRIPLE_KICK: { duration: 150, interval: 200 },
+  ARM_THRUST: { duration: 150, interval: 200 },
+  // the second slash crosses the first
+  CROSS_CHOP: { duration: 330 },
+  IRON_TAIL: { duration: 210 },
+  // first bounce of the falling sushi
+  ORDER_UP: { duration: 360 },
+  MAGICAL_LEAF: { duration: 500 },
+  FLAMETHROWER: { delay: 150, delayPerTile: 30 },
+  // orbs are torn off the enemy, then reach the caster
+  SUCTION_HEAL: { duration: 420, returnDuration: 420 },
+  SHOCKWAVE: { adjacent: 200, farther: 300 },
+  AURASPHERE: { charge: 420, pxPerMs: 0.6, pawPx: 30, firstHitHold: 90 }
 } as const

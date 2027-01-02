@@ -11,7 +11,7 @@ export function hitOnImpact(
 }
 
 export function getPiercingFlightMs(
-  caster: PokemonEntity,
+  caster: { positionX: number; positionY: number },
   target: { positionX: number; positionY: number },
   { duration, tiles }: { duration: number; tiles: number }
 ) {

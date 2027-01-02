@@ -1,3 +1,4 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { Blessing } from "../../types/enum/Blessing"
 import { AttackType } from "../../types/enum/Game"
 import { Passive } from "../../types/enum/Passive"
@@ -5,6 +6,7 @@ import type { Board } from "../board"
 import { getEelevationStat, stealWithEelevation } from "../eelevation"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class SuctionHealStrategy extends AbilityStrategy {
   process(
@@ -20,32 +22,39 @@ export class SuctionHealStrategy extends AbilityStrategy {
       ? getEelevationStat(pokemon)
       : undefined
 
+    const { duration, returnDuration } = PROJECTILE_TIMINGS.SUCTION_HEAL
     cells.forEach((cell) => {
-      if (cell.value && pokemon.team != cell.value.team) {
-        if (stolenStat) stealWithEelevation(pokemon, cell.value, stolenStat)
-        const attack = cell.value.handleSpecialDamage(
+      const enemy = cell.value
+      if (!enemy || pokemon.team == enemy.team) return
+      pokemon.broadcastAbility({
+        positionX: pokemon.positionX,
+        positionY: pokemon.positionY,
+        targetX: enemy.positionX,
+        targetY: enemy.positionY
+      })
+      hitOnImpact(pokemon, duration, () => {
+        if (enemy.hp <= 0) return
+        if (stolenStat) stealWithEelevation(pokemon, enemy, stolenStat)
+        const attack = enemy.handleSpecialDamage(
           damage,
           board,
           AttackType.SPECIAL,
           pokemon,
           crit
         )
-        pokemon.broadcastAbility({
-          positionX: pokemon.positionX,
-          positionY: pokemon.positionY,
-          targetX: cell.value.positionX,
-          targetY: cell.value.positionY
+        hitOnImpact(pokemon, returnDuration, () => {
+          if (pokemon.hp <= 0) return
+          const { overheal } = pokemon.handleHeal(
+            attack.takenDamage * 0.5,
+            pokemon,
+            0,
+            false
+          )
+          if (overheal > 0 && pokemon.passive === Passive.MEGA_EELEKTROSS) {
+            pokemon.addShield(overheal, pokemon, 0, false)
+          }
         })
-        const { overheal } = pokemon.handleHeal(
-          attack.takenDamage * 0.5,
-          pokemon,
-          0,
-          false
-        )
-        if (overheal > 0 && pokemon.passive === Passive.MEGA_EELEKTROSS) {
-          pokemon.addShield(overheal, pokemon, 0, false)
-        }
-      }
+      })
     })
   }
 }

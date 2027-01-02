@@ -6,8 +6,10 @@ import {
 } from "../../types/enum/Blessing"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
+import { getMoveSpeed } from "../move-speed"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { getPiercingFlightMs, hitOnImpact } from "./hit-on-impact"
 
 // the prey is blinded and wounded, and every other enemy nearby flees in fear
 function pounceAsApexPredator(
@@ -45,6 +47,17 @@ export class VoltSwitchStrategy extends AbilityStrategy {
     super.process(pokemon, board, target, crit, farthestCoordinate !== null)
     const damage = [25, 50, 100, 200][pokemon.stars - 1] ?? 200
     const targetsHit: Set<PokemonEntity> = new Set()
+    // the enemies are hit as the dashing sprite passes them
+    const dashTiming = {
+      duration: Math.round(500 / getMoveSpeed(pokemon)),
+      tiles: farthestCoordinate
+        ? Math.hypot(
+            farthestCoordinate.x - pokemon.positionX,
+            farthestCoordinate.y - pokemon.positionY
+          )
+        : 1
+    }
+    const { positionX, positionY } = pokemon
 
     if (farthestCoordinate) {
       pokemon.broadcastAbility({
@@ -72,13 +85,21 @@ export class VoltSwitchStrategy extends AbilityStrategy {
 
     if (targetsHit.size === 0) targetsHit.add(target) // guarantee at least the target is hit
     targetsHit.forEach((enemy) => {
-      enemy.handleSpecialDamage(
-        damage,
-        board,
-        AttackType.SPECIAL,
-        pokemon,
-        crit
+      const flightMs = getPiercingFlightMs(
+        { positionX, positionY },
+        enemy,
+        dashTiming
       )
+      hitOnImpact(pokemon, flightMs, () => {
+        if (enemy.hp <= 0) return
+        enemy.handleSpecialDamage(
+          damage,
+          board,
+          AttackType.SPECIAL,
+          pokemon,
+          crit
+        )
+      })
     })
   }
 }

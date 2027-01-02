@@ -1,6 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
+import { distanceM } from "../../utils/distance"
 import type { Board } from "../board"
 import { effectInLine } from "../board"
+import { hitOnImpact } from "./hit-on-impact"
 
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
@@ -42,13 +45,24 @@ export class FlameThrowerStrategy extends AbilityStrategy {
         targetY: enemy.positionY
       })
 
-      enemy.handleSpecialDamage(
-        overflow,
-        board,
-        AttackType.SPECIAL,
-        pokemon,
-        crit
+      // matches the eruption, which trails the flame front
+      const tilesAway = distanceM(
+        pokemon.positionX,
+        pokemon.positionY,
+        enemy.positionX,
+        enemy.positionY
       )
+      const { delay, delayPerTile } = PROJECTILE_TIMINGS.FLAMETHROWER
+      hitOnImpact(pokemon, delay + tilesAway * delayPerTile, () => {
+        if (enemy.hp <= 0) return
+        enemy.handleSpecialDamage(
+          overflow,
+          board,
+          AttackType.SPECIAL,
+          pokemon,
+          crit
+        )
+      })
     })
   }
 }
