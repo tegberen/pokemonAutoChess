@@ -1,8 +1,10 @@
 import { BOARD_WIDTH } from "../../config"
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class HyperDrillStrategy extends AbilityStrategy {
   process(
@@ -30,16 +32,19 @@ export class HyperDrillStrategy extends AbilityStrategy {
       })
     }
 
-    if (target.status.protect) {
-      target.status.protect = false
-      target.status.protectCooldown = 0
-    }
-    target.handleSpecialDamage(
-      damage * (doubleDamage ? 2 : 1),
-      board,
-      AttackType.TRUE,
-      pokemon,
-      crit
-    )
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.HYPER_DRILL.duration, () => {
+      if (target.hp <= 0) return
+      if (target.status.protect) {
+        target.status.protect = false
+        target.status.protectCooldown = 0
+      }
+      target.handleSpecialDamage(
+        damage * (doubleDamage ? 2 : 1),
+        board,
+        AttackType.TRUE,
+        pokemon,
+        crit
+      )
+    })
   }
 }

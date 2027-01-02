@@ -2508,7 +2508,7 @@
 		"SILK_TRAP": "The user spins a silken trap, gaining PROTECT for 1.5 seconds. Any attack at melee range received during that time will lower the SPEED of the attacker by [5,10,15,30,SP] and inflict PARALYSIS for [1.5,SP,ND=1] seconds.",
 		"DRAGON_ENERGY": "Deal [100,100,100,150,SP]% of the user's current HP as SPECIAL to the target.",
 		"CAMOUFLAGE": "The user recovers [30,50,70,140,SP=0.5] HP and copies the appearance, ATK, DEF, SPE_DEF and RANGE of the target.",
-		"OBLIVION_WING": "Jump to the backline, then fire a beam in a line dealing [90,120,150,300,SP] SPECIAL to all enemy Pokémon. Heal for 75% of the damage dealt. Will stay in the backline with increased RANGE for 3 seconds.",
+		"OBLIVION_WING": "On the first cast, jump to the backline and gain 2 RANGE for the rest of the fight. Fire a beam in a line dealing [60,80,100,200,SP] SPECIAL to all enemy Pokémon. Heal for 75% of the damage dealt.",
 		"VESPIQUEN_ORDERS": "Vespiquen will change its ability based on the row it starts in:\n- Front row: $t(ability.DEFEND_ORDER)\n- Middle row: $t(ability.HEAL_ORDER)\n- Back row: $t(ability.ATTACK_ORDER)",
 		"DARKEST_LARIAT": "Swings arms and hits the target several times while moving behind them. Each hit deals [100,100,100,200,SP]% ATK as SPECIAL. Number of hits increase with SPEED. Target is FLINCH during the attack.",
 		"SKITTER_SMACK": "Skitters behind the target to strike, dealing [15,30,60,120,SP] SPECIAL. This also lowers the target's AP by 20.",

@@ -133,6 +133,7 @@ import { pickRandomIn, randomBetween } from "../../../../utils/random"
 import { AWAKENING_FRAME_TONES } from "../../pages/utils/awakening-frame"
 import { transformEntityCoordinates } from "../../pages/utils/utils"
 import { DEPTH } from "../depths"
+import { oblivionWingAnimation } from "./oblivion-wing-animation"
 import { originPulseAnimation } from "./origin-pulse-animation"
 import type { DebugScene } from "../scenes/debug-scene"
 import type GameScene from "../scenes/game-scene"
@@ -9705,8 +9706,22 @@ const DOUBLE_SHOCK_CHARGES = [
   { at: 0, scale: 1.5 },
   { at: 120, scale: 2 }
 ]
-const DOUBLE_SHOCK_RELEASE_AT_MS = 300
-const DOUBLE_SHOCK_FLIGHT_MS = 160
+// the ball counts tiles as the server does, so a diagonal flies further
+const reboundingBall: AbilityAnimation = (args) => {
+  const { duration, tiles } = PROJECTILE_TIMINGS.REBOUNDING_BALL
+  const dx = Math.abs(args.targetX - args.positionX)
+  const dy = Math.abs(args.targetY - args.positionY)
+  return projectile({
+    distance: tiles * (Math.hypot(dx, dy) / (Math.max(dx, dy) || 1)),
+    duration,
+    scale: 1,
+    ease: "Power2",
+    tweenProps: { yoyo: true }
+  })(args)
+}
+
+const DOUBLE_SHOCK_RELEASE_AT_MS = PROJECTILE_TIMINGS.DOUBLE_SHOCK.release
+const DOUBLE_SHOCK_FLIGHT_MS = PROJECTILE_TIMINGS.DOUBLE_SHOCK.flight
 const DOUBLE_SHOCK_TRAIL_INTERVAL = 18
 const DOUBLE_SHOCK_TRAIL_FADE = 160
 const DOUBLE_SHOCK_DASH_SHARE = 0.6
@@ -9722,7 +9737,7 @@ const DOUBLE_SHOCK_HITS = [
   { at: 100, scale: 2.5, offset: [8, 4], flash: false, shake: 0.004 }
 ]
 const DOUBLE_SHOCK_EXECUTE_HIT = {
-  at: 220,
+  at: PROJECTILE_TIMINGS.DOUBLE_SHOCK.executeAfter,
   scale: 3.5,
   offset: [0, 0],
   flash: true,
@@ -11169,8 +11184,8 @@ function moleMazeEmerge(args: AbilityAnimationArgs) {
   })
 }
 
-const CIRCUIT_CANNON_RANGE = 8
-const CIRCUIT_CANNON_TRAVEL = 380
+const CIRCUIT_CANNON_RANGE = PROJECTILE_TIMINGS.CIRCUIT_CANNON.tiles
+const CIRCUIT_CANNON_TRAVEL = PROJECTILE_TIMINGS.CIRCUIT_CANNON.duration
 const CIRCUIT_CANNON_TRAIL_INTERVAL = 18
 const CIRCUIT_CANNON_TRAIL_FADE = 160
 const CIRCUIT_CANNON_GLOW = 0xfff3a0
@@ -14430,16 +14445,7 @@ export const AbilitiesAnimations: {
   }),
 
   [Ability.X_SCISSOR]: onTargetScale2,
-  [Ability.OBLIVION_WING]: (args) => {
-    onCaster({
-      ability: Ability.MOONGEIST_BEAM,
-      tint: 0xBF1369,
-      origin: [0.5, 0],
-      oriented: true,
-      scale: 3.5,
-      rotation: -Math.PI / 2,
-    })(args)
-  },
+  [Ability.OBLIVION_WING]: oblivionWingAnimation,
   [Ability.GEM_SHIELD]: gemShieldAnimation,
   [Ability.GEOMANCY]: onCaster({
     positionOffset: [0, -50],
@@ -14678,7 +14684,7 @@ export const AbilitiesAnimations: {
     projectile({
       startCoords: "target",
       startPositionOffset: [0, -40],
-      duration: 1000,
+      duration: PROJECTILE_TIMINGS.HYPER_DRILL.duration,
       scale: 2,
       rotation: Math.PI / 2,
       depth: DEPTH.ABILITY_BELOW_POKEMON
@@ -14993,7 +14999,9 @@ export const AbilitiesAnimations: {
     duration: PROJECTILE_TIMINGS.PRESENT.duration
   }),
   [Ability.TOPSY_TURVY]: projectile({}),
-  [Ability.WHIRLWIND]: projectile({ duration: 1000 }),
+  [Ability.WHIRLWIND]: projectile({
+    duration: PROJECTILE_TIMINGS.WHIRLWIND.duration
+  }),
   [Ability.ACID_SPRAY]: projectile({
     duration: PROJECTILE_TIMINGS.ACID_SPRAY.duration
   }),
@@ -15626,20 +15634,8 @@ export const AbilitiesAnimations: {
       tweenProps: { delay: i * PROJECTILE_TIMINGS.PSYCHO_CUT.stagger }
     })
   ),
-  [Ability.MIST_BALL]: projectile({
-    distance: 4,
-    duration: 1000,
-    scale: 1,
-    ease: "Power2",
-    tweenProps: { yoyo: true }
-  }),
-  [Ability.LUSTER_PURGE]: projectile({
-    distance: 4,
-    duration: 1000,
-    scale: 1,
-    ease: "Power2",
-    tweenProps: { yoyo: true }
-  }),
+  [Ability.MIST_BALL]: reboundingBall,
+  [Ability.LUSTER_PURGE]: reboundingBall,
   [Ability.STEALTH_ROCKS]: projectile({
     distance: 1,
     scale: 2,
@@ -15718,16 +15714,18 @@ export const AbilitiesAnimations: {
 
   [Ability.HYPERSPACE_FURY]: (args) => {
     let nbHits = Number(args.orientation)
-    if (isNaN(nbHits) || nbHits < 1 || nbHits > 12) {
+    if (isNaN(nbHits) || nbHits < 1) {
       nbHits = 4 // default to 4 hits if orientation is not a valid number
     }
+    const { shownHits, interval } = PROJECTILE_TIMINGS.HYPERSPACE_FURY
+    nbHits = Math.min(nbHits, shownHits)
     for (let i = 0; i < nbHits; i++) {
       onTarget({
         scale: 1,
         positionOffset: [randomBetween(-30, +30), randomBetween(-30, +30)],
         rotation: -Math.PI / 2,
         tint: 0xc080ff,
-        delay: i * 150
+        delay: i * interval
       })(args)
     }
   },
@@ -16014,9 +16012,10 @@ export const AbilitiesAnimations: {
     startCoords: "target",
     startPositionOffset: [+60, -240],
     scale: 1,
-    duration: 800,
-    delay: randomBetween(0, 300),
-    hitAnim: onTarget({ ability: Ability.SHEER_COLD, scale: 1 })
+    duration: PROJECTILE_TIMINGS.HAIL.duration,
+    // the fall already waited for the server's delay
+    hitAnim: (args) =>
+      onTarget({ ability: Ability.SHEER_COLD, scale: 1 })({ ...args, delay: 0 })
   }),
 
   [Ability.INFESTATION]: (args) => {

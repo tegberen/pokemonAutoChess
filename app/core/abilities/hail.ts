@@ -1,10 +1,12 @@
 import { BOARD_HEIGHT, BOARD_WIDTH } from "../../config"
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { EffectEnum } from "../../types/enum/Effect"
 import { AttackType } from "../../types/enum/Game"
 import { randomBetween } from "../../utils/random"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class HailStrategy extends AbilityStrategy {
   process(
@@ -23,24 +25,29 @@ export class HailStrategy extends AbilityStrategy {
         target.positionY >= 3
           ? randomBetween(3, BOARD_HEIGHT - 1)
           : randomBetween(0, 3)
-      const enemyHit = board.getEntityOnCell(x, y)
-      if (enemyHit && enemyHit.team !== pokemon.team) {
-        enemyHit.handleSpecialDamage(
-          damage,
-          board,
-          AttackType.SPECIAL,
-          pokemon,
-          crit
-        )
-        enemyHit.effects.add(EffectEnum.HAIL)
-        enemyHit.status.triggerFreeze(1000, enemyHit, pokemon)
-      }
+      const { duration, spread } = PROJECTILE_TIMINGS.HAIL
+      const fallDelay = randomBetween(0, spread)
       pokemon.broadcastAbility({
         skill: "HAIL_PROJECTILE",
         targetX: x,
-        targetY: y
+        targetY: y,
+        delay: fallDelay
       })
-      board.addBoardEffect(x, y, EffectEnum.HAIL, pokemon.simulation)
+      hitOnImpact(pokemon, fallDelay + duration, () => {
+        const enemyHit = board.getEntityOnCell(x, y)
+        if (enemyHit && enemyHit.team !== pokemon.team) {
+          enemyHit.handleSpecialDamage(
+            damage,
+            board,
+            AttackType.SPECIAL,
+            pokemon,
+            crit
+          )
+          enemyHit.effects.add(EffectEnum.HAIL)
+          enemyHit.status.triggerFreeze(1000, enemyHit, pokemon)
+        }
+        board.addBoardEffect(x, y, EffectEnum.HAIL, pokemon.simulation)
+      })
     }
   }
 }

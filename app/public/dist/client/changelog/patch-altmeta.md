@@ -495,8 +495,9 @@ Every balance change on this server, newest first.
 ### 2 January 2027
 
 **Abilities**
-- Natural Gift, Pyro Ball, String Shot, Whirlpool, Heat Crash, Hurricane, Spirit Shackle, Triple Arrows, Psycho Cut, Wise Yawn, Withdraw, Last Respects, Rollout, Ice Ball, Parabolic Charge, Sludge Wave, Sticky Web, Magnet Bomb, Gunk Shot, Toxic, Icy Wind, Eerie Spell, Spiky Shield, Shell Side Arm, Silver Wind, Grudge, Solar Beam, Mud Shot, Water Pulse, Pollen Puff, Moon Dream, Lava Plume, Aerial Ace, Esper Wing, Powder Snow, Drill Run, Bone Armor, Rock Wrecker, Night Shade, Fissure, Entangling Thread, Hyper Voice, Drill Peck, Shadow Bone, Snipe Shot, Tri Attack, Psychic, Ceaseless Edge, Apple Acid, Fickle Beam, Gold Rush, Grudge Dive, Jet Punch, Make It Rain, Nutrients, Present, Psycho Shift, Syrup Bomb, Acid Spray, Bleakwind Storm, Burning Jealousy, Fleur Cannon, Freeze Shock, Ice Burn, Malignant Chain, Prismatic Laser, Psystrike, Sandsear Storm, Secret Sword, Springtide Storm, Wildbolt Storm, Zap Cannon, Wave Splash, Octazooka, Shadow Ball, Poltergeist, Acrobatics, Egg Bomb, Aura Wheel, Surf, Strength, Grav Apple, Aura Sphere, Flamethrower, Suction Heal, Order Up, Magical Leaf, Volt Switch, Mach Punch, Mega Punch, Mawashi Geri, Thunderous Kick, Triple Kick, Arm Thrust, Cross Chop, Iron Tail, Shockwave | damage and effects now land when the projectile does
-- Origin Pulse | new wind-up and wave, damage lands 0.6s later as the wave passes
+- Ability animations | damage and effects now land with the visuals for most projectile and melee abilities, Origin Pulse has a new wave
+- Luster Purge, Mist Ball | the rebound only reaches 4 tiles, damage lands as the ball passes each enemy
+- Oblivion Wing | damage 90/120/150/300 → 60/80/100/200, only the first cast jumps to the backline, gains 2 RANGE for the rest of the fight instead of 10 for 3s, damage lands on impact and the heal follows
 
 ### 1 January 2027
 

@@ -1,3 +1,4 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import { effectInLine } from "../board"
@@ -5,6 +6,7 @@ import { OnAttackEffect } from "../effects/effect"
 import type { PokemonEntity } from "../pokemon-entity"
 import { DelayedCommand } from "../simulation-command"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 const CIRCUIT_CANNON_DURATION = 6000
 const CIRCUIT_CANNON_MIN_DAMAGE_RATIO = 0.2
@@ -27,14 +29,28 @@ class CircuitCannonEffect extends OnAttackEffect {
             CIRCUIT_CANNON_MIN_DAMAGE_RATIO,
             1 - falloffPerEnemy * enemiesPassed
           )
-          enemy.handleSpecialDamage(
-            pokemon.atk * damageRatio,
-            board,
-            AttackType.PHYSICAL,
-            pokemon,
-            crit,
-            false
+          const damage = pokemon.atk * damageRatio
+          // the shot speeds up as it flies, like its sprite
+          const { duration, tiles } = PROJECTILE_TIMINGS.CIRCUIT_CANNON
+          const progress = Math.min(
+            1,
+            Math.hypot(
+              enemy.positionX - pokemon.positionX,
+              enemy.positionY - pokemon.positionY
+            ) / tiles
           )
+          const flightMs = (Math.acos(1 - progress) / (Math.PI / 2)) * duration
+          hitOnImpact(pokemon, Math.round(flightMs), () => {
+            if (enemy.hp <= 0) return
+            enemy.handleSpecialDamage(
+              damage,
+              board,
+              AttackType.PHYSICAL,
+              pokemon,
+              crit,
+              false
+            )
+          })
         }
         enemiesPassed++
       })

@@ -169,6 +169,8 @@ export const TERMINATING_TAIL_IMPACT_MS =
 // read by the server and the client, so damage lands when the projectile does.
 // "tiles" is how far a piercing projectile flies in "duration"
 export const PROJECTILE_TIMINGS = {
+  // out in "duration" then back, cubic ease out like the client tween
+  REBOUNDING_BALL: { duration: 1000, tiles: 4 },
   NATURAL_GIFT: { duration: 600 },
   PYRO_BALL: { duration: 500 },
   // eases out, so it reaches its target before the tween ends
@@ -236,6 +238,7 @@ export const PROJECTILE_TIMINGS = {
   ICE_BURN: { duration: 500 },
   MALIGNANT_CHAIN: { duration: 600 },
   ORIGIN_PULSE: { duration: 800, windup: 600 },
+  OBLIVION_WING: { windup: 980, impact: 60, duration: 580, heal: 660 },
   PSYSTRIKE: { duration: 1000 },
   SECRET_SWORD: { duration: 400 },
   ZAP_CANNON: { duration: 500 },
@@ -268,6 +271,12 @@ export const PROJECTILE_TIMINGS = {
   FLAMETHROWER: { delay: 150, delayPerTile: 30 },
   // orbs are torn off the enemy, then reach the caster
   SUCTION_HEAL: { duration: 420, returnDuration: 420 },
+  CIRCUIT_CANNON: { duration: 380, tiles: 8 },
+  WHIRLWIND: { duration: 1000 },
+  HAIL: { duration: 800, spread: 300 },
+  DOUBLE_SHOCK: { release: 300, flight: 160, executeAfter: 220 },
+  HYPER_DRILL: { duration: 1000 },
+  HYPERSPACE_FURY: { duration: 100, interval: 150, shownHits: 12 },
   SHOCKWAVE: { adjacent: 200, farther: 300 },
   AURASPHERE: { charge: 420, pxPerMs: 0.6, pawPx: 30, firstHitHold: 90 }
 } as const

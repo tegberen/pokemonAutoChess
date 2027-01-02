@@ -158,6 +158,11 @@ const rgbAt = (data: Uint8ClampedArray, index: number) =>
 // 0 is empty, 1 a pale streak, 2 one of its flecks
 let streakFrames: Uint8Array[] = []
 const orbBodyCells = new Map<number, Point[]>()
+export const hyperBeamStreaks = () => ({
+  frames: streakFrames,
+  width: STREAK_WIDTH,
+  frameMs: STREAK_FRAME_MS
+})
 
 // built while the game loads: the first read of the atlas takes over 100 ms
 export function prepareHyperBeam(scene: Scene) {

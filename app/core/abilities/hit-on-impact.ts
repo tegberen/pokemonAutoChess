@@ -1,3 +1,4 @@
+import { getMoveSpeed } from "../move-speed"
 import type { PokemonEntity } from "../pokemon-entity"
 import { DelayedCommand } from "../simulation-command"
 
@@ -32,4 +33,20 @@ export function getLeadingEdgeFlightMs(
     target.positionY - caster.positionY
   )
   return Math.round(Math.max(0, 1 - reachTiles / tilesAway) * duration)
+}
+
+// a dashing sprite crosses its whole path in the same time, however long
+export function getDashTiming(
+  caster: PokemonEntity,
+  destination: { x: number; y: number } | null | undefined
+) {
+  return {
+    duration: Math.round(500 / getMoveSpeed(caster)),
+    tiles: destination
+      ? Math.hypot(
+          destination.x - caster.positionX,
+          destination.y - caster.positionY
+        )
+      : 1
+  }
 }

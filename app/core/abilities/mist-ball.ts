@@ -1,11 +1,8 @@
 import { AttackType } from "../../types/enum/Game"
-import { distanceC } from "../../utils/distance"
 import type { Board } from "../board"
-import { effectInLine } from "../board"
-
 import type { PokemonEntity } from "../pokemon-entity"
-import { DelayedCommand } from "../simulation-command"
 import { AbilityStrategy } from "./ability-strategy"
+import { throwReboundingBall } from "./rebounding-ball"
 
 export class MistBallStrategy extends AbilityStrategy {
   process(
@@ -17,43 +14,15 @@ export class MistBallStrategy extends AbilityStrategy {
     super.process(pokemon, board, target, crit)
     const damage = [5, 15, 25, 40, 80][pokemon.stars - 1]
 
-    effectInLine(board, pokemon, target, (cell) => {
-      if (
-        cell.value != null &&
-        cell.value.team !== pokemon.team &&
-        distanceC(
-          pokemon.positionX,
-          pokemon.positionY,
-          cell.value.positionX,
-          cell.value.positionY
-        ) <= 4
-      ) {
-        cell.value.handleSpecialDamage(
-          damage,
-          board,
-          AttackType.SPECIAL,
-          pokemon,
-          crit
-        )
-        cell.value.addAbilityPower(-30, pokemon, 0, false)
-      }
+    throwReboundingBall(pokemon, board, target, (enemy) => {
+      enemy.handleSpecialDamage(
+        damage,
+        board,
+        AttackType.SPECIAL,
+        pokemon,
+        crit
+      )
+      enemy.addAbilityPower(-30, pokemon, 0, false)
     })
-
-    pokemon.commands.push(
-      new DelayedCommand(() => {
-        effectInLine(board, pokemon, target, (cell) => {
-          if (cell.value != null && cell.value.team !== pokemon.team) {
-            cell.value.handleSpecialDamage(
-              damage,
-              board,
-              AttackType.SPECIAL,
-              pokemon,
-              crit
-            )
-            cell.value.addAbilityPower(-30, pokemon, 0, false)
-          }
-        })
-      }, 1000)
-    )
   }
 }

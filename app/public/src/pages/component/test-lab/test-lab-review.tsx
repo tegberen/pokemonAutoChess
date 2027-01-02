@@ -83,7 +83,18 @@ const REVIEW_BATCHES = {
     Ability.PSYCHO_SHIFT,
     Ability.SYRUP_BOMB
   ],
+  PASS_4: [
+    Ability.WHIRLWIND,
+    Ability.HAIL,
+    Ability.DOUBLE_SHOCK,
+    Ability.HYPER_DRILL,
+    Ability.HYPERSPACE_FURY,
+    Ability.DIG,
+    Ability.LUSTER_PURGE,
+    Ability.MIST_BALL
+  ],
   PASS_3: [
+    Ability.CIRCUIT_CANNON,
     Ability.SHOCKWAVE,
     Ability.AURASPHERE,
     Ability.FLAMETHROWER,

@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class DoubleShockStrategy extends AbilityStrategy {
   process(
@@ -22,11 +24,19 @@ export class DoubleShockStrategy extends AbilityStrategy {
     const speedFactor = [1, 2, 3, 6][pokemon.stars - 1] ?? 6
     const damage = Math.round(speedFactor * pokemon.speed)
 
-    if (executes) {
-      pokemon.status.electricField = false
-      target.handleSpecialDamage(9999, board, AttackType.SPECIAL, pokemon, crit)
-    } else {
-      target.handleSpecialDamage(damage, board, AttackType.SPECIAL, pokemon, crit)
-    }
+    if (executes) pokemon.status.electricField = false
+    // the orb leaves after the charge, and the execution is a last, later hit
+    const { release, flight, executeAfter } = PROJECTILE_TIMINGS.DOUBLE_SHOCK
+    const impactMs = release + flight + (executes ? executeAfter : 0)
+    hitOnImpact(pokemon, impactMs, () => {
+      if (target.hp <= 0) return
+      target.handleSpecialDamage(
+        executes ? 9999 : damage,
+        board,
+        AttackType.SPECIAL,
+        pokemon,
+        crit
+      )
+    })
   }
 }

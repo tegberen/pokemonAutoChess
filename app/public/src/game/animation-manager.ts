@@ -337,6 +337,7 @@ export default class AnimationManager {
       case PokemonActionState.EXPLORING:
         return config.walk
       case PokemonActionState.ATTACK:
+        return pkmSprite.isRangedYveltal ? config.ability : config.attack
       case PokemonActionState.TRAINING:
         return config.attack
       case PokemonActionState.EMOTE:

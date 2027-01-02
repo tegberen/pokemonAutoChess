@@ -230,6 +230,7 @@ export class PokemonEntity extends Schema implements IPokemonEntity {
   baseDef: number
   baseSpeDef: number
   baseRange: number
+  hasLeapedToBackline = false
   baseHP: number
   baseSpeed: number
   // the base a field rule (MAGNET_STORM, Decelerate) swapped baseSpeed for
@@ -2349,6 +2350,7 @@ flyAway(
     this.packHuntCrit = cloneReference.packHuntCrit
     this.dodge = cloneReference.dodge
     this.range = cloneReference.range
+    this.hasLeapedToBackline = false
     applyHeroBlessingRange(this)
     this.luck = cloneReference.luck
     // AP and ATK are rebuilt, so no storm owes this unit what it lost before

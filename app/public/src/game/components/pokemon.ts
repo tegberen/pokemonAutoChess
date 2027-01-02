@@ -760,6 +760,15 @@ export default class PokemonSprite extends DraggableObject {
     }
   }
 
+  // Yveltal turns into a ranged attacker once it has leaped
+  get isRangedYveltal() {
+    return (
+      this.pokemon.name === Pkm.YVELTAL &&
+      "range" in this.pokemon &&
+      this.pokemon.range > 1
+    )
+  }
+
   attackAnimation(
     targetX: number,
     targetY: number,
@@ -767,11 +776,13 @@ export default class PokemonSprite extends DraggableObject {
     travelTime: number,
     onComplete?: () => void
   ) {
-    const isRange = this.attackSprite.endsWith("/range")
+    let attackSprite = this.isRangedYveltal
+      ? AttackSprite.DARK_RANGE
+      : this.attackSprite
+    const isRange = attackSprite.endsWith("/range")
     const startX = isRange ? this.positionX : targetX
     const startY = isRange ? this.positionY : targetY
     const LATENCY_COMPENSATION = 20
-    let attackSprite = this.attackSprite
     let tint = 0xffffff
 
     if (startX != null && startY != null) {
@@ -2356,9 +2367,12 @@ export default class PokemonSprite extends DraggableObject {
   specialAttackAnimation(pokemon: IPokemonEntity) {
     // their poses are played by their ability animations
     if (
-      [Ability.NUZZLE, Ability.AGILITY, Ability.TERRAIN_PULSE].includes(
-        pokemon.skill
-      ) ||
+      [
+        Ability.NUZZLE,
+        Ability.AGILITY,
+        Ability.TERRAIN_PULSE,
+        Ability.OBLIVION_WING
+      ].includes(pokemon.skill) ||
       (pokemon.skill === Ability.HYPER_BEAM &&
         HYPER_BEAM_POSES[pokemon.index])
     ) {
