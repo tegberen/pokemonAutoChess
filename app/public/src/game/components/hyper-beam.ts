@@ -1,5 +1,4 @@
 import Phaser from "phaser"
-import { BOARD_HEIGHT, BOARD_WIDTH, CELL_WIDTH } from "../../../../config"
 import { HYPER_BEAM_CHARGE_MS } from "../../../../config/game/abilities"
 import {
   type AbilityAnimationArgs,
@@ -38,8 +37,8 @@ const TIP_STRIP_ROWS = 3
 const TIP_STRIPS = [0.3, 0.8, 0.1, 0.6, 0.9, 0.35, 1, 0.5, 0.15, 0.75, 0.4]
 const TIP_LENGTH = 3.5
 const TIP_FLICKER = 4
-// so a unit on the last tile stands in the beam, not in its loose end
-const TIP_OVERSHOOT_DISTANCE = 24
+// in beam pixels, past any screen edge: the beam has no visible end
+const ENDLESS_BEAM_LENGTH = 1300
 const TIP_SPARK_PER_MS = 0.12
 const BEAM_START_LENGTH = 30
 const BEAM_LENGTH_PER_MS = 3
@@ -334,27 +333,6 @@ function paintBeam(image: ImageData, elapsedMs: number, flowMs: number) {
   }
 }
 
-// from the caster to the edge of the board, along the line of the beam
-function distanceToBoardEdge(from: Point, direction: Point, flip: boolean) {
-  const [left, oneSide] = transformEntityCoordinates(0, 0, flip)
-  const [right, otherSide] = transformEntityCoordinates(
-    BOARD_WIDTH - 1,
-    BOARD_HEIGHT - 1,
-    flip
-  )
-  const margin = CELL_WIDTH / 2
-  const top = Math.min(oneSide, otherSide) - margin
-  const bottom = Math.max(oneSide, otherSide) + margin
-  const alongAxis = (start: number, step: number, low: number, high: number) =>
-    Math.abs(step) < 0.001
-      ? Number.POSITIVE_INFINITY
-      : ((step > 0 ? high : low) - start) / step
-  return Math.min(
-    alongAxis(from.x, direction.x, left - margin, right + margin),
-    alongAxis(from.y, direction.y, top, bottom)
-  )
-}
-
 function directionBetween(from: Point, to: Point): Point {
   const distance = Math.hypot(to.x - from.x, to.y - from.y)
   if (distance === 0) return { x: 0, y: 1 }
@@ -630,16 +608,7 @@ export function hyperBeamAnimation(args: AbilityAnimationArgs) {
   const from = { x: casterX, y: casterY }
   const direction = directionBetween(from, { x: targetX, y: targetY })
   const mouth = mouthOf(from, direction)
-  const reach =
-    distanceToBoardEdge(from, direction, flip) +
-    TIP_OVERSHOOT_DISTANCE -
-    mouthDistance(direction)
-  const shot = addBeam(
-    scene,
-    mouth,
-    direction,
-    Math.max(BEAM_START_LENGTH, Math.ceil(reach / BEAM_SCALE))
-  )
+  const shot = addBeam(scene, mouth, direction, ENDLESS_BEAM_LENGTH)
   if (!shot) return
 
   if (caster) {
