@@ -1,6 +1,8 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class ToxicStrategy extends AbilityStrategy {
   process(
@@ -25,11 +27,13 @@ export class ToxicStrategy extends AbilityStrategy {
       target.team
     )
 
-    for (let i = 0; i < count; i++) {
-      const enemy = closestEnemies[i]
-      if (enemy) {
-        enemy.status.triggerPoison(duration, enemy, pokemon)
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.TOXIC.duration, () => {
+      for (let i = 0; i < count; i++) {
+        const enemy = closestEnemies[i]
+        if (enemy && enemy.hp > 0) {
+          enemy.status.triggerPoison(duration, enemy, pokemon)
+        }
       }
-    }
+    })
   }
 }

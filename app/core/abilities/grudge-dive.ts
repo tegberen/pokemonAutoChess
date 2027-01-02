@@ -1,8 +1,10 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import { Item } from "../../types/enum/Item"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class GrudgeDiveStrategy extends AbilityStrategy {
   process(
@@ -31,13 +33,16 @@ export class GrudgeDiveStrategy extends AbilityStrategy {
     })
 
     // Deal damage increased by fallen allies
-    target.handleSpecialDamage(
-      damage + nbFallenAllies * damagePerFallenAlly,
-      board,
-      AttackType.SPECIAL,
-      pokemon,
-      crit
-    )
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.GRUDGE_DIVE.duration, () => {
+      if (target.hp <= 0) return
+      target.handleSpecialDamage(
+        damage + nbFallenAllies * damagePerFallenAlly,
+        board,
+        AttackType.SPECIAL,
+        pokemon,
+        crit
+      )
+    })
 
     // Take recoil damage unless protected by Protective Pads
     if (!pokemon.items.has(Item.PROTECTIVE_PADS)) {

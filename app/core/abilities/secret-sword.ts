@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class SecretSwordStrategy extends AbilityStrategy {
   process(
@@ -16,6 +18,9 @@ export class SecretSwordStrategy extends AbilityStrategy {
       pokemon.count.fightingBlockCount >= 20
         ? AttackType.TRUE
         : AttackType.SPECIAL
-    target.handleSpecialDamage(damage, board, damageType, pokemon, crit)
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.SECRET_SWORD.duration, () => {
+      if (target.hp <= 0) return
+      target.handleSpecialDamage(damage, board, damageType, pokemon, crit)
+    })
   }
 }

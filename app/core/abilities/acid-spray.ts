@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class AcidSprayStrategy extends AbilityStrategy {
   process(
@@ -20,8 +22,18 @@ export class AcidSprayStrategy extends AbilityStrategy {
           targetX: tg.positionX,
           targetY: tg.positionY
         })
-        tg.addSpecialDefense(-5, pokemon, 0, false)
-        tg.handleSpecialDamage(damage, board, AttackType.SPECIAL, pokemon, crit)
+        const hit = tg
+        hitOnImpact(pokemon, PROJECTILE_TIMINGS.ACID_SPRAY.duration, () => {
+          if (hit.hp <= 0) return
+          hit.addSpecialDefense(-5, pokemon, 0, false)
+          hit.handleSpecialDamage(
+            damage,
+            board,
+            AttackType.SPECIAL,
+            pokemon,
+            crit
+          )
+        })
         affectedTargetsIds.push(tg.id)
         const cells = board.getAdjacentCells(tg.positionX, tg.positionY)
         tg = cells

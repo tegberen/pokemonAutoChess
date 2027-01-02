@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class StringShotStrategy extends AbilityStrategy {
   process(
@@ -13,7 +15,16 @@ export class StringShotStrategy extends AbilityStrategy {
     super.process(pokemon, board, target, crit)
     const damage = [10, 20, 50, 100][pokemon.stars - 1] ?? 100
 
-    target.status.triggerParalysis(5000, target, pokemon)
-    target.handleSpecialDamage(damage, board, AttackType.SPECIAL, pokemon, crit)
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.STRING_SHOT.impact, () => {
+      if (target.hp <= 0) return
+      target.status.triggerParalysis(5000, target, pokemon)
+      target.handleSpecialDamage(
+        damage,
+        board,
+        AttackType.SPECIAL,
+        pokemon,
+        crit
+      )
+    })
   }
 }

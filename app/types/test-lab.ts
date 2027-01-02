@@ -13,7 +13,7 @@ export const TEST_LAB_STAGE = 26
 export const TEST_LAB_GOLD = 100
 export const TEST_LAB_MAX_LEVEL = 10
 // 0 pauses the fight
-export const TestLabSpeeds = [0, 1, 4] as const
+export const TestLabSpeeds = [0, 0.25, 0.5, 1, 4] as const
 export type TestLabSpeed = (typeof TestLabSpeeds)[number]
 
 export const isTestLab = (state: {
@@ -84,6 +84,8 @@ export type TestLabMessage =
   | { action: "editBoard"; side: TestLabSide; board: TestLabPlannedUnit[] }
   | { action: "loadSide"; side: TestLabSide; saved: IChampionRunStage }
   | { action: "loadSetup"; setup: TestLabSetup }
+  // replaces both boards with the caster, about to cast, and a target
+  | { action: "review"; name: Pkm }
 
 export type TestLabRefusal =
   | "no_room"
@@ -97,7 +99,8 @@ export type TestLabUpdate =
   | {
       type: "status"
       settings: TestLabSettings
-      speed: TestLabSpeed
+      // a whole number: a fraction reaches the page garbled
+      speedPercent: number
       canReset: boolean
     }
   | { type: "setup"; setup: TestLabSetup }

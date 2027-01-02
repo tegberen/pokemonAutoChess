@@ -1,8 +1,10 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import { chance } from "../../utils/random"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class FickleBeamStrategy extends AbilityStrategy {
   process(
@@ -28,14 +30,17 @@ export class FickleBeamStrategy extends AbilityStrategy {
     for (let i = 0; i < numberOfBeam; i++) {
       const enemy = highestSpeedEnemies[i % highestSpeedEnemies.length]
       if (enemy) {
-        enemy.status.triggerParalysis(2000, enemy, pokemon, false)
-        enemy.handleSpecialDamage(
-          damage,
-          board,
-          AttackType.SPECIAL,
-          pokemon,
-          crit
-        )
+        hitOnImpact(pokemon, PROJECTILE_TIMINGS.FICKLE_BEAM.duration, () => {
+          if (enemy.hp <= 0) return
+          enemy.status.triggerParalysis(2000, enemy, pokemon, false)
+          enemy.handleSpecialDamage(
+            damage,
+            board,
+            AttackType.SPECIAL,
+            pokemon,
+            crit
+          )
+        })
         pokemon.broadcastAbility({
           positionX: pokemon.positionX,
           positionY: pokemon.positionY,

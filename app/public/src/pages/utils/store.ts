@@ -109,7 +109,8 @@ export enum LocalStoreKeys {
   BLESSINGS_UNDER_TEST = "blessings_under_test",
   WISH_QUIZ_BEST_STREAK = "wish_quiz_best_streak",
   TEST_LAB_SETUP = "test_lab_setup",
-  TEST_LAB_PRESETS = "test_lab_presets"
+  TEST_LAB_PRESETS = "test_lab_presets",
+  TEST_LAB_REVIEW = "test_lab_review"
 }
 
 export const localStore = new LocalStore<LocalStoreKeys>()

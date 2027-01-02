@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class NightShadeStrategy extends AbilityStrategy {
   process(
@@ -16,13 +18,16 @@ export class NightShadeStrategy extends AbilityStrategy {
         target.maxHP *
         (1 + (0.5 * pokemon.ap) / 100)
     )
-    target.handleSpecialDamage(
-      damage,
-      board,
-      AttackType.TRUE,
-      pokemon,
-      crit,
-      false
-    )
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.NIGHT_SHADE.duration, () => {
+      if (target.hp <= 0) return
+      target.handleSpecialDamage(
+        damage,
+        board,
+        AttackType.TRUE,
+        pokemon,
+        crit,
+        false
+      )
+    })
   }
 }

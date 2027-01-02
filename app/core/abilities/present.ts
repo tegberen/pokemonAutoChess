@@ -1,3 +1,4 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { chance } from "../../utils/random"
 import { WandererBehavior } from "../../types/enum/Wanderer"
 import { WandererType } from "../../types/enum/Wanderer"
@@ -5,6 +6,7 @@ import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class PresentStrategy extends AbilityStrategy {
   process(
@@ -20,15 +22,30 @@ export class PresentStrategy extends AbilityStrategy {
        300 damage: 20%
        heal 50HP: 10%
     */
-    if (roll < 0.1) {
-      target.handleHeal(50, pokemon, 0, false)
-    } else if (roll < 0.5) {
-      target.handleSpecialDamage(80, board, AttackType.SPECIAL, pokemon, crit)
-    } else if (roll < 0.8) {
-      target.handleSpecialDamage(150, board, AttackType.SPECIAL, pokemon, crit)
-    } else {
-      target.handleSpecialDamage(300, board, AttackType.SPECIAL, pokemon, crit)
-    }
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.PRESENT.duration, () => {
+      if (target.hp <= 0) return
+      if (roll < 0.1) {
+        target.handleHeal(50, pokemon, 0, false)
+      } else if (roll < 0.5) {
+        target.handleSpecialDamage(80, board, AttackType.SPECIAL, pokemon, crit)
+      } else if (roll < 0.8) {
+        target.handleSpecialDamage(
+          150,
+          board,
+          AttackType.SPECIAL,
+          pokemon,
+          crit
+        )
+      } else {
+        target.handleSpecialDamage(
+          300,
+          board,
+          AttackType.SPECIAL,
+          pokemon,
+          crit
+        )
+      }
+    })
 
     if (chance(0.3, pokemon) && pokemon.player) {
       const randomIcePkm = pokemon.simulation.room.state.shop.presentPull(

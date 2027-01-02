@@ -1,6 +1,8 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class ShellSideArmStrategy extends AbilityStrategy {
   process(
@@ -38,16 +40,21 @@ export class ShellSideArmStrategy extends AbilityStrategy {
 
         lastTarget = currentTarget
 
-        // Poison enemies, boost allies' AP
-        if (currentTarget.team === pokemon.team) {
-          currentTarget.addAbilityPower(apBoost, pokemon, 0, false)
-        } else {
-          currentTarget.status.triggerPoison(
-            poisonDuration,
-            currentTarget,
-            pokemon
-          )
-        }
+        const hit = currentTarget
+        const flightMs = 300 * i + PROJECTILE_TIMINGS.SHELL_SIDE_ARM.duration
+        hitOnImpact(pokemon, flightMs, () => {
+          if (hit.hp <= 0) return
+          // Poison enemies, boost allies' AP
+          if (hit.team === pokemon.team) {
+            hit.addAbilityPower(apBoost, pokemon, 0, false)
+          } else {
+            hit.status.triggerPoison(
+              poisonDuration,
+              hit,
+              pokemon
+            )
+          }
+        })
       }
 
       // Find next target with highest HP

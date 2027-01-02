@@ -908,7 +908,8 @@ export default class BattleManager {
             } else if (!pokemon.status.skydiving && !pkmSprite.isDashing) {
               const walkingSpeed =
                 2 *
-                Math.max(1, this.scene.fightSpeed) *
+                // not run by tweens, so their time scale does not slow it
+                (this.scene.fightSpeed || 1) *
                 getMoveSpeed(pokemon) *
                 Math.max(
                   Math.abs(pkmSprite.x - coordinates[0]),

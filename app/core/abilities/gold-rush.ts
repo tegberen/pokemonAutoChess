@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { getLeadingEdgeFlightMs, hitOnImpact } from "./hit-on-impact"
 
 export class GoldRushStrategy extends AbilityStrategy {
   process(
@@ -10,19 +12,27 @@ export class GoldRushStrategy extends AbilityStrategy {
     target: PokemonEntity,
     crit: boolean
   ) {
-    super.process(pokemon, board, target, crit, true)
+    super.process(pokemon, board, target, crit)
     const goldDamage = pokemon.player?.money ? pokemon.player?.money : 0
     const damage = ([20, 20, 20, 50][pokemon.stars - 1] ?? 50) + goldDamage * ([1, 1, 1, 3][pokemon.stars - 1] ?? 3)
     if (pokemon.player) {
       pokemon.player.addMoney(1, true, pokemon)
     }
-    target.handleSpecialDamage(
-      damage,
-      board,
-      AttackType.SPECIAL,
+    const flightMs = getLeadingEdgeFlightMs(
       pokemon,
-      crit,
-      true
+      target,
+      PROJECTILE_TIMINGS.GOLD_RUSH
     )
+    hitOnImpact(pokemon, flightMs, () => {
+      if (target.hp <= 0) return
+      target.handleSpecialDamage(
+        damage,
+        board,
+        AttackType.SPECIAL,
+        pokemon,
+        crit,
+        true
+      )
+    })
   }
 }

@@ -1,9 +1,11 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { BOARD_HEIGHT, BOARD_WIDTH } from "../../config"
 import { AttackType } from "../../types/enum/Game"
 import { randomBetween } from "../../utils/random"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class FissureStrategy extends AbilityStrategy {
   process(
@@ -22,14 +24,18 @@ export class FissureStrategy extends AbilityStrategy {
       cells.push({ x, y, value: board.getEntityOnCell(x, y) })
 
       cells.forEach((cell) => {
-        if (cell && cell.value && cell.value.team !== pokemon.team) {
-          cell.value.handleSpecialDamage(
-            damage,
-            board,
-            AttackType.SPECIAL,
-            pokemon,
-            crit
-          )
+        const enemy = cell?.value
+        if (enemy && enemy.team !== pokemon.team) {
+          hitOnImpact(pokemon, PROJECTILE_TIMINGS.FISSURE.impact, () => {
+            if (enemy.hp <= 0) return
+            enemy.handleSpecialDamage(
+              damage,
+              board,
+              AttackType.SPECIAL,
+              pokemon,
+              crit
+            )
+          })
         }
         pokemon.broadcastAbility({ targetX: cell.x, targetY: cell.y })
       })

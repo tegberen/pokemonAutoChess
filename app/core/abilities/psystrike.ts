@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { getPiercingFlightMs, hitOnImpact } from "./hit-on-impact"
 
 export class PsystrikeStrategy extends AbilityStrategy {
   process(
@@ -34,23 +36,34 @@ export class PsystrikeStrategy extends AbilityStrategy {
     if (targetsHit.size === 0) {
       targetsHit.add(furthestTarget) // guarantee at least the furthest target is hit
     }
+    const furthestTiles = Math.hypot(
+      furthestTarget.positionX - pokemon.positionX,
+      furthestTarget.positionY - pokemon.positionY
+    )
     targetsHit.forEach((enemy) => {
-      enemy.handleSpecialDamage(
-        damage,
-        board,
-        AttackType.SPECIAL,
-        pokemon,
-        crit
-      )
+      const flightMs = getPiercingFlightMs(pokemon, enemy, {
+        duration: PROJECTILE_TIMINGS.PSYSTRIKE.duration,
+        tiles: furthestTiles
+      })
+      hitOnImpact(pokemon, flightMs, () => {
+        if (enemy.hp <= 0) return
+        enemy.handleSpecialDamage(
+          damage,
+          board,
+          AttackType.SPECIAL,
+          pokemon,
+          crit
+        )
 
-      const teleportationCell = board.getTeleportationCell(
-        enemy.positionX,
-        enemy.positionY,
-        enemy.team
-      )
-      if (teleportationCell) {
-        enemy.moveTo(teleportationCell.x, teleportationCell.y, board, true)
-      }
+        const teleportationCell = board.getTeleportationCell(
+          enemy.positionX,
+          enemy.positionY,
+          enemy.team
+        )
+        if (teleportationCell) {
+          enemy.moveTo(teleportationCell.x, teleportationCell.y, board, true)
+        }
+      })
     })
   }
 }

@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { getLeadingEdgeFlightMs, hitOnImpact } from "./hit-on-impact"
 
 export class MakeItRainStrategy extends AbilityStrategy {
   process(
@@ -10,19 +12,27 @@ export class MakeItRainStrategy extends AbilityStrategy {
     target: PokemonEntity,
     crit: boolean
   ) {
-    super.process(pokemon, board, target, crit, true)
+    super.process(pokemon, board, target, crit)
     const goldDamage = pokemon.player?.money ? pokemon.player?.money : 0
     const base = [25, 50, 100, 200][pokemon.stars - 1] ?? 200
     const goldMultiplier = [100, 100, 100, 300][pokemon.stars - 1] ?? 300
     const damage = base + Math.floor(goldDamage * goldMultiplier / 100)
 
-    target.handleSpecialDamage(
-      damage,
-      board,
-      AttackType.SPECIAL,
+    const flightMs = getLeadingEdgeFlightMs(
       pokemon,
-      crit,
-      true
+      target,
+      PROJECTILE_TIMINGS.MAKE_IT_RAIN
     )
+    hitOnImpact(pokemon, flightMs, () => {
+      if (target.hp <= 0) return
+      target.handleSpecialDamage(
+        damage,
+        board,
+        AttackType.SPECIAL,
+        pokemon,
+        crit,
+        true
+      )
+    })
   }
 }

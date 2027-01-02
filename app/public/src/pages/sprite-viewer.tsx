@@ -1,7 +1,6 @@
 import { t } from "i18next"
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
-import { PkmAltForms } from "../../../config"
 import { getPokemonData } from "../../../models/precomputed/precomputed-pokemon-data"
 import { Ability } from "../../../types/enum/Ability"
 import { Orientation } from "../../../types/enum/Game"
@@ -18,6 +17,7 @@ import { Checkbox } from "./component/checkbox/checkbox"
 import DebugScene from "./component/debug/debug-scene"
 import { MainSidebar } from "./component/main-sidebar/main-sidebar"
 import { PokemonTypeahead } from "./component/typeahead/pokemon-typeahead"
+import { getAbilityCasters } from "./utils/ability-casters"
 import { cc } from "./utils/jsx"
 import { AWAKENING_FRAME_TONES } from "./utils/awakening-frame"
 import "./sprite-viewer.css"
@@ -37,22 +37,6 @@ function readWaveProperties(param: string | null): Synergy[] {
 const EFFECT_ANIMATIONS = Object.keys(AbilitiesAnimations)
   .filter((key) => !values(Ability).includes(key as Ability))
   .sort()
-
-// one caster per ability, a regular form when there is one
-function getAbilityCasters() {
-  const casters = new Map<Exclude<Ability, Ability.DEFAULT>, Pkm>()
-  values(Pkm).forEach((pkm) => {
-    const ability = getPokemonData(pkm).skill
-    if (ability === Ability.DEFAULT) return
-    const current = casters.get(ability)
-    const replacesAltForm =
-      current !== undefined &&
-      PkmAltForms.includes(current) &&
-      !PkmAltForms.includes(pkm)
-    if (!current || replacesAltForm) casters.set(ability, pkm)
-  })
-  return casters
-}
 
 function readEnumParam<T extends string>(
   value: string | null,

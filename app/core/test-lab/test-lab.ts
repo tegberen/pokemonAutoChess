@@ -25,7 +25,7 @@ import type { Blessing } from "../../types/enum/Blessing"
 import type { DungeonPMDO } from "../../types/enum/Dungeon"
 import { GamePhaseState } from "../../types/enum/Game"
 import type { Item } from "../../types/enum/Item"
-import { type Pkm, PkmFamily } from "../../types/enum/Pokemon"
+import { Pkm, PkmFamily } from "../../types/enum/Pokemon"
 import type { IDetailledPokemon } from "../../types/models/bot-v2"
 import {
   TEST_LAB_GOLD,
@@ -63,6 +63,10 @@ const SETUP_SAVE_INTERVAL_MS = 1000
 const MAX_STACKS = 255
 const MAX_UNDO_STEPS = 50
 const MAX_CHOICES_PICKED_FOR_OPPONENT = 20
+const REVIEW_CASTER_COLUMN = 1
+const REVIEW_CASTER_ROW = 2
+const REVIEW_PILLAR_COLUMNS = [5, 6, 7]
+const REVIEW_PILLAR_ROWS = [1, 2, 3]
 
 // what a fight or a round can change outside of the players
 const STATE_FIELDS = [
@@ -147,9 +151,11 @@ export class TestLab {
       return
     }
     // several normal steps rather than a longer one, so a fast fight plays
-    // out exactly like a normal one
+    // out exactly like a normal one. A slow one takes shorter steps, skipping
+    // ticks made it stutter
+    const stepMs = deltaTime * Math.min(1, this.speed)
     for (let step = 0; step < this.speed; step++) {
-      this.updateFight(deltaTime)
+      this.updateFight(stepMs)
       if (this.state.phase !== GamePhaseState.FIGHT) return
     }
   }
@@ -214,6 +220,8 @@ export class TestLab {
         this.loadSide("opponent", message.setup.opponent)
         this.beforeFight = null
         return
+      case "review":
+        return this.setUpReview(message.name)
       case "loadSide":
         this.loadSide(message.side, message.saved)
         return
@@ -627,6 +635,26 @@ export class TestLab {
     this.changeRegion(player, map)
   }
 
+  private setUpReview(name: Pkm) {
+    this.clear("you")
+    this.clear("opponent")
+    const caster = PokemonFactory.createPokemonFromName(name, this.you)
+    this.place(this.you, caster, REVIEW_CASTER_COLUMN, REVIEW_CASTER_ROW)
+    caster.pp = caster.maxPP
+    for (const x of REVIEW_PILLAR_COLUMNS) {
+      for (const y of REVIEW_PILLAR_ROWS) {
+        const pillar = PokemonFactory.createPokemonFromName(
+          Pkm.PILLAR_CONCRETE,
+          this.opponent
+        )
+        this.place(this.opponent, pillar, x, y)
+      }
+    }
+    this.refreshBoard(this.you)
+    this.refreshBoard(this.opponent)
+    this.beforeFight = null
+  }
+
   private loadSide(side: TestLabSide, saved: IChampionRunStage) {
     const player = this.playerOf(side)
     writeState(this.freshPlayers[side])
@@ -684,7 +712,7 @@ export class TestLab {
     this.send({
       type: "status",
       settings: this.settings,
-      speed: this.speed,
+      speedPercent: this.speed * 100,
       canReset: this.beforeFight !== null
     })
   }

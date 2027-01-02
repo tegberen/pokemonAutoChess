@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { distanceM } from "../../utils/distance"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class MoonDreamStrategy extends AbilityStrategy {
   process(
@@ -34,7 +36,10 @@ export class MoonDreamStrategy extends AbilityStrategy {
       .slice(0, count)
 
     alliesHit.forEach((ally) => {
-      ally.addShield(shield, pokemon, 1, crit)
+      hitOnImpact(pokemon, PROJECTILE_TIMINGS.MOON_DREAM.duration, () => {
+        if (ally.hp <= 0) return
+        ally.addShield(shield, pokemon, 1, crit)
+      })
       pokemon.broadcastAbility({
         positionX: ally.positionX,
         positionY: ally.positionY

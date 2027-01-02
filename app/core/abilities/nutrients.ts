@@ -1,6 +1,8 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class NutrientsStrategy extends AbilityStrategy {
   requiresTarget = false
@@ -15,9 +17,22 @@ export class NutrientsStrategy extends AbilityStrategy {
     ).sort((a, b) => a.hp / a.maxHP - b.hp / b.maxHP)[0]
 
     if (lowestHealthAlly) {
-      lowestHealthAlly.handleHeal(heal, pokemon, 1, crit)
-      lowestHealthAlly.addDefense([1, 2, 3, 6][pokemon.stars - 1] ?? 6, pokemon, 1, crit)
-      lowestHealthAlly.addSpecialDefense([1, 2, 3, 6][pokemon.stars - 1] ?? 6, pokemon, 1, crit)
+      hitOnImpact(pokemon, PROJECTILE_TIMINGS.NUTRIENTS.duration, () => {
+        if (lowestHealthAlly.hp <= 0) return
+        lowestHealthAlly.handleHeal(heal, pokemon, 1, crit)
+        lowestHealthAlly.addDefense(
+          [1, 2, 3, 6][pokemon.stars - 1] ?? 6,
+          pokemon,
+          1,
+          crit
+        )
+        lowestHealthAlly.addSpecialDefense(
+          [1, 2, 3, 6][pokemon.stars - 1] ?? 6,
+          pokemon,
+          1,
+          crit
+        )
+      })
       pokemon.broadcastAbility({
         positionX: pokemon.positionX,
         positionY: pokemon.positionY,

@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class SludgeWaveStrategy extends AbilityStrategy {
   process(
@@ -18,21 +20,24 @@ export class SludgeWaveStrategy extends AbilityStrategy {
     )
     const damage = [10, 20, 40, 80][pokemon.stars - 1] ?? 80
     const poisonStacks = [1, 1, 2, 4][pokemon.stars - 1] ?? 4
-    board
-      .getAdjacentCells(target.positionX, target.positionY, true)
-      .forEach((cell) => {
-        if (cell.value && cell.value.team != pokemon.team) {
-          for (let stack = 0; stack < poisonStacks; stack++) {
-            cell.value.status.triggerPoison(duration, cell.value, pokemon)
+    const { positionX, positionY } = target
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.SLUDGE_WAVE.duration, () => {
+      board
+        .getAdjacentCells(positionX, positionY, true)
+        .forEach((cell) => {
+          if (cell.value && cell.value.team != pokemon.team) {
+            for (let stack = 0; stack < poisonStacks; stack++) {
+              cell.value.status.triggerPoison(duration, cell.value, pokemon)
+            }
+            cell.value.handleSpecialDamage(
+              damage,
+              board,
+              AttackType.SPECIAL,
+              pokemon,
+              crit
+            )
           }
-          cell.value.handleSpecialDamage(
-            damage,
-            board,
-            AttackType.SPECIAL,
-            pokemon,
-            crit
-          )
-        }
-      })
+        })
+    })
   }
 }

@@ -66,6 +66,7 @@ import {
 } from "./test-lab-connection"
 import TestLabKeys from "./test-lab-keys"
 import { getPresetUnits, type TestLabPreset } from "./test-lab-presets"
+import { TestLabReview } from "./test-lab-review"
 import {
   fetchBots,
   getPresetResults,
@@ -105,6 +106,7 @@ const LONGEST_WAIT_FOR_MOVE_MS = 500
 const UNITS_TAB = 0
 const ITEMS_TAB = 1
 const STATS_TAB = 4
+const REVIEW_TAB = 5
 const SHOWN_TAB_CLASSES = "react-tabs__tab-panel--selected test-lab-tab-shown"
 
 const WISH_TOOLTIP = "test-lab-wish"
@@ -278,7 +280,7 @@ export default function TestLab({ room }: { room: Room<GameState> }) {
   const isFighting = view.phase === GamePhaseState.FIGHT
   const current = view[side]
   const selected = current.units.find((unit) => unit.id === selectedId)
-  const speed = status?.speed ?? 1
+  const speed = ((status?.speedPercent ?? 100) / 100) as TestLabSpeed
   const speedBeforePause = useRef<TestLabSpeed>(1)
   if (speed > 0) speedBeforePause.current = speed
 
@@ -400,7 +402,8 @@ export default function TestLab({ room }: { room: Room<GameState> }) {
     closeSearch()
     setCarriedId(null)
     if (tab !== STATS_TAB) tabBeforeFight.current = tab
-    setTab(STATS_TAB)
+    // a review is watched fight after fight from its own list
+    if (tab !== REVIEW_TAB) setTab(STATS_TAB)
   }, [isFighting])
 
   useEffect(() => {
@@ -415,6 +418,10 @@ export default function TestLab({ room }: { room: Room<GameState> }) {
     if (message.action === "reset") setTab(tabBeforeFight.current)
   }
   const toggleFight = () => send({ action: isFighting ? "reset" : "fight" })
+  const review = (name: Pkm) => {
+    if (isFighting) send({ action: "reset" })
+    send({ action: "review", name })
+  }
 
   const goTo = (next: TestLabCell) => {
     setCursor(next)
@@ -1005,6 +1012,7 @@ export default function TestLab({ room }: { room: Room<GameState> }) {
               <Tab>Wishes</Tab>
               <Tab>Boards</Tab>
               <Tab>Stats</Tab>
+              <Tab>Review</Tab>
             </TabList>
             <TabPanel>{unitPicker}</TabPanel>
             <TabPanel>{itemPicker}</TabPanel>
@@ -1074,10 +1082,15 @@ export default function TestLab({ room }: { room: Room<GameState> }) {
                 <DpsMeterTabs />
               </div>
             </TabPanel>
+            <TabPanel>
+              <TestLabReview onPick={review} />
+            </TabPanel>
           </Tabs>
         </div>
 
-        {selected && !isFighting && (isSearchOpen || tab !== STATS_TAB) && (
+        {selected &&
+          !isFighting &&
+          (isSearchOpen || (tab !== STATS_TAB && tab !== REVIEW_TAB)) && (
           <div className="my-box test-lab-unit">
             <div className="test-lab-row">
               <PokemonPortrait

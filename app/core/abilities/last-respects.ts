@@ -1,9 +1,11 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import { min } from "../../utils/number"
 import { pickRandomIn } from "../../utils/random"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class LastRespectsStrategy extends AbilityStrategy {
   process(
@@ -46,16 +48,19 @@ export class LastRespectsStrategy extends AbilityStrategy {
       positionY: pokemon.positionY
     })
 
-    // Deal immediate damage to the target
-    damageTarget.handleSpecialDamage(
-      damage,
-      board,
-      AttackType.SPECIAL,
-      pokemon,
-      crit
-    )
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.LAST_RESPECTS.duration, () => {
+      if (damageTarget.hp <= 0) return
+      // Damage the target
+      damageTarget.handleSpecialDamage(
+        damage,
+        board,
+        AttackType.SPECIAL,
+        pokemon,
+        crit
+      )
 
-    // Apply curse status that will KO after the calculated delay
-    curseTarget?.status.triggerCurse(curseDelay, curseTarget)
+      // Apply curse status that will KO after the calculated delay
+      curseTarget?.status.triggerCurse(curseDelay, curseTarget)
+    })
   }
 }

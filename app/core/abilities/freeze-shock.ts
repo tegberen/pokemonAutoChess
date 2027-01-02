@@ -1,9 +1,11 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { Ability } from "../../types/enum/Ability"
 import { AttackType } from "../../types/enum/Game"
 import { Synergy } from "../../types/enum/Synergy"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class FreezeShockStrategy extends AbilityStrategy {
   process(
@@ -20,11 +22,23 @@ export class FreezeShockStrategy extends AbilityStrategy {
     const damage = baseDamage + iceSynergyLevel * extraDamage + electricSynergyLevel * extraDamage
 
     const cells = board.getAdjacentCells(target.positionX, target.positionY, true)
-    cells.forEach((cell) => {
-      if (cell.value && cell.value.team !== pokemon.team) {
-        cell.value.handleSpecialDamage(damage, board, AttackType.SPECIAL, pokemon, crit)
-        cell.value.status.triggerParalysis(2000, cell.value, pokemon)
-      }
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.FREEZE_SHOCK.duration, () => {
+      cells.forEach((cell) => {
+        if (
+          cell.value &&
+          cell.value.team !== pokemon.team &&
+          cell.value.hp > 0
+        ) {
+          cell.value.handleSpecialDamage(
+            damage,
+            board,
+            AttackType.SPECIAL,
+            pokemon,
+            crit
+          )
+          cell.value.status.triggerParalysis(2000, cell.value, pokemon)
+        }
+      })
     })
 
     pokemon.simulation.room.clock.setTimeout(() => {

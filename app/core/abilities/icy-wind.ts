@@ -1,9 +1,11 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import { effectInLine } from "../board"
 
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { getPiercingFlightMs, hitOnImpact } from "./hit-on-impact"
 
 export class IcyWindStrategy extends AbilityStrategy {
   process(
@@ -18,14 +20,23 @@ export class IcyWindStrategy extends AbilityStrategy {
 
     effectInLine(board, pokemon, target, (cell) => {
       if (cell.value != null && cell.value.team !== pokemon.team) {
-        cell.value.handleSpecialDamage(
-          damage,
-          board,
-          AttackType.SPECIAL,
+        const enemy = cell.value
+        const flightMs = getPiercingFlightMs(
           pokemon,
-          crit
+          enemy,
+          PROJECTILE_TIMINGS.ICY_WIND
         )
-        cell.value.addSpeed(-speedDebuff, pokemon, 0, false)
+        hitOnImpact(pokemon, flightMs, () => {
+          if (enemy.hp <= 0) return
+          enemy.handleSpecialDamage(
+            damage,
+            board,
+            AttackType.SPECIAL,
+            pokemon,
+            crit
+          )
+          enemy.addSpeed(-speedDebuff, pokemon, 0, false)
+        })
       }
     })
   }

@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class SilverWindStrategy extends AbilityStrategy {
   process(
@@ -40,14 +42,17 @@ export class SilverWindStrategy extends AbilityStrategy {
     }
 
     if (targetsHit.size === 0) targetsHit.add(target) // guarantee at least the target is hit
-    targetsHit.forEach((enemy) => {
-      enemy.handleSpecialDamage(
-        damage,
-        board,
-        AttackType.SPECIAL,
-        pokemon,
-        crit
-      )
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.SILVER_WIND.duration, () => {
+      targetsHit.forEach((enemy) => {
+        if (enemy.hp <= 0) return
+        enemy.handleSpecialDamage(
+          damage,
+          board,
+          AttackType.SPECIAL,
+          pokemon,
+          crit
+        )
+      })
     })
   }
 }

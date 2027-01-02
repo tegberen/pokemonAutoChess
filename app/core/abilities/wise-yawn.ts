@@ -1,6 +1,8 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class WiseYawnStrategy extends AbilityStrategy {
   requiresTarget = false
@@ -24,15 +26,18 @@ export class WiseYawnStrategy extends AbilityStrategy {
             entity.targetEntityId === lowestHealthAlly.id
         )
 
-      // Apply fatigue and AP reduction to attackers
-      opponentsTargetingLowestHealthAlly.forEach((opponent) => {
-        opponent.status.triggerFatigue(3000, opponent, pokemon)
-        opponent.addAbilityPower(-20, pokemon, 0, false)
-      })
+      hitOnImpact(pokemon, PROJECTILE_TIMINGS.WISE_YAWN.duration, () => {
+        if (lowestHealthAlly.hp <= 0) return
+        // Apply fatigue and AP reduction to attackers
+        opponentsTargetingLowestHealthAlly.forEach((opponent) => {
+          opponent.status.triggerFatigue(3000, opponent, pokemon)
+          opponent.addAbilityPower(-20, pokemon, 0, false)
+        })
 
-      // Shield the lowest health ally
-      const shield = [15, 30, 60, 120][pokemon.stars - 1] ?? 120
-      lowestHealthAlly.addShield(shield, pokemon, 1, crit)
+        // Shield the lowest health ally
+        const shield = [15, 30, 60, 120][pokemon.stars - 1] ?? 120
+        lowestHealthAlly.addShield(shield, pokemon, 1, crit)
+      })
       pokemon.broadcastAbility({
         positionX: pokemon.positionX,
         positionY: pokemon.positionY,

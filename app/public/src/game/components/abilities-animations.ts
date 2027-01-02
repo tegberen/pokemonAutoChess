@@ -80,7 +80,8 @@ import {
   TRICK_ROOM_TILES_MS,
   WATER_SHURIKEN_FLIGHT_MS,
   WATER_SHURIKEN_GIANT_MS_PER_CELL,
-  WATER_SHURIKEN_GIANT_WINDUP_MS
+  WATER_SHURIKEN_GIANT_WINDUP_MS,
+  PROJECTILE_TIMINGS
 } from "../../../../config/game/abilities"
 import {
   Ability,
@@ -132,6 +133,7 @@ import { pickRandomIn, randomBetween } from "../../../../utils/random"
 import { AWAKENING_FRAME_TONES } from "../../pages/utils/awakening-frame"
 import { transformEntityCoordinates } from "../../pages/utils/utils"
 import { DEPTH } from "../depths"
+import { originPulseAnimation } from "./origin-pulse-animation"
 import type { DebugScene } from "../scenes/debug-scene"
 import type GameScene from "../scenes/game-scene"
 import { hyperBeamAnimation, hyperBeamChargeAnimation } from "./hyper-beam"
@@ -7377,12 +7379,13 @@ function trickRoomSlowAnimation(): AbilityAnimation {
 // aimed in screen space: a flipped board mirrors the vertical axis, so an angle
 // taken from grid coordinates points diagonal shots the wrong way
 function snipeShotProjectile(args: AbilityAnimationArgs, scale: number) {
+  const { duration, tiles } = PROJECTILE_TIMINGS.SNIPE_SHOT
   const gridAngle = angleBetween(
     [args.positionX, args.positionY],
     [args.targetX, args.targetY]
   )
-  const endX = args.positionX + Math.round(Math.cos(gridAngle) * 10)
-  const endY = args.positionY + Math.round(Math.sin(gridAngle) * 10)
+  const endX = args.positionX + Math.round(Math.cos(gridAngle) * tiles)
+  const endY = args.positionY + Math.round(Math.sin(gridAngle) * tiles)
   const [startScreenX, startScreenY] = transformEntityCoordinates(
     args.positionX,
     args.positionY,
@@ -7396,7 +7399,7 @@ function snipeShotProjectile(args: AbilityAnimationArgs, scale: number) {
   projectile({
     ability: "SNIPE_SHOT/projectile",
     scale,
-    duration: 1000,
+    duration,
     rotation: Math.atan2(endScreenY - startScreenY, endScreenX - startScreenX),
     endCoords: [endX, endY, args.flip]
   })(args)
@@ -10399,7 +10402,7 @@ const tweenAnimation: AbilityAnimationMaker<TweenAnimationMakerOptions> =
       args
     )
     const delay = options.delay ?? args.delay ?? 0
-    setTimeout(() => {
+    const launch = () => {
       const startPosition =
         options.startPosition ||
         transformEntityCoordinates(startRow, startCol, startFlip ?? flip).map(
@@ -10446,7 +10449,10 @@ const tweenAnimation: AbilityAnimationMaker<TweenAnimationMakerOptions> =
       }
 
       scene.tweens.add(tweenConfig)
-    }, delay)
+    }
+    // scene time, so slow motion slows the wait too
+    if (delay > 0) scene.time.delayedCall(delay, launch)
+    else setTimeout(launch)
   }
 
 const projectile: AbilityAnimationMaker<
@@ -13621,6 +13627,7 @@ export const AbilitiesAnimations: {
   [Ability.YAWN]: onCasterScale2,
   [Ability.WISE_YAWN]: projectile({
     scale: 2,
+    duration: PROJECTILE_TIMINGS.WISE_YAWN.duration,
     ability: Ability.YAWN
   }),
   [Ability.MEDITATE]: onCasterScale2,
@@ -13882,11 +13889,12 @@ export const AbilitiesAnimations: {
   [Ability.DRAGON_ENERGY]: onTarget({ depth: DEPTH.ABILITY_BELOW_POKEMON }),
   [Ability.GRUDGE_DIVE]: projectile({
     ability: Ability.DRAGON_ENERGY,
-    tint: 0xcbc3e3
+    tint: 0xcbc3e3,
+    duration: PROJECTILE_TIMINGS.GRUDGE_DIVE.duration
   }),
   [Ability.ROCK_WRECKER]: onSprite(({ casterSprite, ...args }) =>
     projectile({
-      duration: 200,
+      duration: PROJECTILE_TIMINGS.ROCK_WRECKER.duration,
       ability: "",
       frame: `ROCK_WRECKER/${(casterSprite?.pokemon?.stars ?? 0) > 1 ? "001" : "000"}.png`,
       hitAnim: onTarget({ ability: "SMOKE_BALL", scale: 2 })
@@ -14028,11 +14036,11 @@ export const AbilitiesAnimations: {
     projectile({
       orientation,
       scale: 1.2,
-      distance: 8,
+      distance: PROJECTILE_TIMINGS.WITHDRAW.tiles,
       ability: "HYDRO_PUMP",
       oriented: true,
       rotation: -Math.PI / 2,
-      duration: 900
+      duration: PROJECTILE_TIMINGS.WITHDRAW.duration
     })
   ),
   [Ability.SWALLOW]: onCaster({
@@ -14315,7 +14323,7 @@ export const AbilitiesAnimations: {
     tint: 0xfff0b0,
     tweenProps: {
       angle: 540,
-      duration: 400
+      duration: PROJECTILE_TIMINGS.SECRET_SWORD.duration
     }
   }),
   [Ability.JUDGEMENT]: onTarget({ origin: [0.5, 1] }),
@@ -14509,15 +14517,30 @@ export const AbilitiesAnimations: {
     scale: 3,
     destroyOnComplete: true
   }),
-  [Ability.CEASELESS_EDGE]: projectile({
-    ability: Ability.SOLAR_BLADE,
-    distance: 1,
-    scale: 2,
-    oriented: true,
-    rotation: -Math.PI / 2,
-    duration: 400,
-    tint: 0xe83a3a
-  }),
+  // sent once per cell, so each of the three gets its own slash
+  [Ability.CEASELESS_EDGE]: ({ scene, ap, positionX, positionY, flip }) => {
+    const { duration, impact } = PROJECTILE_TIMINGS.CEASELESS_EDGE
+    // the sheet opens on a purple wind up and ends on a second burst of white
+    // shards, which read as another hit: only the red strokes are played
+    const firstRedFrame = 2
+    const redFrames = 4
+    scene.time.delayedCall(impact, () => {
+      const slash = addAbilitySprite(
+        scene,
+        Ability.CEASELESS_EDGE,
+        ap,
+        transformEntityCoordinates(positionX, positionY, flip),
+        {
+          scale: 2,
+          animOptions: {
+            startFrame: firstRedFrame,
+            frameRate: (redFrames * 1000) / duration
+          }
+        }
+      )
+      scene.time.delayedCall(duration, () => slash?.destroy())
+    })
+  },
   [Ability.PSYBLADE]: onTarget({ ability: Ability.SLASHING_CLAW }),
 
   [Ability.WAVE_SPLASH]: projectile({
@@ -14754,7 +14777,10 @@ export const AbilitiesAnimations: {
     scale: 4,
     alpha: 0.5
   }),
-  [Ability.SILVER_WIND]: projectile({ ability: Ability.EXTREME_SPEED }),
+  [Ability.SILVER_WIND]: projectile({
+    ability: Ability.EXTREME_SPEED,
+    duration: PROJECTILE_TIMINGS.SILVER_WIND.duration
+  }),
   [Ability.INFERNAL_PARADE]: projectile({
     ease: "Power2",
     tweenProps: { yoyo: true }
@@ -14762,10 +14788,12 @@ export const AbilitiesAnimations: {
   [Ability.BLUE_FLARE]: projectile({ scale: 3 }),
   [Ability.GLACIATE]: projectile({ scale: 3, duration: 1000 }),
   [Ability.ICE_BURN]: [
-    projectile({ ability: Ability.BLUE_FLARE, scale: 3, tint: 0xC7E2E0 }), 
+    projectile({ ability: Ability.BLUE_FLARE, scale: 3, tint: 0xC7E2E0,
+      duration: PROJECTILE_TIMINGS.ICE_BURN.duration }), 
   ],
   [Ability.FREEZE_SHOCK]: [
-    projectile({ ability: Ability.FUSION_BOLT, scale: 3, tint: 0xC7E2E0 }), 
+    projectile({ ability: Ability.FUSION_BOLT, scale: 3, tint: 0xC7E2E0,
+      duration: PROJECTILE_TIMINGS.FREEZE_SHOCK.duration }), 
   ],
   [Ability.WHEEL_OF_FIRE]: projectile({
     ease: "Power2",
@@ -14814,13 +14842,14 @@ export const AbilitiesAnimations: {
     depth: DEPTH.HIT_FX_ABOVE_POKEMON
   }),
   [Ability.GRUDGE]: projectile({
-    duration: 750,
+    duration: PROJECTILE_TIMINGS.GRUDGE.duration,
     scale: 2,
     ability: Ability.DARK_HARVEST
   }),
   [Ability.FUSION_BOLT]: projectile({ duration: 750, scale: 3 }),
   [Ability.SOLAR_BEAM]: projectile({
     oriented: true,
+    duration: PROJECTILE_TIMINGS.SOLAR_BEAM.duration,
     rotation: Math.PI / 2,
     origin: [0.5, 1]
   }),
@@ -14838,13 +14867,7 @@ export const AbilitiesAnimations: {
     ability: "PUFF_PINK",
     scale: 3
   }),
-  [Ability.ORIGIN_PULSE]: (args) =>
-    projectile({
-      startCoords: [0, args.targetY],
-      endCoords: [8, args.targetY],
-      scale: 3,
-      duration: 1000
-    })(args),
+  [Ability.ORIGIN_PULSE]: (args) => originPulseAnimation(args),
   ["SCALE_SHOT_CHARGE"]: (args) =>
     projectile({
       ability: Ability.SCALE_SHOT,
@@ -14854,7 +14877,7 @@ export const AbilitiesAnimations: {
     })(args),
   [Ability.SCALE_SHOT]: projectile({ duration: 400 }),
   [Ability.LAST_RESPECTS]: projectile({
-    duration: 800,
+    duration: PROJECTILE_TIMINGS.LAST_RESPECTS.duration,
     ability: "SMOKE_PURPLE",
     scale: 3
   }),
@@ -14864,13 +14887,19 @@ export const AbilitiesAnimations: {
     duration: 2000,
     scale: 3
   }),
-  [Ability.GOLD_RUSH]: projectile({ duration: 1000 }),
-  [Ability.MAKE_IT_RAIN]: projectile({
-    ability: Ability.GOLD_RUSH,
-    duration: 1000,
+  [Ability.GOLD_RUSH]: projectile({
+    duration: PROJECTILE_TIMINGS.GOLD_RUSH.duration,
     scale: 3
   }),
-  [Ability.MUD_SHOT]: projectile({ scale: 4, duration: 350 }),
+  [Ability.MAKE_IT_RAIN]: projectile({
+    ability: Ability.GOLD_RUSH,
+    duration: PROJECTILE_TIMINGS.MAKE_IT_RAIN.duration,
+    scale: 4
+  }),
+  [Ability.MUD_SHOT]: projectile({
+    scale: 4,
+    duration: PROJECTILE_TIMINGS.MUD_SHOT.duration
+  }),
   [Ability.MOONBLAST]: (args) =>
     projectile({
       scale: 1,
@@ -14885,7 +14914,10 @@ export const AbilitiesAnimations: {
     animOptions: { repeat: -1 },
     startPositionOffset: [0, -50]
   }),
-  [Ability.ZAP_CANNON]: projectile({ scale: 3, duration: 500 }),
+  [Ability.ZAP_CANNON]: projectile({
+    scale: 3,
+    duration: PROJECTILE_TIMINGS.ZAP_CANNON.duration
+  }),
   [Ability.ELECTRO_BALL]: (args) =>
     projectile({
       ability: Ability.ZAP_CANNON,
@@ -14942,13 +14974,24 @@ export const AbilitiesAnimations: {
       startCoords: [args.targetX + 1, args.targetY + 1],
       duration: 300
     })(args),
-  [Ability.ROLLOUT]: projectile({ duration: 1000 }),
-  [Ability.ICE_BALL]: projectile({ duration: (8 * 1000) / 15 }),
-  [Ability.PRESENT]: projectile({ duration: 1000 }),
+  [Ability.ROLLOUT]: projectile({
+    duration: PROJECTILE_TIMINGS.ROLLOUT.duration
+  }),
+  [Ability.ICE_BALL]: projectile({
+    duration: PROJECTILE_TIMINGS.ICE_BALL.duration
+  }),
+  [Ability.PRESENT]: projectile({
+    duration: PROJECTILE_TIMINGS.PRESENT.duration
+  }),
   [Ability.TOPSY_TURVY]: projectile({}),
   [Ability.WHIRLWIND]: projectile({ duration: 1000 }),
-  [Ability.ACID_SPRAY]: projectile({ duration: 1000 }),
-  [Ability.WATER_PULSE]: projectile({ duration: 1000, scale: 3 }),
+  [Ability.ACID_SPRAY]: projectile({
+    duration: PROJECTILE_TIMINGS.ACID_SPRAY.duration
+  }),
+  [Ability.WATER_PULSE]: projectile({
+    duration: PROJECTILE_TIMINGS.WATER_PULSE.duration,
+    scale: 3
+  }),
   [Ability.POWER_WASH]: skyfall({
     ability: Ability.PLASMA_FISSION,
     scale: 2,
@@ -14963,27 +15006,31 @@ export const AbilitiesAnimations: {
   }),
   [Ability.NUTRIENTS]: projectile({
     scale: 2,
-    duration: 400,
+    duration: PROJECTILE_TIMINGS.NUTRIENTS.duration,
     hitAnim: onTarget({ ability: "PUFF_GREEN" })
   }),
   [Ability.SYRUP_BOMB]: projectile({
     ability: Ability.NUTRIENTS,
     scale: 2,
-    duration: 400,
+    duration: PROJECTILE_TIMINGS.SYRUP_BOMB.duration,
     hitAnim: onTarget({ ability: "PUFF_RED" })
   }),
   [Ability.APPLE_ACID]: projectile({
     ability: Ability.NUTRIENTS,
     scale: 2,
-    duration: 400,
+    duration: PROJECTILE_TIMINGS.APPLE_ACID.duration,
     hitAnim: onTarget({ ability: "PUFF_RED" })
   }),
-  [Ability.FICKLE_BEAM]: projectile({ duration: 400 }),
+  [Ability.FICKLE_BEAM]: projectile({
+    duration: PROJECTILE_TIMINGS.FICKLE_BEAM.duration
+  }),
   [Ability.POLLEN_PUFF]: projectile({
     ability: Ability.HEAL_ORDER,
-    duration: 1000
+    duration: PROJECTILE_TIMINGS.POLLEN_PUFF.duration
   }),
-  [Ability.PSYSTRIKE]: projectile({ duration: 1000 }),
+  [Ability.PSYSTRIKE]: projectile({
+    duration: PROJECTILE_TIMINGS.PSYSTRIKE.duration
+  }),
   [Ability.EGG_BOMB]: projectile({ duration: 800, scale: 3 }),
   [Ability.SPARK]: projectile({ duration: 250 }),
   [Ability.SUCTION_HEAL]: suctionHealAnimation,
@@ -15007,16 +15054,22 @@ export const AbilitiesAnimations: {
     startPositionOffset: [0, -100],
     endCoords: "caster",
     scale: 1.5,
-    duration: 500,
+    duration: PROJECTILE_TIMINGS.MOON_DREAM.duration,
     tweenProps: { scale: 0.5 }
   }),
   [Ability.MAGICAL_LEAF]: [
     projectile({}),
     onCaster({ ability: "MAGICAL_LEAF_CHARGE" })
   ],
-  [Ability.NATURAL_GIFT]: projectile({ duration: 1000 }),
-  [Ability.NIGHT_SHADE]: projectile({ duration: 1000 }),
-  [Ability.PARABOLIC_CHARGE]: projectile({ duration: 750 }),
+  [Ability.NATURAL_GIFT]: projectile({
+    duration: PROJECTILE_TIMINGS.NATURAL_GIFT.duration
+  }),
+  [Ability.NIGHT_SHADE]: projectile({
+    duration: PROJECTILE_TIMINGS.NIGHT_SHADE.duration
+  }),
+  [Ability.PARABOLIC_CHARGE]: projectile({
+    duration: PROJECTILE_TIMINGS.PARABOLIC_CHARGE.duration
+  }),
   [Ability.ARMOR_CANNON]: (args) =>
     projectile({ duration: 400, scale: 2 - (args.delay ?? 0) * 0.5 })(args),
   [Ability.FISSURE]: [
@@ -15025,7 +15078,7 @@ export const AbilitiesAnimations: {
       tweenProps: { scale: 3, yoyo: true },
       startCoords: "target",
       endCoords: "target",
-      duration: 800,
+      duration: PROJECTILE_TIMINGS.FISSURE.duration,
       ease: Phaser.Math.Easing.Sine.InOut,
       depth: DEPTH.ABILITY_GROUND_LEVEL
     })
@@ -15038,24 +15091,41 @@ export const AbilitiesAnimations: {
       scale: 4,
       duration: 300
     })(args),
-  [Ability.TRI_ATTACK]: projectile({}),
+  [Ability.TRI_ATTACK]: (args) => {
+    // same order as the server roll: 1 freeze, 2 burn, 3 paralysis
+    const element = ["ICE", "FIRE", "ELECTRIC"][(args.data?.effect ?? 1) - 1]
+    projectile({
+      ability: `${element}/range`,
+      textureKey: "attacks",
+      scale: 3,
+      duration: PROJECTILE_TIMINGS.TRI_ATTACK.duration,
+      hitAnim: ({ scene, ap, targetX, targetY, flip }) => {
+        const [x, y] = transformEntityCoordinates(targetX, targetY, flip)
+        displayHit(scene, `${element}/hit` as HitSprite, x, y, flip)
+        addAbilitySprite(scene, Ability.TRI_ATTACK, ap, [x, y], { scale: 1 })
+      }
+    })(args)
+  },
   [Ability.AURA_WHEEL]: projectile({ scale: 1 }),
-  [Ability.PSYCHIC]: projectile({ duration: 1000, scale: 2 }),
+  [Ability.PSYCHIC]: projectile({
+    duration: PROJECTILE_TIMINGS.PSYCHIC.duration,
+    scale: 2
+  }),
   [Ability.PYRO_BALL]: projectile({
     scale: 1,
     tweenProps: { scale: 2 },
-    duration: 500
+    duration: PROJECTILE_TIMINGS.PYRO_BALL.duration
   }),
   [Ability.SLUDGE_WAVE]: projectile({
     scale: 1,
-    duration: 800,
+    duration: PROJECTILE_TIMINGS.SLUDGE_WAVE.duration,
     tweenProps: { scale: 2 },
     hitAnim: sludgeWaveSplash
   }),
   [Ability.LAVA_PLUME]: projectile({
     ability: Ability.SLUDGE_WAVE,
     scale: 1,
-    duration: 800,
+    duration: PROJECTILE_TIMINGS.LAVA_PLUME.duration,
     tint: 0xffc020,
     tweenProps: { scale: 2 },
     hitAnim: onTarget({ ability: "FLAME_HIT", scale: 2 })
@@ -15064,7 +15134,8 @@ export const AbilitiesAnimations: {
     projectile({
       startCoords: [args.targetX, args.flip ? BOARD_HEIGHT : 0, args.flip],
       endCoords: [args.targetX, args.flip ? 0 : BOARD_HEIGHT, args.flip],
-      scale: 5
+      scale: 5,
+      duration: PROJECTILE_TIMINGS.PRISMATIC_LASER.duration
     })(args),
   ["GULP_MISSILE/pikachu"]: (args) =>
     projectile({
@@ -15153,14 +15224,14 @@ export const AbilitiesAnimations: {
     })
   ],
   [Ability.STRING_SHOT]: projectile({
-    duration: 1000,
+    duration: PROJECTILE_TIMINGS.STRING_SHOT.duration,
     ease: Phaser.Math.Easing.Cubic.Out,
     alpha: 0.5,
     scale: 0.25,
     tweenProps: { scale: 2, alpha: 0.9 }
   }),
   [Ability.STICKY_WEB]: projectile({
-    duration: 1000,
+    duration: PROJECTILE_TIMINGS.STICKY_WEB.duration,
     ease: Phaser.Math.Easing.Cubic.Out,
     alpha: 0.5,
     scale: 0.25,
@@ -15169,14 +15240,17 @@ export const AbilitiesAnimations: {
   }),
   [Ability.ENTANGLING_THREAD]: projectile({
     ability: Ability.STICKY_WEB,
-    duration: 1200,
+    duration: PROJECTILE_TIMINGS.ENTANGLING_THREAD.duration,
     ease: Phaser.Math.Easing.Cubic.Out,
     alpha: 0.5,
     scale: 0.25,
     tweenProps: { scale: 3, alpha: 0.9 }
   }),
   [Ability.AERIAL_ACE]: (args) =>
-    projectile({ startCoords: [args.targetX, 8, false] })(args),
+    projectile({
+      startCoords: [args.targetX, 8, false],
+      duration: PROJECTILE_TIMINGS.AERIAL_ACE.duration
+    })(args),
   [Ability.SPIKES]: projectile({
     scale: 1,
     oriented: true,
@@ -15195,7 +15269,9 @@ export const AbilitiesAnimations: {
     endCoords: "caster",
     endPositionOffset: [0, -80]
   }),
-  [Ability.MAGNET_BOMB]: projectile({ duration: 400 }),
+  [Ability.MAGNET_BOMB]: projectile({
+    duration: PROJECTILE_TIMINGS.MAGNET_BOMB.duration
+  }),
   [Ability.CIRCUIT_CANNON]: onCaster({
     ability: Ability.MAGNET_BOMB,
     depth: DEPTH.ABILITY_BELOW_POKEMON,
@@ -15214,7 +15290,7 @@ export const AbilitiesAnimations: {
     animOptions: { repeat: 3 }
   }),
   [Ability.GUNK_SHOT]: projectile({
-    duration: 700,
+    duration: PROJECTILE_TIMINGS.GUNK_SHOT.duration,
     ease: "Power2",
     hitAnim: onTarget({
       ability: Ability.DIVE,
@@ -15226,7 +15302,7 @@ export const AbilitiesAnimations: {
   [Ability.TOXIC]: projectile({
     ability: Ability.GUNK_SHOT,
     scale: 1.5,
-    duration: 500,
+    duration: PROJECTILE_TIMINGS.TOXIC.duration,
     tint: 0xc0ffa0,
     hitAnim: onTarget({
       ability: Ability.DIVE,
@@ -15252,7 +15328,7 @@ export const AbilitiesAnimations: {
       origin: [0.5, 0],
       oriented: true,
       rotation: -Math.PI / 2,
-      duration: 600,
+      duration: PROJECTILE_TIMINGS.MALIGNANT_CHAIN.duration,
       tweenProps: {
         scaleY: distance * 1.2
       }
@@ -15273,7 +15349,7 @@ export const AbilitiesAnimations: {
     }),
     projectile({
       ability: "FIGHTING/FIST",
-      duration: 200,
+      duration: PROJECTILE_TIMINGS.JET_PUNCH.duration,
       oriented: false,
       scale: 2,
       tweenProps: { scale: 3 },
@@ -15282,7 +15358,7 @@ export const AbilitiesAnimations: {
     })
   ],
   [Ability.BURNING_JEALOUSY]: projectile({
-    duration: 400
+    duration: PROJECTILE_TIMINGS.BURNING_JEALOUSY.duration
   }),
   [Ability.STRENGTH]: projectile({
     duration: 450,
@@ -15318,12 +15394,12 @@ export const AbilitiesAnimations: {
   [Ability.PSYCHO_SHIFT]: [
     projectile({
       ability: Ability.PRESENT,
-      duration: 300,
+      duration: PROJECTILE_TIMINGS.PSYCHO_SHIFT.duration,
       tweenProps: { yoyo: true, repeat: 1 }
     }),
     projectile({
       ability: Ability.PRESENT,
-      duration: 300,
+      duration: PROJECTILE_TIMINGS.PSYCHO_SHIFT.duration,
       tweenProps: { yoyo: true, repeat: 1 },
       startCoords: "target",
       endCoords: "caster"
@@ -15333,12 +15409,12 @@ export const AbilitiesAnimations: {
     projectile({
       startCoords: [0, args.targetY, args.flip],
       endCoords: [BOARD_WIDTH, args.targetY, args.flip],
-      duration: 1000
+      duration: PROJECTILE_TIMINGS.HYPER_VOICE.duration
     })(args),
   [Ability.WHIRLPOOL]: range(1, 3).map((i) =>
     projectile({
-      duration: 1000,
-      delay: i * 100,
+      duration: PROJECTILE_TIMINGS.WHIRLPOOL.duration,
+      delay: i * PROJECTILE_TIMINGS.WHIRLPOOL.stagger,
       scale: 0.5,
       ease: "Power1",
       tweenProps: { scale: 2 }
@@ -15349,7 +15425,7 @@ export const AbilitiesAnimations: {
     oriented: true,
     rotation: -Math.PI / 2,
     scale: 0.5,
-    duration: 300,
+    duration: PROJECTILE_TIMINGS.HEAT_CRASH.duration,
     depth: DEPTH.ABILITY_BELOW_POKEMON
   }),
   [Ability.HIDDEN_POWER_A]: hiddenPowerAnimation,
@@ -15380,14 +15456,23 @@ export const AbilitiesAnimations: {
   [Ability.HIDDEN_POWER_Z]: hiddenPowerAnimation,
   [Ability.HIDDEN_POWER_QM]: hiddenPowerAnimation,
   [Ability.HIDDEN_POWER_EM]: hiddenPowerAnimation,
-  [Ability.ICY_WIND]: projectile({ duration: 2000, distance: 12 }),
-  [Ability.POWDER_SNOW]: projectile({ duration: 1600, distance: 12 }),
+  [Ability.ICY_WIND]: projectile({
+    duration: PROJECTILE_TIMINGS.ICY_WIND.duration,
+    distance: PROJECTILE_TIMINGS.ICY_WIND.tiles
+  }),
+  [Ability.POWDER_SNOW]: projectile({
+    duration: PROJECTILE_TIMINGS.POWDER_SNOW.duration,
+    distance: PROJECTILE_TIMINGS.POWDER_SNOW.tiles
+  }),
   [Ability.EERIE_SPELL]: projectile({
-    duration: 400,
+    duration: PROJECTILE_TIMINGS.EERIE_SPELL.duration,
     ability: Ability.FISSURE,
     tint: 0xff00bf
   }),
-  [Ability.HURRICANE]: projectile({ duration: 1000, distance: 5 }),
+  [Ability.HURRICANE]: projectile({
+    duration: PROJECTILE_TIMINGS.HURRICANE.duration,
+    distance: PROJECTILE_TIMINGS.HURRICANE.tiles
+  }),
   [Ability.DRILL_RUN]: projectile({
     ability: Ability.HURRICANE,
     duration: 500,
@@ -15404,11 +15489,26 @@ export const AbilitiesAnimations: {
   }),
   [Ability.ROAR]: roarAnimation,
   [Ability.BEAT_UP]: beatUpHowlAnimation,
-  [Ability.FLEUR_CANNON]: projectile({ duration: 2000, distance: 8 }),
-  [Ability.SANDSEAR_STORM]: projectile({ duration: 2000, distance: 12 }),
-  [Ability.WILDBOLT_STORM]: projectile({ duration: 2000, distance: 12 }),
-  [Ability.BLEAKWIND_STORM]: projectile({ duration: 2000, distance: 12 }),
-  [Ability.SPRINGTIDE_STORM]: projectile({ duration: 2000, distance: 12 }),
+  [Ability.FLEUR_CANNON]: projectile({
+    duration: PROJECTILE_TIMINGS.FLEUR_CANNON.duration,
+    distance: PROJECTILE_TIMINGS.FLEUR_CANNON.tiles
+  }),
+  [Ability.SANDSEAR_STORM]: projectile({
+    duration: PROJECTILE_TIMINGS.SANDSEAR_STORM.duration,
+    distance: PROJECTILE_TIMINGS.SANDSEAR_STORM.tiles
+  }),
+  [Ability.WILDBOLT_STORM]: projectile({
+    duration: PROJECTILE_TIMINGS.WILDBOLT_STORM.duration,
+    distance: PROJECTILE_TIMINGS.WILDBOLT_STORM.tiles
+  }),
+  [Ability.BLEAKWIND_STORM]: projectile({
+    duration: PROJECTILE_TIMINGS.BLEAKWIND_STORM.duration,
+    distance: PROJECTILE_TIMINGS.BLEAKWIND_STORM.tiles
+  }),
+  [Ability.SPRINGTIDE_STORM]: projectile({
+    duration: PROJECTILE_TIMINGS.SPRINGTIDE_STORM.duration,
+    distance: PROJECTILE_TIMINGS.SPRINGTIDE_STORM.tiles
+  }),
   // delay carries the blade's reach in tiles. The angle is measured on screen,
   // so it holds for all 8 facings and on a flipped board
   [Ability.SOLAR_BLADE]: (args) => {
@@ -15461,8 +15561,8 @@ export const AbilitiesAnimations: {
   }),
   [Ability.SHADOW_BONE]: projectile({
     ability: Ability.BONEMERANG,
-    distance: 5,
-    duration: 1000,
+    distance: PROJECTILE_TIMINGS.SHADOW_BONE.tiles,
+    duration: PROJECTILE_TIMINGS.SHADOW_BONE.duration,
     tint: 0x301030
   }),
   [Ability.AURORA_BEAM]: onCaster({
@@ -15473,20 +15573,20 @@ export const AbilitiesAnimations: {
     rotation: -Math.PI / 2
   }),
   [Ability.SPIRIT_SHACKLE]: projectile({
-    distance: 8,
+    distance: PROJECTILE_TIMINGS.SPIRIT_SHACKLE.tiles,
     scale: 1,
-    duration: 2000,
+    duration: PROJECTILE_TIMINGS.SPIRIT_SHACKLE.duration,
     oriented: true
   }),
   [Ability.TRIPLE_ARROWS]: range(1, 3).map((i) =>
     projectile({
       ability: Ability.SPIRIT_SHACKLE,
       scale: 0.8,
-      distance: 8,
-      duration: 1000,
+      distance: PROJECTILE_TIMINGS.TRIPLE_ARROWS.tiles,
+      duration: PROJECTILE_TIMINGS.TRIPLE_ARROWS.duration,
       oriented: true,
       tint: 0xff0000,
-      tweenProps: { delay: i * 200 }
+      tweenProps: { delay: i * PROJECTILE_TIMINGS.TRIPLE_ARROWS.stagger }
     })
   ),
   [Ability.AGILITY]: agilityAnimation,
@@ -15498,16 +15598,17 @@ export const AbilitiesAnimations: {
     projectile({
       ability: "MAGICAL_LEAF",
       tint: 0xDA70D6,
+      duration: PROJECTILE_TIMINGS.ESPER_WING.duration
     })
   ],
   [Ability.PSYCHO_CUT]: range(1, 3).map((i) =>
     projectile({
-      distance: 12,
-      duration: 1500,
+      distance: PROJECTILE_TIMINGS.PSYCHO_CUT.tiles,
+      duration: PROJECTILE_TIMINGS.PSYCHO_CUT.duration,
       oriented: true,
       rotation: +Math.PI / 2,
       ability: "PSYCHO_CUT_VIOLET",
-      tweenProps: { delay: i * 100 }
+      tweenProps: { delay: i * PROJECTILE_TIMINGS.PSYCHO_CUT.stagger }
     })
   ),
   [Ability.MIST_BALL]: projectile({
@@ -15532,11 +15633,11 @@ export const AbilitiesAnimations: {
   [Ability.SPIKY_SHIELD]: OrientationArray.map((orientation) =>
     projectile({
       orientation,
-      distance: 8,
+      distance: PROJECTILE_TIMINGS.SPIKY_SHIELD.tiles,
       ability: "SPIKE",
       oriented: true,
       rotation: -Math.PI / 2,
-      duration: 1000
+      duration: PROJECTILE_TIMINGS.SPIKY_SHIELD.duration
     })
   ),
   [Ability.AMPING_BEAK]: onCaster({ ability: Ability.BOLT_BEAK }),
@@ -15584,7 +15685,7 @@ export const AbilitiesAnimations: {
       ability: Ability.BONEMERANG,
       startCoords: "target",
       endCoords: "caster",
-      duration: 1000
+      duration: PROJECTILE_TIMINGS.BONE_ARMOR.duration
     })
   ),
   [Ability.CORE_ENFORCER]: [
@@ -15934,7 +16035,7 @@ export const AbilitiesAnimations: {
   },
 
   [Ability.SHELL_SIDE_ARM]: projectile({
-    duration: 400,
+    duration: PROJECTILE_TIMINGS.SHELL_SIDE_ARM.duration,
     ability: Ability.FISSURE,
     tint: 0xff00bf
   }),

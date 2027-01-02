@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class SyrupBombStrategy extends AbilityStrategy {
   requiresTarget = false
@@ -17,14 +19,17 @@ export class SyrupBombStrategy extends AbilityStrategy {
 
     if (highestSpeedEnemy) {
       const speedDebuff = 30
-      highestSpeedEnemy.addSpeed(-speedDebuff, pokemon, 1, crit)
-      highestSpeedEnemy.handleSpecialDamage(
-        damage,
-        board,
-        AttackType.SPECIAL,
-        pokemon,
-        crit
-      )
+      hitOnImpact(pokemon, PROJECTILE_TIMINGS.SYRUP_BOMB.duration, () => {
+        if (highestSpeedEnemy.hp <= 0) return
+        highestSpeedEnemy.addSpeed(-speedDebuff, pokemon, 1, crit)
+        highestSpeedEnemy.handleSpecialDamage(
+          damage,
+          board,
+          AttackType.SPECIAL,
+          pokemon,
+          crit
+        )
+      })
 
       pokemon.broadcastAbility({
         positionX: pokemon.positionX,

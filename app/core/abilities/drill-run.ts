@@ -1,8 +1,10 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import { OrientationVector } from "../../utils/orientation"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class DrillRunStrategy extends AbilityStrategy {
   canCritByDefault = true
@@ -28,7 +30,11 @@ export class DrillRunStrategy extends AbilityStrategy {
     const nextX = target.positionX + dx
     const nextY = target.positionY + dy
 
-    target.handleSpecialDamage(damage, board, AttackType.TRUE, pokemon, crit)
+    // the caster dashes at once, the damage waits for it to arrive
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.DRILL_RUN.duration, () => {
+      if (target.hp <= 0) return
+      target.handleSpecialDamage(damage, board, AttackType.TRUE, pokemon, crit)
+    })
     pokemon.moveTo(target.positionX, target.positionY, board, false)
 
     if (board.isOnBoard(nextX, nextY)) {

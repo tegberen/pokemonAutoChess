@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class BurningJealousyStrategy extends AbilityStrategy {
   process(
@@ -21,30 +23,32 @@ export class BurningJealousyStrategy extends AbilityStrategy {
       .map((cell) => cell.value!)
 
     targets.forEach((enemy) => {
-      // Deal SPECIAL damage to all targets
-      enemy.handleSpecialDamage(
-        damage,
-        board,
-        AttackType.SPECIAL,
-        pokemon,
-        crit
-      )
-
       pokemon.broadcastAbility({
         targetX: enemy.positionX,
         targetY: enemy.positionY,
         positionX: pokemon.positionX,
         positionY: pokemon.positionY
       })
+      // Deal SPECIAL damage to all targets
+      hitOnImpact(pokemon, PROJECTILE_TIMINGS.BURNING_JEALOUSY.duration, () => {
+        if (enemy.hp <= 0) return
+        enemy.handleSpecialDamage(
+          damage,
+          board,
+          AttackType.SPECIAL,
+          pokemon,
+          crit
+        )
 
-      // Only enemies with ATK buffs lose them and get burned
-      if (enemy.atk > enemy.baseAtk) {
-        // Remove ATK buffs (subtract the buff amount)
-        enemy.addAttack(-(enemy.atk - enemy.baseAtk), enemy, 0, false)
+        // Only enemies with ATK buffs lose them and get burned
+        if (enemy.atk > enemy.baseAtk) {
+          // Remove ATK buffs (subtract the buff amount)
+          enemy.addAttack(-(enemy.atk - enemy.baseAtk), enemy, 0, false)
 
-        // Inflict BURN for 5 seconds
-        enemy.status.triggerBurn(burnDuration, enemy, pokemon)
-      }
+          // Inflict BURN for 5 seconds
+          enemy.status.triggerBurn(burnDuration, enemy, pokemon)
+        }
+      })
     })
   }
 }

@@ -1,3 +1,4 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import {
   Blessing,
   ROLLING_SNOWBALL_PP,
@@ -7,6 +8,7 @@ import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export class IceBallStrategy extends AbilityStrategy {
   process(
@@ -21,17 +23,20 @@ export class IceBallStrategy extends AbilityStrategy {
     const speDefBoost = [10, 10, 20, 40][pokemon.stars - 1] ?? 40
 
     pokemon.addSpecialDefense(speDefBoost, pokemon, 0, false)
-    const { death } = target.handleSpecialDamage(
-      baseDamage + multiplier * pokemon.speDef,
-      board,
-      AttackType.SPECIAL,
-      pokemon,
-      crit
-    )
+    hitOnImpact(pokemon, PROJECTILE_TIMINGS.ICE_BALL.duration, () => {
+      if (target.hp <= 0) return
+      const { death } = target.handleSpecialDamage(
+        baseDamage + multiplier * pokemon.speDef,
+        board,
+        AttackType.SPECIAL,
+        pokemon,
+        crit
+      )
 
-    if (death && pokemon.heroBlessings.has(Blessing.ROLLING_SNOWBALL)) {
-      rollThrough(pokemon, board, target)
-    }
+      if (death && pokemon.heroBlessings.has(Blessing.ROLLING_SNOWBALL)) {
+        rollThrough(pokemon, board, target)
+      }
+    })
   }
 }
 

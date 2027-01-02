@@ -63,6 +63,7 @@ import { playMusic, playSound, SOUNDS } from "../../pages/utils/audio"
 import { transformBoardCoordinates } from "../../pages/utils/utils"
 import { preference, savePreferences } from "../../preferences"
 import AnimationManager from "../animation-manager"
+import { prepareOriginPulse } from "../components/origin-pulse-animation"
 import {
   clearAbilityAnimations,
   prepareAncientPowerSheet
@@ -199,6 +200,7 @@ export default class GameScene extends Scene {
       this.abilitiesVfxGroup = this.add.group()
       this.animationManager = new AnimationManager(this)
       prepareAncientPowerSheet(this)
+      prepareOriginPulse(this)
       prepareHyperBeam(this)
       prepareTerrainSheet(this)
       this.minigameManager = new MinigameManager(

@@ -1,7 +1,9 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import { AttackType } from "../../types/enum/Game"
 import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { AbilityStrategy } from "./ability-strategy"
+import { hitOnImpact } from "./hit-on-impact"
 
 export function applyWhirlpoolDamage(
   pokemon: PokemonEntity,
@@ -50,7 +52,10 @@ export class WhirlpoolStrategy extends AbilityStrategy {
 
     if (targetsHit.size === 0) targetsHit.add(target) // guarantee at least the target is hit
     targetsHit.forEach((enemy) =>
-      applyWhirlpoolDamage(pokemon, board, enemy, crit)
+      hitOnImpact(pokemon, PROJECTILE_TIMINGS.WHIRLPOOL.impact, () => {
+        if (enemy.hp <= 0) return
+        applyWhirlpoolDamage(pokemon, board, enemy, crit)
+      })
     )
   }
 }

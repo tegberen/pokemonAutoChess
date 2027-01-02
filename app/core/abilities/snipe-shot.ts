@@ -1,3 +1,4 @@
+import { PROJECTILE_TIMINGS } from "../../config/game/abilities"
 import {
   Blessing,
   MULTISHOT_BASE_EXTRA_SHOTS,
@@ -10,6 +11,7 @@ import type { Board } from "../board"
 import type { PokemonEntity } from "../pokemon-entity"
 import { DelayedCommand } from "../simulation-command"
 import { AbilityStrategy } from "./ability-strategy"
+import { getPiercingFlightMs, hitOnImpact } from "./hit-on-impact"
 
 export class SnipeShotStrategy extends AbilityStrategy {
   process(
@@ -26,13 +28,7 @@ export class SnipeShotStrategy extends AbilityStrategy {
 
     if (targetsHit.size === 0) targetsHit.add(target) // guarantee at least the target is hit
     targetsHit.forEach((enemy) => {
-      enemy.handleSpecialDamage(
-        damage,
-        board,
-        AttackType.SPECIAL,
-        pokemon,
-        crit
-      )
+      hitWhenArrowArrives(pokemon, board, enemy, damage, crit)
     })
 
     if (pokemon.heroBlessings?.has(Blessing.MULTISHOT)) {
@@ -89,12 +85,30 @@ function fireMultishot(
     targetY: shotTarget.positionY
   })
   getEnemiesInLineOfFire(pokemon, shotTarget, board).forEach((enemy) => {
-    enemy.handleSpecialDamage(
-      MULTISHOT_DAMAGE_RATIO * damage,
-      board,
-      AttackType.SPECIAL,
+    hitWhenArrowArrives(
       pokemon,
+      board,
+      enemy,
+      MULTISHOT_DAMAGE_RATIO * damage,
       crit
     )
+  })
+}
+
+function hitWhenArrowArrives(
+  pokemon: PokemonEntity,
+  board: Board,
+  enemy: PokemonEntity,
+  damage: number,
+  crit: boolean
+) {
+  const flightMs = getPiercingFlightMs(
+    pokemon,
+    enemy,
+    PROJECTILE_TIMINGS.SNIPE_SHOT
+  )
+  hitOnImpact(pokemon, flightMs, () => {
+    if (enemy.hp <= 0) return
+    enemy.handleSpecialDamage(damage, board, AttackType.SPECIAL, pokemon, crit)
   })
 }
